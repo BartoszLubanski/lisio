@@ -1,0 +1,257 @@
+# 04. Learning engine
+
+This document describes **how the app turns content into lessons** and **how it decides what to review and when**.
+The current version is **engine v2** (2026-11-21). Rationale: [13](13-research.md), decision: [ADR-0009](adr/0009-learning-engine-v2.md).
+
+Code:
+- [`logic/Exercises.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Exercises.kt): steps and the lesson generator
+- [`logic/Memory.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Memory.kt): item memory and grades
+- [`logic/Journal.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Journal.kt): answer log and metrics
+- [`logic/Planner.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Planner.kt): daily planner
+- [`logic/Placement.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Placement.kt): placement test
+- [`logic/Streak.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Streak.kt): streak, goal, streak freezes
+- [`ui/LessonController.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt): lesson flow
+- Tests: [`EngineV2Test.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt), [`CourseContentTest.kt`](../composeApp/src/androidUnitTest/kotlin/pl/lisio/app/CourseContentTest.kt)
+
+UI labels below are quoted in English; in the app they are Polish (e.g. "Learn" is „Ucz się”).
+
+## 1. Principles (summary)
+
+1. **Recall first, new material second.** The planner sends the learner to due reviews and keeps a daily limit of new material.
+2. **Recognition opens, recall consolidates.** Choice exercises lift a word or sentence to box 2 at most.
+3. **The first encounter with a word is a safe guess.** A mistake on a new word costs no heart. The feedback teaches.
+4. **Hint first, solution second.** An almost correct answer gets a second chance.
+5. **Three grades**: wrong, hard, good.
+6. **We measure**: answer log, accuracy on due reviews (target 80–90%).
+7. **Interleaving** grammar from earlier units.
+8. **Habit with slack**: streak freezes.
+
+| Principle | Research basis ([13](13-research.md)) |
+|---|---|
+| Practice testing and distributed practice | Dunlosky et al. 2013 🟢 |
+| Recall > recognition; EN→PL first, PL→EN later | Rowland 2014; flashcard direction studies 🟡 |
+| Guessing with feedback | pretesting, Chua and Pan 2026 🟡 |
+| A hint instead of the answer | Lyster and Saito 2010 🟡 |
+| Target of about 85% accuracy | Wilson et al. 2019 🟡 |
+| Interleaving grammar | Pan and Lovelett 2019 🟡 |
+| Streak freezes, streak independent of the goal | Duolingo data ⚪ |
+
+## 2. Course structure
+
+```
+Level (A1) → Section (A1.1…A1.4) → Unit (22) → Lesson (6 per unit) → Step (exercise or card)
+```
+
+### Six lessons per unit
+
+| # | Lesson | Content | Step plan |
+|---|---|---|---|
+| 0 | 📘 Grammar | rule cards, 2 questions after every 2 cards; common mistake; fun fact; remaining questions | `grammarLesson` |
+| 1 | 🌱 New words I | words 1–5, sentences 1–4 | `plans[0]`: 10 steps |
+| 2 | 🌿 New words II | words 6–10, sentences 4–7 | `plans[1]`: 10 steps |
+| 3 | 💬 Sentences | all words, sentences 6–10, quiz, listening, speaking | `plans[2]`: 11 steps |
+| 4 | 🔁 Review | harder tasks + words (`prev`) and **grammar (`pgq`) from earlier units** | `plans[3]`: 15 steps |
+| 5 | 📖 Story | dialogue line by line, comprehension questions, finally "build a sentence from the story" | `storyLesson` |
+
+Lessons 1–4 start with a **warm-up**: up to 3 due items from *other* units (weakest first).
+
+**New words in a lesson** (`wordLesson`): the first exercise for a word the learner has not met yet (not in memory and not earlier in the lesson)
+is labeled **"✨ NEW WORD"** and is always **recognition**. If the plan asks for typing or dictation, it becomes a picture exercise
+(when the word has an emoji) or a meaning choice. The matching exercise also counts its words as met.
+
+Unlocking: lessons unlock in order (`AppController.available`), unless **test mode** is on (`unlockAll`, `true` by default today, to be changed before release).
+
+## 3. Step types (`Ex`)
+
+| Class | UI name | Direction | Effort | Memory key | Notes |
+|---|---|---|---|---|---|
+| `Pick` | What is it? | EN (text + speech) → picture | recognition | word | options are **emoji only**; needs ≥ 4 words with emoji, otherwise `Mc` |
+| `Mc` | What does this word mean? | EN → PL | recognition | word | 4 options |
+| `Type` (`dictation=false`) | Write it in English | PL → EN | recall | word | accepts `alts`; a typo (distance 1) = "hard"; **second chance** at distance ≤ 2 |
+| `Type` (`dictation=true`) | Dictation | listening → EN | recall | word | without text-to-speech it becomes typing |
+| `Mcs` | What does this sentence mean? | EN → PL | recognition | sentence | 3 options |
+| `Fill` | Fill the gap | sentence with a gap | recognition | sentence | the gap prefers a word from the unit |
+| `Build` (`listen=false`) | Translate this sentence | PL → EN (tiles) | recall | sentence | **second chance** when the words are right but the order is wrong |
+| `Build` (`listen=true`) | Listen and build | listening → EN | recall | sentence | without text-to-speech it becomes `Build` |
+| `Speak` | Say it out loud | PL → spoken EN | recall | sentence | score ≥ 0.8 passes, 2 attempts; without a microphone self-assessment; a mistake is "soft" |
+| `Match` | Match the pairs | EN ↔ PL | recognition | each word separately | a mistake costs no heart; the first attempt per word is what gets recorded |
+| `Gq` | Grammar quiz | — | recognition | question | with a `why` explanation |
+| `GCard`, `GMist`, `GFun` | Card / common mistake / fun fact | — | — | — | read-only |
+| `SLine` | Story line | — | — | — | read-only, with speech |
+| `Sq` | Story question | — | recognition | — | "soft" mistake |
+| `PairEx` | Which word do you hear? | listening → choice | recognition | — | pronunciation practice, not saved to memory |
+
+`Ex.effort` (recognition / recall) and `Ex.code` (answer log code) are defined in `Exercises.kt`.
+
+A **"soft" mistake** (`soft = true`) costs no heart and the task does not come back. It is used where a mistake does not mean lack of knowledge (speech recognition, story comprehension).
+
+## 4. Lesson flow (`LessonController`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Step
+    Step --> Hint: almost right (first attempt)
+    Hint --> Answer: second attempt
+    Step --> Answer: submit()
+    Step --> Step: cardNext() (card)
+    Answer --> Step: next(), hearts > 0
+    Answer --> OutOfHearts: next(), hearts = 0
+    Answer --> Result: all passed
+    OutOfHearts --> [*]: restart / quit
+    Result --> [*]: "Next" from the planner
+```
+
+- **Hearts**: 5 per lesson. A hard mistake takes a heart and the task goes to the end of the queue.
+  - **Exception: the first encounter with a word** (not in memory). The mistake is a guess, so the heart stays. The task comes back and the feedback is neutral (purple, "✨ New! Remember:", button "Got it").
+    This does not apply to sentences or grammar questions: they come after the words and the rule were introduced, so a mistake there is a real signal.
+  - **No-hearts mode** (setting `hearts = false`): hearts never decrease and are not shown.
+- **Second chance**: when a typed answer is close (edit distance ≤ 2), a hint appears: "Almost! Hint: t _ _ _ e".
+  When building a sentence with the right words in the wrong order: "Right words, wrong order". A correct second attempt is graded "hard".
+- **Progress** = correct / number of steps. The lesson ends when all steps are passed or the queue runs out.
+- **Combo**: a message at 5, 8 and 12 correct in a row.
+- **Accuracy** on the result screen = `steps / (steps + mistakes)`.
+- **Every answer with a key** updates the item's memory and the answer log, then saves the state (`Memory.answer` + `Journal.record` + `Store.save`).
+- **The result screen** suggests the next step from the planner ("Next: review (12)", "Next: Family · New words II").
+
+## 5. Item memory (`Memory`)
+
+### Item model (`Mem`)
+
+| Field | Meaning |
+|---|---|
+| `b` | box 0–7 |
+| `due` | next review time (ms) |
+| `last` | time of the last answer |
+| `n`, `bad` | number of answers and mistakes |
+| `lastOk` | whether the last answer was correct |
+| `f` | first encounter (ms); 0 = item saved before v2 |
+
+### Grades and rules (`Memory.answer(st, key, grade, effort, now)`)
+
+```
+INTERVAL_DAYS = [0, 1, 2, 4, 7, 15, 30, 60]     (index = box)
+RECOGNITION_CAP = 2
+
+AGAIN (wrong):           b = b / 2,  due = now,  bad++
+HARD  (with effort):     b = max(b, 1),  due = now + INTERVAL[b]            (no promotion)
+GOOD  (correct):         if b == 0 or at least half of INTERVAL[b] passed since the LAST ANSWER:
+                             b = b + 1, but not above the cap
+                         due = now + INTERVAL[b]
+cap = RECOGNITION_CAP for recognition exercises on words and sentences, otherwise 7
+```
+
+| Source of the grade | Grade |
+|---|---|
+| correct answer | GOOD |
+| typo (distance 1) when typing | HARD |
+| correct second attempt after a hint | HARD |
+| mistake (including the second attempt) | AGAIN |
+
+Consequences:
+- **Recognition alone does not consolidate for long.** After box 2 a word comes back in reviews as a recall exercise (see adaptive exercises). Recognition never lowers a higher box.
+- **Grammar questions** are excluded from the cap because they have no production exercises yet.
+- **After a mistake**, a correct answer in the same lesson does not restore the box (the condition counts from the last answer).
+- **Repeating within one session** does not extend the interval.
+
+`Memory.mark(st, key, ok, now)` is a shortcut (GOOD/AGAIN, recall). `Memory.seed(...)` adds an item without overwriting existing memory (placement test).
+
+### Recall estimate
+
+`recall = 2^(−Δ/h)`, where Δ is the number of days since the last answer and `h` is the box interval (0.3 days for box 0).
+If the last answer was wrong, `recall = 0.05`. Based on this:
+
+| Strength | Condition | Bars in the UI |
+|---|---|---|
+| 0 new | not in memory | — |
+| 1 due | p < 0.3 | 1 |
+| 2 fading | p ≥ 0.3 | 2 |
+| 3 good | p ≥ 0.5 | 3 |
+| 4 strong | p ≥ 0.75 | 4 |
+
+### Exercise selection by strength (`adaptive`)
+
+| Box | Word | Sentence |
+|---|---|---|
+| 0–1 | picture / choice | build (2/3) / sentence choice |
+| 2–3 | type / dictation | listen and build / gap fill |
+| 4+ | type (2/3) / dictation | speak / listen and build |
+
+Grammar questions are always quizzes.
+
+## 6. Answer log and metrics (`Journal`)
+
+Every answer with a key goes to:
+- the **answer log** `AppState.log` (last 1,000 entries): key, exercise code, grade, whether it was a due review, box before the answer, time;
+- **daily statistics** `AppState.days` (90 days): answers, correct answers, due reviews and their accuracy, new items.
+
+A **due review** = the item was due (`due ≤ now`) and at least 6 hours passed since the last answer (not the same session). Only these answers measure retention.
+
+| Metric | Function | Where it is shown | Target |
+|---|---|---|---|
+| Accuracy on due reviews (7 days) | `Journal.reviewAccuracy` | Profile → "Learning effectiveness" (from 10 reviews) | **80–90%** |
+| New items today | `Journal.newToday` | Profile, planner, lesson dialog | ≤ limit |
+| Accuracy of all answers | `Journal.accuracy` | (for analysis) | — |
+
+The profile suggests: below 80% lower the new item limit, above 90% it can be raised.
+
+## 7. Daily planner (`Planner`)
+
+The home screen has a single **"Learn"** card and the result screen a **"Next"** button. Both use `Planner.recommend`:
+
+| Condition (in order) | Suggestion |
+|---|---|
+| due reviews ≥ 12 (`REVIEW_FIRST`) | **Review** |
+| new items today ≥ limit (`newPerDay`, 30 by default; 15/30/50 in the profile) | review if anything is due; otherwise **rest** (we suggest listening practice) |
+| there is a next lesson on the path | **Lesson** (showing how many reviews go into the warm-up) |
+| level finished | review or "level finished" |
+
+The limit is **soft**: any lesson can still be opened on the path. The vocabulary lesson dialog then shows a note about the limit.
+A smaller "Daily review" card appears when items are due but fewer than the threshold.
+
+## 8. Practice sessions (`SessionKind`)
+
+| Session | Item selection |
+|---|---|
+| Daily review | up to 12 due items (weakest first), topped up to 8 with the weakest items; adaptive exercises |
+| Fix mistakes | up to 12 items whose last answer was wrong, most recent first |
+| Listening practice | 10 steps: alternating word dictation and listen-and-build sentences from started units |
+| Speaking practice | 8 sentences to say, from learned ones (≥ 5) or from started units |
+| Mixed grammar | 10 questions from units with a completed grammar lesson (interleaving) |
+| Pronunciation practice | 12 random minimal pairs |
+| Placement test | see below |
+
+### Placement test (`PlacementTest`)
+
+- **Binary search** for the starting unit in `[0, number of units]`.
+- One probe = one unit, 2 questions: a word meaning and a grammar question. Both correct means the learner knows the unit (search later). A mistake means they do not (search earlier, the second question is skipped).
+- With 22 units this is 5–6 probes, i.e. at most about 12 questions. The chance of passing a probe by guessing is about 8%.
+- Result: lessons of the units before the start are marked as completed, and their **words and grammar questions are added to memory** in box 2,
+  with due dates spread over 14 days (`seedKnown`). Reviews quickly verify whether the learner really knows them.
+- Answers in the test do not change item memory and cost no hearts.
+
+## 9. Gamification and habit
+
+| Element | Rule | Code |
+|---|---|---|
+| XP for a lesson | 10 (replaying a completed one: 5) + 5 for no mistakes | `LessonController.finish` |
+| XP for a session | 10 + 5 for no mistakes | same |
+| XP for the placement test | 10 | same |
+| Daily goal | 20 XP by default; message when reached | `Streak.addXp` |
+| Day streak | +1 when the first XP of the day comes one day after the previous one (**independent of the daily goal**) | `Streak.addXp` |
+| Streak freeze | +1 every 7 streak days (max 2); on app start each missed day uses one freeze; with too few freezes the streak drops to 0 | `Streak.roll`, `Streak.addXp` |
+| Day | local day from `nowMillis + tzOffsetMillis` | `Store.today` |
+
+## 10. Future directions
+
+Done in v2: answer log, exercise weight (recognition cap), grades, planner, new material limit, placement test with seeding, streak freezes, interleaved grammar, no-hearts mode.
+
+Next, in order of value ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)):
+
+1. **Grammar production**: marking grammar elements in sentences (content), grammar gap fills, "find the mistake", transformations. Then the recognition cap will cover grammar questions too.
+2. **"Common mistake" as a recurring exercise** ("Which sentence is correct?"), not a one-off card.
+3. **Stories listening-first**, text revealed afterwards.
+4. **Section checkpoints** and unit mastery (an item strength threshold) before "Now you can…" appears.
+5. **Separate memory per skill** (recognition, recall, listening, speaking), after moving to a database.
+6. **Register of mistakes typical for Poles** (articles, -s, tenses, false friends) and targeted exercises.
+7. **FSRS** instead of boxes, once the answer log has data ([ADR-0005](adr/0005-spaced-repetition-box-system.md)).
+8. **Lesson plans as data** instead of lists in code; exercise types as an `enum` instead of strings.

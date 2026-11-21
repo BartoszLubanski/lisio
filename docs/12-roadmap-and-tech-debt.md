@@ -1,0 +1,216 @@
+# 12. Roadmap and tech debt
+
+Sizes: **S** up to half a day, **M** 1–3 days, **L** more than 3 days. Status: ⬜ to do · 🟨 in progress · ✅ done.
+Tasks are tracked as GitHub issues; this page is the overview.
+
+**Direction (2026-11-21):** Lisio is a portfolio project built to commercial standards ([01](01-vision-and-goals.md#project-goal)).
+Work that shows craftsmanship comes first: repository and CI, architecture, tests, four platforms ([ADR-0010](adr/0010-target-platforms.md)),
+account and sync ([ADR-0011](adr/0011-backend-accounts-and-sync.md)), a real release. **AI is postponed** to the end ([ADR-0006](adr/0006-ai-proxy-server.md)).
+
+| Stage | Goal | Why in this order |
+|---|---|---|
+| 0 | Foundations: git, public repository, CI | the first thing a recruiter sees; commit history from the start |
+| 0.5 | Learning engine v2 ✅ | — |
+| 1 | Library upgrades and data safety | prerequisite for desktop and web; stable IDs before any release and sync |
+| 2 | Desktop | cheap, speeds up development, enforces clean platform code |
+| 3 | Architecture and local database | the strongest portfolio point; asynchronous repositories needed for web |
+| 4 | Web | a "try it in the browser" demo in the README |
+| 5 | Account and sync | backend, offline + sync |
+| 6 | Android release | the full publishing process |
+| 7 | iOS | requires a Mac |
+| 8 | Better learning and content | improving the method and the material |
+| 9 | AI (future) | once the rest is stable |
+
+Internal testing on Google Play can start any time after stage 1, regardless of the order.
+
+## Stage 0: Foundations
+
+| Task | Size | Status |
+|---|---|---|
+| Git repository, layered import of the existing code (#3), workflow and conventions ([CONTRIBUTING.md](../CONTRIBUTING.md)) | S | ✅ |
+| Agent guidance and repository setup: labels, milestones, merge settings, [CLAUDE.md](../CLAUDE.md) (#9) | M | ✅ |
+| Code comments in English (#2) | M | ✅ |
+| CI: tests + `assembleDebug` + docs link check on every pull request (#5) | S | ✅ |
+| Documentation in English (#4) | L | 🟨 |
+| README as a portfolio landing page: screenshots/GIF, architecture in a few sentences, how to run, wiki link | S | 🟨 |
+| Make the repository public; branch protection with required CI checks | S | ⬜ |
+| GitHub Project board (needs the `project` token scope) | S | ⬜ |
+| Content validation test ([03 §4.4](03-course-content.md#44-validation)): the generator runs on the real content (`CourseContentTest`), full schema validation is missing | M | 🟨 |
+| `ExerciseFactory` tests with `Random(seed)` for all units and lessons (`CourseContentTest`) | M | ✅ |
+
+## Stage 0.5: Learning engine v2 ✅ (2026-11-21)
+
+Based on [13](13-research.md), decision [ADR-0009](adr/0009-learning-engine-v2.md), description [04](04-learning-engine.md).
+
+| Task | Status |
+|---|---|
+| Grades AGAIN / HARD / GOOD; promotion counted from the last answer | ✅ |
+| Recognition cap (choice → max box 2 for words and sentences) | ✅ |
+| Reversed picture exercise: EN → picture, options are emoji only | ✅ |
+| First encounter with a word without penalty + "✨ NEW WORD" label, always recognition | ✅ |
+| Second chance with a hint (typing, sentence building) | ✅ |
+| Answer log + daily statistics + "Learning effectiveness" in the profile | ✅ |
+| Daily planner "Learn" + "Next" on the result screen + soft new item limit | ✅ |
+| Adaptive placement test + seeding reviews | ✅ |
+| Streak freezes | ✅ |
+| Interleaved grammar in the "Review" lesson | ✅ |
+| No-hearts mode | ✅ |
+| 27 new tests (`EngineV2Test`, `CourseContentTest`) | ✅ |
+| Manual check on a device: "Learn" card, EN → picture, first encounter without penalty, profile ✅ (emulator); second chance, placement test, "Next" on the result screen, streak freezes ⬜ | 🟨 |
+
+## Stage 1: Library upgrades and data safety
+
+| Task | Size | Status |
+|---|---|---|
+| Upgrade Kotlin, Compose Multiplatform, AGP and Gradle to current, compatible versions (Compose 1.7.3 → 1.12+) | M | ⬜ |
+| AI feature flag: hidden in releases (e.g. debug builds only), API key field not visible | S | ⬜ |
+| UI strings in resources (#6) | M | ⬜ |
+| Stable content IDs ([ADR-0004](adr/0004-stable-content-ids.md)): a script assigning IDs in `a1.json` (#7) | M | ⬜ |
+| `schemaVersion` in saved state + migration mechanism + backup before migration ([05 §4](05-data-and-state.md#4-migrations)) (#7) | M | ⬜ |
+| Migration 1→2: positional keys → IDs (#7) | M | ⬜ |
+| `Store.load()` never silently resets the state (#7) | S | ⬜ |
+
+## Stage 2: Desktop
+
+[ADR-0010](adr/0010-target-platforms.md), [07 §4](07-platforms.md#4-desktop-planned).
+
+| Task | Size | Status |
+|---|---|---|
+| `jvm("desktop")` target, `desktopMain` source set, app window | S | ⬜ |
+| `DesktopServices`: file storage, text-to-speech (system commands or none), `stt.available = false`, sound | M | ⬜ |
+| `actual PlatformBackHandler` (Esc) | S | ⬜ |
+| Wide-window layout (centered content, max width) + keyboard shortcuts (Enter, 1–4) | M | ⬜ |
+| Logic tests running on the desktop target (faster than Android) | S | ⬜ |
+| Installers (`compose.desktop`: msi/dmg/deb) and GitHub Releases from CI | M | ⬜ |
+
+## Stage 3: Architecture and local database
+
+[02 §4](02-architecture.md#4-migration-plan-order-matters).
+
+| Task | Size | Status |
+|---|---|---|
+| `LessonEngine` (pure domain) extracted from `LessonController` + tests | M | ⬜ |
+| **Asynchronous** repositories (`suspend`/`Flow`) + immutable state + `StateFlow` instead of `Store.version` | L | ⬜ |
+| ViewModels per screen; screens without `AppController`; `Navigator` | L | ⬜ |
+| SQLDelight (Android, iOS, JVM, web); answer log in a `review_log` table ([ADR-0008](adr/0008-data-persistence.md)) | L | ⬜ |
+| `enum ExerciseKind` instead of strings | S | ⬜ |
+| `kotlinx-datetime` + `Clock` | S | ⬜ |
+
+## Stage 4: Web
+
+[ADR-0010](adr/0010-target-platforms.md), [07 §5](07-platforms.md#5-web-planned).
+
+| Task | Size | Status |
+|---|---|---|
+| `wasmJs { browser() }` target, `wasmJsMain` source set, start page | S | ⬜ |
+| `WebServices`: speech via the Web Speech API, storage in localStorage / SQLDelight in a web worker | M | ⬜ |
+| Font check: Polish characters and emoji (downloaded automatically since Compose 1.12) | S | ⬜ |
+| Integration with the browser back button | S | ⬜ |
+| Deployment to GitHub Pages from CI + "try it in the browser" link in the README | S | ⬜ |
+
+## Stage 5: Account and sync
+
+[ADR-0011](adr/0011-backend-accounts-and-sync.md).
+
+| Task | Size | Status |
+|---|---|---|
+| Choose the provider (recommendation: Supabase) and update ADR-0011 | S | ⬜ |
+| `AuthRepository`: anonymous account on start, later linking with Google / Apple / email | M | ⬜ |
+| `SyncRepository`: batched sync (append-only log, memory: newer wins) + conflict tests | L | ⬜ |
+| Account deletion in the app, privacy policy, data in an EU region | M | ⬜ |
+| Crash reporting (Sentry or Crashlytics) | S | ⬜ |
+
+## Stage 6: Android release
+
+| Task | Size | Status |
+|---|---|---|
+| **Decision: age group.** Recommendation: 13+ / adults ([01](01-vision-and-goals.md#who-it-is-for)) | S | ⬜ |
+| `unlockAll = false` by default; test mode only in debug builds | S | ⬜ |
+| Reminders after a phone restart ([07 §2](07-platforms.md#known-android-gaps)) | S | ⬜ |
+| R8 + release build test | S | ⬜ |
+| Icon, screenshots, store listing, privacy policy, Data safety form | M | ⬜ |
+| Accessibility: button descriptions, `Muted` contrast ([08 §6](08-ui-and-design-system.md#6-accessibility-missing-today-to-do)) | M | ⬜ |
+| Automated releases from CI (signed AAB → a Google Play testing track) | M | ⬜ |
+| Closed testing on Google Play → production | — | ⬜ |
+
+## Stage 7: iOS
+
+| Task | Size | Status |
+|---|---|---|
+| Xcode project in the repository + build in CI (macOS) | M | ⬜ |
+| Speech recognition (`SFSpeechRecognizer`) | M | ⬜ |
+| Back gesture | S | ⬜ |
+| TestFlight → App Store | M | ⬜ |
+
+## Stage 8: Better learning and content
+
+| Task | Size | Status |
+|---|---|---|
+| Exercise weight (recognition vs. recall) in memory updates | S | ✅ (v2) |
+| Daily limit of new items | S | ✅ (v2) |
+| `Scheduler` interface; FSRS experiment (on answer log data) | M | ⬜ |
+| Review length limit after a long break (avalanche of due items) | S | ⬜ |
+| Grammar production: markers in sentences (content) + grammar gap fills, "find the mistake", transformations | L | ⬜ |
+| "Common mistake" as a recurring exercise | S | ⬜ |
+| Stories listening-first (text revealed afterwards) | S | ⬜ |
+| Section checkpoints and unit mastery before "Now you can…" | M | ⬜ |
+| Separate memory per skill (recognition, recall, listening, speaking) | L | ⬜ |
+| Register of mistakes typical for Poles + targeted exercises | L | ⬜ |
+| Images instead of emoji (references by ID, emoji as fallback; A1 in the app) ([03](03-course-content.md#46-images-and-recordings)) | M + images | ⬜ |
+| Downloadable content packages (JSON + images + recordings, version and checksum) | M | ⬜ |
+| More short texts and dialogues built from known words (input) | L (content) | ⬜ |
+| Content sources per unit (YAML) + merge tool | M | ⬜ |
+| Language-neutral content model (`text`/`translation`) and `LanguageRules` for future course languages | M | ⬜ |
+| Level A2 | L (content) | ⬜ |
+
+## Stage 9: AI (future)
+
+Current state and plan: [06](06-ai.md).
+
+| Task | Size | Status |
+|---|---|---|
+| Quick fix: `effort: low`, `stop_reason` handling, exclude the key from backups | S | ⬜ |
+| XP for AI only once per task (today it can be farmed by repeating) | S | ⬜ |
+| Proxy server (the chosen backend's server functions), installation token, quotas ([ADR-0006](adr/0006-ai-proxy-server.md)) | L | ⬜ |
+| `AiRepository` in the app, remove the API key field | M | ⬜ |
+| Safety rules in prompts + evaluation set | M | ⬜ |
+| Structured replies (rating, corrections, **mistake tags**) + native correction UI | M | ⬜ |
+| Mistakes found by AI go to reviews and the mistake register (AI ↔ learning engine) | M | ⬜ |
+| Streaming role-plays | M | ⬜ |
+
+## Later / to decide
+
+- Dark theme.
+- Product analytics (after the age group and privacy decisions).
+- Parent / teacher dashboard (needs the backend from stage 5).
+
+---
+
+## Tech debt register
+
+Every item has an owner stage in the roadmap. New debt is added here (or as a `tech-debt` issue), not as `TODO` comments scattered across the code.
+
+| # | Debt | Location in code | Risk | Stage |
+|---|---|---|---|---|
+| D1 | Position-based progress keys | `logic/Memory.kt` (`keyWord`…), `ui/AppController.kt` (`isDone`) | 🔴 lost / mixed-up progress | 1 |
+| D2 | Silent state reset on read errors | `data/AppState.kt` → `Store.load()` | 🔴 lost progress | 1 |
+| D20 | Outdated Kotlin and Compose (1.7.3 while 1.12+ is available) | `gradle/libs.versions.toml` | 🟠 blocks web (emoji), missing fixes | 1 |
+| D3 | API key in the app and in backups | `ai/Claude.kt`, `AppState.apiKey`, `AndroidManifest.xml` (`allowBackup`) | 🟠 debug-only once AI is hidden in releases | 1 (hide), 9 |
+| D4 | No `stop_reason` handling; small `max_tokens` with the model's default thinking | `ai/Claude.kt` (`send`) | 🟡 (AI postponed) | 9 |
+| D22 | AI XP can be farmed by repeating ("Check with AI", role-play summary) | `ui/AiScreens.kt` | 🟡 (AI postponed) | 9 |
+| D7 | `AppController` as a god object; screens depend on it | `ui/AppController.kt`, all `ui/*Screen.kt` | 🟠 cost of change | 3 |
+| D8 | Lesson logic mixed with UI and navigation | `ui/LessonController.kt` | 🟠 untested rules | 3 |
+| D9 | Mutable state + `version` counter | `data/AppState.kt` | 🟡 refresh bugs | 3 |
+| D21 | Synchronous data access (blocks SQLDelight in the browser) | `data/AppState.kt` (`Store`) | 🟠 blocks web | 3 |
+| D10 | Exercise types as strings | `logic/Exercises.kt` (`plans`, `word()`, `sentence()`) | 🟡 | 3 |
+| D11 | UI strings in code | `ui/*.kt` (about 170 lines) | 🟡 no i18n | 1 (#6) |
+| D15 | TTS engine never shut down; services hold the `Activity` | `AndroidServices.kt`, `MainActivity.kt` | 🟡 | 3 |
+| D17 | Answer log only in `AppState` (1,000 entries, whole state saved on every answer) | `data/AppState.kt`, `logic/Journal.kt` | 🟡 short history, save cost | 3 |
+| D18 | Shared components inside a screen file (`FunBox`, `OptionList`…) | `ui/LessonScreen.kt` | 🟡 | 3 |
+| D5 | Test mode on by default | `AppState.unlockAll = true` | 🟠 no progression for users | 6 |
+| D6 | Reminders do not survive a phone restart | `AndroidServices.kt` (`AndroidReminders`) | 🟠 | 6 |
+| D14 | `Tts.available` is always `true` on Android | `AndroidServices.kt` (`AndroidTts`) | 🟡 | 6 |
+| D16 | No accessibility (descriptions, contrast) | `ui/Components.kt`, `ui/Theme.kt` | 🟠 stores, users | 6 |
+| D13 | No Xcode project | `iosApp/` | 🟠 iOS cannot be built without manual work | 7 |
+| D12 | 13 `catch (Exception)` blocks, many empty | whole project | 🟡 hidden errors | ongoing |
+| D19 | Boxes earned in v1 through recognition alone remain (they even out in reviews) | `AppState.mem` | 🟡 temporarily inflated strength for testers | — |

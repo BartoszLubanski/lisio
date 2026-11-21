@@ -1,0 +1,286 @@
+# 02. Architecture
+
+This document describes **how things are today**, **what does not scale**, and **where we are heading**, including the order of changes.
+The decisions behind the architecture are recorded as [ADRs](adr/README.md).
+
+---
+
+## 1. Current state
+
+### Technology stack
+
+| Area | Technology | Version |
+|---|---|---|
+| Language | Kotlin Multiplatform | 2.1.0 |
+| UI | Compose Multiplatform (Material 3) | 1.7.3 |
+| Serialization | kotlinx.serialization (JSON) | 1.7.3 |
+| Concurrency | kotlinx.coroutines | 1.9.0 |
+| HTTP | Ktor Client (OkHttp on Android, Darwin on iOS) | 3.0.3 |
+| Build | Gradle 8.10.2, AGP 8.7.3, version catalog `gradle/libs.versions.toml` | |
+| Android | minSdk 26, targetSdk/compileSdk 35, JVM 17 | |
+| iOS | iosX64, iosArm64, iosSimulatorArm64; static framework `ComposeApp` | |
+| Desktop (planned) | `jvm("desktop")`, installers from `compose.desktop` | stage 2 |
+| Web (planned) | `wasmJs { browser() }`, Compose on Wasm (beta) | stage 4 |
+
+Kotlin and Compose are several releases behind. Upgrading them is the first step of stage 1 and a prerequisite for desktop and web ([ADR-0010](adr/0010-target-platforms.md)).
+
+Versions live in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
+
+### Structure
+
+One Gradle module `:composeApp`, about 3,300 lines of Kotlin.
+
+```
+composeApp/src/
+├─ commonMain/
+│  ├─ composeResources/files/a1.json      A1 course content (about 112 KB)
+│  └─ kotlin/pl/lisio/app/
+│     ├─ App.kt                 entry point: course loading, main screen switch, toast
+│     ├─ model/Course.kt        content models (@Serializable)
+│     ├─ data/AppState.kt       AppState (all progress) + Store (persistence, XP, streak)
+│     ├─ logic/Exercises.kt     Ex (step types) + ExerciseFactory (lessons, sessions, placement)
+│     ├─ logic/Memory.kt        spaced repetition (boxes, grades, recognition cap)
+│     ├─ logic/Journal.kt       answer log and effectiveness metrics
+│     ├─ logic/Planner.kt       daily planner (the "Learn" button)
+│     ├─ logic/Placement.kt     adaptive placement test
+│     ├─ logic/Streak.kt        streak, daily goal, streak freezes
+│     ├─ logic/Text.kt          answer normalization, speech scoring, content HTML parser
+│     ├─ ai/Claude.kt           Messages API client + ready-made prompts (Prompts)
+│     ├─ platform/              platform service interfaces (PlatformServices, Tts, ...)
+│     └─ ui/                    AppController, LessonController, screens, components, theme
+├─ androidMain/                 MainActivity, AndroidServices, ReminderReceiver
+├─ iosMain/                     MainViewController, IosServices
+├─ commonTest/                  LogicTest, EngineV2Test
+└─ androidUnitTest/             CourseContentTest (real A1 content, JVM)
+iosApp/iosApp/                  Swift files (no Xcode project)
+```
+
+### Simplified flow
+
+```mermaid
+flowchart TD
+    MA[MainActivity / MainViewController] -->|PlatformServices| App
+    App -->|Res.readBytes a1.json| Course
+    App --> AC[AppController]
+    AC --> Store[Store / AppState]
+    AC --> AI[ClaudeClient]
+    AC -->|startLesson / startSession| EF[ExerciseFactory]
+    EF --> Mem[Memory]
+    AC --> LC[LessonController]
+    LC -->|mark| Mem
+    LC -->|save, addXp| Store
+    Screens[Compose screens] -->|read and call| AC
+    Screens --> LC
+```
+
+- **`AppController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/AppController.kt)) ties everything together: the course, `Store`, the AI client, platform services, navigation (`Screen`, `Tab`), toast, progress counters and lesson start.
+- **`LessonController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt)) is the engine of a single lesson: step queue, hearts, repeating failed tasks, saving to memory, XP and switching to the result screen.
+- **Compose state** is `mutableStateOf` fields in the controllers. `Store.version` is a counter that forces recomposition after `AppState` changes.
+- **Navigation** is a `sealed class Screen` in a single `when` in `App.kt`, without a back stack.
+- **DI** is manual: the platform passes `PlatformServices` to `App()`, and `AppController` creates the rest.
+
+### What is good and stays
+
+- ✅ **All code is common**, and platform differences are hidden behind a single `PlatformServices` interface ([ADR-0003](adr/0003-platform-services.md)).
+- ✅ **Content as data** (JSON), so a new level needs no new code ([ADR-0002](adr/0002-content-as-bundled-json.md)).
+- ✅ **Pure logic in `logic/`**: `Memory`, `Text` and mostly `ExerciseFactory` do not depend on the UI and are testable.
+- ✅ **Injected time** (`nowMillis()`, `tzOffsetMillis()`) and randomness (`Random` in `ExerciseFactory`), so tests can be deterministic.
+- ✅ **Simplicity**: no frameworks you need to learn to understand the code.
+
+### What does not scale
+
+| # | Problem | Consequence | Where |
+|---|---|---|---|
+| A1 | **Progress keys based on position** (`w\|A1\|3\|7` = 8th word of the 4th unit) | Inserting or reordering a word in the JSON attaches progress to another word | `Memory.keyWord`, `st.done` |
+| A2 | **`AppController` does everything** | Every screen depends on the whole app. Hard to test and to preview (`@Preview`) | `ui/AppController.kt` |
+| A3 | **Lesson engine mixed with UI and navigation** | `LessonController` sets `app.screen`, plays sounds, saves state. Lesson rules cannot be tested without Compose | `ui/LessonController.kt` |
+| A4 | **Mutable `AppState` + `version` counter** | Changing a field without `save()` does not refresh the UI. No atomicity, easy to get inconsistent | `data/AppState.kt` |
+| A5 | **Saving the whole state as one JSON on every answer** | At C1–C2 (thousands of items) saving gets slow. Limited answer history | `Store.save()` |
+| A6 | **No state versioning or migrations** | Changing the shape of `AppState` can silently reset progress (`catch → AppState()`) | `Store.load()` |
+| A7 | **API key in the app** | Not acceptable in a store ([06](06-ai.md)); AI is postponed, so releases hide it behind a feature flag | `ai/Claude.kt` |
+| A11 | **Synchronous data access** | SQLDelight in the browser is asynchronous only, so the current `Store` blocks web | `data/AppState.kt` |
+| A8 | **UI strings hardcoded** | No way to translate. Harder to keep consistent | `ui/*.kt` |
+| A9 | **Exercise types as strings** (`"pick"`, `"mc"`, `"dict"`) | A typo compiles without an error | `ExerciseFactory.plans` |
+| A10 | **State lost when the process is killed** | Android may kill the app in the background and an ongoing lesson is lost | `App.kt` (`remember`) |
+
+---
+
+## 2. Target architecture
+
+### Guiding principle
+
+**Three layers, dependencies only point down.** The domain knows nothing about Compose, the platform or the storage format.
+
+```mermaid
+flowchart TB
+    subgraph presentation [Presentation: Compose]
+        Screens[Screens: stateless composables] --> VM[ViewModel: UiState + onEvent]
+    end
+    subgraph domain [Domain: pure Kotlin]
+        Engine[LessonEngine]
+        Planner[LessonPlanner]
+        SRS[Scheduler: reviews]
+        Check[AnswerChecker]
+        Rules[Gamification: XP, streak, goal]
+    end
+    subgraph data [Data]
+        CR[ContentRepository]
+        PR[ProgressRepository]
+        SR[SettingsRepository]
+        AR[AiRepository]
+    end
+    subgraph platform [Platform]
+        PS[PlatformServices: Tts, SpeechInput, Reminders, Clock, Storage]
+    end
+    VM --> domain
+    VM --> data
+    domain --> data
+    data --> PS
+    AR -->|HTTPS| Proxy[(AI proxy server)]
+```
+
+### Layers and responsibilities
+
+| Layer | Package | Contains | Must not |
+|---|---|---|---|
+| **Domain** | `pl.lisio.app.domain` | Domain models (`ItemId`, `ItemMemory`, `LessonPlan`, `Exercise`), `LessonEngine` (lesson state machine), `LessonPlanner` (today's `ExerciseFactory`), `Scheduler` (today's `Memory`), `AnswerChecker`, XP and streak rules | import `androidx.compose.*`, `io.ktor.*`, `platform.*`; read the clock other than through `Clock` |
+| **Data** | `pl.lisio.app.data` | Repositories (interface + implementation), content DTOs (`@Serializable`), state migrations, AI client | know screens or ViewModels |
+| **Presentation** | `pl.lisio.app.feature.<name>` | `XxxScreen` (composable), `XxxViewModel`, `XxxUiState`, `XxxEvent` | contain learning rules (e.g. how much XP a lesson gives) |
+| **Design system** | `pl.lisio.app.designsystem` | Theme, colors, typography, components (`Btn3D`, `OptionCard`, ...) | depend on app features |
+| **Platform** | `pl.lisio.app.platform` + `androidMain`/`iosMain` | Service interfaces and their implementations | contain app logic |
+| **Composition** | `pl.lisio.app.di` | `AppGraph`, i.e. creating and wiring dependencies | — |
+
+### Presentation pattern: unidirectional data flow (UDF)
+
+```kotlin
+// feature/lesson/LessonViewModel.kt
+data class LessonUiState(
+    val step: ExerciseUi,
+    val progress: Float,
+    val hearts: Int,
+    val feedback: FeedbackUi?,
+)
+
+sealed interface LessonEvent {
+    data class Answer(val value: AnswerInput) : LessonEvent
+    data object Continue : LessonEvent
+    data object Quit : LessonEvent
+}
+
+class LessonViewModel(
+    private val engine: LessonEngine,
+    private val progress: ProgressRepository,
+    private val effects: LessonEffects,      // sound, text-to-speech: injected, easy to replace in tests
+) : ViewModel() {
+    val state: StateFlow<LessonUiState> = ...
+    fun onEvent(e: LessonEvent) { ... }
+}
+
+// feature/lesson/LessonScreen.kt
+@Composable
+fun LessonScreen(state: LessonUiState, onEvent: (LessonEvent) -> Unit) { ... }   // no access to AppController
+```
+
+- **State is immutable** (`data class` + `copy`). The source of truth is a `StateFlow` in the ViewModel or a `Flow` from a repository.
+- **Composables receive state and a lambda**, not a controller. This makes `@Preview` and UI tests on fake state possible.
+- **ViewModel** from `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose` (the KMP version by JetBrains) survives configuration changes. After process death, state is restored from `SavedStateHandle` or the repository.
+- **One-off effects** (toast, navigation after a lesson) go through a `Channel`/`SharedFlow`, not a state field.
+
+### Lesson engine as a pure state machine
+
+```kotlin
+// domain/lesson/LessonEngine.kt: no Compose, no platform
+class LessonEngine(plan: LessonPlan, private val rules: LessonRules) {
+    fun current(): Exercise
+    fun submit(result: AnswerResult): EngineUpdate   // returns: feedback, whether to take a heart, whether to repeat the task
+    fun next(): EngineState                            // Running | OutOfHearts | Finished(LessonOutcome)
+}
+```
+
+`LessonOutcome` (XP, accuracy, time, answers) goes to `ProgressRepository` and `Gamification`.
+The result screen gets a ready object. This makes all lesson logic (hearts, repeating mistakes, "soft" mistakes in stories, the placement test) unit-testable.
+
+### Navigation
+
+At the current scale a **simple custom route stack** is enough:
+
+```kotlin
+sealed interface Route { data object Home; data class Lesson(val ref: LessonRef); data class Done(val outcome: LessonOutcome); ... }
+class Navigator { val stack: StateFlow<List<Route>>; fun push(r: Route); fun pop(); fun replace(r: Route) }
+```
+
+We move to Navigation Compose (KMP) when deep links appear, e.g. a notification that opens a specific review or a link to a role-play.
+
+### Dependency injection
+
+We use a **manual composition root** (`AppGraph`), created once per platform:
+
+```kotlin
+class AppGraph(platform: PlatformServices) {
+    val clock = platform.clock
+    val content: ContentRepository = BundledContentRepository(...)
+    val progress: ProgressRepository = ...
+    val ai: AiRepository = ProxyAiRepository(...)
+    fun lessonViewModel(ref: LessonRef) = LessonViewModel(...)
+}
+```
+
+We consider Koin only when `AppGraph` exceeds about 30 dependencies or Gradle modules appear ([ADR-0007](adr/0007-state-and-presentation.md)).
+
+### Dependency rules (checked in code review, later with a Konsist test)
+
+1. `domain` imports nothing outside `kotlin.*`, `kotlinx.coroutines.*`, `kotlinx.serialization.*` and `kotlinx.datetime.*`.
+2. `feature.a` does not import `feature.b`. Shared things go to `domain` or `designsystem`.
+3. Composables do not call repositories or platform services directly, only through the ViewModel.
+4. Nothing outside `data` knows the content JSON format or the state storage format.
+5. Time only through `Clock`, randomness only through an injected `Random`.
+6. **Repositories are asynchronous** (`suspend` / `Flow`), even where a platform allows synchronous access, because the web does not ([ADR-0010](adr/0010-target-platforms.md)).
+7. **Only libraries that support all targets** (Android, iOS, JVM, wasmJs). A library available on some platforms only is hidden behind an interface with per-platform implementations.
+8. **The backend only behind interfaces** (`AuthRepository`, `SyncRepository`); the provider is replaceable ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
+
+---
+
+## 3. Gradle modules: when to split
+
+**For now we stay with a single module** organized into packages as above. Splitting costs configuration and build time, and brings nothing at 3–10k lines.
+
+We split when **any** of these happens: the code exceeds about 15k lines; an incremental build takes more than 30 s; a second consumer of the code appears (content tool, AI server).
+Desktop and web do not need separate modules: they are additional targets of the same `:composeApp` module.
+
+Target split:
+
+```
+:composeApp            app assembly (Android, iOS, desktop, web), AppGraph
+:core:domain           pure Kotlin (KMP, no Compose)
+:core:data             repositories, persistence, migrations
+:core:designsystem     theme and components
+:core:content-model    content DTOs, shared with the validation tool
+:core:ai-contract      AI request/response DTOs, shared with the server
+:feature:home  :feature:lesson  :feature:practice  :feature:ai  :feature:profile
+:server                AI proxy server (future; or the backend's server functions)
+:tools:content         CLI: content validation, merging, reports
+```
+
+---
+
+## 4. Migration plan (order matters)
+
+Every step leaves a working app. Details and status are in [12](12-roadmap-and-tech-debt.md).
+
+| Step | Change | Closes | Roadmap stage |
+|---|---|---|---|
+| 1 | Git, CI, content validation test | foundation | 0 |
+| 2 | Kotlin and Compose upgrade; AI hidden behind a release feature flag | A7 (for now) | 1 |
+| 3 | **Stable content IDs + progress key migration** ([ADR-0004](adr/0004-stable-content-ids.md)) | A1 | 1 |
+| 4 | `schemaVersion` in saved state + migrations | A6 | 1 |
+| 5 | Desktop target + `DesktopServices` + wide window layout | — | 2 |
+| 6 | Extract `LessonEngine` from `LessonController` + tests | A3 | 3 |
+| 7 | **Asynchronous** repositories instead of direct `Store` access; immutable state + `StateFlow` | A4, A11 | 3 |
+| 8 | ViewModels per screen; screens without `AppController`; `Navigator` | A2, A10 | 3 |
+| 9 | SQLDelight + answer log ([ADR-0008](adr/0008-data-persistence.md)) | A5 | 3 |
+| 10 | Exercise type enums; UI strings in resources | A8, A9 | 3 |
+| 11 | Web target + `WebServices` + website deployment | — | 4 |
+| 12 | `AuthRepository` / `SyncRepository` and the backend ([ADR-0011](adr/0011-backend-accounts-and-sync.md)) | — | 5 |
+| 13 | AI proxy server ([ADR-0006](adr/0006-ai-proxy-server.md)) | A7 | 9 |
+
+Steps 3–4 happen **before** the first release and before sync, because afterwards every key change requires migrating real users' data (including on the server).

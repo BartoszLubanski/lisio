@@ -1,0 +1,91 @@
+# 11. Guides
+
+Step-by-step instructions for the most common changes. They describe the **current code**. After the refactoring from [02](02-architecture.md#4-migration-plan-order-matters), update the relevant guide.
+
+---
+
+## New course unit (in an existing level)
+
+1. Open [`a1.json`](../composeApp/src/commonMain/composeResources/files/a1.json) and add an object to `units` in the right place.
+   - ⚠️ **Until stable IDs exist** ([ADR-0004](adr/0004-stable-content-ids.md)): add new units **only at the end**. Inserting in the middle shifts the indexes of the following units and mixes up users' progress (`w|A1|<unit>|…`).
+2. Fill in all fields according to the schema in [03](03-course-content.md#2-schema-current-state): 10 words (≥ 4 with emoji), 10 sentences, 3–4 cards, a mistake, a fun fact, 6–7 questions (`o[0]` correct), a story, 2 can-do statements, a role-play and a writing task.
+3. If the unit starts a new section, set `sec`.
+4. Check the editorial rules ([03 §3](03-course-content.md#3-editorial-rules)).
+5. Run the tests (`CourseContentTest` runs the new unit through the generator).
+6. Run the app in test mode and go through **all 6 lessons** of the new unit. Pay attention to the tiles in "build the sentence" and the gaps in "fill the gap", because they are generated automatically.
+
+## Fixing existing content
+
+- **Typo / better translation**: change the text, do not change the order. Progress stays.
+- **Replacing a word with another**: today the old word's progress moves to the new one (same index). Acceptable for A1 before release; after release only with stable IDs.
+- **Removing an item**: today it shifts the indexes of the following items in the unit. Replace the content instead of removing it.
+
+## New level (e.g. A2)
+
+Today this needs a few code changes, because the app assumes a single course:
+
+1. Add `composeResources/files/a2.json` in the same format, with `"level": "A2"`.
+2. `App.kt`: load courses into a `Map<String, Course>` instead of a single `course` (e.g. lazily, when the level changes).
+3. `AppController`: accept the course map; `course` returns `courses[st.level]`; `factory()` uses the current course.
+4. `LEVELS`: set `ready = true` for the new level.
+5. Check texts that assume A1 (e.g. "You know the whole level…" in `LessonController.finish`).
+6. Memory and completion keys include the level (`w|A2|…`, `A2|…`), so progress per level stays separate without changes.
+
+In the target architecture `ContentRepository` takes care of this ([03 §4.5](03-course-content.md#45-more-levels-and-app-size)).
+
+## New exercise type
+
+Example: "Pick what is missing in the picture".
+
+1. **Model**: add a class to `sealed class Ex` in [`logic/Exercises.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Exercises.kt). If the exercise checks knowledge of an item, override `key` (memory key) and `tag`.
+   Add a branch to `Ex.code` (answer log code) and, if it is a recall exercise, to `Ex.effort` (default is recognition, i.e. capped at box 2, [04 §5](04-learning-engine.md#5-item-memory-memory)).
+2. **Generation**: in `ExerciseFactory` add a branch that creates the exercise (e.g. a new code in `word()`/`sentence()`) and use it in a lesson plan (`plans`) or in `adaptive()`.
+   Remember a fallback variant when data or a service is missing (like `pick` → `mc` without emoji).
+3. **View**: in [`ui/LessonScreen.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonScreen.kt) add a branch in `ExerciseView` (`when (ex)`) and a composable `XxxEx(app, lc, ex, footer, locked)`.
+   - Set `footer.onCheck` and call `lc.submit(ok, answer = …, why = …)`.
+   - Correct but with effort (typo, second attempt) → `grade = Grade.HARD`.
+   - Almost right on the first attempt → consider a second chance (a hint instead of `submit`), as in `TypeEx`/`BuildEx`.
+   - A mistake that does not mean lack of knowledge → `soft = true`.
+   - If the exercise plays speech on start, add a branch in the autoplay block (`is Ex.Mc -> tts.speak(...)`).
+4. **Test**: a case in the generator test (the exercise is created, options contain the correct answer).
+5. **Wiki**: add a row in [04 §3](04-learning-engine.md#3-step-types-ex).
+
+## New screen
+
+1. Add a route to `sealed class Screen` in [`ui/AppController.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/AppController.kt) (with parameters, e.g. `data class Quiz(val unit: Int)`).
+2. Add a branch in `Root()` in [`App.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/App.kt).
+3. Create `XxxScreen` in a new file in `ui/`. Navigate with `app.screen = Screen.Xxx(...)`, go back with `app.goHome()`.
+4. The Android back button works automatically (`PlatformBackHandler` returns to `Home`).
+5. **Recommended already** (preparing for [02 §2](02-architecture.md#2-target-architecture)): let `XxxScreen` take state and lambdas, not `AppController`.
+   Wrap it in a thin `XxxRoute(app)` that maps `app` to state. Then `@Preview` works.
+
+## New platform service
+
+Example: haptic feedback after an answer.
+
+1. An interface in [`platform/Platform.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/platform/Platform.kt):
+   ```kotlin
+   interface Haptics { val available: Boolean; fun success(); fun error() }
+   ```
+2. A `val haptics: Haptics` field in `PlatformServices`.
+3. Android: implementation in [`AndroidServices.kt`](../composeApp/src/androidMain/kotlin/pl/lisio/app/AndroidServices.kt) (`Vibrator`/`VibratorManager`, the `VIBRATE` permission in the manifest).
+4. iOS: implementation in [`IosServices.kt`](../composeApp/src/iosMain/kotlin/pl/lisio/app/IosServices.kt) (`UINotificationFeedbackGenerator`) or `object : Haptics { override val available = false … }`.
+5. Use it in common code always with `if (platform.haptics.available && st.<setting>)` and a setting to turn it off in the profile.
+6. Add the service to the table in [07 §1](07-platforms.md#1-the-platformservices-contract).
+
+## New AI prompt
+
+Today (without a server):
+
+1. A function in `object Prompts` in [`ai/Claude.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ai/Claude.kt) returning the system prompt. Rules in [06 §5](06-ai.md#5-prompt-writing-rules).
+2. Call it from a screen: `scope.launch { try { app.ai.send(Prompts.xxx(...), listOf(ChatMsg("user", text)), maxTokens) } catch (e: AiException) { … } }`.
+3. Always check `app.ai.configured` and show a hint when the key is missing.
+4. Add 5–10 cases to the evaluation set ([06 §6](06-ai.md#6-evaluation)).
+
+Once the server exists, a prompt is added on the server as a new endpoint, and the app only gets a method in `AiRepository`.
+
+## Changing the saved state shape (`AppState`)
+
+1. **A new field with a default value**: safe, because `ignoreUnknownKeys` and default values handle old saves.
+2. **Renaming a field or changing its type or meaning**: requires a migration ([05 §4](05-data-and-state.md#4-migrations)). Until `schemaVersion` exists, **do not make such changes**, because `Store.load()` silently resets the state on errors.
+3. Add a test: a saved JSON of the old version loads correctly.

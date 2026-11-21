@@ -1,0 +1,139 @@
+# 05. Data and state
+
+## 1. What we store today
+
+All progress and settings form a single `AppState` object ([`data/AppState.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/data/AppState.kt)),
+saved as JSON under the key **`lisio-state-v1`** in the platform's key-value store:
+
+| Platform | Store | File / domain |
+|---|---|---|
+| Android | `SharedPreferences` | `lisio` (private mode) |
+| iOS | `NSUserDefaults.standardUserDefaults` | the app's default domain |
+
+### `AppState` fields
+
+| Group | Fields | Notes |
+|---|---|---|
+| Progress | `level`, `done` (`"A1\|ui\|lesson"`), `mem` (item memory), `writes` ("Write about yourself" texts), `placementDone` | `done` and `mem` use position-based keys, see below |
+| Statistics | `xp`, `streak`, `lastDay`, `dayXp`, `dayIdx`, `lessons`, `sessions` | days computed as `(nowMillis + tzOffset) / 86,400,000` |
+| Settings | `goal`, `audio`, `sound`, `speak`, `useMic`, `unlockAll`, `reminder`, `reminderHour`, `newPerDay` (new item limit, 30 by default), `hearts` (false = no-hearts mode) | |
+| Habit | `freezes` (streak freezes, max 2), `freezeUsed` (for a one-time notice) | engine v2 |
+| Answer log (engine v2) | `log: List<Ans>` (last 1,000 answers), `days: Map<day, DayStat>` (90 days) | about 70 KB with a full log |
+| Secrets | `apiKey` | ⚠️ plain text, included in Android backups (`allowBackup="true"`) |
+
+Since v2, `Mem` (item memory) has an `f` field: the time of the first encounter. Items saved earlier have `f = 0`.
+`Ans` (log entry): `k` key, `x` exercise code, `g` grade 0/1/2 (AGAIN/HARD/GOOD), `r` due review, `b` box before, `t` time.
+`DayStat`: `answers`, `good`, `reviews`, `reviewsOk`, `newItems`. Meaning of the metrics: [04 §6](04-learning-engine.md#6-answer-log-and-metrics-journal).
+
+All v2 fields have default values, so state saved before v2 loads without a migration.
+
+### Memory keys
+
+```
+w|<level>|<unit>|<word index>       e.g. w|A1|0|3   → 4th word of the 1st unit
+s|<level>|<unit>|<sentence index>
+g|<level>|<unit>|<question index>
+```
+
+`Memory.parse` rejects keys that do not point to an existing item, so removing an item does not crash the app,
+but **inserting or reordering an item attaches progress to another item**. That is why we move to stable IDs ([ADR-0004](adr/0004-stable-content-ids.md)).
+
+### Save cycle
+
+- `Store.save()` serializes the **whole** `AppState` and saves it synchronously (Android: `apply()`, i.e. the disk write happens in the background).
+- Saving happens after every answer with a key, after finishing a lesson and after changing settings.
+- After saving, `Store.version` increases. Screens read this value so Compose recomposes them.
+- A read error (corrupted JSON, incompatible shape) ends in a **silent `AppState()`, i.e. lost progress**.
+
+## 2. Problems and risks
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Reordering content breaks progress | high as content grows | wrong reviews | stable IDs + migration |
+| Changing the shape of `AppState` resets progress | medium | data loss | `schemaVersion` + migrations + a test on saved JSON |
+| API key in backups / on a rooted phone | certain with the current design | key leak, costs | proxy server; until then exclude it from backups |
+| Slow saving with many items | low at A1, grows with levels and the log | UI jank | database, incremental writes |
+| Short answer history | the log in the state keeps only 1,000 entries | little data for tuning FSRS | `review_log` table in a database ([ADR-0008](adr/0008-data-persistence.md)) |
+
+## 3. Target model
+
+### Responsibilities
+
+| Repository | Data | Target storage |
+|---|---|---|
+| `ContentRepository` | content packages (read-only) | app resources, later downloaded package files |
+| `ProgressRepository` | item memory, completed lessons, answer log, written texts | **SQLDelight** (SQLite, KMP) |
+| `StatsRepository` | XP, streak, daily goal | SQLDelight (`daily_stats` table), XP computed from the log |
+| `SettingsRepository` | switches, reminder hour, level | key-value (`multiplatform-settings` or the current `KeyValueStore`) |
+| `SecretStore` | tokens (e.g. an installation token for the AI server) | Android Keystore / iOS Keychain |
+
+Repositories expose `Flow`, so the UI refreshes automatically and the `version` counter goes away.
+
+### Database schema (sketch)
+
+```sql
+CREATE TABLE item_memory (
+  item_id   TEXT NOT NULL PRIMARY KEY,   -- stable content ID, e.g. en.w.mother
+  box       INTEGER NOT NULL,
+  due_at    INTEGER NOT NULL,            -- ms UTC
+  last_at   INTEGER NOT NULL,
+  reviews   INTEGER NOT NULL,
+  lapses    INTEGER NOT NULL,
+  last_ok   INTEGER                      -- 0/1/NULL
+);
+CREATE INDEX item_memory_due ON item_memory(due_at);
+
+CREATE TABLE review_log (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_id    TEXT NOT NULL,
+  exercise   TEXT NOT NULL,              -- ExerciseKind
+  correct    INTEGER NOT NULL,
+  answer_ms  INTEGER,                    -- answer time
+  at         INTEGER NOT NULL,
+  session_id TEXT NOT NULL
+);
+
+CREATE TABLE lesson_completion (
+  lesson_id  TEXT NOT NULL,              -- e.g. en.u04.family#2
+  completed_at INTEGER NOT NULL,
+  xp         INTEGER NOT NULL,
+  accuracy   INTEGER NOT NULL,
+  PRIMARY KEY (lesson_id, completed_at)
+);
+
+CREATE TABLE writing (
+  unit_id TEXT NOT NULL PRIMARY KEY, text TEXT NOT NULL, updated_at INTEGER NOT NULL
+);
+```
+
+`review_log` is the source of truth for analytics and algorithm tuning. `item_memory` is a "view" computed from it (it can be rebuilt from the log).
+
+### Ready for sync (without building it)
+
+- Every installation has a random `install_id` (UUID), saved on first launch.
+- Log entries are **append-only**, so they are easy to merge across devices.
+- Time is always in ms UTC; the local day is computed when reading.
+
+## 4. Migrations
+
+### Rules
+
+1. Saved state has `schemaVersion: Int`. A missing field means version 1 (the current `lisio-state-v1`).
+2. Migrations are pure functions `migrateVnToVn+1(json): json`, run in order on start, **before** decoding into the model.
+3. Before migrating we save a copy of the raw state (`lisio-state-backup-v<n>`). The copy is removed after the next version starts successfully.
+4. A migration error **never silently resets the state**. We keep the copy, log the error and show a message with an option to continue.
+5. Every migration has a test: a saved sample JSON of the old version → expected result.
+
+### Planned migrations
+
+| From → to | Change |
+|---|---|
+| 1 → 2 | keys `w\|A1\|u\|i`, `s\|…`, `g\|…` → stable IDs following the order in `a1.json` on the migration date (the map lives in the migration code); `done` → lesson IDs; `apiKey` removed after moving to the AI server |
+| 2 → 3 | move from KV to SQLDelight (`item_memory`, `lesson_completion`, `writing`, log `log` → `review_log`, `days` → `daily_stats`); settings stay in KV |
+
+## 5. Local data privacy
+
+- Learner data **does not leave the device**. Exception: texts sent to AI (role-plays, "Write about yourself") after the learner deliberately uses the feature.
+- Android backups: until `apiKey` is removed, add `dataExtractionRules`/`fullBackupContent` that exclude the key, or keep the key outside `AppState`.
+- "Reset progress" (`Store.reset`) keeps `unlockAll`, `goal`, `apiKey`, `newPerDay` and `hearts`. After moving to the AI server it keeps settings only.
+- Before adding analytics: the age group decision ([01](01-vision-and-goals.md#who-it-is-for)), a privacy policy and the Google Play "Data safety" form.

@@ -1,0 +1,163 @@
+# 03. Course content
+
+Content is the project's most valuable asset: the 22 A1 units hold about 220 words, 220 sentences, 140 grammar questions, 22 stories, 22 role-plays and 6 groups of minimal pairs.
+The code generates exercises from it, so **the quality and consistency of the content decide the quality of the lessons**.
+
+Course content is app content, so it stays in Polish (translations, explanations, questions). This document describes it in English.
+
+## 1. Where it lives and how it gets into the app
+
+- File: [`composeApp/src/commonMain/composeResources/files/a1.json`](../composeApp/src/commonMain/composeResources/files/a1.json)
+- Loading: `App.kt` → `Res.readBytes("files/a1.json")` → `Json { ignoreUnknownKeys = true }` → `Course`
+- Models: [`model/Course.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/model/Course.kt)
+- Levels: the `LEVELS` list in `ui/AppController.kt`. Only A1 is ready (`ready = true`), and `AppController.course` returns a course for A1 only.
+
+`ignoreUnknownKeys = true` means **new JSON fields do not break older app versions**. Content backward compatibility relies on this.
+
+## 2. Schema (current state)
+
+```
+Course
+├─ level: "A1"
+├─ units: [CourseUnit]                 order = order on the path
+│  ├─ sec?: "A1.1 · Pierwsze kroki"    section header, only in the first unit of a section
+│  ├─ title, desc, icon (emoji)
+│  ├─ words: [Word]                    EXACTLY 10 (lessons split them 5 + 5)
+│  │  └─ en, pl, emoji?, alts?         alts = accepted answer variants (hi ↔ hello)
+│  ├─ sent: [Sentence]                 10 sentences (lessons take ranges 0–3, 3–6, 5–9)
+│  │  └─ en, pl
+│  ├─ gram: Grammar
+│  │  ├─ topic
+│  │  ├─ cards: [GramCard]             3–4 cards: h (heading), body (HTML), ex: [Sentence]
+│  │  ├─ mist: { bad, good, why(HTML) }   common mistake
+│  │  ├─ fun (HTML)                    fun fact; in Kotlin the field is `funFact` (fun is a keyword)
+│  │  └─ quiz: [Quiz]                  6–7 questions: q, o[0] = CORRECT, o[1..] = distractors, why (plain text)
+│  ├─ story: Story
+│  │  ├─ title, who: [{id, name, emoji, pitch}]   pitch = text-to-speech voice pitch
+│  │  ├─ lines: [{who, en, pl}]        6–8 lines
+│  │  └─ q: [{at, q, o}]               at = line number (from 1) after which the question appears; o[0] correct
+│  ├─ cando: [String]                  2 "I can…" statements, shown after completing the unit
+│  ├─ role?: { pl, ai, start }         AI role-play: description in Polish, instruction for the AI in English, first AI line
+│  └─ write?: { p, ex }                "Write about yourself" task: prompt in Polish + example
+└─ pairs: [PairGroup]                  minimal pairs (pronunciation practice)
+   └─ sound, tip (HTML), pairs: [{a, b, aPl, bPl}]
+```
+
+### Conventions the code relies on
+
+| Convention | Why | What breaks if violated |
+|---|---|---|
+| `o[0]` is the correct answer (quiz, story questions) | The code shuffles options and compares with `o[0]` | A wrong answer is accepted as correct |
+| 10 words per unit | `wordLesson` takes `take(5)` / `drop(5)` | Uneven lessons, empty exercises |
+| ≥ 4 words with `emoji` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
+| `sent` has ≥ 7 items | Lesson II takes `subList(3, 7)` | Fewer sentences in the lesson |
+| `story.q[].at` is within `1..lines.size` | The question appears after line `at` | The question never shows |
+| `story.lines[].who` exists in `who[].id` | Speech bubble and voice | No speaker |
+| Words in `words[].en` have no punctuation | Compared via `normAnswer` | The answer is not accepted |
+| Leading articles `a/an/the/to` are ignored in answers | `normAnswer` removes them | — (intended) |
+| Sentences start with a capital letter and use only `.` `,` `!` `?` | `tokens()` removes only these characters | Tiles with odd punctuation |
+
+### Allowed HTML in content fields
+
+The `body`, `mist.why`, `fun` and `tip` fields are rendered by `parseRich` ([`logic/Text.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Text.kt)). Only these are supported:
+
+| Tag | Effect |
+|---|---|
+| `<b>`, `<strong>` | bold (accent color) |
+| `<s>` | strikethrough (e.g. a wrong form) |
+| `<br>` | line break |
+| `<table><tr><td>` | simple table (attributes such as `class="gt"` are ignored) |
+| `&amp; &lt; &gt; &nbsp; &quot;` | entities |
+
+Other tags are **silently skipped**. `quiz[].why`, `cando` and all `pl`/`en` fields are plain text without HTML.
+
+## 3. Editorial rules
+
+1. **Natural Polish, not word-for-word translation.** `"pl": "Miło cię poznać."`, not a literal rendering of "Nice to meet you".
+2. **British or American English?** Text-to-speech uses `en-US`. Where vocabulary differs, the American variant is the main one and the British one goes to `alts` (e.g. `"en": "fall", "alts": ["autumn"]`). *Decision to confirm.*
+3. **Distractors must be plausible**: same part of speech and similar length, but clearly wrong.
+4. **Every mistake has a "why"**: short (one sentence), in Polish, explaining the rule rather than repeating the correct answer.
+5. **Sentences use words from this and earlier units.** A new word in a sentence without introduction is a content bug.
+6. **Sentence length at A1**: 3–8 words. Stories: 6–8 lines, 2–3 questions.
+7. **AI role-plays (`role.ai`)** describe the character, place and goal of the conversation in English, in 1–2 sentences. No formatting instructions (those live in the system prompt, [06](06-ai.md)).
+8. **Content suitable for teenagers**: no alcohol, violence or politics. Names are diverse but simple.
+
+## 4. Target content model
+
+### 4.1 Stable identifiers ([ADR-0004](adr/0004-stable-content-ids.md))
+
+Today progress is attached to the **position** in the file (`w|A1|3|7`). In the target model every item has a permanent `id`,
+prefixed with the target language so that future courses can share it:
+
+```json
+{ "id": "en.u04.family", "title": "Rodzina", ...,
+  "words": [ { "id": "en.w.mother", "en": "mother", "pl": "mama", "emoji": "👩" } ],
+  "sent":  [ { "id": "en.s.u04.01", "en": "This is my mother.", "pl": "To jest moja mama." } ],
+  "gram": { "quiz": [ { "id": "en.g.u04.01", "q": "...", "o": ["..."] } ] } }
+```
+
+ID rules:
+- lowercase letters, digits, dots and hyphens; **never changes** after release, even when the text changes,
+- a removed item never hands its ID to another item,
+- words have IDs independent of units (`en.w.mother`), so the same word in two units has one memory,
+- fixing a typo keeps the ID; changing the meaning (a different word) gets a new ID.
+
+Migration: a one-time mapping `w|A1|<unit>|<idx>` → `id` based on the order in the current `a1.json` ([05](05-data-and-state.md#4-migrations)).
+
+### 4.2 Package metadata
+
+```json
+{ "schemaVersion": 2, "contentVersion": "2026.12.1", "language": "en", "uiLanguage": "pl",
+  "level": "A1", "units": [...], "pairs": [...] }
+```
+
+- `schemaVersion`: the data shape. The app refuses to load a version newer than it knows and shows "update the app".
+- `contentVersion`: content version, for diagnostics and future package downloads.
+
+### 4.3 Content sources vs. the app file
+
+A single 112 KB file is hard to review in diffs. Target layout:
+
+```
+content/en-pl/a1/
+├─ course.yaml            metadata, unit order, sections
+├─ u01-greetings.yaml     one unit = one file
+├─ ...
+└─ pairs.yaml
+```
+
+A `:tools:content` tool (or a simple script to start with) **validates and merges** the sources into `composeResources/files/en-pl-a1.json`. It runs in CI.
+
+### 4.4 Validation
+
+A test (roadmap stage 0, partly done in `CourseContentTest`) loads every package and checks:
+
+- all rules from the "Conventions" table above,
+- `id` uniqueness across the level,
+- `o` has ≥ 2 items, no duplicates, and `o[0]` is not empty,
+- HTML uses only allowed tags, with closed `<b>` and `<s>`,
+- no double spaces and no spaces before punctuation,
+- sentences have tokens that can form a "build the sentence" exercise (≥ 2 words),
+- warnings (not errors): a word in a sentence outside the vocabulary of this and earlier units, sentences longer than 10 words at A1.
+
+### 4.5 More levels and app size
+
+- A1 stays **bundled in the app** (works from the first launch, offline).
+- A2+ can be bundled (simpler) or **downloaded as packages** (smaller app, content updates without a release). A downloaded package has a SHA-256 checksum and is cached locally.
+- The decision is made with A2. Up to about 1 MB of content per level, bundling is perfectly acceptable.
+
+### 4.6 Images and recordings
+
+Content refers to an image by a stable ID (e.g. `"img": "en.w.cat"`), not by URL; emoji stay as a fallback. A1 images ship with the app (WebP or vector, about 2–5 MB). Later levels are packages (JSON + images + recordings) with a version and checksum, downloaded from the backend's file storage through a CDN ([ADR-0011](adr/0011-backend-accounts-and-sync.md)). Lookup order: app → downloaded package → emoji. Never in a database and never as base64 in JSON.
+
+## 5. A1 statistics (as of 2026-11-21)
+
+| Section | Units |
+|---|---|
+| A1.1 · Pierwsze kroki (First steps) | Greetings, About me, Numbers, Colors, Family, Food |
+| A1.2 · Mój świat (My world) | Animals, At the café, Home, School, Clothes, Body |
+| A1.3 · Codzienność (Everyday life) | Days and months, Time, My day, Hobbies and sport, Weather |
+| A1.4 · W świecie (Out in the world) | City, Shopping, Jobs, Travel, Feelings |
+
+Each unit: 10 words, 10 sentences, 3–4 grammar cards, 6–7 questions, a story (6–8 lines, 2–3 questions), 2 can-do statements, a role-play and a writing task.
+Minimal pairs: 6 groups.

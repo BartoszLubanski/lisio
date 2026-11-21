@@ -1,0 +1,106 @@
+# 07. Platforms
+
+Common code talks to the system **only** through the `PlatformServices` interface
+([`platform/Platform.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/platform/Platform.kt)).
+Each platform provides an implementation and passes it to `App(platform)`.
+The only exception is `PlatformBackHandler`, done with `expect/actual` because it is a composable.
+
+## 1. The `PlatformServices` contract
+
+| Service | Interface | Used for |
+|---|---|---|
+| Text-to-speech | `Tts`: `available`, `speak(text, slow, pitch)`, `stop()` | reading words, sentences, stories (different voices via `pitch`) |
+| Speech recognition | `SpeechInput`: `available`, `listen(onResult)`, `cancel()` | "Say it out loud" exercise, speaking practice |
+| Storage | `KeyValueStore`: `getString`, `putString` | saving `AppState` |
+| Reminders | `Reminders`: `available`, `schedule(hour, title, body)`, `cancel()` | daily notification |
+| Sound | `beep(ok)` | short signal after an answer |
+| Time | `nowMillis()`, `tzOffsetMillis()` | reviews, day streak |
+
+**Rule:** if a service is not available, `available = false` and the common code switches the exercise to a variant without it
+(dictation → typing, speaking → self-assessment / building). The app must never get stuck on a missing service.
+
+## 2. Android
+
+Code: [`androidMain/`](../composeApp/src/androidMain/kotlin/pl/lisio/app/), manifest: [`AndroidManifest.xml`](../composeApp/src/androidMain/AndroidManifest.xml).
+
+| Service | Implementation | Notes |
+|---|---|---|
+| Text-to-speech | `TextToSpeech`, `Locale.US` (fallback `UK`), rate 0.95 / 0.55 | `available` is always `true`, even without voice data (to fix: depend on the `setLanguage` result) |
+| Speech | `SpeechRecognizer`, `en-US`, up to 5 results | asks for `RECORD_AUDIO` on first use via `MainActivity.requestPermission` |
+| Storage | `SharedPreferences("lisio")` | |
+| Reminders | `AlarmManager.setInexactRepeating` + `ReminderReceiver` → `NotificationCompat` (channel `reminders`) | asks for `POST_NOTIFICATIONS` (API 33+) |
+| Sound | `ToneGenerator` | |
+
+### Permissions
+
+| Permission | Why | When we ask |
+|---|---|---|
+| `INTERNET` | AI | — (normal) |
+| `RECORD_AUDIO` | speech recognition | on the first tap of the microphone |
+| `POST_NOTIFICATIONS` | reminders (API 33+) | when reminders are turned on |
+
+The `<queries>` section declares the TTS and speech recognition services, because Android 11+ does not see them otherwise.
+
+### Known Android gaps
+
+| # | Problem | Solution |
+|---|---|---|
+| 1 | **Reminders disappear after a phone restart** (`AlarmManager` alarms do not survive a reboot) | a `BOOT_COMPLETED` receiver that restores the alarm, or WorkManager (`PeriodicWorkRequest`) |
+| 2 | `AndroidServices` holds a reference to `MainActivity` | safe today thanks to `configChanges` in the manifest; target: services on `applicationContext`, permission requests through a separate activity-bound object |
+| 3 | The TTS engine is never shut down (`shutdown`) | shut it down in `onDestroy` |
+| 4 | `allowBackup="true"` includes the API key | backup rules, see [05](05-data-and-state.md#5-local-data-privacy) |
+| 5 | Release without R8 (`isMinifyEnabled = false`) | enable minification and rules for kotlinx.serialization and Ktor before release |
+| 6 | Temporary icon (vector) | adaptive icon (foreground + background) and a monochrome icon |
+
+## 3. iOS
+
+Code: [`iosMain/`](../composeApp/src/iosMain/kotlin/pl/lisio/app/), Swift: [`iosApp/iosApp/`](../iosApp/iosApp/).
+
+| Service | Implementation | Notes |
+|---|---|---|
+| Text-to-speech | `AVSpeechSynthesizer`, voice `en-US`, rate 0.45 / 0.3 | |
+| Speech | **none** (`available = false`) | speaking exercises use self-assessment |
+| Storage | `NSUserDefaults` | |
+| Reminders | `UNUserNotificationCenter`, `UNCalendarNotificationTrigger` (daily on the hour) | asks for permission when turned on |
+| Sound | `AudioServicesPlaySystemSound` (1057 / 1053) | |
+| Back | none (empty `PlatformBackHandler`) | closing with the ✕ button in the app |
+
+### Running (requires a Mac)
+
+There is **no Xcode project** in the repository, only Swift files. Procedure from the [README](../README.md#ios-requires-a-mac):
+generate an empty KMP project (kmp.jetbrains.com, "Share UI"), copy `iosApp` with its `.xcodeproj`, replace the Swift files, add the entries from
+[`Info.plist.additions.txt`](../iosApp/iosApp/Info.plist.additions.txt).
+**Roadmap task:** add a complete Xcode project to the repository so iOS builds reproducibly (and in CI on a macOS runner).
+
+### Known iOS gaps
+
+| # | Problem | Solution |
+|---|---|---|
+| 1 | No speech recognition | `SFSpeechRecognizer` + `AVAudioEngine`, `en-US`; the `NSMicrophoneUsageDescription` and `NSSpeechRecognitionUsageDescription` entries are prepared |
+| 2 | No back gesture | when upgrading Compose Multiplatform, check support for the edge swipe gesture on iOS and wire it into `PlatformBackHandler` |
+| 3 | No Xcode project | see above |
+| 4 | Text-to-speech does not check for an `en-US` voice | check `AVSpeechSynthesisVoice.voiceWithLanguage` ≠ null and set `available` |
+
+## 4. Desktop (planned)
+
+Roadmap stage 2, [ADR-0010](adr/0010-target-platforms.md). Text-to-speech: Java has no common API, so system commands (Windows, `say` on macOS) or recordings from content packages. Speech: `available = false` (self-assessment). Storage: a file in the user directory. Back: Esc. Plus a wide-window layout and keyboard shortcuts (Enter, 1–4).
+
+## 5. Web (planned)
+
+Roadmap stage 4, [ADR-0010](adr/0010-target-platforms.md). Text-to-speech and speech recognition through the Web Speech API (recognition mostly in Chrome). Storage: localStorage or SQLDelight in a web worker (asynchronous only). Fonts: Polish characters and emoji are downloaded automatically since Compose 1.12. Back: integration with the browser history. Compose on Wasm is in beta.
+
+## 6. Adding a new platform service
+
+A step-by-step guide is in [11](11-guides.md#new-platform-service). In short:
+
+1. an interface in `platform/` (with `available` if the service may be missing),
+2. a field in `PlatformServices`,
+3. implementations in `AndroidServices` and `IosServices` (even an "unavailable" one),
+4. a fake implementation for tests (`FakePlatformServices` in `commonTest`),
+5. an exercise variant without the service.
+
+## 7. Target direction
+
+- **Split `PlatformServices` into separate interfaces injected where needed** (`Tts` into the lesson ViewModel, `Reminders` into the profile), instead of the whole object everywhere.
+- **`Clock`** as a separate interface (`now(): Instant`, `timeZone(): TimeZone`) from `kotlinx-datetime`, instead of `nowMillis` and `tzOffsetMillis`.
+- **Permissions as state**: `PermissionState` (unknown / granted / denied / permanently denied), so the UI can show "enable the microphone in settings".

@@ -1,32 +1,32 @@
-# 0001. Kotlin Multiplatform + Compose Multiplatform ze wspólnym UI
+# 0001. Kotlin Multiplatform + Compose Multiplatform with shared UI
 
-- **Status:** Przyjęta
-- **Data:** 2026-11-21 (spisane wstecznie; decyzja z początku projektu)
+- **Status:** Accepted
+- **Date:** 2026-11-21 (recorded retroactively; the decision dates from the start of the project)
 
-## Kontekst
+## Context
 
-Aplikacja ma działać na Androidzie i iOS, a rozwija ją jedna osoba. Wersja webowa już istniała, a logika (generator lekcji, powtórki) jest
-niezależna od platformy. Interfejs to w większości własne komponenty (przyciski 3D, karty), a nie natywne kontrolki systemu.
+The app has to run on Android and iOS, and one person develops it. A web version already existed, and the logic (lesson generator, reviews)
+is platform-independent. The UI consists mostly of custom components (3D buttons, cards), not native system controls.
 
-## Decyzja
+## Decision
 
-- Kotlin Multiplatform dla całej logiki **i** Compose Multiplatform dla całego UI (`commonMain`).
-- Kod platformowy ograniczony do usług systemowych ([ADR-0003](0003-uslugi-platformowe.md)) i punktów wejścia (`MainActivity`, `MainViewController`).
-- Jeden moduł Gradle, dopóki nie zajdą warunki podziału ([02 §3](../02-architektura.md#3-moduły-gradle-kiedy-dzielić)).
+- Kotlin Multiplatform for all logic **and** Compose Multiplatform for all UI (`commonMain`).
+- Platform code limited to system services ([ADR-0003](0003-platform-services.md)) and entry points (`MainActivity`, `MainViewController`).
+- One Gradle module until the conditions for splitting are met ([02 §3](../02-architecture.md#3-gradle-modules-when-to-split)).
 
-## Konsekwencje
+## Consequences
 
-- ✅ Jeden kod, jedna osoba może utrzymać dwie platformy. Wspólne testy logiki.
-- ✅ Wygląd identyczny na obu platformach, co przy własnym stylu graficznym jest zaletą.
-- ⚠️ UI na iOS nie jest natywny (gesty, przewijanie, dostępność VoiceOver wymagają sprawdzenia).
-- ⚠️ Build iOS wymaga Maca; rozwój na Windowsie oznacza rzadsze testy iOS.
-- ⚠️ Ekosystem KMP jest mniejszy niż Androida. Biblioteki wybieramy z obsługą KMP (Ktor, SQLDelight, kotlinx-*).
+- ✅ One codebase; one person can maintain two platforms. Shared logic tests.
+- ✅ Identical look on both platforms, which is an advantage with a custom visual style.
+- ⚠️ The iOS UI is not native (gestures, scrolling and VoiceOver accessibility need checking).
+- ⚠️ iOS builds require a Mac; developing on Windows means iOS is tested less often.
+- ⚠️ The KMP ecosystem is smaller than Android's. Libraries are chosen with KMP support (Ktor, SQLDelight, kotlinx-*).
 
-## Rozważane alternatywy
+## Alternatives considered
 
-| Opcja | Dlaczego nie |
+| Option | Why not |
 |---|---|
-| Natywnie: Kotlin/Compose + Swift/SwiftUI | podwójna praca przy jednej osobie |
-| KMP tylko dla logiki, UI natywne | dwa UI do utrzymania, a UI to większość kodu |
-| Flutter | utrata istniejącego kodu Kotlin; Dart; słabsza integracja z ekosystemem Androida |
-| React Native / web w opakowaniu | gorsza wydajność animacji i dźwięku; inne kompetencje |
+| Native: Kotlin/Compose + Swift/SwiftUI | double the work for one person |
+| KMP for logic only, native UI | two UIs to maintain, and the UI is most of the code |
+| Flutter | loses the existing Kotlin code; Dart; weaker integration with the Android ecosystem |
+| React Native / wrapped web | worse animation and audio performance; different skills |

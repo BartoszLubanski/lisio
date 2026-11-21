@@ -1,0 +1,5 @@
+Dodaj do Info.plist aplikacji iOS (Xcode → target iosApp → Info):
+
+NSMicrophoneUsageDescription      = "Mikrofon służy do sprawdzania wymowy w ćwiczeniach mówienia."
+NSSpeechRecognitionUsageDescription = "Rozpoznawanie mowy sprawdza, czy dobrze wypowiadasz zdania."
+CADisableMinimumFrameDurationOnPhone = YES

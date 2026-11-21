@@ -12,14 +12,15 @@ import androidx.compose.ui.unit.sp
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import pl.lisio.app.model.Course
+import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.resources.Res
 
 private val courseJson = Json { ignoreUnknownKeys = true }
 
-/** Temporary entry point: loads the A1 course and shows how many units it has. */
+/** Temporary entry point: loads the A1 course and shows how many units it has, using the platform services. */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
-fun App() {
+fun App(platform: PlatformServices) {
     var course by remember { mutableStateOf<Course?>(null) }
     LaunchedEffect(Unit) {
         course = courseJson.decodeFromString(Course.serializer(), Res.readBytes("files/a1.json").decodeToString())
@@ -27,7 +28,8 @@ fun App() {
     MaterialTheme {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val c = course
-            Text(if (c == null) "🦊" else "🦊\n${c.level}: ${c.units.size} units", fontSize = 32.sp, textAlign = TextAlign.Center)
+            val text = if (c == null) "🦊" else "🦊\n${c.level}: ${c.units.size} units\n${platform.name}"
+            Text(text, fontSize = 32.sp, textAlign = TextAlign.Center)
         }
     }
 }

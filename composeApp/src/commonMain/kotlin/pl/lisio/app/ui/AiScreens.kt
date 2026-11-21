@@ -1,0 +1,255 @@
+package pl.lisio.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import pl.lisio.app.ai.ChatMsg
+import pl.lisio.app.ai.Prompts
+
+@Composable
+private fun ScreenHeader(title: String, onClose: () -> kotlin.Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("✕", fontSize = 24.sp, color = C.Muted, modifier = Modifier.clickable(onClick = onClose).padding(4.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(title, fontWeight = FontWeight.Black, fontSize = 17.sp, maxLines = 1)
+    }
+    Box(Modifier.fillMaxWidth().height(2.dp).background(C.Line))
+}
+
+// ============================ ŚCIĄGA Z GRAMATYKI ============================
+@Composable
+fun ReaderScreen(app: AppController, ui: Int) {
+    val u = app.course!!.units[ui]
+    val g = u.gram
+    Column(Modifier.fillMaxSize().background(Color.White).safeDrawingPadding()) {
+        ScreenHeader("${u.icon} ${g.topic}") { app.platform.tts.stop(); app.screen = Screen.Home }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
+            Tag("CZĘŚĆ ${ui + 1} · ${u.title.uppercase()}")
+            Title(g.topic)
+            g.cards.forEachIndexed { i, c ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
+                    Box(Modifier.size(26.dp).clip(RoundedCornerShape(13.dp)).background(C.Primary), contentAlignment = Alignment.Center) {
+                        Text("${i + 1}", color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(pl.lisio.app.logic.stripTags(c.h), fontWeight = FontWeight.Black, fontSize = 19.sp)
+                }
+                RichText(c.body)
+                Spacer(Modifier.height(12.dp))
+                ExampleList(app, c.ex.map { it.en to it.pl })
+                Spacer(Modifier.height(26.dp))
+            }
+            Text("⚠️ Częsty błąd", fontWeight = FontWeight.Black, fontSize = 19.sp, modifier = Modifier.padding(bottom = 10.dp))
+            Text("❌ ${g.mist.bad}", color = C.BadDark, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFECEC)).padding(12.dp))
+            Spacer(Modifier.height(8.dp))
+            Text("✅ ${g.mist.good}", color = C.OkDark, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFE3FBEC)).padding(12.dp))
+            Spacer(Modifier.height(12.dp))
+            RichText(g.mist.why)
+            Spacer(Modifier.height(26.dp))
+            Text("💡 Ciekawostka", fontWeight = FontWeight.Black, fontSize = 19.sp, modifier = Modifier.padding(bottom = 10.dp))
+            FunBox(g.funFact)
+            if (u.cando.isNotEmpty()) {
+                Spacer(Modifier.height(26.dp))
+                Text("🎯 Po tej części potrafisz", fontWeight = FontWeight.Black, fontSize = 19.sp, modifier = Modifier.padding(bottom = 6.dp))
+                u.cando.forEach { Text("• $it", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = 2.dp)) }
+            }
+        }
+        Column(Modifier.padding(18.dp)) {
+            Btn3D("✏️ Ćwicz ten temat", Modifier.fillMaxWidth(), color = C.Ok, shadow = C.OkDark) { app.startLesson(ui, 0) }
+        }
+    }
+}
+
+// ============================ ROZMOWA Z AI ============================
+@Composable
+fun ChatScreen(app: AppController, ui: Int) {
+    val course = app.course!!
+    var unitIdx by remember { mutableStateOf(ui) }
+    val u = course.units[unitIdx]
+    val messages = remember(unitIdx) { mutableStateListOf(ChatMsg("assistant", u.role?.start ?: "Hello! How are you?")) }
+    var input by remember(unitIdx) { mutableStateOf("") }
+    var busy by remember(unitIdx) { mutableStateOf(false) }
+    var error by remember(unitIdx) { mutableStateOf<String?>(null) }
+    var summary by remember(unitIdx) { mutableStateOf<String?>(null) }
+    var listening by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val list = rememberLazyListState()
+    val turns = messages.count { it.role == "user" }
+    val maxTurns = 8
+
+    LaunchedEffect(unitIdx) { if (app.audioOn) app.platform.tts.speak(messages.first().text) }
+    LaunchedEffect(messages.size, summary) { if (messages.isNotEmpty()) list.animateScrollToItem(maxOf(0, messages.size - 1 + if (summary != null) 1 else 0)) }
+
+    fun send(text: String) {
+        val t = text.trim()
+        if (t.isEmpty() || busy) return
+        messages += ChatMsg("user", t)
+        input = ""
+        busy = true; error = null
+        scope.launch {
+            try {
+                // AI widzi rozmowę od pierwszej wiadomości użytkownika (API wymaga, by zaczynał user)
+                val history = listOf(ChatMsg("user", "(start the role-play)")) + messages
+                val reply = app.ai.send(Prompts.roleplay(u, app.st.level), history, 300)
+                messages += ChatMsg("assistant", reply)
+                val spoken = reply.lines().filterNot { it.startsWith("✏️") }.joinToString(" ")
+                if (app.audioOn) app.platform.tts.speak(spoken)
+            } catch (e: Exception) { error = e.message }
+            busy = false
+        }
+    }
+
+    fun finish() {
+        busy = true; error = null
+        scope.launch {
+            try {
+                val transcript = messages.joinToString("\n") { (if (it.role == "user") "Learner: " else "Partner: ") + it.text }
+                summary = app.ai.send(Prompts.roleplaySummary(app.st.level), listOf(ChatMsg("user", transcript)), 400)
+                app.store.addXp(15)
+                app.st.sessions++
+                app.store.save()
+            } catch (e: Exception) { error = e.message }
+            busy = false
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(Color.White).safeDrawingPadding().imePadding()) {
+        ScreenHeader("💬 ${u.role?.pl ?: u.title}") { app.platform.tts.stop(); app.platform.stt.cancel(); app.screen = Screen.Home }
+        if (!app.ai.configured) {
+            Column(Modifier.padding(24.dp)) {
+                Text("🤖", fontSize = 56.sp)
+                Text("Rozmowy z AI wymagają klucza API Claude.", fontWeight = FontWeight.Black, fontSize = 18.sp)
+                Text("Dodaj go w zakładce Profil → Klucz API. Klucz zostaje tylko na Twoim urządzeniu.", color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
+                Btn3D("Przejdź do Profilu", Modifier.fillMaxWidth()) { app.tab = Tab.Profile; app.screen = Screen.Home }
+            }
+            return@Column
+        }
+        // wybór scenki
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Scenka: ", color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text("‹", fontSize = 22.sp, color = C.Primary, modifier = Modifier.clickable(enabled = unitIdx > 0) { unitIdx-- }.padding(horizontal = 10.dp))
+            Text("${unitIdx + 1}. ${u.title}", fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+            Text("›", fontSize = 22.sp, color = C.Primary, modifier = Modifier.clickable(enabled = unitIdx < course.units.size - 1) { unitIdx++ }.padding(horizontal = 10.dp))
+        }
+        LazyColumn(state = list, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(messages) { m -> ChatBubble(app, m) }
+            summary?.let { s -> item { Text("🦊 Podsumowanie\n\n$s", Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.FunBg).border(2.dp, C.FunBorder, RoundedCornerShape(16.dp)).padding(14.dp), fontWeight = FontWeight.SemiBold) } }
+        }
+        error?.let { Text("⚠️ $it", color = C.BadDark, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp)) }
+        if (busy) Text("🦊 Myślę…", color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        if (summary == null) {
+            Text("Wiadomości: $turns/$maxTurns · Pisz po angielsku – AI poprawi błędy ✏️", color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
+            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(input, { input = it }, Modifier.weight(1f), placeholder = { Text("Napisz po angielsku…") }, enabled = !busy && turns < maxTurns, maxLines = 3)
+                if (app.micOn) {
+                    Spacer(Modifier.width(8.dp))
+                    SpeakerButton(52.dp, if (listening) "⏺️" else "🎤") {
+                        if (!listening) { listening = true; app.platform.stt.listen { r -> listening = false; r?.firstOrNull()?.let { input = it } } }
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                SpeakerButton(52.dp, "➤") { send(input) }
+            }
+            if (turns >= 3) Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                Btn3D(if (turns >= maxTurns) "Zakończ i zobacz ocenę" else "Zakończ rozmowę", Modifier.fillMaxWidth(), color = C.Ok, shadow = C.OkDark, upper = false, enabled = !busy) { finish() }
+            }
+        } else Box(Modifier.padding(12.dp)) {
+            Btn3D("Gotowe (+15 XP)", Modifier.fillMaxWidth()) { app.screen = Screen.Home }
+        }
+    }
+}
+
+@Composable
+private fun ChatBubble(app: AppController, m: ChatMsg) {
+    val mine = m.role == "user"
+    val main = m.text.lines().filterNot { it.startsWith("✏️") }.joinToString("\n").trim()
+    val fix = m.text.lines().filter { it.startsWith("✏️") }.joinToString("\n")
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start, verticalAlignment = Alignment.Bottom) {
+        if (!mine) { Text("🧑", fontSize = 30.sp); Spacer(Modifier.width(8.dp)) }
+        Column(Modifier.widthIn(max = 280.dp)) {
+            Text(main, Modifier.clip(RoundedCornerShape(16.dp)).background(if (mine) C.PrimaryLight else Color.White)
+                .border(2.dp, if (mine) Color(0xFFDCD5FF) else C.Line, RoundedCornerShape(16.dp))
+                .clickable(enabled = !mine) { app.platform.tts.speak(main) }.padding(horizontal = 12.dp, vertical = 9.dp),
+                fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+            if (fix.isNotBlank()) Text(fix, Modifier.padding(top = 4.dp).clip(RoundedCornerShape(12.dp)).background(C.FunBg).padding(10.dp), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+// ============================ NAPISZ O SOBIE ============================
+@Composable
+fun WriteScreen(app: AppController, ui: Int) {
+    val course = app.course!!
+    var unitIdx by remember { mutableStateOf(ui) }
+    val u = course.units[unitIdx]
+    val task = u.write
+    val wkey = "${app.st.level}|$unitIdx"
+    var text by remember(unitIdx) { mutableStateOf(app.st.writes[wkey] ?: "") }
+    var feedback by remember(unitIdx) { mutableStateOf<String?>(null) }
+    var showExample by remember(unitIdx) { mutableStateOf(false) }
+    var busy by remember(unitIdx) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxSize().background(Color.White).safeDrawingPadding().imePadding()) {
+        ScreenHeader("✍️ Napisz o sobie") { app.screen = Screen.Home }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("‹", fontSize = 24.sp, color = C.Primary, modifier = Modifier.clickable(enabled = unitIdx > 0) { unitIdx-- }.padding(end = 12.dp))
+                Box(Modifier.weight(1f)) { Tag("CZĘŚĆ ${unitIdx + 1} · ${u.title.uppercase()}") }
+                Text("›", fontSize = 24.sp, color = C.Primary, modifier = Modifier.clickable(enabled = unitIdx < course.units.size - 1) { unitIdx++ }.padding(start = 12.dp))
+            }
+            Spacer(Modifier.height(6.dp))
+            Title(task?.p ?: "Napisz kilka zdań na temat: ${u.title}")
+            Text("O sobie zapamiętujemy najlepiej – pisz prawdę o swoim życiu! Użyj słówek z tej części.", color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(bottom = 12.dp))
+            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 140.dp), placeholder = { Text("Write here…") })
+            Spacer(Modifier.height(12.dp))
+            if (app.ai.configured) {
+                Btn3D(if (busy) "Sprawdzam…" else "Sprawdź z AI", Modifier.fillMaxWidth(), enabled = text.isNotBlank() && !busy, upper = false) {
+                    busy = true
+                    app.store.update { writes[wkey] = text }
+                    scope.launch {
+                        feedback = try {
+                            app.ai.send(Prompts.writingFeedback(app.st.level, task?.p ?: u.title), listOf(ChatMsg("user", text)), 500)
+                        } catch (e: Exception) { "⚠️ ${e.message}" }
+                        if (feedback?.startsWith("⚠️") == false) { app.store.addXp(10); app.st.sessions++; app.store.save() }
+                        busy = false
+                    }
+                }
+            } else {
+                Btn3D("Porównaj z przykładem", Modifier.fillMaxWidth(), enabled = text.isNotBlank(), upper = false) {
+                    app.store.update { writes[wkey] = text }; showExample = true
+                }
+                Text("Z kluczem API (Profil) AI poprawi Twój tekst i wyjaśni błędy.", color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+            }
+            feedback?.let {
+                Spacer(Modifier.height(16.dp))
+                Text(it, Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.FunBg).border(2.dp, C.FunBorder, RoundedCornerShape(16.dp)).padding(14.dp), fontWeight = FontWeight.SemiBold)
+            }
+            if (showExample && task != null) {
+                Spacer(Modifier.height(16.dp))
+                SectionCard {
+                    Text("Przykładowa odpowiedź", fontWeight = FontWeight.Black)
+                    Text(task.ex, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = C.OkDark, modifier = Modifier.padding(vertical = 8.dp).clickable { app.platform.tts.speak(task.ex) })
+                    Text("Sprawdź sam: czy masz podobną budowę zdań? Czy przed zawodem jest a/an, a po he/she – końcówka -s?", color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}

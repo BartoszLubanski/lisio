@@ -1,0 +1,41 @@
+name: Tech debt
+description: A known shortcut or design problem to fix
+labels: ["tech-debt"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong today? Reference the debt register entry (e.g. D7) if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: location
+    attributes:
+      label: Where in the code
+      description: Files, classes or functions involved.
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risk if we leave it
+      description: What can go wrong, and how likely it is.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] Build and all tests pass
+        - [ ] No behavior change (unless stated)
+        - [ ]
+    validations:
+      required: true

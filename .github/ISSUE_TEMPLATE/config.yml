@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Project wiki
+    url: https://github.com/BartoszLubanski/lisio/blob/main/docs/README.md
+    about: Architecture, learning engine, roadmap and decisions (ADRs).

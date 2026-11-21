@@ -1,0 +1,131 @@
+# Contributing to Lisio
+
+Lisio is a portfolio project built to commercial standards. This guide describes how work is planned,
+written, reviewed and merged. It applies to everyone, including the maintainer.
+
+## Language policy
+
+**Everything in this repository is written in English**: code, identifiers, comments and KDoc,
+documentation and ADRs, commit messages, branch names, issues and pull requests.
+
+The only exception is the **app's language content**:
+- Polish UI strings (in string resources),
+- Polish course content (translations, grammar explanations, story questions, etc. in the course JSON).
+
+When you touch existing Polish comments or docs, translate them as part of your change.
+
+## Workflow
+
+1. **Every change starts with an issue.** Use the issue templates (feature, bug, tech debt).
+   Add labels, a milestone (roadmap stage) and yourself as the assignee.
+2. **Create a branch from `main`**, named after the type and the issue:
+
+   | Prefix | Use for |
+   |---|---|
+   | `feat/` | new functionality |
+   | `fix/` | bug fixes |
+   | `refactor/` | code changes without behavior change |
+   | `test/` | tests only |
+   | `docs/` | documentation only |
+   | `ci/` | CI/CD and tooling |
+   | `chore/` | maintenance (dependencies, config, housekeeping) |
+
+   Example: `feat/12-stable-content-ids`. GitHub's "Create a branch" button on an issue produces a good name too.
+3. **Commit in small, logical steps** (see [Commit messages](#commit-messages)). `git add -p` helps split work.
+4. **Open a pull request** using the template. Link the issue with `Closes #12`.
+5. **Merge when CI is green** and the [Definition of Done](#definition-of-done) is met.
+   Prefer "Squash and merge" for small PRs and "Rebase and merge" when the individual commits tell a useful story.
+6. Delete the branch after merging.
+
+## Commit messages
+
+We use [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<optional scope>): <summary in imperative mood, lowercase, no period>
+
+<optional body: what and why, wrapped at ~72 characters>
+
+<optional footer: Closes #12, BREAKING CHANGE: …>
+```
+
+| Type | Meaning |
+|---|---|
+| `feat` | new feature |
+| `fix` | bug fix |
+| `refactor` | code change that neither fixes a bug nor adds a feature |
+| `test` | adding or fixing tests |
+| `docs` | documentation |
+| `content` | course content (`a1.json` and future content sources) |
+| `build` | Gradle, dependencies, version catalog |
+| `ci` | CI configuration |
+| `chore` | other maintenance |
+
+Common scopes: `lesson`, `memory`, `planner`, `placement`, `content`, `data`, `ui`, `ai`, `android`, `ios`, `desktop`, `web`.
+
+Examples:
+```
+feat(planner): suggest a review when 12 or more items are due
+fix(memory): do not restore the box right after a wrong answer
+content(a1): fix translations in the "Family" unit
+docs(adr): add ADR-0012 on course language pairs
+```
+
+Rules:
+- One logical change per commit. Keep content changes separate from code changes.
+- Never commit secrets (API keys, keystores, `local.properties`) or build outputs.
+
+## Code style
+
+- Kotlin official code style (`kotlin.code.style=official`), formatting rules in [`.editorconfig`](.editorconfig).
+- Maximum line length: 140 characters.
+- Public domain APIs get a short KDoc (what it is and why it exists).
+- Detailed conventions (architecture rules, testing, error handling) are described in the
+  [project wiki](docs/README.md), especially the code conventions and architecture chapters.
+
+## Testing
+
+```
+./gradlew :composeApp:testDebugUnitTest   # unit tests
+./gradlew :composeApp:assembleDebug       # debug build
+```
+
+Building from a terminal requires JDK 17 or 21 (Gradle 8.10 does not run on JDK 25).
+See the build and release chapter of the [wiki](docs/README.md) for environment setup.
+
+## Definition of Done
+
+A change is done when:
+- [ ] it builds (`assembleDebug`) and all tests pass (`testDebugUnitTest`),
+- [ ] new domain logic has tests,
+- [ ] course content changes pass content validation,
+- [ ] changes to the saved state format include a migration and a migration test,
+- [ ] new UI strings live in string resources,
+- [ ] it was checked manually on Android (emulator or device), and on iOS when iOS code changed,
+- [ ] the wiki and ADRs are updated if the change makes them outdated,
+- [ ] everything in the change (code, comments, docs, commit messages) is in English, apart from app content.
+
+## License
+
+This repository has **no open-source license**: all rights reserved. The code and the course content
+are published for portfolio purposes. You may view the code, but copying, redistributing or reusing it
+requires the author's permission. Contributions are accepted only by agreement with the author.
+
+## Labels
+
+| Label | Meaning |
+|---|---|
+| `feature` | new functionality |
+| `bug` | something does not work as intended |
+| `tech-debt` | known shortcut or design problem to fix |
+| `docs` | documentation |
+| `test` | tests |
+| `content` | course content |
+| `ci` | CI/CD and tooling |
+| `i18n` | localization and language support |
+| `chore` | maintenance |
+| `size:S` / `size:M` / `size:L` | up to half a day / 1–3 days / more than 3 days |
+| `platform:android` / `platform:ios` / `platform:desktop` / `platform:web` | platform-specific work |
+
+Milestones follow the stages of the roadmap (Stage 0 to Stage 9).
+[`scripts/setup-github.ps1`](scripts/setup-github.ps1) creates all labels and milestones with the GitHub CLI.

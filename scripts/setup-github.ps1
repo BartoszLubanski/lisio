@@ -39,12 +39,24 @@ $labels = @(
     @("platform:android", "3DDC84", "Android-specific"),
     @("platform:ios",     "999999", "iOS-specific"),
     @("platform:desktop", "0E8A16", "Desktop-specific"),
-    @("platform:web",     "F9D0C4", "Web-specific")
+    @("platform:web",     "F9D0C4", "Web-specific"),
+    @("ready-for-agent",  "0E8A16", "Clear acceptance criteria; the AI agent may work on it"),
+    @("proposed",         "D4C5F9", "Suggested by the agent; needs the maintainer's decision")
 )
 
 foreach ($l in $labels) {
     Write-Host "Label: $($l[0])"
     gh label create $l[0] --repo $Repo --color $l[1] --description $l[2] --force | Out-Null
+}
+
+# ---------- remove GitHub default labels we do not use ----------
+$unused = @("enhancement", "documentation", "good first issue", "help wanted", "invalid", "question", "duplicate", "wontfix", "accessibility")
+$current = gh label list --repo $Repo --limit 200 --json name --jq ".[].name"
+foreach ($name in $unused) {
+    if ($current -contains $name) {
+        Write-Host "Removing default label: $name"
+        gh label delete $name --repo $Repo --yes | Out-Null
+    }
 }
 
 # ---------- milestones (roadmap stages) ----------

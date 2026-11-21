@@ -2,20 +2,20 @@ package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
 
-/** Wynik dodania XP: czy właśnie osiągnięto cel dnia i czy zdobyto ochronę serii. */
+/** Result of adding XP: whether the daily goal was just reached and whether a streak freeze was earned. */
 data class XpResult(val goalHit: Boolean, val freezeEarned: Boolean)
 
 /**
- * Seria dni, cel dzienny i ochrona serii. Czyste funkcje na stanie (dzień = indeks dnia lokalnego).
+ * Day streak, daily goal and streak freezes. Pure functions on the state (day = local day index).
  *
- * Seria rośnie przy pierwszym XP dnia, niezależnie od celu dziennego (oddzielenie celu od serii sprzyja nawykowi).
- * Co [FREEZE_EVERY] dni serii uczeń dostaje ochronę (maks. [MAX_FREEZES]); każda ochrona ratuje jeden opuszczony dzień.
+ * The streak grows with the first XP of the day, independent of the daily goal (separating them helps habit forming).
+ * Every [FREEZE_EVERY] streak days the learner earns a freeze (max [MAX_FREEZES]); each freeze saves one missed day.
  */
 object Streak {
     const val FREEZE_EVERY = 7
     const val MAX_FREEZES = 2
 
-    /** Przy starcie aplikacji: nowy dzień zeruje dzienne XP; opuszczone dni zużywają ochrony albo zerują serię. */
+    /** On app start: a new day resets daily XP; missed days use up freezes or reset the streak. */
     fun roll(st: AppState, today: Long) {
         if (st.lastDay >= 0 && st.lastDay < today - 1) {
             val missed = (today - 1 - st.lastDay).toInt()

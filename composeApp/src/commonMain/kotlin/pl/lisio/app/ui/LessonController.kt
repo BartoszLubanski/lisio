@@ -29,15 +29,15 @@ data class Feedback(
     val why: String? = null,
     val note: String? = null,
     val mnemonicWord: Word? = null,
-    /** Pierwsze spotkanie ze słowem: błąd to zgadywanie, informacja zwrotna uczy. */
+    /** First encounter with a word: a mistake is a guess, and the feedback teaches. */
     val firstTime: Boolean = false,
 )
 
 private val PRAISE = listOf("Świetnie!", "Doskonale!", "Brawo!", "Super!", "Tak jest!", "Znakomicie!", "Pięknie!")
 
 /**
- * Silnik lekcji: kolejka kroków, serca, powtarzanie błędnych zadań na końcu, zapis do pamięci i dziennika.
- * Zasady oceniania: docs/04-silnik-nauki.md (silnik v2, ADR-0009).
+ * Lesson engine: step queue, hearts, repeating failed tasks at the end, saving to memory and the answer log.
+ * Grading rules: see the learning engine chapter of the wiki (engine v2, ADR-0009).
  */
 class LessonController(private val app: AppController, steps: List<Ex>, val mode: LessonMode) {
     val queue = steps.toMutableList()
@@ -62,13 +62,13 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
     private val placement: PlacementTest? get() = (mode as? LessonMode.Placement)?.test
     private val isPlacement get() = placement != null
 
-    /** Czy w tej lekcji obowiązują serca (ustawienie „tryb bez serc” je wyłącza). */
+    /** Whether hearts apply in this lesson (the no-hearts setting turns them off). */
     val heartsOn: Boolean get() = app.st.hearts && !isPlacement
 
     val current: Ex get() = queue[idx]
     val progress: Float get() = correct.toFloat() / maxOf(total, placement?.expectedQuestions ?: 0, 1)
 
-    /** Zapis odpowiedzi do pamięci elementu i dziennika. */
+    /** Saves an answer to the item's memory and the answer log. */
     fun mark(key: String?, grade: Grade, effort: Effort, code: String) {
         if (key == null) return
         val now = app.now()
@@ -77,16 +77,16 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         app.store.save()
     }
 
-    /** Pojedyncza para w ćwiczeniu „połącz pary” (rozpoznanie). */
+    /** A single pair in the matching exercise (recognition). */
     fun markMatch(key: String, ok: Boolean) = mark(key, if (ok) Grade.GOOD else Grade.AGAIN, Effort.RECOGNITION, "match")
 
-    /** Krok do przeczytania (karta gramatyki, linia historyjki). */
+    /** Read-only step (grammar card, story line). */
     fun cardNext() { correct++; advance() }
 
     /**
-     * Zgłoszenie odpowiedzi.
-     * soft = błąd nie zabiera serca i zadanie nie wraca (historyjki, samoocena mówienia).
-     * grade = ocena dla pamięci; domyślnie GOOD przy poprawnej, AGAIN przy błędnej. HARD = poprawnie z trudem.
+     * Submits an answer.
+     * soft = a mistake costs no heart and the task does not come back (stories, speaking self-assessment).
+     * grade = grade for memory; defaults to GOOD when correct and AGAIN when wrong. HARD = correct with effort.
      */
     fun submit(
         ok: Boolean,
@@ -102,8 +102,8 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
     ) {
         val ex = current
         val g = grade ?: if (ok) Grade.GOOD else Grade.AGAIN
-        // pierwsze spotkanie ze słowem = zgadywanie (pretest): błąd bez kary, informacja zwrotna uczy.
-        // Zdania i pytania gramatyczne pojawiają się po poznaniu słów / reguły, więc tam błąd jest sygnałem.
+        // first encounter with a word = a guess (pretest): no penalty for a mistake, the feedback teaches.
+        // Sentences and grammar questions come after the words / rule were introduced, so mistakes there are a real signal.
         val firstTime = ex.key?.let { it.startsWith("w|") && it !in app.st.mem } == true
         if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.code)
         if (app.st.sound) app.platform.beep(ok)
@@ -131,7 +131,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         placement?.let { onPlacementAnswer(it, ok) }
     }
 
-    /** Test poziomujący generuje kolejne pytanie na podstawie odpowiedzi. */
+    /** The placement test generates the next question based on the answer. */
     private fun onPlacementAnswer(test: PlacementTest, ok: Boolean) {
         test.answer(ok)
         if (!test.finished) {
@@ -140,7 +140,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         }
     }
 
-    /** Dla ćwiczenia „połącz pary”: błąd nie kończy zadania. */
+    /** For the matching exercise: a mistake does not end the task. */
     fun matchMistake() { mistakes++; if (app.st.sound) app.platform.beep(false) }
 
     fun next() {

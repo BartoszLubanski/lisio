@@ -46,7 +46,7 @@ data class GramCard(val h: String, val body: String, val ex: List<Sentence> = em
 @Serializable
 data class Mistake(val bad: String, val good: String, val why: String)
 
-/** Pytanie wielokrotnego wyboru – o[0] jest poprawną odpowiedzią. */
+/** Multiple-choice question: o[0] is the correct answer. */
 @Serializable
 data class Quiz(val q: String, val o: List<String>, val why: String = "")
 

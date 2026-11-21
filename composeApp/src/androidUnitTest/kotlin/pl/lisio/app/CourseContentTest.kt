@@ -12,8 +12,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Prawdziwa treść A1 przez generator lekcji: każda lekcja każdej części powstaje, a ćwiczenia wyboru
- * zawierają poprawną odpowiedź. Test JVM, bo czyta plik z dysku (zasoby Compose nie są dostępne w testach).
+ * Runs the real A1 content through the lesson generator: every lesson of every unit is generated and choice
+ * exercises contain the correct answer. A JVM test because it reads the file from disk (Compose resources are not available in tests).
  */
 class CourseContentTest {
     private val course: Course by lazy {
@@ -29,7 +29,7 @@ class CourseContentTest {
     @Test fun everyLessonGeneratesValidSteps() {
         for (seed in 0 until 5) for (ui in course.units.indices) for (l in 0 until 6) {
             val steps = ExerciseFactory(course, AppState(), audioOn = true, now = 0, rnd = Random(seed)).lesson(ui, l)
-            assertTrue(steps.isNotEmpty(), "część $ui, lekcja $l: brak kroków")
+            assertTrue(steps.isNotEmpty(), "unit $ui, lesson $l: no steps")
             steps.forEach { ex ->
                 val ok = when (ex) {
                     is Ex.Pick -> ex.w in ex.opts && ex.opts.size >= 2
@@ -41,7 +41,7 @@ class CourseContentTest {
                     is Ex.Sq -> ex.ans in ex.opts
                     else -> true
                 }
-                assertTrue(ok, "część $ui, lekcja $l: niepoprawne ćwiczenie $ex")
+                assertTrue(ok, "unit $ui, lesson $l: invalid exercise $ex")
             }
         }
     }
@@ -57,7 +57,7 @@ class CourseContentTest {
     @Test fun sessionsWorkOnFreshState() {
         val f = ExerciseFactory(course, AppState(), audioOn = true, now = 0, rnd = Random(2))
         listOf(SessionKind.LISTEN, SessionKind.SPEAK, SessionKind.GRAMMAR, SessionKind.PAIRS).forEach { k ->
-            assertTrue(f.session(k).isNotEmpty(), "sesja $k pusta")
+            assertTrue(f.session(k).isNotEmpty(), "session $k is empty")
         }
     }
 }

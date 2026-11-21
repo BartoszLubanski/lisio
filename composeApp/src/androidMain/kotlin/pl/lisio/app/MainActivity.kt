@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var services: AndroidServices
 
-    /** Prośba o uprawnienie (mikrofon, powiadomienia) z wynikiem w callbacku. */
+    /** Requests a permission (microphone, notifications) and delivers the result to a callback. */
     fun requestPermission(permission: String, onResult: (Boolean) -> Unit) {
         pendingPermission = onResult
         permissionLauncher.launch(permission)

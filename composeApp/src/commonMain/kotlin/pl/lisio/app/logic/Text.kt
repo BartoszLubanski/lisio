@@ -1,6 +1,6 @@
 package pl.lisio.app.logic
 
-/** Normalizacja odpowiedzi wpisywanej: małe litery, bez interpunkcji, bez przedimka na początku. */
+/** Normalizes a typed answer: lowercase, no punctuation, no leading article. */
 fun normAnswer(s: String): String {
     val cleaned = s.lowercase()
         .replace('’', '\'').replace('`', '\'')
@@ -10,10 +10,10 @@ fun normAnswer(s: String): String {
     return cleaned.replace(Regex("^(a|an|the|to) "), "")
 }
 
-/** Słowa zdania bez znaków . , ! ? */
+/** Words of a sentence without . , ! ? */
 fun tokens(s: String): List<String> = s.replace(Regex("[.,!?]"), "").split(" ").filter { it.isNotEmpty() }
 
-/** Odległość Levenshteina. */
+/** Levenshtein distance. */
 fun levenshtein(a: String, b: String): Int {
     val d = Array(a.length + 1) { IntArray(b.length + 1) }
     for (i in 0..a.length) d[i][0] = i
@@ -25,8 +25,8 @@ fun levenshtein(a: String, b: String): Int {
 }
 
 /**
- * Ocena wypowiedzi z rozpoznawania mowy: odsetek słów wzorca, które padły w wypowiedzi
- * (kolejność nie musi być idealna). Zwraca wartość 0–1.
+ * Scores a speech recognition result: the share of target words that appear in the utterance
+ * (word order does not have to be perfect). Returns a value from 0 to 1.
  */
 fun speechScore(target: String, heard: String): Double {
     val t = normAnswer(target).split(" ").filter { it.isNotEmpty() }
@@ -40,7 +40,7 @@ fun speechScore(target: String, heard: String): Double {
     return hit.toDouble() / t.size
 }
 
-/** Zamiana prostego HTML z treści kursu (b, s, br, table) na bloki do wyświetlenia. */
+/** Converts the simple HTML used in course content (b, s, br, table) into displayable blocks. */
 sealed class RichBlock {
     data class Text(val spans: List<Span>) : RichBlock()
     data class Table(val rows: List<List<List<Span>>>) : RichBlock()
@@ -106,7 +106,7 @@ fun parseInline(html: String): List<Span> {
     return spans
 }
 
-/** Usuwa znaczniki HTML (np. do tekstu wysyłanego do AI). */
+/** Removes HTML tags (e.g. for text sent to the AI). */
 fun stripTags(html: String): String = parseRich(html).joinToString("\n") { b ->
     when (b) {
         is RichBlock.Text -> b.spans.joinToString("") { it.text }

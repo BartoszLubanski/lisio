@@ -1,31 +1,31 @@
 package pl.lisio.app.platform
 
 /**
- * Usługi zależne od systemu. Każda platforma (Android, iOS) dostarcza własną implementację
- * i przekazuje ją do App(). Dzięki temu cała logika i UI zostają we wspólnym kodzie.
+ * Platform-dependent services. Each platform (Android, iOS) provides its own implementation
+ * and passes it to App(), so all logic and UI stay in common code.
  */
 interface PlatformServices {
     val name: String
 
-    /** Lektor (text-to-speech). */
+    /** Text-to-speech. */
     val tts: Tts
 
-    /** Rozpoznawanie mowy. available = false, gdy system go nie obsługuje. */
+    /** Speech recognition. available = false when the system does not support it. */
     val stt: SpeechInput
 
-    /** Prosty magazyn klucz–wartość na zapis postępu. */
+    /** Simple key-value store for saving progress. */
     val storage: KeyValueStore
 
-    /** Codzienne przypomnienia. */
+    /** Daily reminders. */
     val reminders: Reminders
 
-    /** Krótki dźwięk po odpowiedzi. */
+    /** Short sound after an answer. */
     fun beep(ok: Boolean)
 
-    /** Aktualny czas w ms od epoki (UTC). */
+    /** Current time in ms since the epoch (UTC). */
     fun nowMillis(): Long
 
-    /** Przesunięcie strefy czasowej w ms (do liczenia dni lokalnych). */
+    /** Time zone offset in ms (for computing local days). */
     fun tzOffsetMillis(): Long
 }
 
@@ -37,7 +37,7 @@ interface Tts {
 
 interface SpeechInput {
     val available: Boolean
-    /** Słucha jednej wypowiedzi po angielsku. Zwraca listę wariantów rozpoznania albo null (błąd / brak zgody). */
+    /** Listens to one utterance in English. Returns the recognition alternatives, or null (error / no permission). */
     fun listen(onResult: (List<String>?) -> kotlin.Unit)
     fun cancel()
 }
@@ -49,7 +49,7 @@ interface KeyValueStore {
 
 interface Reminders {
     val available: Boolean
-    /** Ustawia codzienne przypomnienie o danej godzinie (0–23). */
+    /** Schedules a daily reminder at the given hour (0–23). */
     fun schedule(hour: Int, title: String, body: String)
     fun cancel()
 }

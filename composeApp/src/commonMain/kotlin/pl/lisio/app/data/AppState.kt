@@ -9,37 +9,37 @@ import pl.lisio.app.logic.Streak
 import pl.lisio.app.logic.XpResult
 import pl.lisio.app.platform.PlatformServices
 
-/** Stan pamięci jednego elementu (słowo / zdanie / pytanie gramatyczne). */
+/** Memory state of a single item (word / sentence / grammar question). */
 @Serializable
 data class Mem(
-    var b: Int = 0,          // „pudełko” 0–7
-    var due: Long = 0,       // kiedy powtórzyć (ms)
-    var last: Long = 0,      // ostatnia odpowiedź (ms)
-    var n: Int = 0,          // liczba odpowiedzi
-    var bad: Int = 0,        // liczba błędów
+    var b: Int = 0,          // box 0–7
+    var due: Long = 0,       // when to review next (ms)
+    var last: Long = 0,      // last answer (ms)
+    var n: Int = 0,          // number of answers
+    var bad: Int = 0,        // number of mistakes
     var lastOk: Boolean? = null,
-    var f: Long = 0,         // pierwsze spotkanie (ms); 0 = zapis sprzed silnika v2
+    var f: Long = 0,         // first encounter (ms); 0 = saved before learning engine v2
 )
 
-/** Wpis dziennika odpowiedzi (ostatnie [pl.lisio.app.logic.Journal.LOG_MAX] odpowiedzi). */
+/** Answer log entry (the last [pl.lisio.app.logic.Journal.LOG_MAX] answers are kept). */
 @Serializable
 data class Ans(
-    val k: String,           // klucz elementu
-    val x: String,           // kod ćwiczenia (Ex.code)
-    val g: Int,              // ocena: 0 = AGAIN, 1 = HARD, 2 = GOOD
-    val r: Boolean,          // powtórka zaległego elementu (wrócił po przerwie)
-    val b: Int,              // pudełko przed odpowiedzią
-    val t: Long,             // czas (ms)
+    val k: String,           // item key
+    val x: String,           // exercise code (Ex.code)
+    val g: Int,              // grade: 0 = AGAIN, 1 = HARD, 2 = GOOD
+    val r: Boolean,          // review of a due item (came back after a break)
+    val b: Int,              // box before the answer
+    val t: Long,             // time (ms)
 )
 
-/** Statystyki jednego dnia lokalnego. */
+/** Statistics for one local day. */
 @Serializable
 data class DayStat(
     var answers: Int = 0,
     var good: Int = 0,       // HARD + GOOD
-    var reviews: Int = 0,    // odpowiedzi na zaległe powtórki
+    var reviews: Int = 0,    // answers to due reviews
     var reviewsOk: Int = 0,
-    var newItems: Int = 0,   // elementy spotkane pierwszy raz
+    var newItems: Int = 0,   // items encountered for the first time
 )
 
 @Serializable
@@ -47,7 +47,7 @@ data class AppState(
     var level: String = "A1",
     val done: MutableSet<String> = mutableSetOf(),          // "A1|unit|lesson"
     val mem: MutableMap<String, Mem> = mutableMapOf(),       // "w|A1|unit|i", "s|…", "g|…"
-    val writes: MutableMap<String, String> = mutableMapOf(), // teksty „napisz o sobie”
+    val writes: MutableMap<String, String> = mutableMapOf(), // "write about yourself" texts
     var xp: Int = 0,
     var streak: Int = 0,
     var lastDay: Long = -1,
@@ -65,24 +65,24 @@ data class AppState(
     var reminderHour: Int = 18,
     var apiKey: String = "",
     var placementDone: Boolean = false,
-    // ---- silnik nauki v2 ----
-    val log: MutableList<Ans> = mutableListOf(),             // dziennik odpowiedzi
-    val days: MutableMap<Long, DayStat> = mutableMapOf(),    // statystyki dzienne (indeks dnia lokalnego)
-    var newPerDay: Int = 30,                                 // miękki limit nowych elementów dziennie
-    var hearts: Boolean = true,                              // false = tryb bez serc
-    var freezes: Int = 0,                                    // ochrony serii
-    var freezeUsed: Int = 0,                                 // ile ochron zużyto od ostatniego komunikatu
+    // ---- learning engine v2 ----
+    val log: MutableList<Ans> = mutableListOf(),             // answer log
+    val days: MutableMap<Long, DayStat> = mutableMapOf(),    // daily statistics (local day index)
+    var newPerDay: Int = 30,                                 // soft daily limit of new items
+    var hearts: Boolean = true,                              // false = no-hearts mode
+    var freezes: Int = 0,                                    // streak freezes
+    var freezeUsed: Int = 0,                                 // freezes used since the last notice
 )
 
 /**
- * Trzyma stan aplikacji, zapisuje go i powiadamia Compose o zmianach (licznik version).
+ * Holds the app state, persists it and notifies Compose about changes (version counter).
  */
 class Store(private val platform: PlatformServices) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     var state: AppState = load()
         private set
 
-    /** Zmienia się po każdej modyfikacji – UI czyta tę wartość, żeby się odświeżyć. */
+    /** Changes after every modification; the UI reads it to recompose. */
     var version by mutableIntStateOf(0)
         private set
 
@@ -113,7 +113,7 @@ class Store(private val platform: PlatformServices) {
 
     fun today(): Long = (platform.nowMillis() + platform.tzOffsetMillis()) / DAY_MS
 
-    /** Wywołać przy starcie: zeruje dzienne XP, a przerwaną serię ratuje ochroną albo zeruje. */
+    /** Call on start: resets daily XP and either saves a broken streak with a freeze or resets it. */
     fun rollDay() {
         Streak.roll(state, today())
         save()

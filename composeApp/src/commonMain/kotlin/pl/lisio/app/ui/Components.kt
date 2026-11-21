@@ -30,7 +30,7 @@ import pl.lisio.app.logic.RichBlock
 import pl.lisio.app.logic.Span
 import pl.lisio.app.logic.parseRich
 
-/** Przycisk „3D” z cieniem pod spodem, jak w aplikacjach do nauki języków. */
+/** "3D" button with a shadow underneath, as in language learning apps. */
 @Composable
 fun Btn3D(
     text: String,
@@ -65,7 +65,7 @@ fun Btn3D(
 fun GhostBtn(text: String, modifier: Modifier = Modifier, onClick: () -> kotlin.Unit) =
     Btn3D(text, modifier, color = Color.White, shadow = C.Line, textColor = C.Muted, onClick = onClick)
 
-/** Karta-przycisk z obramowaniem (opcje odpowiedzi, kafelki). */
+/** Bordered card button (answer options, tiles). */
 @Composable
 fun OptionCard(
     modifier: Modifier = Modifier,
@@ -134,7 +134,7 @@ fun spansToAnnotated(spans: List<Span>, boldColor: Color = C.PrimaryDark): Annot
     }
 }
 
-/** Wyświetla treść gramatyki zapisaną w prostym HTML (pogrubienia, tabele). */
+/** Renders grammar content written in simple HTML (bold text, tables). */
 @Composable
 fun RichText(html: String, fontSize: Int = 16, boldColor: Color = C.PrimaryDark) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

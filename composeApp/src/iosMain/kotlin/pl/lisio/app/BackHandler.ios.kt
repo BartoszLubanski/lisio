@@ -4,5 +4,5 @@ import androidx.compose.runtime.Composable
 
 @Composable
 actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> kotlin.Unit) {
-    // iOS: gest „wstecz” obsługujemy przyciskiem ✕ w aplikacji.
+    // iOS: the back gesture is handled by the ✕ button in the app.
 }

@@ -6,20 +6,20 @@ import pl.lisio.app.model.*
 import kotlin.random.Random
 import kotlin.test.*
 
-/** Silnik nauki v2 (ADR-0009): oceny, limit rozpoznania, dziennik, seria, planer, test poziomujący, generator. */
+/** Learning engine v2 (ADR-0009): grades, recognition cap, answer log, streak, planner, placement test, lesson generator. */
 class EngineV2Test {
     private val day = Memory.DAY
     private val w = "w|A1|0|0"
     private val g = "g|A1|0|0"
 
-    // ---------- pamięć ----------
+    // ---------- memory ----------
 
     @Test fun recognitionAloneStopsAtBox2() {
         val st = AppState()
         var t = 0L
         repeat(8) { Memory.answer(st, w, Grade.GOOD, Effort.RECOGNITION, t); t += 40 * day }
         assertEquals(Memory.RECOGNITION_CAP, st.mem[w]!!.b)
-        // przypomnienie prowadzi wyżej
+        // recall goes higher
         Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t)
         assertEquals(Memory.RECOGNITION_CAP + 1, st.mem[w]!!.b)
     }
@@ -44,7 +44,7 @@ class EngineV2Test {
     @Test fun hardKeepsBoxButSchedules() {
         val st = AppState()
         Memory.answer(st, w, Grade.HARD, Effort.RECALL, 0)
-        assertEquals(1, st.mem[w]!!.b) // nowy element: „widziany i z trudem przypomniany”
+        assertEquals(1, st.mem[w]!!.b) // new item: "seen and recalled with effort"
         Memory.answer(st, w, Grade.HARD, Effort.RECALL, 5 * day)
         assertEquals(1, st.mem[w]!!.b)
         assertEquals(5 * day + Memory.interval(1), st.mem[w]!!.due)
@@ -57,7 +57,7 @@ class EngineV2Test {
         assertEquals(4, st.mem[w]!!.b)
         Memory.answer(st, w, Grade.AGAIN, Effort.RECALL, t)
         assertEquals(2, st.mem[w]!!.b)
-        // zadanie wraca na koniec lekcji, minutę później
+        // the task comes back at the end of the lesson, a minute later
         Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t + 60_000)
         assertEquals(2, st.mem[w]!!.b)
         assertEquals(t + 60_000 + Memory.interval(2), st.mem[w]!!.due)
@@ -80,7 +80,7 @@ class EngineV2Test {
         assertEquals(0, st.mem[w]!!.b)
     }
 
-    // ---------- zapis stanu ----------
+    // ---------- saved state ----------
 
     @Test fun stateWithJournalRoundTrips() {
         val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -103,7 +103,7 @@ class EngineV2Test {
         assertTrue(st.log.isEmpty())
     }
 
-    // ---------- dziennik ----------
+    // ---------- answer log ----------
 
     @Test fun journalCountsReviewsAndNewItems() {
         val st = AppState()
@@ -115,8 +115,8 @@ class EngineV2Test {
         ans("w|A1|0|1", Grade.GOOD, 0)
         ans("w|A1|0|2", Grade.AGAIN, 0)
         assertEquals(2, Journal.newToday(st, today))
-        ans("w|A1|0|1", Grade.GOOD, 2 * day)     // zaległa powtórka, dobrze
-        ans("w|A1|0|2", Grade.AGAIN, 2 * day)    // zaległa powtórka, źle
+        ans("w|A1|0|1", Grade.GOOD, 2 * day)     // due review, correct
+        ans("w|A1|0|2", Grade.AGAIN, 2 * day)    // due review, wrong
         val r = Journal.reviewAccuracy(st, today)
         assertEquals(2, r.total); assertEquals(1, r.ok); assertEquals(50, r.percent)
         assertEquals(4, st.log.size)
@@ -131,7 +131,7 @@ class EngineV2Test {
         assertEquals(Journal.LOG_MAX, st.log.size)
     }
 
-    // ---------- seria i ochrona ----------
+    // ---------- streak and freezes ----------
 
     @Test fun freezeEarnedEverySevenDaysAndCapped() {
         val st = AppState()
@@ -144,7 +144,7 @@ class EngineV2Test {
 
     @Test fun freezeSavesStreakForMissedDay() {
         val st = AppState(streak = 10, lastDay = 50, freezes = 1)
-        Streak.roll(st, 52) // opuszczony dzień 51
+        Streak.roll(st, 52) // day 51 missed
         assertEquals(10, st.streak); assertEquals(0, st.freezes); assertEquals(1, st.freezeUsed); assertEquals(51, st.lastDay)
         Streak.addXp(st, 52, 10)
         assertEquals(11, st.streak)
@@ -152,7 +152,7 @@ class EngineV2Test {
 
     @Test fun streakBreaksWhenNotEnoughFreezes() {
         val st = AppState(streak = 10, lastDay = 50, freezes = 1)
-        Streak.roll(st, 53) // opuszczone 2 dni
+        Streak.roll(st, 53) // 2 days missed
         assertEquals(0, st.streak); assertEquals(1, st.freezes)
     }
 
@@ -163,7 +163,7 @@ class EngineV2Test {
         assertFalse(Streak.addXp(st, 1, 10).goalHit)
     }
 
-    // ---------- planer ----------
+    // ---------- planner ----------
 
     @Test fun plannerPrefersReviewWhenBacklogBig() {
         assertEquals(Plan.Review(15), Planner.recommend(due = 15, newToday = 0, newPerDay = 30, next = 3 to 1))
@@ -184,9 +184,9 @@ class EngineV2Test {
         assertEquals(Plan.Review(2), Planner.recommend(due = 2, newToday = 0, newPerDay = 30, next = null))
     }
 
-    // ---------- test poziomujący ----------
+    // ---------- placement test ----------
 
-    /** Symulacja ucznia, który zna części < [knows] i zawsze odpowiada zgodnie z wiedzą. */
+    /** Simulates a learner who knows units < [knows] and always answers according to that knowledge. */
     private fun runPlacement(units: Int, knows: Int): Pair<Int, Int> {
         val t = PlacementTest(units)
         var asked = 0
@@ -197,7 +197,7 @@ class EngineV2Test {
     @Test fun placementFindsStartUnit() {
         for (k in 0..22) {
             val (result, asked) = runPlacement(22, k)
-            assertEquals(k, result, "uczeń zna $k części")
+            assertEquals(k, result, "learner knows $k units")
             assertTrue(asked <= 2 * PlacementTest(22).maxProbes)
         }
     }
@@ -212,7 +212,7 @@ class EngineV2Test {
         assertTrue(st.mem.values.all { it.b == 2 && it.due in day..(PlacementTest.SEED_SPREAD_DAYS * day) })
     }
 
-    // ---------- generator lekcji ----------
+    // ---------- lesson generator ----------
 
     @Test fun newWordsFirstAppearAsRecognitionWithTag() {
         val course = testCourse(2)
@@ -224,7 +224,7 @@ class EngineV2Test {
             val matchIdx = steps.indexOfFirst { it is Ex.Match }
             firstPerWord.values.forEach { ex ->
                 if (steps.indexOf(ex) < matchIdx || matchIdx < 0) {
-                    assertTrue(ex is Ex.Pick || ex is Ex.Mc, "pierwsze spotkanie powinno być rozpoznaniem: $ex")
+                    assertTrue(ex is Ex.Pick || ex is Ex.Mc, "the first encounter should be recognition: $ex")
                     assertEquals("✨ NOWE SŁOWO", ex.tag)
                 }
             }

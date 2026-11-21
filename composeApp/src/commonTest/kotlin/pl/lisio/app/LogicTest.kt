@@ -28,10 +28,10 @@ class LogicTest {
         val k = "w|A1|0|0"
         Memory.mark(st, k, true, 0)
         assertEquals(1, st.mem[k]!!.b)
-        // ta sama sesja – bez awansu (powtórka „na siłę” nie wydłuża przerwy)
+        // same session: no promotion (cramming does not extend the interval)
         Memory.mark(st, k, true, 1000)
         assertEquals(1, st.mem[k]!!.b)
-        // następnego dnia – awans
+        // next day: promotion
         Memory.mark(st, k, true, day + 2000)
         assertEquals(2, st.mem[k]!!.b)
         Memory.mark(st, k, false, day + 3000)

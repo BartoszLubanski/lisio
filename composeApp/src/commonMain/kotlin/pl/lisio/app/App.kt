@@ -71,7 +71,7 @@ private fun Root(app: AppController) {
             is Screen.Chat -> ChatScreen(app, s.unit)
             is Screen.Write -> WriteScreen(app, s.unit)
         }
-        // toast
+        // toast message
         val msg = app.toast
         LaunchedEffect(msg) { if (msg != null) { delay(2200); app.toast = null } }
         AnimatedVisibility(

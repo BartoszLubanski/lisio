@@ -39,7 +39,7 @@ import pl.lisio.app.logic.normAnswer
 import pl.lisio.app.logic.speechScore
 import pl.lisio.app.logic.stripTags
 
-/** Stan stopki ustawiany przez bieżące ćwiczenie. */
+/** Footer state set by the current exercise. */
 class FooterState {
     var ready by mutableStateOf(false)
     var hidden by mutableStateOf(false)
@@ -89,7 +89,7 @@ fun LessonScreen(app: AppController, lc: LessonController) {
 @Composable
 private fun Footer(app: AppController, lc: LessonController, footer: FooterState) {
     val fb = lc.feedback
-    // pierwsze spotkanie z elementem: błąd to zgadywanie, więc informacja zwrotna jest neutralna (nie czerwona)
+    // first encounter with an item: a mistake is a guess, so the feedback is neutral (not red)
     val learnNew = fb != null && !fb.ok && fb.firstTime
     val bg by animateColorAsState(when { fb == null -> Color.White; fb.ok -> C.OkLight; learnNew -> C.PrimaryLight; else -> C.BadLight })
     val scope = rememberCoroutineScope()
@@ -181,7 +181,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
         is Ex.Sq -> StoryQuestionEx(app, lc, ex, footer, locked)
         is Ex.PairEx -> PairExView(app, lc, ex, footer, locked)
     }
-    // auto-odtwarzanie dla zadań z angielskim tekstem
+    // autoplay for tasks with English text
     LaunchedEffect(lc.stepId) {
         delay(300)
         if (!app.audioOn) return@LaunchedEffect
@@ -224,8 +224,8 @@ fun ExampleList(app: AppController, items: List<Pair<String, String>>) {
 }
 
 /**
- * Obrazek: uczeń widzi i słyszy angielskie słowo i wybiera obrazek (EN → obraz).
- * Opcje to same emoji, więc zadania nie da się rozwiązać bez zrozumienia angielskiego słowa.
+ * Picture exercise: the learner sees and hears the English word and picks a picture (EN → picture).
+ * The options are emoji only, so the task cannot be solved without understanding the English word.
  */
 @Composable
 private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer: FooterState, locked: Boolean) {
@@ -284,7 +284,7 @@ fun OptionList(opts: List<String>, sel: Int, locked: Boolean, onSelect: (Int) ->
 @Composable
 private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer: FooterState, locked: Boolean) {
     var text by remember { mutableStateOf("") }
-    var hint by remember { mutableStateOf<String?>(null) } // druga szansa: podpowiedź przy prawie dobrej odpowiedzi
+    var hint by remember { mutableStateOf<String?>(null) } // second chance: hint for an almost correct answer
     if (ex.dictation) {
         Tag("🎧 DYKTANDO")
         Title("Napisz, co słyszysz")
@@ -329,7 +329,7 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
     footer.onCheck = { check() }
 }
 
-/** Podpowiedź: pierwsza litera każdego słowa, reszta jako podkreślenia („t____ y__”). */
+/** Hint: the first letter of each word, the rest as underscores ("t____ y__"). */
 private fun maskHint(en: String): String =
     en.split(" ").joinToString("  ") { w -> w.mapIndexed { i, c -> if (i == 0 || !c.isLetter()) c else '_' }.joinToString(" ") }
 
@@ -380,7 +380,7 @@ private fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, footer
 @Composable
 private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, footer: FooterState, locked: Boolean) {
     val chosen = remember { mutableStateListOf<Int>() }
-    var hint by remember { mutableStateOf<String?>(null) } // druga szansa: dobre słowa, zła kolejność
+    var hint by remember { mutableStateOf<String?>(null) } // second chance: right words, wrong order
     if (ex.listen) {
         Title("Posłuchaj i ułóż zdanie")
         ListenButtons(app, ex.s.en)
@@ -389,7 +389,7 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
         FoxBubble(ex.s.pl)
     }
     hint?.let { Text("💡 $it", color = Color(0xFFB67A00), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp)) }
-    // pole odpowiedzi
+    // answer area
     FlowRow(
         Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -429,7 +429,7 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
     }
 }
 
-/** „Powiedz na głos” – z rozpoznawaniem mowy (jeśli dostępne) albo z samooceną. */
+/** "Say it out loud": with speech recognition (if available) or self-assessment. */
 @Composable
 private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, footer: FooterState) {
     var stage by remember { mutableStateOf(if (app.micOn) "mic" else "self") } // mic | listening | self | revealed
@@ -454,7 +454,7 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
                                 if (score >= 0.8) {
                                     lc.submit(true, note = "Usłyszałem: „$best”", speakOnOk = null)
                                 } else if (heard != null) {
-                                    // druga nieudana próba – pokazujemy wzór i zapisujemy błąd
+                                    // second failed attempt: show the model answer and record a mistake
                                     lc.submit(false, answer = ex.s.en, yours = best, soft = true)
                                 } else { heard = best; stage = "mic" }
                             }
@@ -656,7 +656,7 @@ fun DoneScreen(app: AppController, r: LessonResult) {
             }
         }
         Spacer(Modifier.height(24.dp))
-        // planer dnia: od razu proponujemy kolejny najlepszy krok
+        // daily planner: suggest the next best step right away
         val p = remember { app.plan() }
         val c = app.course
         val nextLabel = when (p) {

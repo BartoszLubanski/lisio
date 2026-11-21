@@ -31,11 +31,31 @@ When you touch existing Polish comments or docs, translate them as part of your 
    | `chore/` | maintenance (dependencies, config, housekeeping) |
 
    Example: `feat/12-stable-content-ids`. GitHub's "Create a branch" button on an issue produces a good name too.
-3. **Commit in small, logical steps** (see [Commit messages](#commit-messages)). `git add -p` helps split work.
-4. **Open a pull request** using the template. Link the issue with `Closes #12`.
-5. **Merge when CI is green** and the [Definition of Done](#definition-of-done) is met.
-   Prefer "Squash and merge" for small PRs and "Rebase and merge" when the individual commits tell a useful story.
-6. Delete the branch after merging.
+3. **Commit in small, logical steps** on the branch (see [Commit messages](#commit-messages)). `git add -p` helps split work.
+   Branch commits do not need the issue number: the branch and the PR carry it. Work-in-progress commits are fine, they disappear when squashed.
+4. **Open a pull request** using the template. One issue = one branch = one pull request:
+   - the **PR title starts with the issue number, followed by the commit message format**, because it becomes
+     the commit on `main` (e.g. `#12 feat(content): add stable content IDs`),
+   - the **PR description links the issue** with `Closes #12`.
+5. **Merge with "Squash and merge"** (the default) when CI is green and the [Definition of Done](#definition-of-done) is met.
+   `main` gets exactly one commit per task. GitHub also appends the PR number, so the commit shows both:
+   `#12 feat(content): add stable content IDs (#13)` (issue first, pull request last).
+6. Delete the branch after merging. Start the next issue only after the previous pull request is merged.
+
+How the levels fit together:
+
+| Level | Carries | Example |
+|---|---|---|
+| Branch | task type + issue number | `feat/12-stable-content-ids` |
+| Commits on the branch | type of each individual change | `feat(content): add IDs to words`, `test(content): validate ID uniqueness` |
+| Pull request | issue number + commit-style title, issue link | title `#12 feat(content): add stable content IDs`, description `Closes #12` |
+| `main` after squash | one commit per task, issue and PR numbers | `#12 feat(content): add stable content IDs (#13)` |
+
+Note: Git treats lines starting with `#` as comments when a commit message is edited in an editor.
+The issue prefix is meant for PR titles (GitHub creates the squash commit). Commits made locally on a branch
+use the plain commit message format without the prefix.
+
+The only exception is the very first commit, made directly on `main` while the repository was empty.
 
 ## Commit messages
 
@@ -72,6 +92,10 @@ docs(adr): add ADR-0012 on course language pairs
 ```
 
 Rules:
+- Subject line: imperative mood ("add", not "added"), lowercase after the colon, no period, at most 72 characters.
+- Body (optional): explain **what and why**, not how. Separate it from the subject with a blank line.
+- Footer: link the issue. `Closes #12` when the commit (or the PR merge) finishes the issue,
+  `Refs #12` when it is only part of the work. Use `BREAKING CHANGE: …` for changes that break saved data or APIs.
 - One logical change per commit. Keep content changes separate from code changes.
 - Never commit secrets (API keys, keystores, `local.properties`) or build outputs.
 

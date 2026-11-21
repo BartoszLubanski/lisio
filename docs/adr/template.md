@@ -1,24 +1,24 @@
-# NNNN. Tytuł decyzji
+# NNNN. Decision title
 
-- **Status:** Proponowana | Przyjęta | Odrzucona | Zastąpiona przez NNNN (link do nowego ADR)
-- **Data:** RRRR-MM-DD
+- **Status:** Proposed | Accepted | Rejected | Superseded by NNNN (link to the new ADR)
+- **Date:** YYYY-MM-DD
 
-## Kontekst
+## Context
 
-Jaki problem rozwiązujemy? Jakie są ograniczenia (czas, budżet, umiejętności, platformy)? Co się stanie, jeśli nic nie zrobimy?
+What problem are we solving? What are the constraints (time, budget, skills, platforms)? What happens if we do nothing?
 
-## Decyzja
+## Decision
 
-Co dokładnie postanawiamy. Konkretnie: biblioteka, wersja, zasady stosowania.
+What exactly we decide. Be concrete: library, version, rules of use.
 
-## Konsekwencje
+## Consequences
 
-- ✅ Korzyści
-- ⚠️ Koszty, ryzyka, nowe obowiązki
-- Co trzeba zrobić, żeby wdrożyć (z odnośnikiem do roadmapy)
+- ✅ Benefits
+- ⚠️ Costs, risks, new obligations
+- What has to be done to implement it (with a link to the roadmap)
 
-## Rozważane alternatywy
+## Alternatives considered
 
-| Opcja | Za | Przeciw | Dlaczego nie |
+| Option | Pros | Cons | Why not |
 |---|---|---|---|
 | | | | |

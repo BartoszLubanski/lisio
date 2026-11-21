@@ -1,56 +1,56 @@
-# Wiki projektu Lisio 🦊
+# Lisio wiki 🦊
 
-Dokumentacja techniczna i produktowa aplikacji **Lisio**, czyli aplikacji do nauki angielskiego dla osób mówiących po polsku.
-Lisio jest napisane w Kotlin Multiplatform z Compose Multiplatform: dziś Android i iOS, w planie desktop i web ([ADR-0010](adr/0010-platformy-docelowe.md)).
+Technical and product documentation of **Lisio**, an English-learning app for Polish speakers.
+Lisio is built with Kotlin Multiplatform and Compose Multiplatform: Android and iOS today, desktop and web planned ([ADR-0010](adr/0010-target-platforms.md)).
 
-To **projekt portfolio i projekt do nauki**, robiony według standardów komercyjnych: repozytorium, CI, testy, architektura, prawdziwe wydanie ([01](01-wizja-i-zalozenia.md#cel-projektu)).
+It is a **portfolio and learning project** built to commercial standards: repository, CI, tests, architecture and a real release ([01](01-vision-and-goals.md#project-goal)).
 
-Wiki opisuje **stan obecny** (co jest w kodzie dziś) i **stan docelowy** (jak chcemy, żeby projekt wyglądał, gdy urośnie).
-Przy każdej rozbieżności podajemy, w którym etapie roadmapy ją zamykamy.
+The wiki describes the **current state** (what is in the code today) and the **target state** (how the project should look as it grows).
+Wherever they differ, we name the roadmap stage that closes the gap.
 
-## Spis treści
+## Contents
 
-| # | Dokument | Kiedy czytać |
+| # | Document | When to read |
 |---|---|---|
-| 01 | [Wizja i założenia](01-wizja-i-zalozenia.md) | Na start. Dla kogo, po co, czego nie robimy |
-| 02 | [Architektura](02-architektura.md) | Przed każdą większą zmianą w kodzie |
-| 03 | [Treść kursu](03-tresc-kursu.md) | Przy dodawaniu i edycji lekcji, słówek, poziomów |
-| 04 | [Silnik nauki](04-silnik-nauki.md) | Przy zmianach w ćwiczeniach, powtórkach, XP |
-| 05 | [Dane i stan](05-dane-i-stan.md) | Przy zmianach w zapisie postępu i ustawień |
-| 06 | [AI (Claude)](06-ai.md) | Gdy wrócimy do AI (dziś odłożone) |
-| 07 | [Platformy](07-platformy.md) | Przy lektorze, mikrofonie, powiadomieniach, iOS, desktopie i webie |
-| 08 | [UI i design system](08-ui-i-design-system.md) | Przy nowych ekranach i komponentach |
-| 09 | [Konwencje kodu i testy](09-konwencje-i-testy.md) | Zawsze, przed pierwszym commitem |
-| 10 | [Build i wydanie](10-build-i-wydanie.md) | Konfiguracja środowiska, CI, publikacja w sklepach |
-| 11 | [Poradniki](11-poradniki.md) | Instrukcje krok po kroku: nowa część, nowe ćwiczenie, nowy ekran |
-| 12 | [Roadmapa i dług techniczny](12-roadmapa-i-dlug.md) | Planowanie pracy |
-| 13 | [Badania: skuteczna nauka i konkurencja](13-badania.md) | Przed zmianami w metodzie nauczania |
-| – | [Słownik pojęć](slownik.md) | Gdy nie wiesz, czym jest „część”, „pudełko” albo „rozgrzewka” |
-| – | [Decyzje architektoniczne (ADR)](adr/README.md) | Dlaczego coś jest zrobione tak, a nie inaczej |
+| 01 | [Vision and goals](01-vision-and-goals.md) | First. Who it is for, why, what we do not do |
+| 02 | [Architecture](02-architecture.md) | Before any larger code change |
+| 03 | [Course content](03-course-content.md) | When adding or editing lessons, words, levels |
+| 04 | [Learning engine](04-learning-engine.md) | When changing exercises, reviews, XP |
+| 05 | [Data and state](05-data-and-state.md) | When changing how progress and settings are saved |
+| 06 | [AI (Claude)](06-ai.md) | When we come back to AI (postponed today) |
+| 07 | [Platforms](07-platforms.md) | Text-to-speech, microphone, notifications, iOS, desktop, web |
+| 08 | [UI and design system](08-ui-and-design-system.md) | New screens and components |
+| 09 | [Conventions and testing](09-conventions-and-testing.md) | Always, before the first commit |
+| 10 | [Build and release](10-build-and-release.md) | Environment setup, CI, store releases |
+| 11 | [Guides](11-guides.md) | Step-by-step: new unit, new exercise, new screen |
+| 12 | [Roadmap and tech debt](12-roadmap-and-tech-debt.md) | Planning work |
+| 13 | [Research: effective learning and competitors](13-research.md) | Before changing the teaching method |
+| – | [Glossary](glossary.md) | When you are not sure what a "unit", "box" or "warm-up" is |
+| – | [Architecture decision records (ADR)](adr/README.md) | Why things are done the way they are |
 
-## Projekt w jednym akapicie
+## The project in one paragraph
 
-Cała logika i cały interfejs są we wspólnym kodzie (`composeApp/src/commonMain`). Platformy dostarczają tylko
-lektora, rozpoznawanie mowy, zapis danych i powiadomienia przez interfejs `PlatformServices`.
-Treść kursu to plik JSON w zasobach aplikacji (dziś tylko poziom A1: 22 części po 6 lekcji).
-Postęp ucznia jest zapisywany lokalnie na urządzeniu. Powtórki działają w systemie pudełek (Leitner), z ocenami odpowiedzi,
-limitem dla samego rozpoznawania i planerem dnia, który kieruje najpierw do powtórek (silnik nauki v2, [ADR-0009](adr/0009-silnik-nauki-v2.md)).
-Funkcje AI (scenki, poprawa tekstów, skojarzenia) wołają Claude API. Są **odłożone na przyszłość** i w wydaniu będą ukryte. Aplikacja działa w pełni offline.
-W planie jest opcjonalne konto i synchronizacja postępu między urządzeniami ([ADR-0011](adr/0011-backend-konta-synchronizacja.md)).
+All logic and all UI live in common code (`composeApp/src/commonMain`). Platforms only provide
+text-to-speech, speech recognition, storage and notifications through the `PlatformServices` interface.
+The course content is a JSON file in the app resources (today only level A1: 22 units with 6 lessons each).
+Learner progress is stored locally on the device. Reviews use a box system (Leitner) with answer grades,
+a cap for recognition-only practice and a daily planner that sends the learner to reviews first (learning engine v2, [ADR-0009](adr/0009-learning-engine-v2.md)).
+AI features (role-plays, writing feedback, mnemonics) call the Claude API. They are **postponed** and will be hidden in releases. The app works fully offline.
+An optional account and progress sync across devices are planned ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
 
-## Stan projektu (2026-11-21)
+## Project status (2026-11-21)
 
-- ✅ Android: kompiluje się i działa (`assembleDebug`), 32 testy przechodzą.
-- ✅ Silnik nauki v2 ([04](04-silnik-nauki.md)).
-- ⚠️ iOS: kod Kotlin gotowy, ale w repozytorium nie ma projektu Xcode ([07-platformy](07-platformy.md#3-ios)).
-- ⏳ Desktop i web: zaplanowane (etapy 2 i 4 roadmapy); najpierw aktualizacja Kotlina i Compose.
-- ⏸️ AI: odłożone. Do czasu powrotu do AI funkcje w wydaniu będą ukryte ([06-ai](06-ai.md)).
-- ⚠️ Projekt nie jest jeszcze repozytorium git. To pierwszy krok roadmapy ([12-roadmapa](12-roadmapa-i-dlug.md)).
-- ⚠️ Tryb testowy (wszystkie lekcje odblokowane) jest domyślnie włączony.
+- ✅ Android: builds and runs (`assembleDebug`), 32 tests pass, CI on every pull request.
+- ✅ Learning engine v2 ([04](04-learning-engine.md)).
+- ✅ Git repository with an agreed workflow ([CONTRIBUTING.md](../CONTRIBUTING.md)) and agent guidance ([CLAUDE.md](../CLAUDE.md)).
+- ⚠️ iOS: Kotlin code is ready, but there is no Xcode project in the repository ([07](07-platforms.md#3-ios)).
+- ⏳ Desktop and web: planned (roadmap stages 2 and 4); the Kotlin and Compose upgrade comes first.
+- ⏸️ AI: postponed. Until then the AI features will be hidden in releases ([06](06-ai.md)).
+- ⚠️ Test mode (all lessons unlocked) is on by default.
 
-## Zasady utrzymania wiki
+## Wiki maintenance rules
 
-1. Zmiana w kodzie, która unieważnia zdanie w wiki, aktualizuje wiki **w tym samym commicie**.
-2. Decyzję architektoniczną (nowa biblioteka, nowy moduł, zmiana sposobu zapisu danych) zapisujemy jako ADR w [`adr/`](adr/README.md).
-3. Linki do kodu podajemy względnie (`../composeApp/...`), żeby działały w IDE i na GitHubie.
-4. Piszemy po polsku. Nazwy z kodu zostawiamy w oryginale (`LessonController`, `AppState`).
+1. A code change that makes a sentence in the wiki wrong updates the wiki **in the same pull request**.
+2. Architectural decisions (new library, new module, change in how data is stored) are recorded as ADRs in [`adr/`](adr/README.md).
+3. Links to code are relative (`../composeApp/...`) so they work in the IDE and on GitHub.
+4. The wiki is written in English. Polish appears only when quoting app content (UI strings, course content).

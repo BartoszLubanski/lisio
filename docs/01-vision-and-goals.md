@@ -1,97 +1,97 @@
-# 01. Wizja i założenia
+# 01. Vision and goals
 
-## Po co jest Lisio
+## Why Lisio exists
 
-Lisio uczy angielskiego osoby mówiące po polsku. Robi to w krótkich, codziennych sesjach (5–10 minut), z naciskiem na:
+Lisio teaches English to Polish speakers in short daily sessions (5–10 minutes), focusing on:
 
-- **trudności typowe dla Polaków**: pary dźwięków (ship/sheep, think/sink), typowe błędy („Good night” na powitanie),
-  wyjaśnienia gramatyki odwołujące się do polskiego,
-- **trwałe zapamiętywanie** przez rozłożone powtórki, a nie tylko „przerabianie” lekcji,
-- **mówienie i słuchanie**, a nie tylko klikanie: lektor, dyktanda, mikrofon, rozmowy z AI.
+- **difficulties typical for Poles**: sound pairs (ship/sheep, think/sink), common mistakes ("Good night" as a greeting),
+  grammar explanations that refer to Polish,
+- **long-term retention** through spaced repetition, not just "getting through" lessons,
+- **speaking and listening**, not just tapping: text-to-speech, dictation, microphone, AI conversations.
 
-## Cel projektu
+## Project goal
 
-**Lisio to projekt portfolio i projekt do nauki, a nie produkt komercyjny.** Mimo to robimy go tak, jakby był komercyjny,
-bo właśnie tego chcemy się nauczyć i to pokazać:
+**Lisio is a portfolio and learning project, not a commercial product.** We still build it as if it were commercial,
+because that is exactly what we want to learn and show:
 
-- profesjonalne repozytorium (historia commitów, CI, testy, dokumentacja i decyzje architektoniczne),
-- przemyślana architektura i kod gotowy na rozwój,
-- prawdziwe wydanie (Google Play, później App Store) ze wszystkimi wymogami sklepów i RODO,
-- cztery platformy z jednego kodu: Android, iOS, desktop, web ([ADR-0010](adr/0010-platformy-docelowe.md)),
-- konto i synchronizacja postępu ([ADR-0011](adr/0011-backend-konta-synchronizacja.md)).
+- a professional repository (commit history, CI, tests, documentation and architecture decisions),
+- a well-thought-out architecture and code ready to grow,
+- a real release (Google Play, later the App Store) meeting all store and GDPR requirements,
+- four platforms from one codebase: Android, iOS, desktop, web ([ADR-0010](adr/0010-target-platforms.md)),
+- an account and progress sync ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
 
-Konsekwencje:
-- **Brak modelu biznesowego.** Nie projektujemy płatności ani reklam. Decyzje „biznesowe” (np. koszty usług) traktujemy jako ćwiczenie, a nie wymóg.
-- **AI jest odłożone na przyszłość** ([ADR-0006](adr/0006-serwer-posredniczacy-ai.md)). Kod zostaje, ale w wydaniu funkcje AI są ukryte, dopóki nie wrócimy do nich jako osobnego etapu.
-- **Priorytet mają rzeczy wartościowe w portfolio i edukacyjne** ([12-roadmapa](12-roadmapa-i-dlug.md)).
+Consequences:
+- **No business model.** We do not design payments or ads. "Business" decisions (e.g. service costs) are an exercise, not a requirement.
+- **AI is postponed** ([ADR-0006](adr/0006-ai-proxy-server.md)). The code stays, but AI features are hidden in releases until we return to them as a separate stage.
+- **Work that is valuable for the portfolio and for learning comes first** ([12](12-roadmap-and-tech-debt.md)).
 
-## Dla kogo
+## Who it is for
 
-| Persona | Opis | Wpływ na produkt |
+| Persona | Description | Impact on the product |
 |---|---|---|
-| **Nastolatek 13+** | Uczy się angielskiego w szkole i chce poćwiczyć w domu | Prosty język, emoji, grywalizacja |
-| **Dorosły początkujący** | Wraca do angielskiego albo zaczyna od zera | Test poziomujący, praktyczne sytuacje (kawiarnia, lekarz, dworzec) |
+| **Teenager 13+** | Learns English at school and wants to practice at home | Simple language, emoji, gamification |
+| **Adult beginner** | Returns to English or starts from scratch | Placement test, practical situations (café, doctor, train station) |
 
-> **Rekomendacja (do potwierdzenia przed wydaniem): grupa docelowa 13+ / dorośli.** Treść jest przyjazna i prosta, ale aplikacja
-> nie jest kierowana do dzieci. Kierowanie do dzieci oznacza dodatkowe wymagania (Google Play Families Policy, Apple Kids Category,
-> RODO art. 8, czyli zgoda rodzica poniżej 16 lat w Polsce), które w projekcie niekomercyjnym nic nie wnoszą, a mocno komplikują konta, analitykę i AI.
-> Przy tej decyzji warto poprawić teksty sugerujące dziecko (np. polecenie skojarzeń AI mówi o „dziecku”).
+> **Recommendation (to confirm before release): target group 13+ / adults.** The content is friendly and simple, but the app
+> is not directed at children. Targeting children brings extra requirements (Google Play Families Policy, Apple Kids Category,
+> GDPR art. 8, i.e. parental consent under 16 in Poland) that add nothing to a non-commercial project but complicate accounts, analytics and AI.
+> With this decision, texts suggesting a child audience should be adjusted (e.g. the AI mnemonic prompt mentions a "child").
 
-## Zasady produktowe
+## Product principles
 
-1. **Offline przede wszystkim.** Cały kurs, powtórki i postęp działają bez internetu. Konto, synchronizacja i AI to dodatki, nie warunek.
-2. **Krótko i codziennie.** Lekcja trwa 2–4 minuty. Cel dzienny i seria dni motywują do regularności, nie do maratonów.
-3. **Błąd to informacja, nie kara.** Każdy błąd ma wyjaśnienie („why”), a błędne zadanie wraca na koniec lekcji.
-4. **Po polsku, gdy uczymy; po angielsku, gdy ćwiczymy.** Instrukcje i wyjaśnienia są po polsku, materiał po angielsku.
-5. **Treść oddzielona od kodu.** Nowy poziom to nowy plik treści, a nie nowy kod.
-6. **Prywatność domyślnie.** Postęp zostaje na urządzeniu. Nie zbieramy danych osobowych bez wyraźnej potrzeby i zgody.
+1. **Offline first.** The whole course, reviews and progress work without internet. Account, sync and AI are extras, not requirements.
+2. **Short and daily.** A lesson takes 2–4 minutes. The daily goal and streak encourage regularity, not marathons.
+3. **A mistake is information, not punishment.** Every mistake has an explanation ("why"), and a failed task returns at the end of the lesson.
+4. **Polish when teaching, English when practicing.** Instructions and explanations are in Polish, the material is in English.
+5. **Content separate from code.** A new level is a new content file, not new code.
+6. **Privacy by default.** Progress stays on the device. We do not collect personal data without a clear need and consent.
 
-## Zakres
+## Scope
 
-### Jest (MVP, poziom A1)
-- 22 części A1 w 4 działach, każda ma 6 lekcji: gramatyka, nowe słowa I i II, zdania, powtórka, historyjka.
-- 13 typów ćwiczeń: obrazek, wybór, wpisywanie, dyktando, wybór zdania, luka, układanie zdania (też ze słuchu), mówienie, pary, quiz gramatyczny, pytanie do historyjki, pary minimalne.
-- Rozłożone powtórki, rozgrzewka przed lekcją, sesje treningowe (powtórka dnia, błędy, słuch, mówienie, gramatyka, wymowa).
-- Test poziomujący, listy „Teraz potrafisz…” (can-do), XP, seria dni, cel dzienny, serca.
-- Codzienne przypomnienia.
-- AI (scenki z rozmową, poprawa tekstu „Napisz o sobie”, skojarzenia): **kod istnieje, ale funkcje są odłożone** i w wydaniu będą ukryte.
+### Done (MVP, level A1)
+- 22 A1 units in 4 sections, each with 6 lessons: grammar, new words I and II, sentences, review, story.
+- 13 exercise types: picture, choice, typing, dictation, sentence choice, gap fill, sentence building (also by ear), speaking, matching, grammar quiz, story question, minimal pairs.
+- Spaced repetition, warm-up before lessons, practice sessions (daily review, mistakes, listening, speaking, grammar, pronunciation).
+- Placement test, "Now you can…" lists (can-do), XP, day streak, daily goal, hearts.
+- Daily reminders.
+- AI (role-play conversations, "Write about yourself" feedback, mnemonics): **the code exists, but the features are postponed** and will be hidden in releases.
 
-### W planie
-- Desktop i web z tego samego kodu ([ADR-0010](adr/0010-platformy-docelowe.md)).
-- Konto (opcjonalne) i synchronizacja postępu między urządzeniami ([ADR-0011](adr/0011-backend-konta-synchronizacja.md)).
-- Grafiki zamiast emoji i pobierane pakiety treści ([03](03-tresc-kursu.md#46-grafiki-i-nagrania)).
+### Planned
+- Desktop and web from the same code ([ADR-0010](adr/0010-target-platforms.md)).
+- An optional account and progress sync across devices ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
+- Images instead of emoji and downloadable content packs ([03](03-course-content.md#46-images-and-recordings)).
 
-### Nie robimy (na razie)
-- Płatności, abonamentów i reklam (projekt niekomercyjny).
-- Innych języków niż angielski i innych języków interfejsu niż polski (kod przygotowujemy na i18n, patrz [08](08-ui-i-design-system.md)).
-- Rankingów i funkcji społecznościowych.
+### Not doing (for now)
+- Payments, subscriptions and ads (non-commercial project).
+- Target languages other than English and UI languages other than Polish (the code is being prepared for i18n, see [08](08-ui-and-design-system.md)).
+- Leaderboards and social features.
 
-## Miary sukcesu (propozycja)
+## Success metrics (proposal)
 
-**Jakość projektu (portfolio)**
+**Project quality (portfolio)**
 
-| Miara | Cel | Skąd dane |
+| Metric | Target | Data source |
 |---|---|---|
-| CI na zielono na `main` | zawsze | GitHub Actions |
-| Pokrycie testami logiki domeny | ≥ 80% | raport pokrycia w CI |
-| Platformy budowane w CI | Android, desktop, web (+ iOS na macOS) | CI |
-| Działające demo w przeglądarce | link w README | GitHub Pages |
-| Aplikacja w Google Play | testy zamknięte → produkcja | Play Console |
-| Sesje bez awarii | ≥ 99,5% | raporty awarii (etap 5) |
+| CI green on `main` | always | GitHub Actions |
+| Test coverage of domain logic | ≥ 80% | coverage report in CI |
+| Platforms built in CI | Android, desktop, web (+ iOS on macOS) | CI |
+| Working demo in the browser | link in the README | GitHub Pages |
+| App on Google Play | closed testing → production | Play Console |
+| Crash-free sessions | ≥ 99.5% | crash reports (stage 5) |
 
-**Skuteczność nauki**
+**Learning effectiveness**
 
-| Miara | Cel | Skąd dane |
+| Metric | Target | Data source |
 |---|---|---|
-| Trafność odpowiedzi w zaległych powtórkach | 80–90% | dziennik odpowiedzi ([04](04-silnik-nauki.md)) |
-| Średnia seria dni (testerzy) | ≥ 4 | lokalny stan |
-| Ukończone części na użytkownika w 30 dni | ≥ 3 | lokalny stan / synchronizacja |
+| Accuracy on due reviews | 80–90% | answer log ([04](04-learning-engine.md)) |
+| Average streak (testers) | ≥ 4 days | local state |
+| Units completed per user within 30 days | ≥ 3 | local state / sync |
 
-Trafność poniżej 80% oznacza za trudne powtórki, powyżej 90% za łatwe. To główny wskaźnik do strojenia algorytmu powtórek.
+Accuracy below 80% means reviews are too hard, above 90% too easy. It is the main signal for tuning the spaced repetition algorithm.
 
-## Ograniczenia
+## Constraints
 
-- Jedna osoba rozwija projekt, więc architektura ma być **prosta i zrozumiała**, a nie „korporacyjna”. Każda warstwa abstrakcji musi się opłacać.
-- Brak budżetu na płatne usługi: wybieramy darmowe plany (backend, hosting strony, CI). Płatne AI jest odłożone.
-- iOS budujemy tylko na Macu. Rozwój odbywa się na Windowsie, więc iOS testujemy rzadziej.
-- Web (Compose Multiplatform na Wasm) jest w becie, więc liczymy się z drobnymi problemami na tej platformie.
+- One person develops the project, so the architecture must be **simple and understandable**, not "enterprise". Every abstraction layer has to pay off.
+- No budget for paid services: we pick free plans (backend, website hosting, CI). Paid AI is postponed.
+- iOS builds only on a Mac. Development happens on Windows, so iOS is tested less often.
+- Web (Compose Multiplatform on Wasm) is in beta, so we expect minor issues on that platform.

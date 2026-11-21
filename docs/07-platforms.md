@@ -1,106 +1,106 @@
-# 07. Platformy (Android i iOS)
+# 07. Platforms
 
-Kod wspólny rozmawia z systemem **tylko** przez interfejs `PlatformServices`
+Common code talks to the system **only** through the `PlatformServices` interface
 ([`platform/Platform.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/platform/Platform.kt)).
-Każda platforma dostarcza implementację i przekazuje ją do `App(platform)`.
-Jedynym wyjątkiem jest `PlatformBackHandler`, zrobiony przez `expect/actual`, bo jest Composable.
+Each platform provides an implementation and passes it to `App(platform)`.
+The only exception is `PlatformBackHandler`, done with `expect/actual` because it is a composable.
 
-## 1. Kontrakt `PlatformServices`
+## 1. The `PlatformServices` contract
 
-| Usługa | Interfejs | Zastosowanie |
+| Service | Interface | Used for |
 |---|---|---|
-| Lektor | `Tts`: `available`, `speak(text, slow, pitch)`, `stop()` | czytanie słów, zdań, historyjek (różne głosy przez `pitch`) |
-| Rozpoznawanie mowy | `SpeechInput`: `available`, `listen(onResult)`, `cancel()` | ćwiczenie „Powiedz na głos”, trening mówienia |
-| Magazyn | `KeyValueStore`: `getString`, `putString` | zapis `AppState` |
-| Przypomnienia | `Reminders`: `available`, `schedule(hour, title, body)`, `cancel()` | codzienne powiadomienie |
-| Dźwięk | `beep(ok)` | krótki sygnał po odpowiedzi |
-| Czas | `nowMillis()`, `tzOffsetMillis()` | powtórki, seria dni |
+| Text-to-speech | `Tts`: `available`, `speak(text, slow, pitch)`, `stop()` | reading words, sentences, stories (different voices via `pitch`) |
+| Speech recognition | `SpeechInput`: `available`, `listen(onResult)`, `cancel()` | "Say it out loud" exercise, speaking practice |
+| Storage | `KeyValueStore`: `getString`, `putString` | saving `AppState` |
+| Reminders | `Reminders`: `available`, `schedule(hour, title, body)`, `cancel()` | daily notification |
+| Sound | `beep(ok)` | short signal after an answer |
+| Time | `nowMillis()`, `tzOffsetMillis()` | reviews, day streak |
 
-**Zasada:** jeśli usługa nie jest dostępna, `available = false`, a kod wspólny przełącza ćwiczenie na wariant bez niej
-(dyktando → wpisywanie, mówienie → samoocena / układanie). Aplikacja nigdy nie może się „zawiesić” na braku usługi.
+**Rule:** if a service is not available, `available = false` and the common code switches the exercise to a variant without it
+(dictation → typing, speaking → self-assessment / building). The app must never get stuck on a missing service.
 
 ## 2. Android
 
-Kod: [`androidMain/`](../composeApp/src/androidMain/kotlin/pl/lisio/app/), manifest: [`AndroidManifest.xml`](../composeApp/src/androidMain/AndroidManifest.xml).
+Code: [`androidMain/`](../composeApp/src/androidMain/kotlin/pl/lisio/app/), manifest: [`AndroidManifest.xml`](../composeApp/src/androidMain/AndroidManifest.xml).
 
-| Usługa | Implementacja | Uwagi |
+| Service | Implementation | Notes |
 |---|---|---|
-| Lektor | `TextToSpeech`, `Locale.US` (zapasowo `UK`), tempo 0,95 / 0,55 | `available` zawsze `true`, nawet gdy brak danych głosu (do poprawy: zależnie od wyniku `setLanguage`) |
-| Mowa | `SpeechRecognizer`, `en-US`, do 5 wyników | prośba o `RECORD_AUDIO` przy pierwszym użyciu przez `MainActivity.requestPermission` |
-| Magazyn | `SharedPreferences("lisio")` | |
-| Przypomnienia | `AlarmManager.setInexactRepeating` + `ReminderReceiver` → `NotificationCompat` (kanał `reminders`) | prośba o `POST_NOTIFICATIONS` (API 33+) |
-| Dźwięk | `ToneGenerator` | |
+| Text-to-speech | `TextToSpeech`, `Locale.US` (fallback `UK`), rate 0.95 / 0.55 | `available` is always `true`, even without voice data (to fix: depend on the `setLanguage` result) |
+| Speech | `SpeechRecognizer`, `en-US`, up to 5 results | asks for `RECORD_AUDIO` on first use via `MainActivity.requestPermission` |
+| Storage | `SharedPreferences("lisio")` | |
+| Reminders | `AlarmManager.setInexactRepeating` + `ReminderReceiver` → `NotificationCompat` (channel `reminders`) | asks for `POST_NOTIFICATIONS` (API 33+) |
+| Sound | `ToneGenerator` | |
 
-### Uprawnienia
+### Permissions
 
-| Uprawnienie | Po co | Kiedy prosimy |
+| Permission | Why | When we ask |
 |---|---|---|
-| `INTERNET` | AI | — (normalne) |
-| `RECORD_AUDIO` | rozpoznawanie mowy | przy pierwszym naciśnięciu mikrofonu |
-| `POST_NOTIFICATIONS` | przypomnienia (API 33+) | przy włączeniu przypomnień |
+| `INTERNET` | AI | — (normal) |
+| `RECORD_AUDIO` | speech recognition | on the first tap of the microphone |
+| `POST_NOTIFICATIONS` | reminders (API 33+) | when reminders are turned on |
 
-Sekcja `<queries>` deklaruje usługi TTS i rozpoznawania mowy, bo bez niej Android 11+ ich nie widzi.
+The `<queries>` section declares the TTS and speech recognition services, because Android 11+ does not see them otherwise.
 
-### Znane braki Androida
+### Known Android gaps
 
-| # | Problem | Rozwiązanie |
+| # | Problem | Solution |
 |---|---|---|
-| 1 | **Przypomnienia znikają po restarcie telefonu** (alarmy `AlarmManager` nie przetrwają restartu) | odbiornik `BOOT_COMPLETED` odtwarzający alarm albo przejście na WorkManager (`PeriodicWorkRequest`) |
-| 2 | `AndroidServices` trzyma referencję do `MainActivity` | dziś bezpieczne dzięki `configChanges` w manifeście; docelowo usługi na `applicationContext`, a prośby o uprawnienia przez osobny obiekt powiązany z aktywnością |
-| 3 | Silnik TTS nigdy nie jest zamykany (`shutdown`) | zamknąć w `onDestroy` |
-| 4 | `allowBackup="true"` obejmuje klucz API | reguły kopii zapasowej, patrz [05](05-dane-i-stan.md#5-prywatność-danych-lokalnych) |
-| 5 | Wydanie bez R8 (`isMinifyEnabled = false`) | włączyć minifikację i reguły dla kotlinx.serialization i Ktor przed wydaniem |
-| 6 | Ikona tymczasowa (wektor) | ikona adaptacyjna (foreground + background) i ikona monochromatyczna |
+| 1 | **Reminders disappear after a phone restart** (`AlarmManager` alarms do not survive a reboot) | a `BOOT_COMPLETED` receiver that restores the alarm, or WorkManager (`PeriodicWorkRequest`) |
+| 2 | `AndroidServices` holds a reference to `MainActivity` | safe today thanks to `configChanges` in the manifest; target: services on `applicationContext`, permission requests through a separate activity-bound object |
+| 3 | The TTS engine is never shut down (`shutdown`) | shut it down in `onDestroy` |
+| 4 | `allowBackup="true"` includes the API key | backup rules, see [05](05-data-and-state.md#5-local-data-privacy) |
+| 5 | Release without R8 (`isMinifyEnabled = false`) | enable minification and rules for kotlinx.serialization and Ktor before release |
+| 6 | Temporary icon (vector) | adaptive icon (foreground + background) and a monochrome icon |
 
 ## 3. iOS
 
-Kod: [`iosMain/`](../composeApp/src/iosMain/kotlin/pl/lisio/app/), Swift: [`iosApp/iosApp/`](../iosApp/iosApp/).
+Code: [`iosMain/`](../composeApp/src/iosMain/kotlin/pl/lisio/app/), Swift: [`iosApp/iosApp/`](../iosApp/iosApp/).
 
-| Usługa | Implementacja | Uwagi |
+| Service | Implementation | Notes |
 |---|---|---|
-| Lektor | `AVSpeechSynthesizer`, głos `en-US`, tempo 0,45 / 0,3 | |
-| Mowa | **brak** (`available = false`) | ćwiczenia mówienia działają w trybie samooceny |
-| Magazyn | `NSUserDefaults` | |
-| Przypomnienia | `UNUserNotificationCenter`, `UNCalendarNotificationTrigger` (codziennie o pełnej godzinie) | prośba o zgodę przy włączeniu |
-| Dźwięk | `AudioServicesPlaySystemSound` (1057 / 1053) | |
-| Wstecz | brak (`PlatformBackHandler` pusty) | zamykanie przyciskiem ✕ w aplikacji |
+| Text-to-speech | `AVSpeechSynthesizer`, voice `en-US`, rate 0.45 / 0.3 | |
+| Speech | **none** (`available = false`) | speaking exercises use self-assessment |
+| Storage | `NSUserDefaults` | |
+| Reminders | `UNUserNotificationCenter`, `UNCalendarNotificationTrigger` (daily on the hour) | asks for permission when turned on |
+| Sound | `AudioServicesPlaySystemSound` (1057 / 1053) | |
+| Back | none (empty `PlatformBackHandler`) | closing with the ✕ button in the app |
 
-### Uruchomienie (wymaga Maca)
+### Running (requires a Mac)
 
-W repozytorium **nie ma projektu Xcode**, są tylko pliki Swift. Procedura z [README](../README.md#uruchomienie--ios-wymaga-maca-z-xcode-15):
-wygenerować pusty projekt KMP (kmp.jetbrains.com, „Share UI”), skopiować `iosApp` z `.xcodeproj`, podmienić pliki Swift, dodać wpisy z
+There is **no Xcode project** in the repository, only Swift files. Procedure from the [README](../README.md#ios-requires-a-mac):
+generate an empty KMP project (kmp.jetbrains.com, "Share UI"), copy `iosApp` with its `.xcodeproj`, replace the Swift files, add the entries from
 [`Info.plist.additions.txt`](../iosApp/iosApp/Info.plist.additions.txt).
-**Zadanie roadmapy:** dodać kompletny projekt Xcode do repozytorium, żeby iOS budował się powtarzalnie (i w CI na runnerze macOS).
+**Roadmap task:** add a complete Xcode project to the repository so iOS builds reproducibly (and in CI on a macOS runner).
 
-### Znane braki iOS
+### Known iOS gaps
 
-| # | Problem | Rozwiązanie |
+| # | Problem | Solution |
 |---|---|---|
-| 1 | Brak rozpoznawania mowy | `SFSpeechRecognizer` + `AVAudioEngine`, `en-US`; wpisy `NSMicrophoneUsageDescription` i `NSSpeechRecognitionUsageDescription` są już przygotowane |
-| 2 | Brak gestu „wstecz” | przy aktualizacji Compose Multiplatform sprawdzić wsparcie gestu przesunięcia od krawędzi na iOS i wpiąć je w `PlatformBackHandler` |
-| 3 | Brak projektu Xcode | jw. |
-| 4 | Lektor nie sprawdza dostępności głosu `en-US` | sprawdzić `AVSpeechSynthesisVoice.voiceWithLanguage` ≠ null i ustawić `available` |
+| 1 | No speech recognition | `SFSpeechRecognizer` + `AVAudioEngine`, `en-US`; the `NSMicrophoneUsageDescription` and `NSSpeechRecognitionUsageDescription` entries are prepared |
+| 2 | No back gesture | when upgrading Compose Multiplatform, check support for the edge swipe gesture on iOS and wire it into `PlatformBackHandler` |
+| 3 | No Xcode project | see above |
+| 4 | Text-to-speech does not check for an `en-US` voice | check `AVSpeechSynthesisVoice.voiceWithLanguage` ≠ null and set `available` |
 
-## 4. Desktop (planowany)
+## 4. Desktop (planned)
 
-Etap 2 roadmapy, [ADR-0010](adr/0010-platformy-docelowe.md). Lektor: brak wspólnego API w Javie, więc polecenia systemu (Windows, `say` na macOS) albo nagrania z pakietów treści. Mowa: `available = false` (samoocena). Zapis: plik w katalogu użytkownika. Wstecz: Esc. Do tego układ na szerokie okno i skróty klawiszowe (Enter, 1–4).
+Roadmap stage 2, [ADR-0010](adr/0010-target-platforms.md). Text-to-speech: Java has no common API, so system commands (Windows, `say` on macOS) or recordings from content packages. Speech: `available = false` (self-assessment). Storage: a file in the user directory. Back: Esc. Plus a wide-window layout and keyboard shortcuts (Enter, 1–4).
 
-## 5. Web (planowany)
+## 5. Web (planned)
 
-Etap 4 roadmapy, [ADR-0010](adr/0010-platformy-docelowe.md). Lektor i mowa przez Web Speech API (rozpoznawanie głównie w Chrome). Zapis: localStorage albo SQLDelight w web workerze (tylko asynchronicznie). Fonty: polskie znaki i emoji doczytywane automatycznie od Compose 1.12. Wstecz: integracja z historią przeglądarki. Compose na Wasm jest w becie.
+Roadmap stage 4, [ADR-0010](adr/0010-target-platforms.md). Text-to-speech and speech recognition through the Web Speech API (recognition mostly in Chrome). Storage: localStorage or SQLDelight in a web worker (asynchronous only). Fonts: Polish characters and emoji are downloaded automatically since Compose 1.12. Back: integration with the browser history. Compose on Wasm is in beta.
 
-## 6. Dodawanie nowej usługi platformowej
+## 6. Adding a new platform service
 
-Instrukcja krok po kroku jest w [11-poradniki](11-poradniki.md#nowa-usługa-platformowa). W skrócie:
+A step-by-step guide is in [11](11-guides.md#new-platform-service). In short:
 
-1. interfejs w `platform/` (z `available`, jeśli usługa może nie istnieć),
-2. pole w `PlatformServices`,
-3. implementacje w `AndroidServices` i `IosServices` (choćby „niedostępna”),
-4. sztuczna implementacja do testów (`FakePlatformServices` w `commonTest`),
-5. wariant ćwiczenia bez usługi.
+1. an interface in `platform/` (with `available` if the service may be missing),
+2. a field in `PlatformServices`,
+3. implementations in `AndroidServices` and `IosServices` (even an "unavailable" one),
+4. a fake implementation for tests (`FakePlatformServices` in `commonTest`),
+5. an exercise variant without the service.
 
-## 7. Kierunek docelowy
+## 7. Target direction
 
-- **Rozbić `PlatformServices` na osobne interfejsy wstrzykiwane tam, gdzie są potrzebne** (`Tts` do ViewModelu lekcji, `Reminders` do profilu), a nie cały obiekt wszędzie.
-- **`Clock`** jako osobny interfejs (`now(): Instant`, `timeZone(): TimeZone`) z `kotlinx-datetime`, zamiast `nowMillis` i `tzOffsetMillis`.
-- **Uprawnienia jako stan**: `PermissionState` (nieznane / przyznane / odmówione / odmówione na stałe), żeby UI mógł pokazać „włącz mikrofon w ustawieniach”.
+- **Split `PlatformServices` into separate interfaces injected where needed** (`Tts` into the lesson ViewModel, `Reminders` into the profile), instead of the whole object everywhere.
+- **`Clock`** as a separate interface (`now(): Instant`, `timeZone(): TimeZone`) from `kotlinx-datetime`, instead of `nowMillis` and `tzOffsetMillis`.
+- **Permissions as state**: `PermissionState` (unknown / granted / denied / permanently denied), so the UI can show "enable the microphone in settings".

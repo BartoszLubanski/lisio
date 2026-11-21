@@ -37,8 +37,8 @@ Talk to the maintainer in Polish.
 3. Commit in small steps using Conventional Commits (`feat(scope): add ...`). Branch commits do not start with `#`.
    End commit messages with `Co-Authored-By: Claude <noreply@anthropic.com>` (use the model name you run as).
 4. Open a PR with the template. Title: `#<issue> <type>(<scope>): <summary>`; body includes `Closes #<issue>`.
-5. Merge with **squash** when CI is green and the Definition of Done is met. Delete the branch, sync `main`.
-   Exception: the layered import PR for issue #3 uses rebase merge.
+5. Check that CI is green, then **stop**: the maintainer reviews and merges the PR (squash). After the merge,
+   sync `main` and start the next issue.
 
 Full rules: [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -46,9 +46,11 @@ Full rules: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Allowed without asking (for `ready-for-agent` issues):
 - create branches, commit, push feature branches, open PRs,
-- merge your own PR when CI is green (until CI exists, the maintainer allows merging after a local green build and tests),
 - create issues for problems you find, labeled **`proposed`** (never work on them until relabeled `ready-for-agent`),
 - comment on issues and PRs.
+
+Never do:
+- merge PRs: the maintainer approves and merges every PR.
 
 Ask the maintainer first:
 - force pushes, rewriting or resetting `main`, deleting branches you did not create,

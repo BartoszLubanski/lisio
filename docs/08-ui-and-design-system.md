@@ -1,110 +1,112 @@
-# 08. UI i design system
+# 08. UI and design system
 
-## 1. Charakter wizualny
+## 1. Visual style
 
-- **Przyjazny i lekki**: dużo bieli, zaokrąglone karty (14–16 dp), żywe kolory części, emoji jako ikony.
-- **Przyciski „3D”** z cieniem pod spodem, które przy naciśnięciu „wciskają się”.
-- **Maskotka**: lis 🦊 (ekran ładowania, dymek `FoxBubble` z poleceniami).
-- **Typografia**: systemowa (brak własnych fontów), mocne grubości (`Black`, `ExtraBold`) w nagłówkach i przyciskach.
-- **Tylko jasny motyw** (`lightColorScheme`). Ciemny motyw to świadoma decyzja na później: wymaga przeglądu wszystkich kolorów tła kart.
+- **Friendly and light**: lots of white, rounded cards (14–16 dp), vivid unit colors, emoji as icons.
+- **"3D" buttons** with a shadow underneath that "press down" when tapped.
+- **Mascot**: the fox 🦊 (loading screen, the `FoxBubble` speech bubble with prompts).
+- **Typography**: system fonts (no custom fonts), strong weights (`Black`, `ExtraBold`) in headings and buttons.
+- **Light theme only** (`lightColorScheme`). Dark theme is a deliberate decision for later: it requires reviewing every card background color.
 
-## 2. Kolory (`object C`, [`ui/Theme.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Theme.kt))
+## 2. Colors (`object C`, [`ui/Theme.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Theme.kt))
 
-| Rola | Token | Wartość | Zastosowanie |
+| Role | Token | Value | Used for |
 |---|---|---|---|
-| Główny | `Primary` / `PrimaryDark` / `PrimaryLight` | #7B61FF / #5A43D6 / #F0EDFF | przyciski, akcenty, pogrubienia w treści |
-| Sukces | `Ok` / `OkDark` / `OkLight` | #2BB673 / #1E9358 / #D9FBE6 | poprawna odpowiedź, postęp |
-| Błąd | `Bad` / `BadDark` / `BadLight` | #FF5A5F / #D63F44 / #FFE3E3 | błędna odpowiedź, serca |
-| Tekst | `Text` / `Muted` | #33334A / #8A8AA3 | treść / opisy pomocnicze |
-| Linie | `Line` | #E6E6EE | obramowania, nieaktywne |
-| Nagroda | `Gold` / `GoldDark` / `Orange` | #FFC63A / #E0A315 / #FFB020 | XP, seria |
-| Ciekawostka | `FunBg` / `FunBorder` | #FFF6DB / #FFE08A | ramka „💡 Ciekawostka” |
-| Dodatkowe | `Teal`, `Blue`, `Pink`, `Soft` | | tagi typów ćwiczeń, tła |
-| Części | `UnitColors[8]` | cykl 8 kolorów | kolor karty części na ścieżce |
+| Primary | `Primary` / `PrimaryDark` / `PrimaryLight` | #7B61FF / #5A43D6 / #F0EDFF | buttons, accents, bold text in content |
+| Success | `Ok` / `OkDark` / `OkLight` | #2BB673 / #1E9358 / #D9FBE6 | correct answer, progress |
+| Error | `Bad` / `BadDark` / `BadLight` | #FF5A5F / #D63F44 / #FFE3E3 | wrong answer, hearts |
+| Text | `Text` / `Muted` | #33334A / #8A8AA3 | body text / secondary descriptions |
+| Lines | `Line` | #E6E6EE | borders, disabled |
+| Reward | `Gold` / `GoldDark` / `Orange` | #FFC63A / #E0A315 / #FFB020 | XP, streak |
+| Fun fact | `FunBg` / `FunBorder` | #FFF6DB / #FFE08A | the "💡 Fun fact" box |
+| Extra | `Teal`, `Blue`, `Pink`, `Soft` | | exercise type tags, backgrounds |
+| Units | `UnitColors[8]` | cycle of 8 colors | unit card color on the path |
 
-> ⚠️ `Muted` (#8A8AA3) na białym ma kontrast ok. 3,4:1, czyli poniżej WCAG AA (4,5:1) dla zwykłego tekstu.
-> Używać tylko do tekstu ≥ 18 sp pogrubionego albo przyciemnić (np. #6E6E88).
+> ⚠️ `Muted` (#8A8AA3) on white has a contrast of about 3.4:1, below WCAG AA (4.5:1) for regular text.
+> Use it only for bold text ≥ 18 sp, or darken it (e.g. #6E6E88).
 
-**Docelowo:** przenieść kolory do `MaterialTheme.colorScheme` + własnego `LisColors` przez `CompositionLocal`,
-zamiast odwoływać się do `C.Xxx` bezpośrednio. To warunek ciemnego motywu.
+**Target:** move colors into `MaterialTheme.colorScheme` + a custom `LisColors` via `CompositionLocal`
+instead of referencing `C.Xxx` directly. This is a prerequisite for a dark theme.
 
-## 3. Komponenty ([`ui/Components.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Components.kt))
+## 3. Components ([`ui/Components.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Components.kt))
 
-| Komponent | Do czego |
+| Component | Purpose |
 |---|---|
-| `Btn3D` | główny przycisk akcji (Sprawdź, Dalej, Zacznij) |
-| `GhostBtn` | akcja drugorzędna |
-| `OptionCard` | opcja odpowiedzi (stany: zwykła / zaznaczona / poprawna / błędna) |
-| `ProgressBar` | postęp lekcji, cel dnia |
-| `StrengthBars` | siła pamięci elementu (0–4 paski) |
-| `Tag` | etykieta typu ćwiczenia nad zadaniem („🗣️ POWIEDZ NA GŁOS”) |
-| `Title` | polecenie zadania |
-| `RichText` | treść z dozwolonym HTML ([03](03-tresc-kursu.md#dozwolony-html-w-polach-treści)) |
-| `SpeakerButton` | odtworzenie lektora |
-| `FoxBubble` | dymek lisa z tekstem do przetłumaczenia |
-| `Pill` | mała plakietka (liczniki) |
-| `SectionCard` | karta sekcji na ekranach zakładek |
-| `FunBox`, `ExampleList`, `OptionList`, `ListenButtons` | w `LessonScreen.kt`, używane też w `AiScreens.kt`; do przeniesienia do komponentów |
+| `Btn3D` | main action button (Check, Next, Start) |
+| `GhostBtn` | secondary action |
+| `OptionCard` | answer option (states: normal / selected / correct / wrong) |
+| `ProgressBar` | lesson progress, daily goal |
+| `StrengthBars` | item memory strength (0–4 bars) |
+| `Tag` | exercise type label above the task ("🗣️ SAY IT OUT LOUD") |
+| `Title` | task prompt |
+| `RichText` | content with allowed HTML ([03](03-course-content.md#allowed-html-in-content-fields)) |
+| `SpeakerButton` | plays text-to-speech |
+| `FoxBubble` | fox speech bubble with the text to translate |
+| `Pill` | small badge (counters) |
+| `SectionCard` | section card on tab screens |
+| `FunBox`, `ExampleList`, `OptionList`, `ListenButtons` | in `LessonScreen.kt`, also used in `AiScreens.kt`; to be moved to components |
 
-## 4. Mapa ekranów
+## 4. Screen map
+
+UI names are given in English; in the app they are Polish.
 
 ```
 App
-├─ HomeScreen (zakładki na dolnym pasku)
-│  ├─ 🏠 Nauka      karta „Ucz się” (planer dnia), ścieżka części i lekcji, poziomy, test poziomujący
-│  ├─ 🏋️ Trening    sesje treningowe, scenki AI, „Napisz o sobie”, „dlaczego to działa”
-│  ├─ 📘 Gramatyka  lista tematów → ReaderScreen
-│  ├─ 📖 Słówka     słownik z siłą pamięci
-│  └─ 🦊 Profil     statystyki, „Skuteczność nauki”, ustawienia (cel, limit nowych, serca), przypomnienia, klucz API, reset
-├─ LessonScreen     krok lekcji + stopka (Sprawdź / informacja zwrotna / Dalej)
-├─ DoneScreen       wynik: XP, trafność, czas, „Teraz potrafisz…”
-├─ ReaderScreen     gramatyka części do czytania
-├─ ChatScreen       scenka z AI
-└─ WriteScreen      „Napisz o sobie” z poprawą AI
+├─ HomeScreen (tabs in the bottom bar)
+│  ├─ 🏠 Learn      "Learn" card (daily planner), unit and lesson path, levels, placement test
+│  ├─ 🏋️ Practice   practice sessions, AI role-plays, "Write about yourself", "why it works"
+│  ├─ 📘 Grammar    topic list → ReaderScreen
+│  ├─ 📖 Words      dictionary with memory strength
+│  └─ 🦊 Profile    statistics, "Learning effectiveness", settings (goal, new item limit, hearts), reminders, API key, reset
+├─ LessonScreen     lesson step + footer (Check / feedback / Next)
+├─ DoneScreen       result: XP, accuracy, time, "Now you can…"
+├─ ReaderScreen     the unit's grammar to read
+├─ ChatScreen       AI role-play
+└─ WriteScreen      "Write about yourself" with AI feedback
 ```
 
-## 5. Zasady tworzenia UI
+## 5. UI rules
 
-1. **Composable ekranu przyjmuje stan i zdarzenia**, a nie kontroler: `XxxScreen(state, onEvent)`. Dzięki temu działa `@Preview` (cel docelowy, patrz [02](02-architektura.md#wzorzec-prezentacji-jednokierunkowy-przepływ-danych-udf)).
-2. **Nowy element wizualny używany w ≥ 2 miejscach** trafia do komponentów, a nie jest kopiowany.
-3. **Odstępy** w siatce 2/4/8/12/16/18/26 dp, jak w obecnym kodzie. Nie wymyślamy nowych wartości bez potrzeby.
-4. **Emoji jako ikony** są w porządku, ale zawsze z tekstem obok albo z opisem dostępności.
-5. **Animacje** krótkie (150–300 ms) i nigdy nie blokują odpowiedzi.
-6. **Dźwięk** zawsze można wyłączyć (ustawienia `sound`, `audio`).
-7. **Każdy nowy ekran działa na szerokim oknie i z klawiaturą** (desktop i web, [§8](#8-duże-ekrany-klawiatura-i-web)).
+1. **A screen composable takes state and events**, not a controller: `XxxScreen(state, onEvent)`. This makes `@Preview` work (target, see [02](02-architecture.md#presentation-pattern-unidirectional-data-flow-udf)).
+2. **A new visual element used in ≥ 2 places** goes to the components instead of being copied.
+3. **Spacing** on a 2/4/8/12/16/18/26 dp grid, as in the current code. No new values without a reason.
+4. **Emoji as icons** are fine, but always with text next to them or an accessibility description.
+5. **Animations** are short (150–300 ms) and never block answering.
+6. **Sound** can always be turned off (settings `sound`, `audio`).
+7. **Every new screen works in a wide window and with a keyboard** (desktop and web, [§8](#8-large-screens-keyboard-and-web)).
 
-## 6. Dostępność (obecnie brak, do zrobienia)
+## 6. Accessibility (missing today, to do)
 
-| Wymaganie | Stan | Działanie |
+| Requirement | Status | Action |
 |---|---|---|
-| Opisy dla czytników ekranu | brak `contentDescription`/`semantics` | dodać do przycisków z samym emoji (🔊, ✕, mikrofon) i do `OptionCard` (stan: zaznaczona/poprawna) |
-| Skalowanie tekstu | rozmiary w `sp` ✅ | sprawdzić układ przy 200% |
-| Kontrast | `Muted` za jasny | patrz wyżej |
-| Cel dotyku ≥ 48 dp | do sprawdzenia | przegląd małych elementów (`MiniChip`, `Pill`) |
-| Informacja nie tylko kolorem | poprawna/błędna odpowiedź ma ✓/✗ i tekst ✅ | utrzymać |
+| Screen reader descriptions | no `contentDescription`/`semantics` | add to emoji-only buttons (🔊, ✕, microphone) and to `OptionCard` (state: selected/correct) |
+| Text scaling | sizes in `sp` ✅ | check the layout at 200% |
+| Contrast | `Muted` too light | see above |
+| Touch target ≥ 48 dp | to check | review small elements (`MiniChip`, `Pill`) |
+| Information not only by color | correct/wrong answers have ✓/✗ and text ✅ | keep |
 
-## 7. Teksty i tłumaczenia
+## 7. UI strings and translations
 
-Dziś ok. 170 linii z polskimi tekstami jest wpisanych bezpośrednio w kod (`ui/*.kt`).
+Today about 170 lines of Polish text are hardcoded in the code (`ui/*.kt`).
 
-**Zasada od teraz:** nowe teksty UI trafiają do `composeResources/values/strings.xml` i są używane przez `stringResource(Res.string.xxx)`.
-Istniejące przenosimy przy okazji zmian w danym ekranie. Treść kursu zostaje w JSON, nie w `strings.xml`.
+**Rule from now on:** new UI strings go to `composeResources/values/strings.xml` and are used through `stringResource(Res.string.xxx)`.
+Existing ones are moved when the screen is touched. Course content stays in JSON, not in `strings.xml`.
 
-Nazewnictwo kluczy: `<ekran>_<element>[_<wariant>]`, np. `lesson_check`, `lesson_feedback_correct`, `profile_reminder_title`.
-Liczby mnogie (dzień / dni) przez `pluralStringResource`, a nie przez `if` w kodzie (dziś: `LessonController.finish`).
+Key naming: `<screen>_<element>[_<variant>]`, e.g. `lesson_check`, `lesson_feedback_correct`, `profile_reminder_title`.
+Plurals (Polish has several forms) go through `pluralStringResource`, not through `if` in code (today: `LessonController.finish`).
 
-## 8. Duże ekrany, klawiatura i web
+## 8. Large screens, keyboard and web
 
-Dotyczy desktopu i webu ([ADR-0010](adr/0010-platformy-docelowe.md)), a przy okazji tabletów.
+Applies to desktop and web ([ADR-0010](adr/0010-target-platforms.md)), and to tablets as well.
 
-| Zasada | Jak |
+| Rule | How |
 |---|---|
-| Treść czytelna na szerokim oknie | kolumna treści wyśrodkowana, maks. ok. 600 dp szerokości; tło poza kolumną w kolorze `Soft` |
-| Układ zależny od szerokości | klasy rozmiaru okna (kompaktowe < 600 dp, średnie, szerokie); na szerokim dolny pasek zakładek może przejść w boczny |
-| Klawiatura w lekcji | Enter = „Sprawdź” / „Dalej”, klawisze 1–4 = wybór opcji, Esc = zamknij lekcję |
-| Mysz | stan najechania (hover) na kartach opcji i przyciskach |
-| Wstecz | Esc na desktopie, przycisk „wstecz” przeglądarki na webie (`PlatformBackHandler`) |
-| Fonty na webie | Compose na webie rysuje na kanwie i nie korzysta z fontów przeglądarki. Od Compose 1.12 brakujące znaki (polskie litery, emoji) są doczytywane automatycznie; sprawdzić przy pierwszym uruchomieniu i ewentualnie dołączyć własny font |
-| Rozmiar pobierania na webie | pierwsze wejście to kilka–kilkanaście MB; pokazać ekran ładowania z lisem |
+| Content readable in a wide window | centered content column, max about 600 dp wide; background outside the column in `Soft` |
+| Width-dependent layout | window size classes (compact < 600 dp, medium, expanded); on expanded the bottom tab bar can become a side rail |
+| Keyboard in lessons | Enter = "Check" / "Next", keys 1–4 = pick an option, Esc = close the lesson |
+| Mouse | hover state on option cards and buttons |
+| Back | Esc on desktop, the browser back button on web (`PlatformBackHandler`) |
+| Fonts on web | Compose on web draws on a canvas and does not use browser fonts. Since Compose 1.12 missing characters (Polish letters, emoji) are downloaded automatically; check on first run and bundle a font if needed |
+| Download size on web | the first visit is several MB; show a loading screen with the fox |
 
-Grafiki zamiast emoji ([03 §4.6](03-tresc-kursu.md#46-grafiki-i-nagrania)) dodatkowo ujednolicą wygląd między platformami, bo emoji różnią się między systemami.
+Images instead of emoji ([03 §4.6](03-course-content.md#46-images-and-recordings)) will also make the look consistent across platforms, because emoji differ between systems.

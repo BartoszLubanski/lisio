@@ -1,255 +1,257 @@
-# 04. Silnik nauki
+# 04. Learning engine
 
-Ten dokument opisuje, **jak aplikacja zamienia treść w lekcje** i **jak decyduje, co i kiedy powtórzyć**.
-Obecna wersja to **silnik v2** (2026-11-21). Uzasadnienie zmian: [13-badania](13-badania.md), decyzja: [ADR-0009](adr/0009-silnik-nauki-v2.md).
+This document describes **how the app turns content into lessons** and **how it decides what to review and when**.
+The current version is **engine v2** (2026-11-21). Rationale: [13](13-research.md), decision: [ADR-0009](adr/0009-learning-engine-v2.md).
 
-Kod:
-- [`logic/Exercises.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Exercises.kt): kroki i generator lekcji
-- [`logic/Memory.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Memory.kt): pamięć elementów i oceny
-- [`logic/Journal.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Journal.kt): dziennik i metryki
-- [`logic/Planner.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Planner.kt): planer dnia
-- [`logic/Placement.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Placement.kt): test poziomujący
-- [`logic/Streak.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Streak.kt): seria, cel, ochrona serii
-- [`ui/LessonController.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt): przebieg lekcji
-- Testy: [`EngineV2Test.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt), [`CourseContentTest.kt`](../composeApp/src/androidUnitTest/kotlin/pl/lisio/app/CourseContentTest.kt)
+Code:
+- [`logic/Exercises.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Exercises.kt): steps and the lesson generator
+- [`logic/Memory.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Memory.kt): item memory and grades
+- [`logic/Journal.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Journal.kt): answer log and metrics
+- [`logic/Planner.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Planner.kt): daily planner
+- [`logic/Placement.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Placement.kt): placement test
+- [`logic/Streak.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Streak.kt): streak, goal, streak freezes
+- [`ui/LessonController.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt): lesson flow
+- Tests: [`EngineV2Test.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt), [`CourseContentTest.kt`](../composeApp/src/androidUnitTest/kotlin/pl/lisio/app/CourseContentTest.kt)
 
-## 1. Zasady (w skrócie)
+UI labels below are quoted in English; in the app they are Polish (e.g. "Learn" is „Ucz się”).
 
-1. **Najpierw przypomnienie, potem nowe.** Planer kieruje do zaległych powtórek i pilnuje dziennego limitu nowego materiału.
-2. **Rozpoznanie otwiera, przypomnienie utrwala.** Ćwiczenia wyboru podnoszą słowo lub zdanie najwyżej do pudełka 2.
-3. **Pierwsze spotkanie ze słowem to bezpieczne zgadywanie.** Błąd przy nowym słowie nie zabiera serca. Informacja zwrotna uczy.
-4. **Najpierw podpowiedź, potem rozwiązanie.** Prawie dobra odpowiedź dostaje drugą szansę.
-5. **Trzy oceny**: błąd, z trudem, dobrze.
-6. **Mierzymy**: dziennik odpowiedzi, trafność w zaległych powtórkach (cel 80–90%).
-7. **Przeplatanie** gramatyki z wcześniejszych części.
-8. **Nawyk z luzem**: ochrona serii.
+## 1. Principles (summary)
 
-| Zasada | Podstawa w badaniach ([13](13-badania.md)) |
+1. **Recall first, new material second.** The planner sends the learner to due reviews and keeps a daily limit of new material.
+2. **Recognition opens, recall consolidates.** Choice exercises lift a word or sentence to box 2 at most.
+3. **The first encounter with a word is a safe guess.** A mistake on a new word costs no heart. The feedback teaches.
+4. **Hint first, solution second.** An almost correct answer gets a second chance.
+5. **Three grades**: wrong, hard, good.
+6. **We measure**: answer log, accuracy on due reviews (target 80–90%).
+7. **Interleaving** grammar from earlier units.
+8. **Habit with slack**: streak freezes.
+
+| Principle | Research basis ([13](13-research.md)) |
 |---|---|
-| Testowanie i rozkładanie w czasie | Dunlosky i in. 2013 🟢 |
-| Przypominanie > rozpoznawanie; kierunek EN→PL na start, PL→EN później | Rowland 2014; badania nad kierunkiem fiszek 🟡 |
-| Zgadywanie z informacją zwrotną | pretesting, Chua i Pan 2026 🟡 |
-| Podpowiedź zamiast podania odpowiedzi | Lyster i Saito 2010 🟡 |
-| Cel ok. 85% trafień | Wilson i in. 2019 🟡 |
-| Przeplatanie gramatyki | Pan i Lovelett 2019 🟡 |
-| Ochrona serii, seria niezależna od celu | dane Duolingo ⚪ |
+| Practice testing and distributed practice | Dunlosky et al. 2013 🟢 |
+| Recall > recognition; EN→PL first, PL→EN later | Rowland 2014; flashcard direction studies 🟡 |
+| Guessing with feedback | pretesting, Chua and Pan 2026 🟡 |
+| A hint instead of the answer | Lyster and Saito 2010 🟡 |
+| Target of about 85% accuracy | Wilson et al. 2019 🟡 |
+| Interleaving grammar | Pan and Lovelett 2019 🟡 |
+| Streak freezes, streak independent of the goal | Duolingo data ⚪ |
 
-## 2. Struktura kursu
+## 2. Course structure
 
 ```
-Poziom (A1) → Dział (A1.1…A1.4) → Część (22) → Lekcja (6 na część) → Krok (ćwiczenie albo karta)
+Level (A1) → Section (A1.1…A1.4) → Unit (22) → Lesson (6 per unit) → Step (exercise or card)
 ```
 
-### Sześć lekcji w każdej części
+### Six lessons per unit
 
-| # | Lekcja | Zawartość | Plan kroków |
+| # | Lesson | Content | Step plan |
 |---|---|---|---|
-| 0 | 📘 Gramatyka | karty reguły, po każdych 2 kartach 2 pytania; częsty błąd; ciekawostka; reszta pytań | `grammarLesson` |
-| 1 | 🌱 Nowe słowa I | słowa 1–5, zdania 1–4 | `plans[0]`: 10 kroków |
-| 2 | 🌿 Nowe słowa II | słowa 6–10, zdania 4–7 | `plans[1]`: 10 kroków |
-| 3 | 💬 Zdania | wszystkie słowa, zdania 6–10, quiz, słuchanie, mówienie | `plans[2]`: 11 kroków |
-| 4 | 🔁 Powtórka | trudniejsze zadania + słowa (`prev`) i **gramatyka (`pgq`) z wcześniejszych części** | `plans[3]`: 15 kroków |
-| 5 | 📖 Historyjka | dialog linia po linii, pytania o treść, na końcu „ułóż zdanie z historyjki” | `storyLesson` |
+| 0 | 📘 Grammar | rule cards, 2 questions after every 2 cards; common mistake; fun fact; remaining questions | `grammarLesson` |
+| 1 | 🌱 New words I | words 1–5, sentences 1–4 | `plans[0]`: 10 steps |
+| 2 | 🌿 New words II | words 6–10, sentences 4–7 | `plans[1]`: 10 steps |
+| 3 | 💬 Sentences | all words, sentences 6–10, quiz, listening, speaking | `plans[2]`: 11 steps |
+| 4 | 🔁 Review | harder tasks + words (`prev`) and **grammar (`pgq`) from earlier units** | `plans[3]`: 15 steps |
+| 5 | 📖 Story | dialogue line by line, comprehension questions, finally "build a sentence from the story" | `storyLesson` |
 
-Lekcje 1–4 poprzedza **rozgrzewka**: maksymalnie 3 zaległe elementy z *innych* części (najsłabsze najpierw).
+Lessons 1–4 start with a **warm-up**: up to 3 due items from *other* units (weakest first).
 
-**Nowe słowa w lekcji** (`wordLesson`): pierwsze ćwiczenie słowa, którego uczeń jeszcze nie spotkał (brak w pamięci i wcześniej w lekcji),
-ma etykietę **„✨ NOWE SŁOWO”** i jest zawsze **rozpoznaniem**. Jeśli plan przewiduje wpisywanie albo dyktando, zamienia się na obrazek
-(gdy słowo ma emoji) albo wybór znaczenia. Ćwiczenie „połącz pary” też zalicza słowa jako spotkane.
+**New words in a lesson** (`wordLesson`): the first exercise for a word the learner has not met yet (not in memory and not earlier in the lesson)
+is labeled **"✨ NEW WORD"** and is always **recognition**. If the plan asks for typing or dictation, it becomes a picture exercise
+(when the word has an emoji) or a meaning choice. The matching exercise also counts its words as met.
 
-Odblokowanie: lekcje odblokowują się po kolei (`AppController.available`), chyba że jest włączony **tryb testowy** (`unlockAll`, dziś domyślnie `true`, co trzeba zmienić przed wydaniem).
+Unlocking: lessons unlock in order (`AppController.available`), unless **test mode** is on (`unlockAll`, `true` by default today, to be changed before release).
 
-## 3. Typy kroków (`Ex`)
+## 3. Step types (`Ex`)
 
-| Klasa | Nazwa w UI | Kierunek | Wysiłek | Klucz pamięci | Uwagi |
+| Class | UI name | Direction | Effort | Memory key | Notes |
 |---|---|---|---|---|---|
-| `Pick` | Co to jest? | EN (tekst + lektor) → obrazek | rozpoznanie | słowo | opcje to **same emoji**; wymaga ≥ 4 słów z emoji, inaczej `Mc` |
-| `Mc` | Co znaczy to słowo? | EN → PL | rozpoznanie | słowo | 4 opcje |
-| `Type` (`dictation=false`) | Napisz po angielsku | PL → EN | przypomnienie | słowo | akceptuje `alts`; literówka (odległość 1) = „z trudem”; **druga szansa** przy odległości ≤ 2 |
-| `Type` (`dictation=true`) | Dyktando | słuch → EN | przypomnienie | słowo | bez lektora zamienia się w wpisywanie |
-| `Mcs` | Co znaczy to zdanie? | EN → PL | rozpoznanie | zdanie | 3 opcje |
-| `Fill` | Uzupełnij lukę | zdanie z luką | rozpoznanie | zdanie | luka najchętniej na słowie z części |
-| `Build` (`listen=false`) | Przetłumacz to zdanie | PL → EN (kafelki) | przypomnienie | zdanie | **druga szansa**, gdy słowa dobre, a kolejność zła |
-| `Build` (`listen=true`) | Posłuchaj i ułóż | słuch → EN | przypomnienie | zdanie | bez lektora zamienia się w `Build` |
-| `Speak` | Powiedz na głos | PL → mowa EN | przypomnienie | zdanie | wynik ≥ 0,8 zalicza, 2 próby; bez mikrofonu samoocena; błąd jest „miękki” |
-| `Match` | Połącz pary | EN ↔ PL | rozpoznanie | każde słowo osobno | błąd nie zabiera serca; pierwsza próba dla słowa decyduje o zapisie |
-| `Gq` | Quiz gramatyczny | — | rozpoznanie | pytanie | z wyjaśnieniem `why` |
-| `GCard`, `GMist`, `GFun` | Karta / częsty błąd / ciekawostka | — | — | — | tylko do przeczytania |
-| `SLine` | Linia historyjki | — | — | — | tylko do przeczytania, z lektorem |
-| `Sq` | Pytanie do historyjki | — | rozpoznanie | — | błąd „miękki” |
-| `PairEx` | Które słowo słyszysz? | słuch → wybór | rozpoznanie | — | trening wymowy, bez zapisu do pamięci |
+| `Pick` | What is it? | EN (text + speech) → picture | recognition | word | options are **emoji only**; needs ≥ 4 words with emoji, otherwise `Mc` |
+| `Mc` | What does this word mean? | EN → PL | recognition | word | 4 options |
+| `Type` (`dictation=false`) | Write it in English | PL → EN | recall | word | accepts `alts`; a typo (distance 1) = "hard"; **second chance** at distance ≤ 2 |
+| `Type` (`dictation=true`) | Dictation | listening → EN | recall | word | without text-to-speech it becomes typing |
+| `Mcs` | What does this sentence mean? | EN → PL | recognition | sentence | 3 options |
+| `Fill` | Fill the gap | sentence with a gap | recognition | sentence | the gap prefers a word from the unit |
+| `Build` (`listen=false`) | Translate this sentence | PL → EN (tiles) | recall | sentence | **second chance** when the words are right but the order is wrong |
+| `Build` (`listen=true`) | Listen and build | listening → EN | recall | sentence | without text-to-speech it becomes `Build` |
+| `Speak` | Say it out loud | PL → spoken EN | recall | sentence | score ≥ 0.8 passes, 2 attempts; without a microphone self-assessment; a mistake is "soft" |
+| `Match` | Match the pairs | EN ↔ PL | recognition | each word separately | a mistake costs no heart; the first attempt per word is what gets recorded |
+| `Gq` | Grammar quiz | — | recognition | question | with a `why` explanation |
+| `GCard`, `GMist`, `GFun` | Card / common mistake / fun fact | — | — | — | read-only |
+| `SLine` | Story line | — | — | — | read-only, with speech |
+| `Sq` | Story question | — | recognition | — | "soft" mistake |
+| `PairEx` | Which word do you hear? | listening → choice | recognition | — | pronunciation practice, not saved to memory |
 
-`Ex.effort` (rozpoznanie / przypomnienie) i `Ex.code` (kod do dziennika) są zdefiniowane w `Exercises.kt`.
+`Ex.effort` (recognition / recall) and `Ex.code` (answer log code) are defined in `Exercises.kt`.
 
-**Błąd „miękki”** (`soft = true`) nie zabiera serca, a zadanie nie wraca. Używamy go tam, gdzie błąd nie świadczy o niewiedzy (rozpoznawanie mowy, rozumienie historyjki).
+A **"soft" mistake** (`soft = true`) costs no heart and the task does not come back. It is used where a mistake does not mean lack of knowledge (speech recognition, story comprehension).
 
-## 4. Przebieg lekcji (`LessonController`)
+## 4. Lesson flow (`LessonController`)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Krok
-    Krok --> Podpowiedź: prawie dobrze (pierwsza próba)
-    Podpowiedź --> Odpowiedź: druga próba
-    Krok --> Odpowiedź: submit()
-    Krok --> Krok: cardNext() (karta)
-    Odpowiedź --> Krok: next(), serca > 0
-    Odpowiedź --> BrakSerc: next(), serca = 0
-    Odpowiedź --> Wynik: wszystkie zaliczone
-    BrakSerc --> [*]: restart / wyjście
-    Wynik --> [*]: „Dalej” według planera
+    [*] --> Step
+    Step --> Hint: almost right (first attempt)
+    Hint --> Answer: second attempt
+    Step --> Answer: submit()
+    Step --> Step: cardNext() (card)
+    Answer --> Step: next(), hearts > 0
+    Answer --> OutOfHearts: next(), hearts = 0
+    Answer --> Result: all passed
+    OutOfHearts --> [*]: restart / quit
+    Result --> [*]: "Next" from the planner
 ```
 
-- **Serca**: 5 na lekcję. Twardy błąd zabiera serce, a zadanie trafia na koniec kolejki.
-  - **Wyjątek: pierwsze spotkanie ze słowem** (brak w pamięci). Błąd to zgadywanie, więc serce zostaje. Zadanie wraca, a informacja zwrotna jest neutralna (fioletowa, „✨ Nowe! Zapamiętaj:”, przycisk „Zapamiętam”).
-    Nie dotyczy zdań ani pytań gramatycznych: pojawiają się po poznaniu słów i reguły, więc błąd w nich jest prawdziwym sygnałem.
-  - **Tryb bez serc** (ustawienie `hearts = false`): serca się nie zmniejszają i nie są wyświetlane.
-- **Druga szansa**: przy wpisywaniu, gdy odpowiedź jest blisko (odległość edycyjna ≤ 2), pojawia się podpowiedź „Prawie! Podpowiedź: t _ _ _ e”.
-  Przy układaniu zdania, gdy słowa są dobre, a kolejność zła, pojawia się „Dobre słowa, ale kolejność nie ta”. Poprawna druga próba daje ocenę „z trudem”.
-- **Postęp** = poprawne / liczba kroków. Lekcja kończy się, gdy uczeń zaliczy wszystkie kroki albo skończy się kolejka.
-- **Seria trafień**: komunikat przy 5, 8 i 12 poprawnych z rzędu.
-- **Trafność** na ekranie wyniku = `kroki / (kroki + błędy)`.
-- **Każda odpowiedź z kluczem** aktualizuje pamięć elementu i dziennik, potem zapisuje stan (`Memory.answer` + `Journal.record` + `Store.save`).
-- **Ekran wyniku** proponuje kolejny krok według planera („Dalej: powtórka (12)”, „Dalej: Rodzina · Nowe słowa II”).
+- **Hearts**: 5 per lesson. A hard mistake takes a heart and the task goes to the end of the queue.
+  - **Exception: the first encounter with a word** (not in memory). The mistake is a guess, so the heart stays. The task comes back and the feedback is neutral (purple, "✨ New! Remember:", button "Got it").
+    This does not apply to sentences or grammar questions: they come after the words and the rule were introduced, so a mistake there is a real signal.
+  - **No-hearts mode** (setting `hearts = false`): hearts never decrease and are not shown.
+- **Second chance**: when a typed answer is close (edit distance ≤ 2), a hint appears: "Almost! Hint: t _ _ _ e".
+  When building a sentence with the right words in the wrong order: "Right words, wrong order". A correct second attempt is graded "hard".
+- **Progress** = correct / number of steps. The lesson ends when all steps are passed or the queue runs out.
+- **Combo**: a message at 5, 8 and 12 correct in a row.
+- **Accuracy** on the result screen = `steps / (steps + mistakes)`.
+- **Every answer with a key** updates the item's memory and the answer log, then saves the state (`Memory.answer` + `Journal.record` + `Store.save`).
+- **The result screen** suggests the next step from the planner ("Next: review (12)", "Next: Family · New words II").
 
-## 5. Pamięć elementów (`Memory`)
+## 5. Item memory (`Memory`)
 
-### Model elementu (`Mem`)
+### Item model (`Mem`)
 
-| Pole | Znaczenie |
+| Field | Meaning |
 |---|---|
-| `b` | pudełko 0–7 |
-| `due` | termin następnej powtórki (ms) |
-| `last` | czas ostatniej odpowiedzi |
-| `n`, `bad` | liczba odpowiedzi i błędów |
-| `lastOk` | czy ostatnia odpowiedź była poprawna |
-| `f` | pierwsze spotkanie (ms); 0 = element z zapisu sprzed v2 |
+| `b` | box 0–7 |
+| `due` | next review time (ms) |
+| `last` | time of the last answer |
+| `n`, `bad` | number of answers and mistakes |
+| `lastOk` | whether the last answer was correct |
+| `f` | first encounter (ms); 0 = item saved before v2 |
 
-### Oceny i reguły (`Memory.answer(st, key, grade, effort, now)`)
+### Grades and rules (`Memory.answer(st, key, grade, effort, now)`)
 
 ```
-INTERVAL_DAYS = [0, 1, 2, 4, 7, 15, 30, 60]     (indeks = pudełko)
+INTERVAL_DAYS = [0, 1, 2, 4, 7, 15, 30, 60]     (index = box)
 RECOGNITION_CAP = 2
 
-AGAIN (błąd):            b = b / 2,  due = teraz,  bad++
-HARD  (z trudem):        b = max(b, 1),  due = teraz + INTERVAL[b]           (bez awansu)
-GOOD  (dobrze):          jeśli b == 0 albo od OSTATNIEJ ODPOWIEDZI minęła ≥ połowa INTERVAL[b]:
-                             b = b + 1, ale nie wyżej niż limit
-                         due = teraz + INTERVAL[b]
-limit = RECOGNITION_CAP dla ćwiczeń rozpoznania na słowach i zdaniach, inaczej 7
+AGAIN (wrong):           b = b / 2,  due = now,  bad++
+HARD  (with effort):     b = max(b, 1),  due = now + INTERVAL[b]            (no promotion)
+GOOD  (correct):         if b == 0 or at least half of INTERVAL[b] passed since the LAST ANSWER:
+                             b = b + 1, but not above the cap
+                         due = now + INTERVAL[b]
+cap = RECOGNITION_CAP for recognition exercises on words and sentences, otherwise 7
 ```
 
-| Skąd ocena | Ocena |
+| Source of the grade | Grade |
 |---|---|
-| poprawna odpowiedź | GOOD |
-| literówka (odległość 1) przy wpisywaniu | HARD |
-| poprawna druga próba po podpowiedzi | HARD |
-| błąd (także druga próba) | AGAIN |
+| correct answer | GOOD |
+| typo (distance 1) when typing | HARD |
+| correct second attempt after a hint | HARD |
+| mistake (including the second attempt) | AGAIN |
 
-Skutki:
-- **Rozpoznanie nie utrwala na długo.** Po pudełku 2 słowo wraca w powtórce jako ćwiczenie przypominania (patrz ćwiczenie adaptacyjne). Rozpoznanie nigdy nie obniża wyższego pudełka.
-- **Pytania gramatyczne** są wyłączone z limitu, bo nie mają jeszcze ćwiczeń produkcyjnych.
-- **Po błędzie** poprawna odpowiedź w tej samej lekcji nie przywraca pudełka (warunek liczony od ostatniej odpowiedzi).
-- **Powtarzanie w jednej sesji** nie wydłuża przerwy.
+Consequences:
+- **Recognition alone does not consolidate for long.** After box 2 a word comes back in reviews as a recall exercise (see adaptive exercises). Recognition never lowers a higher box.
+- **Grammar questions** are excluded from the cap because they have no production exercises yet.
+- **After a mistake**, a correct answer in the same lesson does not restore the box (the condition counts from the last answer).
+- **Repeating within one session** does not extend the interval.
 
-`Memory.mark(st, key, ok, now)` to skrót (GOOD/AGAIN, przypomnienie). `Memory.seed(...)` dodaje element bez nadpisywania istniejącego (test poziomujący).
+`Memory.mark(st, key, ok, now)` is a shortcut (GOOD/AGAIN, recall). `Memory.seed(...)` adds an item without overwriting existing memory (placement test).
 
-### Szacowanie przypomnienia
+### Recall estimate
 
-`recall = 2^(−Δ/h)`, gdzie Δ to dni od ostatniej odpowiedzi, a `h` to interwał pudełka (dla pudełka 0 wynosi 0,3 dnia).
-Jeśli ostatnia odpowiedź była błędna, `recall = 0,05`. Na tej podstawie:
+`recall = 2^(−Δ/h)`, where Δ is the number of days since the last answer and `h` is the box interval (0.3 days for box 0).
+If the last answer was wrong, `recall = 0.05`. Based on this:
 
-| Siła | Warunek | Paski w UI |
+| Strength | Condition | Bars in the UI |
 |---|---|---|
-| 0 nowe | brak w pamięci | — |
-| 1 do powtórki | p < 0,3 | 1 |
-| 2 słabnie | p ≥ 0,3 | 2 |
-| 3 dobre | p ≥ 0,5 | 3 |
-| 4 mocne | p ≥ 0,75 | 4 |
+| 0 new | not in memory | — |
+| 1 due | p < 0.3 | 1 |
+| 2 fading | p ≥ 0.3 | 2 |
+| 3 good | p ≥ 0.5 | 3 |
+| 4 strong | p ≥ 0.75 | 4 |
 
-### Dobór ćwiczenia do siły (`adaptive`)
+### Exercise selection by strength (`adaptive`)
 
-| Pudełko | Słowo | Zdanie |
+| Box | Word | Sentence |
 |---|---|---|
-| 0–1 | obrazek / wybór | ułóż (2/3) / wybierz zdanie |
-| 2–3 | wpisz / dyktando | ze słuchu / luka |
-| 4+ | wpisz (2/3) / dyktando | mów / ze słuchu |
+| 0–1 | picture / choice | build (2/3) / sentence choice |
+| 2–3 | type / dictation | listen and build / gap fill |
+| 4+ | type (2/3) / dictation | speak / listen and build |
 
-Pytania gramatyczne zawsze jako quiz.
+Grammar questions are always quizzes.
 
-## 6. Dziennik i metryki (`Journal`)
+## 6. Answer log and metrics (`Journal`)
 
-Każda odpowiedź z kluczem trafia do:
-- **dziennika** `AppState.log` (ostatnie 1000 wpisów): klucz, kod ćwiczenia, ocena, czy była to zaległa powtórka, pudełko przed odpowiedzią, czas;
-- **statystyk dziennych** `AppState.days` (90 dni): odpowiedzi, poprawne, zaległe powtórki i ich trafność, nowe elementy.
+Every answer with a key goes to:
+- the **answer log** `AppState.log` (last 1,000 entries): key, exercise code, grade, whether it was a due review, box before the answer, time;
+- **daily statistics** `AppState.days` (90 days): answers, correct answers, due reviews and their accuracy, new items.
 
-**Zaległa powtórka** = element był zaległy (`due ≤ teraz`), a od ostatniej odpowiedzi minęło co najmniej 6 godzin (nie ta sama sesja). Tylko takie odpowiedzi mierzą retencję.
+A **due review** = the item was due (`due ≤ now`) and at least 6 hours passed since the last answer (not the same session). Only these answers measure retention.
 
-| Metryka | Funkcja | Gdzie widać | Cel |
+| Metric | Function | Where it is shown | Target |
 |---|---|---|---|
-| Trafność w zaległych powtórkach (7 dni) | `Journal.reviewAccuracy` | Profil → „Skuteczność nauki” (od 10 powtórek) | **80–90%** |
-| Nowe elementy dziś | `Journal.newToday` | Profil, planer, okno lekcji | ≤ limit |
-| Trafność wszystkich odpowiedzi | `Journal.accuracy` | (do analiz) | — |
+| Accuracy on due reviews (7 days) | `Journal.reviewAccuracy` | Profile → "Learning effectiveness" (from 10 reviews) | **80–90%** |
+| New items today | `Journal.newToday` | Profile, planner, lesson dialog | ≤ limit |
+| Accuracy of all answers | `Journal.accuracy` | (for analysis) | — |
 
-Profil podpowiada: poniżej 80% zmniejsz limit nowych elementów, powyżej 90% możesz go zwiększyć.
+The profile suggests: below 80% lower the new item limit, above 90% it can be raised.
 
-## 7. Planer dnia (`Planner`)
+## 7. Daily planner (`Planner`)
 
-Ekran główny ma jedną kartę **„Ucz się”**, a ekran wyniku przycisk **„Dalej”**. Obie korzystają z `Planner.recommend`:
+The home screen has a single **"Learn"** card and the result screen a **"Next"** button. Both use `Planner.recommend`:
 
-| Warunek (po kolei) | Propozycja |
+| Condition (in order) | Suggestion |
 |---|---|
-| zaległych powtórek ≥ 12 (`REVIEW_FIRST`) | **Powtórka** |
-| nowe elementy dziś ≥ limit (`newPerDay`, domyślnie 30; 15/30/50 w Profilu) | powtórka, jeśli coś czeka; inaczej **odpoczynek** (proponujemy trening słuchu) |
-| jest następna lekcja na ścieżce | **Lekcja** (z informacją, ile powtórek trafi do rozgrzewki) |
-| poziom ukończony | powtórka albo „poziom ukończony” |
+| due reviews ≥ 12 (`REVIEW_FIRST`) | **Review** |
+| new items today ≥ limit (`newPerDay`, 30 by default; 15/30/50 in the profile) | review if anything is due; otherwise **rest** (we suggest listening practice) |
+| there is a next lesson on the path | **Lesson** (showing how many reviews go into the warm-up) |
+| level finished | review or "level finished" |
 
-Limit jest **miękki**: na ścieżce dalej można otworzyć każdą lekcję. Okno lekcji słownej pokazuje wtedy uwagę o limicie.
-Mniejsza karta „Powtórka dnia” pojawia się, gdy coś czeka, ale mniej niż próg.
+The limit is **soft**: any lesson can still be opened on the path. The vocabulary lesson dialog then shows a note about the limit.
+A smaller "Daily review" card appears when items are due but fewer than the threshold.
 
-## 8. Sesje treningowe (`SessionKind`)
+## 8. Practice sessions (`SessionKind`)
 
-| Sesja | Dobór elementów |
+| Session | Item selection |
 |---|---|
-| Powtórka dnia | do 12 zaległych elementów (najsłabsze najpierw), uzupełnione do 8 najsłabszymi; ćwiczenia adaptacyjne |
-| Poprawa błędów | do 12 elementów z ostatnią błędną odpowiedzią, najświeższe najpierw |
-| Trening słuchu | 10 kroków: na zmianę dyktando słowa i zdanie ze słuchu z rozpoczętych części |
-| Trening mówienia | 8 zdań do powiedzenia, z poznanych (≥ 5) albo z rozpoczętych części |
-| Gramatyka mieszana | 10 pytań z części z ukończoną lekcją gramatyki (przeplatanie) |
-| Trening wymowy | 12 losowych par minimalnych |
-| Test poziomujący | patrz niżej |
+| Daily review | up to 12 due items (weakest first), topped up to 8 with the weakest items; adaptive exercises |
+| Fix mistakes | up to 12 items whose last answer was wrong, most recent first |
+| Listening practice | 10 steps: alternating word dictation and listen-and-build sentences from started units |
+| Speaking practice | 8 sentences to say, from learned ones (≥ 5) or from started units |
+| Mixed grammar | 10 questions from units with a completed grammar lesson (interleaving) |
+| Pronunciation practice | 12 random minimal pairs |
+| Placement test | see below |
 
-### Test poziomujący (`PlacementTest`)
+### Placement test (`PlacementTest`)
 
-- **Wyszukiwanie połówkowe** części startowej w przedziale `[0, liczba części]`.
-- Jedna próba = jedna część, 2 pytania: znaczenie słowa i pytanie gramatyczne. Obie dobre odpowiedzi oznaczają, że uczeń zna część (szukamy dalej). Błąd oznacza, że nie zna (szukamy wcześniej, a drugie pytanie pomijamy).
-- Przy 22 częściach to 5–6 prób, czyli maksymalnie ok. 12 pytań. Szansa „przejścia na zgadywanie” w jednej próbie wynosi ok. 8%.
-- Wynik: lekcje części przed startową są oznaczane jako ukończone, a ich **słowa i pytania gramatyczne trafiają do pamięci** w pudełku 2,
-  z terminami rozłożonymi na 14 dni (`seedKnown`). Powtórki szybko zweryfikują, czy uczeń naprawdę je zna.
-- Odpowiedzi w teście nie zmieniają pamięci elementów i nie zabierają serc.
+- **Binary search** for the starting unit in `[0, number of units]`.
+- One probe = one unit, 2 questions: a word meaning and a grammar question. Both correct means the learner knows the unit (search later). A mistake means they do not (search earlier, the second question is skipped).
+- With 22 units this is 5–6 probes, i.e. at most about 12 questions. The chance of passing a probe by guessing is about 8%.
+- Result: lessons of the units before the start are marked as completed, and their **words and grammar questions are added to memory** in box 2,
+  with due dates spread over 14 days (`seedKnown`). Reviews quickly verify whether the learner really knows them.
+- Answers in the test do not change item memory and cost no hearts.
 
-## 9. Grywalizacja i nawyk
+## 9. Gamification and habit
 
-| Element | Reguła | Kod |
+| Element | Rule | Code |
 |---|---|---|
-| XP za lekcję | 10 (powtórzenie ukończonej: 5) + 5 za bezbłędną | `LessonController.finish` |
-| XP za sesję | 10 + 5 za bezbłędną | jw. |
-| XP za test poziomujący | 10 | jw. |
-| Cel dzienny | domyślnie 20 XP; komunikat przy przekroczeniu | `Streak.addXp` |
-| Seria dni | +1, gdy pierwsze XP dnia przypada dzień po poprzednim (**niezależnie od celu dziennego**) | `Streak.addXp` |
-| Ochrona serii | +1 co 7 dni serii (maks. 2); przy starcie każdy opuszczony dzień zużywa jedną ochronę; gdy ochron za mało, seria spada do 0 | `Streak.roll`, `Streak.addXp` |
-| Dzień | dzień lokalny z `nowMillis + tzOffsetMillis` | `Store.today` |
+| XP for a lesson | 10 (replaying a completed one: 5) + 5 for no mistakes | `LessonController.finish` |
+| XP for a session | 10 + 5 for no mistakes | same |
+| XP for the placement test | 10 | same |
+| Daily goal | 20 XP by default; message when reached | `Streak.addXp` |
+| Day streak | +1 when the first XP of the day comes one day after the previous one (**independent of the daily goal**) | `Streak.addXp` |
+| Streak freeze | +1 every 7 streak days (max 2); on app start each missed day uses one freeze; with too few freezes the streak drops to 0 | `Streak.roll`, `Streak.addXp` |
+| Day | local day from `nowMillis + tzOffsetMillis` | `Store.today` |
 
-## 10. Kierunki rozwoju
+## 10. Future directions
 
-Zrobione w v2: dziennik odpowiedzi, waga ćwiczenia (limit rozpoznania), oceny, planer, limit nowego materiału, test poziomujący z zasiewaniem, ochrona serii, przeplatanie gramatyki, tryb bez serc.
+Done in v2: answer log, exercise weight (recognition cap), grades, planner, new material limit, placement test with seeding, streak freezes, interleaved grammar, no-hearts mode.
 
-Następne, w kolejności opłacalności ([12-roadmapa](12-roadmapa-i-dlug.md#etap-8-lepsza-nauka-i-treść)):
+Next, in order of value ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)):
 
-1. **Gramatyka do produkcji**: oznaczenie elementów gramatycznych w zdaniach (treść), luki gramatyczne, „znajdź błąd”, przekształcenia. Potem limit rozpoznania obejmie też pytania gramatyczne.
-2. **„Częsty błąd” jako powracające ćwiczenie** („Które zdanie jest poprawne?”), a nie jednorazowa karta.
-3. **Historyjki najpierw ze słuchu**, tekst po odsłonięciu.
-4. **Sprawdziany działów** i opanowanie części (próg siły elementów), zanim pojawi się „Teraz potrafisz…”.
-5. **Pamięć osobno dla umiejętności** (rozpoznanie, przypomnienie, słuch, mowa), po przejściu na bazę danych.
-6. **Rejestr błędów typowych dla Polaków** (przedimki, -s, czasy, fałszywi przyjaciele) i ćwiczenia celowane.
-7. **FSRS** zamiast pudełek, po zebraniu dziennika ([ADR-0005](adr/0005-powtorki-system-pudelek.md)).
-8. **Plany lekcji jako dane** zamiast list w kodzie; typy ćwiczeń jako `enum` zamiast napisów.
+1. **Grammar production**: marking grammar elements in sentences (content), grammar gap fills, "find the mistake", transformations. Then the recognition cap will cover grammar questions too.
+2. **"Common mistake" as a recurring exercise** ("Which sentence is correct?"), not a one-off card.
+3. **Stories listening-first**, text revealed afterwards.
+4. **Section checkpoints** and unit mastery (an item strength threshold) before "Now you can…" appears.
+5. **Separate memory per skill** (recognition, recall, listening, speaking), after moving to a database.
+6. **Register of mistakes typical for Poles** (articles, -s, tenses, false friends) and targeted exercises.
+7. **FSRS** instead of boxes, once the answer log has data ([ADR-0005](adr/0005-spaced-repetition-box-system.md)).
+8. **Lesson plans as data** instead of lists in code; exercise types as an `enum` instead of strings.

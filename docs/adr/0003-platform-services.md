@@ -1,29 +1,29 @@
-# 0003. Usługi platformowe przez interfejs `PlatformServices`
+# 0003. Platform services through the `PlatformServices` interface
 
-- **Status:** Przyjęta
-- **Data:** 2026-11-21 (spisane wstecznie)
+- **Status:** Accepted
+- **Date:** 2026-11-21 (recorded retroactively)
 
-## Kontekst
+## Context
 
-Lektor, rozpoznawanie mowy, powiadomienia, zapis danych i czas działają inaczej na Androidzie i iOS. Kotlin Multiplatform oferuje
-dwa mechanizmy: `expect/actual` albo interfejsy z implementacjami wstrzykiwanymi z platformy.
+Text-to-speech, speech recognition, notifications, storage and time work differently on Android and iOS. Kotlin Multiplatform offers
+two mechanisms: `expect/actual`, or interfaces with implementations injected by the platform.
 
-## Decyzja
+## Decision
 
-- Interfejsy w `commonMain/platform/` (`Tts`, `SpeechInput`, `KeyValueStore`, `Reminders` + `beep`, `nowMillis`, `tzOffsetMillis`), zebrane w `PlatformServices`.
-- Implementacje w `androidMain` (`AndroidServices`) i `iosMain` (`IosServices`), przekazywane do `App(platform)`.
-- `expect/actual` tylko tam, gdzie to konieczne (Composable `PlatformBackHandler`).
-- Każda usługa, która może nie istnieć, ma `available`, a kod wspólny ma wariant bez niej.
+- Interfaces in `commonMain/platform/` (`Tts`, `SpeechInput`, `KeyValueStore`, `Reminders` + `beep`, `nowMillis`, `tzOffsetMillis`), grouped in `PlatformServices`.
+- Implementations in `androidMain` (`AndroidServices`) and `iosMain` (`IosServices`), passed to `App(platform)`.
+- `expect/actual` only where necessary (the `PlatformBackHandler` composable).
+- Every service that may be missing has `available`, and the common code has a variant without it.
 
-## Konsekwencje
+## Consequences
 
-- ✅ W testach łatwo podstawić podróbkę (`FakePlatformServices`).
-- ✅ Brak usługi na jednej platformie (np. mowa na iOS) nie blokuje pracy: implementacja „niedostępna”.
-- ⚠️ Jeden duży obiekt `PlatformServices` przekazywany wszędzie, więc docelowo rozbijamy go na osobne interfejsy wstrzykiwane tam, gdzie są potrzebne ([07 §5](../07-platformy.md#7-kierunek-docelowy)).
+- ✅ Easy to substitute a fake in tests (`FakePlatformServices`).
+- ✅ A service missing on one platform (e.g. speech on iOS) does not block work: an "unavailable" implementation.
+- ⚠️ One big `PlatformServices` object passed everywhere, so the target is to split it into separate interfaces injected where needed ([07 §7](../07-platforms.md#7-target-direction)).
 
-## Rozważane alternatywy
+## Alternatives considered
 
-| Opcja | Dlaczego nie |
+| Option | Why not |
 |---|---|
-| `expect/actual` dla wszystkiego | trudniejsze testy (nie da się podmienić implementacji), wymaga kontekstu Androida w globalnym stanie |
-| Biblioteki KMP dla każdej usługi | nie ma dojrzałych dla TTS/STT; zależności od małych bibliotek to ryzyko |
+| `expect/actual` for everything | harder testing (implementations cannot be replaced), requires the Android context in global state |
+| A KMP library per service | no mature ones for TTS/STT; depending on small libraries is a risk |

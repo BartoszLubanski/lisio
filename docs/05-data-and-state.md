@@ -1,79 +1,79 @@
-# 05. Dane i stan
+# 05. Data and state
 
-## 1. Co przechowujemy dziś
+## 1. What we store today
 
-Cały postęp i ustawienia to jeden obiekt `AppState` ([`data/AppState.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/data/AppState.kt)),
-zapisany jako JSON pod kluczem **`lisio-state-v1`** w magazynie klucz–wartość platformy:
+All progress and settings form a single `AppState` object ([`data/AppState.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/data/AppState.kt)),
+saved as JSON under the key **`lisio-state-v1`** in the platform's key-value store:
 
-| Platforma | Magazyn | Plik / domena |
+| Platform | Store | File / domain |
 |---|---|---|
-| Android | `SharedPreferences` | `lisio` (tryb prywatny) |
-| iOS | `NSUserDefaults.standardUserDefaults` | domyślna domena aplikacji |
+| Android | `SharedPreferences` | `lisio` (private mode) |
+| iOS | `NSUserDefaults.standardUserDefaults` | the app's default domain |
 
-### Pola `AppState`
+### `AppState` fields
 
-| Grupa | Pola | Uwagi |
+| Group | Fields | Notes |
 |---|---|---|
-| Postęp | `level`, `done` (`"A1\|ui\|lesson"`), `mem` (pamięć elementów), `writes` (teksty „Napisz o sobie”), `placementDone` | `done` i `mem` mają klucze oparte na pozycji, patrz niżej |
-| Statystyki | `xp`, `streak`, `lastDay`, `dayXp`, `dayIdx`, `lessons`, `sessions` | dni liczone jako `(nowMillis + tzOffset) / 86 400 000` |
-| Ustawienia | `goal`, `audio`, `sound`, `speak`, `useMic`, `unlockAll`, `reminder`, `reminderHour`, `newPerDay` (limit nowych elementów, domyślnie 30), `hearts` (false = tryb bez serc) | |
-| Nawyk | `freezes` (ochrony serii, maks. 2), `freezeUsed` (do jednorazowego komunikatu) | silnik v2 |
-| Dziennik (silnik v2) | `log: List<Ans>` (ostatnie 1000 odpowiedzi), `days: Map<dzień, DayStat>` (90 dni) | ok. 70 KB przy pełnym dzienniku |
-| Sekrety | `apiKey` | ⚠️ zwykły tekst, trafia do kopii zapasowej Androida (`allowBackup="true"`) |
+| Progress | `level`, `done` (`"A1\|ui\|lesson"`), `mem` (item memory), `writes` ("Write about yourself" texts), `placementDone` | `done` and `mem` use position-based keys, see below |
+| Statistics | `xp`, `streak`, `lastDay`, `dayXp`, `dayIdx`, `lessons`, `sessions` | days computed as `(nowMillis + tzOffset) / 86,400,000` |
+| Settings | `goal`, `audio`, `sound`, `speak`, `useMic`, `unlockAll`, `reminder`, `reminderHour`, `newPerDay` (new item limit, 30 by default), `hearts` (false = no-hearts mode) | |
+| Habit | `freezes` (streak freezes, max 2), `freezeUsed` (for a one-time notice) | engine v2 |
+| Answer log (engine v2) | `log: List<Ans>` (last 1,000 answers), `days: Map<day, DayStat>` (90 days) | about 70 KB with a full log |
+| Secrets | `apiKey` | ⚠️ plain text, included in Android backups (`allowBackup="true"`) |
 
-`Mem` (pamięć elementu) ma od v2 pole `f`, czyli czas pierwszego spotkania. Elementy z wcześniejszego zapisu mają `f = 0`.
-`Ans` (wpis dziennika): `k` klucz, `x` kod ćwiczenia, `g` ocena 0/1/2 (AGAIN/HARD/GOOD), `r` zaległa powtórka, `b` pudełko przed, `t` czas.
-`DayStat`: `answers`, `good`, `reviews`, `reviewsOk`, `newItems`. Znaczenie metryk: [04 §6](04-silnik-nauki.md#6-dziennik-i-metryki-journal).
+Since v2, `Mem` (item memory) has an `f` field: the time of the first encounter. Items saved earlier have `f = 0`.
+`Ans` (log entry): `k` key, `x` exercise code, `g` grade 0/1/2 (AGAIN/HARD/GOOD), `r` due review, `b` box before, `t` time.
+`DayStat`: `answers`, `good`, `reviews`, `reviewsOk`, `newItems`. Meaning of the metrics: [04 §6](04-learning-engine.md#6-answer-log-and-metrics-journal).
 
-Wszystkie pola v2 mają wartości domyślne, więc zapis sprzed v2 wczytuje się bez migracji.
+All v2 fields have default values, so state saved before v2 loads without a migration.
 
-### Klucze pamięci
+### Memory keys
 
 ```
-w|<poziom>|<część>|<indeks słowa>       np. w|A1|0|3   → 4. słowo 1. części
-s|<poziom>|<część>|<indeks zdania>
-g|<poziom>|<część>|<indeks pytania>
+w|<level>|<unit>|<word index>       e.g. w|A1|0|3   → 4th word of the 1st unit
+s|<level>|<unit>|<sentence index>
+g|<level>|<unit>|<question index>
 ```
 
-`Memory.parse` odrzuca klucze, które nie wskazują istniejącego elementu, więc usunięcie elementu nie wywraca aplikacji,
-ale **wstawienie albo przestawienie elementu przypisuje postęp do innego elementu**. Dlatego zmieniamy na stabilne ID ([ADR-0004](adr/0004-stabilne-id-tresci.md)).
+`Memory.parse` rejects keys that do not point to an existing item, so removing an item does not crash the app,
+but **inserting or reordering an item attaches progress to another item**. That is why we move to stable IDs ([ADR-0004](adr/0004-stable-content-ids.md)).
 
-### Cykl zapisu
+### Save cycle
 
-- `Store.save()` serializuje **cały** `AppState` i zapisuje go synchronicznie (Android: `apply()`, czyli zapis na dysk w tle).
-- Zapis następuje po każdej odpowiedzi z kluczem, po zakończeniu lekcji i po zmianie ustawień.
-- Po zapisie rośnie `Store.version`. Ekrany czytają tę wartość, żeby Compose je odświeżył.
-- Błąd odczytu (uszkodzony JSON, niezgodny kształt) kończy się **cichym `AppState()`, czyli utratą postępu**.
+- `Store.save()` serializes the **whole** `AppState` and saves it synchronously (Android: `apply()`, i.e. the disk write happens in the background).
+- Saving happens after every answer with a key, after finishing a lesson and after changing settings.
+- After saving, `Store.version` increases. Screens read this value so Compose recomposes them.
+- A read error (corrupted JSON, incompatible shape) ends in a **silent `AppState()`, i.e. lost progress**.
 
-## 2. Problemy i ryzyka
+## 2. Problems and risks
 
-| Ryzyko | Prawdopodobieństwo | Skutek | Środek zaradczy |
+| Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Zmiana kolejności treści psuje postęp | wysokie przy rozwoju treści | błędne powtórki | stabilne ID + migracja |
-| Zmiana kształtu `AppState` zeruje postęp | średnie | utrata danych | `schemaVersion` + migracje + test na zapisanym JSON |
-| Klucz API w kopii zapasowej / na zrootowanym telefonie | pewne przy obecnym projekcie | wyciek klucza, koszty | serwer pośredniczący; do tego czasu wyłączyć z kopii |
-| Wolny zapis przy dużej liczbie elementów | niskie na A1, rośnie z poziomami i dziennikiem | przycięcia UI | baza danych, zapis przyrostowy |
-| Krótka historia odpowiedzi | dziennik w stanie trzyma tylko 1000 wpisów | mało danych do strojenia FSRS | tabela `review_log` w bazie ([ADR-0008](adr/0008-trwalosc-danych.md)) |
+| Reordering content breaks progress | high as content grows | wrong reviews | stable IDs + migration |
+| Changing the shape of `AppState` resets progress | medium | data loss | `schemaVersion` + migrations + a test on saved JSON |
+| API key in backups / on a rooted phone | certain with the current design | key leak, costs | proxy server; until then exclude it from backups |
+| Slow saving with many items | low at A1, grows with levels and the log | UI jank | database, incremental writes |
+| Short answer history | the log in the state keeps only 1,000 entries | little data for tuning FSRS | `review_log` table in a database ([ADR-0008](adr/0008-data-persistence.md)) |
 
-## 3. Model docelowy
+## 3. Target model
 
-### Podział odpowiedzialności
+### Responsibilities
 
-| Repozytorium | Dane | Magazyn docelowy |
+| Repository | Data | Target storage |
 |---|---|---|
-| `ContentRepository` | pakiety treści (tylko odczyt) | zasoby aplikacji, później pobrane pakiety w plikach |
-| `ProgressRepository` | pamięć elementów, ukończone lekcje, dziennik odpowiedzi, teksty pisemne | **SQLDelight** (SQLite, KMP) |
-| `StatsRepository` | XP, seria, cel dnia | SQLDelight (tabela `daily_stats`), XP liczone z dziennika |
-| `SettingsRepository` | przełączniki, godzina przypomnienia, poziom | klucz–wartość (`multiplatform-settings` albo obecny `KeyValueStore`) |
-| `SecretStore` | tokeny (np. instalacji dla serwera AI) | Android Keystore / iOS Keychain |
+| `ContentRepository` | content packages (read-only) | app resources, later downloaded package files |
+| `ProgressRepository` | item memory, completed lessons, answer log, written texts | **SQLDelight** (SQLite, KMP) |
+| `StatsRepository` | XP, streak, daily goal | SQLDelight (`daily_stats` table), XP computed from the log |
+| `SettingsRepository` | switches, reminder hour, level | key-value (`multiplatform-settings` or the current `KeyValueStore`) |
+| `SecretStore` | tokens (e.g. an installation token for the AI server) | Android Keystore / iOS Keychain |
 
-Repozytoria wystawiają `Flow`, więc UI odświeża się automatycznie i licznik `version` znika.
+Repositories expose `Flow`, so the UI refreshes automatically and the `version` counter goes away.
 
-### Schemat bazy (szkic)
+### Database schema (sketch)
 
 ```sql
 CREATE TABLE item_memory (
-  item_id   TEXT NOT NULL PRIMARY KEY,   -- stabilne ID z treści, np. a1.w.mother
+  item_id   TEXT NOT NULL PRIMARY KEY,   -- stable content ID, e.g. en.w.mother
   box       INTEGER NOT NULL,
   due_at    INTEGER NOT NULL,            -- ms UTC
   last_at   INTEGER NOT NULL,
@@ -88,13 +88,13 @@ CREATE TABLE review_log (
   item_id    TEXT NOT NULL,
   exercise   TEXT NOT NULL,              -- ExerciseKind
   correct    INTEGER NOT NULL,
-  answer_ms  INTEGER,                    -- czas odpowiedzi
+  answer_ms  INTEGER,                    -- answer time
   at         INTEGER NOT NULL,
   session_id TEXT NOT NULL
 );
 
 CREATE TABLE lesson_completion (
-  lesson_id  TEXT NOT NULL,              -- np. a1.u04.family#2
+  lesson_id  TEXT NOT NULL,              -- e.g. en.u04.family#2
   completed_at INTEGER NOT NULL,
   xp         INTEGER NOT NULL,
   accuracy   INTEGER NOT NULL,
@@ -106,34 +106,34 @@ CREATE TABLE writing (
 );
 ```
 
-`review_log` to źródło prawdy dla analityki i strojenia algorytmu. `item_memory` to jego „widok” liczony na bieżąco (można go odbudować z dziennika).
+`review_log` is the source of truth for analytics and algorithm tuning. `item_memory` is a "view" computed from it (it can be rebuilt from the log).
 
-### Gotowość na synchronizację (bez jej budowania)
+### Ready for sync (without building it)
 
-- Każda instalacja ma losowy `install_id` (UUID), zapisany przy pierwszym uruchomieniu.
-- Wpisy dziennika są **tylko dopisywane** (append-only), więc łatwo je scalać między urządzeniami.
-- Czas zawsze w ms UTC; dzień lokalny liczymy przy odczycie.
+- Every installation has a random `install_id` (UUID), saved on first launch.
+- Log entries are **append-only**, so they are easy to merge across devices.
+- Time is always in ms UTC; the local day is computed when reading.
 
-## 4. Migracje
+## 4. Migrations
 
-### Zasady
+### Rules
 
-1. Zapis stanu ma `schemaVersion: Int`. Brak pola oznacza wersję 1 (obecny `lisio-state-v1`).
-2. Migracje to czyste funkcje `migrateVnToVn+1(json): json`, uruchamiane po kolei przy starcie, **przed** wczytaniem do modelu.
-3. Przed migracją zapisujemy kopię surowego stanu (`lisio-state-backup-v<n>`). Kopię usuwamy po udanym starcie następnej wersji.
-4. Błąd migracji **nie zeruje stanu po cichu**. Zostawiamy kopię, logujemy błąd i pokazujemy komunikat z możliwością kontynuacji.
-5. Każda migracja ma test: zapisany przykładowy JSON starej wersji → oczekiwany wynik.
+1. Saved state has `schemaVersion: Int`. A missing field means version 1 (the current `lisio-state-v1`).
+2. Migrations are pure functions `migrateVnToVn+1(json): json`, run in order on start, **before** decoding into the model.
+3. Before migrating we save a copy of the raw state (`lisio-state-backup-v<n>`). The copy is removed after the next version starts successfully.
+4. A migration error **never silently resets the state**. We keep the copy, log the error and show a message with an option to continue.
+5. Every migration has a test: a saved sample JSON of the old version → expected result.
 
-### Planowane migracje
+### Planned migrations
 
-| Z → do | Zmiana |
+| From → to | Change |
 |---|---|
-| 1 → 2 | klucze `w\|A1\|u\|i`, `s\|…`, `g\|…` → stabilne ID według kolejności w `a1.json` z dnia migracji (mapa zapisana w kodzie migracji); `done` → ID lekcji; `apiKey` usunięty po przejściu na serwer AI |
-| 2 → 3 | przeniesienie z KV do SQLDelight (`item_memory`, `lesson_completion`, `writing`, dziennik `log` → `review_log`, `days` → `daily_stats`); ustawienia zostają w KV |
+| 1 → 2 | keys `w\|A1\|u\|i`, `s\|…`, `g\|…` → stable IDs following the order in `a1.json` on the migration date (the map lives in the migration code); `done` → lesson IDs; `apiKey` removed after moving to the AI server |
+| 2 → 3 | move from KV to SQLDelight (`item_memory`, `lesson_completion`, `writing`, log `log` → `review_log`, `days` → `daily_stats`); settings stay in KV |
 
-## 5. Prywatność danych lokalnych
+## 5. Local data privacy
 
-- Dane ucznia **nie opuszczają urządzenia**. Wyjątek: teksty wysyłane do AI (scenki, „Napisz o sobie”) po świadomym użyciu funkcji.
-- Kopia zapasowa Androida: do czasu usunięcia `apiKey` dodać `dataExtractionRules`/`fullBackupContent`, które wykluczają klucz, albo trzymać klucz poza `AppState`.
-- „Resetuj postęp” (`Store.reset`) zostawia `unlockAll`, `goal` i `apiKey`. Po przejściu na serwer AI zostawia tylko ustawienia.
-- Przed dodaniem analityki: decyzja o grupie wiekowej ([01-wizja](01-wizja-i-zalozenia.md)), polityka prywatności i formularz „Data safety” w Google Play.
+- Learner data **does not leave the device**. Exception: texts sent to AI (role-plays, "Write about yourself") after the learner deliberately uses the feature.
+- Android backups: until `apiKey` is removed, add `dataExtractionRules`/`fullBackupContent` that exclude the key, or keep the key outside `AppState`.
+- "Reset progress" (`Store.reset`) keeps `unlockAll`, `goal`, `apiKey`, `newPerDay` and `hearts`. After moving to the AI server it keeps settings only.
+- Before adding analytics: the age group decision ([01](01-vision-and-goals.md#who-it-is-for)), a privacy policy and the Google Play "Data safety" form.

@@ -1,60 +1,60 @@
-# 0011. Backend: konta i synchronizacja postępu
+# 0011. Backend: accounts and progress sync
 
-- **Status:** Proponowana (wybór dostawcy przy rozpoczęciu etapu „Konto i synchronizacja”)
-- **Data:** 2026-11-21
+- **Status:** Proposed (the provider is chosen when the "Account and sync" stage starts)
+- **Date:** 2026-11-21
 
-## Kontekst
+## Context
 
-Chcemy, żeby uczeń mógł założyć konto, przenieść postęp na nowy telefon i uczyć się na kilku urządzeniach (także desktop i web, [ADR-0010](0010-platformy-docelowe.md)).
-Projekt jest niekomercyjny (portfolio), ale ma działać „jak w produkcji”: bezpiecznie, zgodnie z RODO i wymaganiami sklepów.
-Funkcje AI są odłożone ([ADR-0006](0006-serwer-posredniczacy-ai.md)), więc backend nie musi na razie hostować serwera AI.
+We want learners to be able to create an account, move their progress to a new phone and learn on several devices (including desktop and web, [ADR-0010](0010-target-platforms.md)).
+The project is non-commercial (portfolio), but it should work "like production": securely, in line with GDPR and app store requirements.
+AI features are postponed ([ADR-0006](0006-ai-proxy-server.md)), so the backend does not need to host an AI server for now.
 
-## Decyzja
+## Decision
 
-### Zasady niezależne od dostawcy
+### Provider-independent principles
 
-1. **Najpierw lokalnie (local-first).** Telefon jest źródłem prawdy (SQLDelight, [ADR-0008](0008-trwalosc-danych.md)), a nauka działa offline. Backend służy do kopii i synchronizacji.
-2. **Backend za interfejsami** (`AuthRepository`, `SyncRepository`). Żaden ekran ani silnik nauki nie zna dostawcy.
-3. **Konto opcjonalne.** Na start konto anonimowe, niewidoczne dla ucznia. Propozycja założenia prawdziwego konta pojawia się w dobrym momencie (np. po 3 dniach serii). Podpięcie Google, Apple albo e-maila (link bez hasła) **zachowuje postęp**.
-4. **Synchronizacja paczkami** (po lekcji/sesji), a nie po każdej odpowiedzi:
-   - dziennik odpowiedzi tylko się dopisuje, więc łączy się bez konfliktów,
-   - przy pamięci elementu wygrywa nowsza odpowiedź (`last`),
-   - ustawienia: wygrywa nowsza zmiana.
-5. **Co trafia na serwer:** profil (poziom, cel, limit nowych elementów, grupa wiekowa), pamięć elementów (jeden rekord/dokument na poziom albo element), dziennik i statystyki dzienne, teksty „Napisz o sobie” (tylko za zgodą).
-   **Co nie trafia:** treść kursu (pakiety plików + CDN), rozmowy z AI, sekrety.
-6. **Grafiki i treść**: pakiety plików w magazynie plików dostawcy z CDN, odwołania po stałym ID ([03](../03-tresc-kursu.md)). A1 zostaje w aplikacji.
-7. **Wymagania:** dane w regionie UE, usuwanie konta w aplikacji, polityka prywatności, „Zaloguj przez Apple” na iOS przy logowaniu Google, reguły dostępu „każdy widzi tylko swoje dane”.
+1. **Local-first.** The phone is the source of truth (SQLDelight, [ADR-0008](0008-data-persistence.md)), and learning works offline. The backend is for backup and sync.
+2. **Backend behind interfaces** (`AuthRepository`, `SyncRepository`). No screen or learning engine knows the provider.
+3. **Optional account.** At the start an anonymous account, invisible to the learner. The offer to create a real account appears at a good moment (e.g. after a 3-day streak). Linking Google, Apple or e-mail (passwordless link) **keeps the progress**.
+4. **Sync in batches** (after a lesson/session), not after every answer:
+   - the answer log is append-only, so it merges without conflicts,
+   - for item memory the newer answer (`last`) wins,
+   - settings: the newer change wins.
+5. **What goes to the server:** profile (level, goal, new-item limit, age group), item memory (one record/document per level or item), the log and daily statistics, "Napisz o sobie" (Write about yourself) texts (only with consent).
+   **What does not:** course content (file packages + CDN), AI conversations, secrets.
+6. **Images and content**: file packages in the provider's file storage with a CDN, referenced by stable ID ([03](../03-course-content.md)). A1 stays in the app.
+7. **Requirements:** data in an EU region, account deletion in the app, a privacy policy, "Sign in with Apple" on iOS when Google sign-in is offered, access rules "everyone sees only their own data".
 
-### Dostawca: rekomendacja Supabase
+### Provider: Supabase recommended
 
-| Kryterium | Supabase | Firebase |
+| Criterion | Supabase | Firebase |
 |---|---|---|
-| Klient Kotlin Multiplatform | `supabase-kt`, wspiera Android, Apple, JVM i wasmJs | brak oficjalnego; GitLive (społeczność) owija SDK Androida/iOS, a desktop przez nieoficjalny port SDK Androida |
-| Model danych | Postgres (SQL): łatwa analiza dziennika nauki, relacje | Firestore (NoSQL): analiza przez eksport do BigQuery |
-| Konta | anonimowe + łączenie tożsamości, OAuth, e-mail | anonimowe + łączenie, bardzo dojrzałe |
-| Ochrona przed nadużyciami | RLS (reguły w bazie) | reguły + App Check (Play Integrity / App Attest) |
-| Zdalna konfiguracja, A/B | brak wbudowanych (tabela konfiguracji albo zewnętrzna usługa) | Remote Config + A/B Testing |
-| Raporty awarii | zewnętrzne (np. Sentry) | Crashlytics (tylko Android/iOS) |
-| Funkcje serwerowe | Edge Functions (TypeScript/Deno) | Cloud Functions (wymagają planu płatnego Blaze) |
-| Darmowy plan | jest; nieaktywne projekty bywają usypiane | jest; dzienne limity operacji |
-| Wartość w portfolio | SQL, Postgres, RLS | ekosystem Google, bardzo popularny w ofertach Android |
+| Kotlin Multiplatform client | `supabase-kt`, supports Android, Apple, JVM and wasmJs | no official one; GitLive (community) wraps the Android/iOS SDKs, desktop through an unofficial port of the Android SDK |
+| Data model | Postgres (SQL): easy analysis of the learning log, relations | Firestore (NoSQL): analysis through export to BigQuery |
+| Accounts | anonymous + identity linking, OAuth, e-mail | anonymous + linking, very mature |
+| Abuse protection | RLS (rules in the database) | rules + App Check (Play Integrity / App Attest) |
+| Remote config, A/B | none built in (a config table or an external service) | Remote Config + A/B Testing |
+| Crash reports | external (e.g. Sentry) | Crashlytics (Android/iOS only) |
+| Server functions | Edge Functions (TypeScript/Deno) | Cloud Functions (require the paid Blaze plan) |
+| Free plan | yes; inactive projects may be paused | yes; daily operation limits |
+| Portfolio value | SQL, Postgres, RLS | Google ecosystem, very common in Android job offers |
 
-**Rekomendacja:** **Supabase**, bo jako jedyny ma klienta na wszystkie cztery platformy, a baza SQL ułatwia analizę skuteczności nauki.
-Firebase pozostaje dobrym wyborem, jeśli priorytetem byłyby Remote Config/A/B i Crashlytics albo gdyby desktop i web wypadły z planów.
-Ostateczny wybór zapada przy starcie etapu ([12-roadmapa](../12-roadmapa-i-dlug.md)). Wtedy ten ADR zmienia status na „Przyjęta” z nazwą dostawcy.
+**Recommendation:** **Supabase**, because it is the only one with a client for all four platforms, and an SQL database makes it easier to analyze learning effectiveness.
+Firebase remains a good choice if Remote Config/A/B and Crashlytics became the priority, or if desktop and web were dropped from the plans.
+The final choice is made when the stage starts ([12-roadmap](../12-roadmap-and-tech-debt.md)). Then this ADR changes its status to "Accepted" with the provider's name.
 
-## Konsekwencje
+## Consequences
 
-- ✅ Postęp nie ginie przy zmianie telefonu; nauka na kilku urządzeniach.
-- ✅ Dzięki interfejsom zmiana dostawcy dotyka tylko warstwy danych.
-- ⚠️ Synchronizacja i łączenie kont to najbardziej złożona część projektu (konflikty, offline, testy).
-- ⚠️ Nowe obowiązki prawne (polityka prywatności, usuwanie konta, ewentualnie zgoda rodzica).
-- ⚠️ Zależność od zewnętrznej usługi i jej darmowego planu.
+- ✅ Progress is not lost when changing phones; learning on several devices.
+- ✅ Thanks to the interfaces, changing the provider touches only the data layer.
+- ⚠️ Sync and account linking are the most complex part of the project (conflicts, offline, tests).
+- ⚠️ New legal obligations (privacy policy, account deletion, possibly parental consent).
+- ⚠️ Dependence on an external service and its free plan.
 
-## Rozważane alternatywy
+## Alternatives considered
 
-| Opcja | Dlaczego nie (teraz) |
+| Option | Why not (now) |
 |---|---|
-| Własny serwer (Ktor + Postgres) | najwięcej nauki backendu, ale też najwięcej pracy i utrzymania (hosting, bezpieczeństwo, kopie zapasowe) |
-| Bez kont (tylko eksport/import pliku) | proste, ale bez synchronizacji między urządzeniami i mało „produkcyjne” |
-| Google Play Games / iCloud | tylko jedna platforma |
+| Own server (Ktor + Postgres) | the most backend learning, but also the most work and maintenance (hosting, security, backups) |
+| No accounts (file export/import only) | simple, but no sync between devices and not very "production-like" |
+| Google Play Games / iCloud | only one platform |

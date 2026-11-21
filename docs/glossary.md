@@ -1,49 +1,49 @@
-# Słownik pojęć
+# Glossary
 
-Wspólny język projektu. W kodzie używamy nazw z kolumny „W kodzie”, a w UI i rozmowie nazw polskich.
+The project's shared vocabulary. Code uses the names from the "In code" column; the "In the app (PL)" column shows the Polish term the learner sees.
 
-| Pojęcie | W kodzie | Znaczenie |
-|---|---|---|
-| **Poziom** | `level`, `LEVELS` | Poziom CEFR (A1–C2). Jeden poziom = jeden pakiet treści |
-| **Dział** | `CourseUnit.sec` | Grupa części na ścieżce, np. „A1.2 · Mój świat” |
-| **Część** | `CourseUnit`, `ui` (indeks) | Tematyczna jednostka kursu („Rodzina”), ma 6 lekcji |
-| **Lekcja** | `lesson` (0–5) | Jedna z 6 lekcji części: gramatyka, nowe słowa I i II, zdania, powtórka, historyjka |
-| **Sesja (treningowa)** | `SessionKind` | Ćwiczenia spoza ścieżki: powtórka dnia, błędy, słuch, mówienie, gramatyka, wymowa |
-| **Krok** | `Ex` | Pojedynczy element lekcji: ćwiczenie albo karta do przeczytania |
-| **Ćwiczenie** | `Ex.Pick`, `Ex.Type`, … | Krok sprawdzający odpowiedź |
-| **Karta** | `Ex.GCard`, `GMist`, `GFun`, `SLine` | Krok tylko do przeczytania (`isCard`) |
-| **Element (pamięci)** | klucz `w\|…`, `s\|…`, `g\|…` | Słowo, zdanie albo pytanie gramatyczne, którego zapamiętanie śledzimy |
-| **Pudełko** | `Mem.b` | Poziom utrwalenia elementu 0–7. Wyższe pudełko = dłuższa przerwa do powtórki |
-| **Ocena odpowiedzi** | `Grade` | AGAIN (błąd), HARD (poprawnie z trudem: literówka, druga próba), GOOD (poprawnie) |
-| **Rozpoznanie / przypomnienie** | `Effort`, `Ex.effort` | Wybór z podanych opcji / samodzielne odtworzenie (wpisz, dyktando, ułóż, mów) |
-| **Limit rozpoznania** | `Memory.RECOGNITION_CAP` | Samo rozpoznanie podnosi słowo lub zdanie najwyżej do pudełka 2 |
-| **Pierwsze spotkanie (pretest)** | `Feedback.firstTime` | Odpowiedź na słowo bez historii; błąd to zgadywanie, więc nie zabiera serca |
-| **Druga szansa** | `hint` w `TypeEx`/`BuildEx` | Podpowiedź i jeszcze jedna próba przy prawie dobrej odpowiedzi |
-| **Zaległa powtórka** | `AnswerOutcome.wasReview` | Odpowiedź na element, którego termin minął, co najmniej 6 h po poprzedniej odpowiedzi; mierzy retencję |
-| **Dziennik odpowiedzi** | `AppState.log`, `Journal` | Ostatnie 1000 odpowiedzi + statystyki dzienne (`AppState.days`) |
-| **Trafność w powtórkach** | `Journal.reviewAccuracy` | Odsetek dobrych odpowiedzi na zaległe powtórki z 7 dni; cel 80–90% |
-| **Planer dnia** | `Planner`, `Plan` | Wybiera następny krok: powtórka → lekcja, z limitem nowego materiału |
-| **Limit nowych elementów** | `AppState.newPerDay` | Miękki dzienny limit nowych słów, zdań i pytań (15/30/50) |
-| **Ochrona serii** | `AppState.freezes`, `Streak` | Zdobywana co 7 dni serii (maks. 2); ratuje serię za opuszczony dzień |
-| **Tryb bez serc** | `AppState.hearts = false` | Błędy nie zabierają serc i nie przerywają lekcji |
-| **Termin powtórki** | `Mem.due` | Chwila, od której element jest „do powtórki” |
-| **Siła** | `Memory.strength` | 0–4, wyliczana z prawdopodobieństwa przypomnienia; paski w słowniku |
-| **Rozgrzewka** | `ExerciseFactory.warmUp` | Do 3 zaległych powtórek z innych części na początku lekcji słownej |
-| **Ćwiczenie adaptacyjne** | `ExerciseFactory.adaptive` | Typ ćwiczenia dobrany do pudełka elementu (rozpoznanie → przypomnienie) |
-| **Serca** | `LessonController.hearts` | 5 na lekcję; twardy błąd zabiera serce |
-| **Błąd miękki** | `submit(soft = true)` | Błąd, który nie zabiera serca, a zadanie nie wraca (mowa, historyjka) |
-| **XP** | `AppState.xp` | Punkty doświadczenia za lekcje i sesje |
-| **Cel dzienny** | `AppState.goal` | Liczba XP do zdobycia dziennie (domyślnie 20) |
-| **Seria** | `AppState.streak` | Liczba kolejnych dni z co najmniej jedną ukończoną lekcją lub sesją |
-| **Test poziomujący** | `SessionKind.PLACEMENT`, `PlacementTest` | Wyszukiwanie połówkowe części startowej (ok. 10–12 pytań); pominięte części trafiają do powtórek |
-| **Can-do** („Teraz potrafisz…”) | `CourseUnit.cando` | Umiejętności po ukończeniu części, w stylu deskryptorów CEFR |
-| **Scenka** | `CourseUnit.role`, `ChatScreen` | Rozmowa z AI w określonej sytuacji |
-| **Napisz o sobie** | `CourseUnit.write`, `WriteScreen` | Krótkie zadanie pisemne, opcjonalnie poprawiane przez AI |
-| **Skojarzenie** | `Prompts.mnemonic` | Generowany przez AI sposób na zapamiętanie słowa |
-| **Pary minimalne** | `Course.pairs` | Pary słów różniące się jednym dźwiękiem (ship/sheep), do treningu wymowy |
-| **Tryb testowy** | `AppState.unlockAll` | Wszystkie lekcje odblokowane (dla autora i testów) |
-| **Usługi platformowe** | `PlatformServices` | Lektor, mowa, zapis, przypomnienia, dźwięk, czas, dostarczane przez Android/iOS |
-| **Pakiet treści** | `Course` (plik JSON) | Treść jednego poziomu |
-| **Stabilne ID** | (docelowo) `id` | Trwały identyfikator elementu treści, niezależny od jego pozycji ([ADR-0004](adr/0004-stabilne-id-tresci.md)) |
-| **Serwer pośredniczący** | (docelowo) `:server` | Serwer Lisio, który trzyma klucz API i polecenia ([ADR-0006](adr/0006-serwer-posredniczacy-ai.md)) |
-| **CEFR** | — | Europejski system opisu kształcenia językowego, poziomy A1–C2 |
+| Term | In code | In the app (PL) | Meaning |
+|---|---|---|---|
+| **Level** | `level`, `LEVELS` | Poziom | CEFR level (A1–C2). One level = one content package |
+| **Section** | `CourseUnit.sec` | Dział | A group of units on the path, e.g. "A1.2 · Mój świat" |
+| **Unit** | `CourseUnit`, `ui` (index) | Część | A themed course unit ("Rodzina"), with 6 lessons |
+| **Lesson** | `lesson` (0–5) | Lekcja | One of the unit's 6 lessons: grammar, new words I and II, sentences, review, story |
+| **Practice session** | `SessionKind` | Trening | Exercises outside the path: daily review, mistakes, listening, speaking, grammar, pronunciation |
+| **Step** | `Ex` | — | A single lesson element: an exercise or a read-only card |
+| **Exercise** | `Ex.Pick`, `Ex.Type`, … | Ćwiczenie | A step that checks an answer |
+| **Card** | `Ex.GCard`, `GMist`, `GFun`, `SLine` | Karta | A read-only step (`isCard`) |
+| **Item** | key `w\|…`, `s\|…`, `g\|…` | — | A word, sentence or grammar question whose retention we track |
+| **Box** | `Mem.b` | Pudełko | An item's consolidation level 0–7. A higher box = a longer interval until the next review |
+| **Answer grade** | `Grade` | — | AGAIN (wrong), HARD (correct with effort: typo, second attempt), GOOD (correct) |
+| **Recognition / recall** | `Effort`, `Ex.effort` | — | Picking from given options / producing the answer (type, dictation, build, speak) |
+| **Recognition cap** | `Memory.RECOGNITION_CAP` | — | Recognition alone lifts a word or sentence to box 2 at most |
+| **First encounter (pretest)** | `Feedback.firstTime` | ✨ Nowe słowo | An answer to a word with no history; a mistake is a guess, so it costs no heart |
+| **Second chance** | `hint` in `TypeEx`/`BuildEx` | Prawie! | A hint and one more attempt for an almost correct answer |
+| **Due review** | `AnswerOutcome.wasReview` | — | An answer to an item whose due date passed, at least 6 h after the previous answer; measures retention |
+| **Answer log** | `AppState.log`, `Journal` | — | The last 1,000 answers + daily statistics (`AppState.days`) |
+| **Review accuracy** | `Journal.reviewAccuracy` | Trafność w powtórkach | Share of correct answers on due reviews over 7 days; target 80–90% |
+| **Daily planner** | `Planner`, `Plan` | Ucz się | Picks the next step: review → lesson, with a limit on new material |
+| **New item limit** | `AppState.newPerDay` | Nowe elementy dziennie | Soft daily limit of new words, sentences and questions (15/30/50) |
+| **Streak freeze** | `AppState.freezes`, `Streak` | Ochrona serii | Earned every 7 streak days (max 2); saves the streak for a missed day |
+| **No-hearts mode** | `AppState.hearts = false` | Serca w lekcjach (off) | Mistakes cost no hearts and do not end the lesson |
+| **Due date** | `Mem.due` | — | The moment from which an item is due for review |
+| **Strength** | `Memory.strength` | Siła (paski) | 0–4, derived from the recall probability; bars in the word list |
+| **Warm-up** | `ExerciseFactory.warmUp` | 🔥 Rozgrzewka | Up to 3 due items from other units at the start of a vocabulary lesson |
+| **Adaptive exercise** | `ExerciseFactory.adaptive` | — | Exercise type matched to the item's box (recognition → recall) |
+| **Hearts** | `LessonController.hearts` | Serca | 5 per lesson; a hard mistake takes a heart |
+| **Soft mistake** | `submit(soft = true)` | — | A mistake that costs no heart and the task does not come back (speech, story) |
+| **XP** | `AppState.xp` | XP | Experience points for lessons and sessions |
+| **Daily goal** | `AppState.goal` | Cel dnia | XP to earn per day (20 by default) |
+| **Streak** | `AppState.streak` | Seria | Number of consecutive days with at least one completed lesson or session |
+| **Placement test** | `SessionKind.PLACEMENT`, `PlacementTest` | Test poziomujący | Binary search for the starting unit (about 10–12 questions); skipped units go into reviews |
+| **Can-do** | `CourseUnit.cando` | Teraz potrafisz… | Skills after completing a unit, in the style of CEFR descriptors |
+| **Role-play** | `CourseUnit.role`, `ChatScreen` | Scenka | An AI conversation in a given situation |
+| **Write about yourself** | `CourseUnit.write`, `WriteScreen` | Napisz o sobie | A short writing task, optionally corrected by AI |
+| **Mnemonic** | `Prompts.mnemonic` | Skojarzenie | An AI-generated way to remember a word |
+| **Minimal pairs** | `Course.pairs` | Pary minimalne | Word pairs that differ in one sound (ship/sheep), for pronunciation practice |
+| **Test mode** | `AppState.unlockAll` | Tryb testowy | All lessons unlocked (for the author and testing) |
+| **Platform services** | `PlatformServices` | — | Text-to-speech, speech recognition, storage, reminders, sound, time, provided by each platform |
+| **Content package** | `Course` (JSON file) | — | The content of one level |
+| **Stable ID** | (target) `id` | — | A permanent content item identifier, independent of its position ([ADR-0004](adr/0004-stable-content-ids.md)) |
+| **Proxy server** | (target) `:server` | — | The Lisio server that holds the API key and prompts ([ADR-0006](adr/0006-ai-proxy-server.md)) |
+| **CEFR** | — | ESOKJ | Common European Framework of Reference for Languages, levels A1–C2 |

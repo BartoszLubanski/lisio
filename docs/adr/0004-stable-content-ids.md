@@ -1,36 +1,37 @@
-# 0004. Stabilne identyfikatory elementów treści
+# 0004. Stable content item identifiers
 
-- **Status:** Proponowana
-- **Data:** 2026-11-21
+- **Status:** Proposed (implementation tracked in issue #7)
+- **Date:** 2026-11-21
 
-## Kontekst
+## Context
 
-Postęp ucznia (pamięć elementów, ukończone lekcje) jest dziś przypisany do **pozycji** w pliku treści:
-`w|A1|3|7` to 8. słowo 4. części, a `A1|3|2` to 3. lekcja 4. części. Każde wstawienie, usunięcie albo przestawienie
-elementu w JSON przesuwa indeksy i przypisuje postęp do innego elementu, **po cichu**. Przed wydaniem łatwo to zmienić;
-po wydaniu każda zmiana wymaga migracji danych prawdziwych użytkowników.
+Learner progress (item memory, completed lessons) is attached to the **position** in the content file today:
+`w|A1|3|7` is the 8th word of the 4th unit, and `A1|3|2` is the 3rd lesson of the 4th unit. Every insertion, removal or reordering
+of an item in the JSON shifts the indexes and **silently** attaches progress to another item. Before the release this is easy to change;
+after the release every change requires migrating real users' data.
 
-## Decyzja
+## Decision
 
-1. Każdy element treści dostaje pole `id`: część, słowo, zdanie, pytanie gramatyczne, pytanie do historyjki.
-2. Format: małe litery, cyfry, `.` i `-`, z prefiksem poziomu: `a1.u04.family`, `a1.w.mother`, `a1.s.u04.01`, `a1.g.u04.01`.
-3. ID **nigdy się nie zmienia** i nie jest używane ponownie. Zmiana znaczenia elementu oznacza nowe ID.
-4. Słowa mają ID niezależne od części, więc to samo słowo w kilku częściach dzieli pamięć.
-5. Lekcja ma ID `<id części>#<numer lekcji>`.
-6. Klucze w `AppState.mem` i `done` przechodzą na ID w migracji 1→2 ([05 §4](../05-dane-i-stan.md#4-migracje)). Mapowanie pozycja → ID jest wyliczane z `a1.json` w wersji z dnia migracji i zapisane w kodzie migracji.
-7. Walidator sprawdza unikalność i format ID.
+1. Every content item gets an `id` field: unit, word, sentence, grammar question, story question.
+2. Format: lowercase letters, digits, `.` and `-`, prefixed with the target language so future courses can share IDs:
+   `en.u04.family`, `en.w.mother`, `en.s.u04.01`, `en.g.u04.01`.
+3. An ID **never changes** and is never reused. Changing an item's meaning means a new ID.
+4. Words have IDs independent of units, so the same word in several units shares one memory.
+5. A lesson has the ID `<unit id>#<lesson number>`.
+6. Keys in `AppState.mem` and `done` move to IDs in migration 1→2 ([05 §4](../05-data-and-state.md#4-migrations)). The position → ID mapping is computed from `a1.json` as of the migration date and stored in the migration code.
+7. A validator checks ID uniqueness and format.
 
-## Konsekwencje
+## Consequences
 
-- ✅ Treść można swobodnie porządkować i rozbudowywać bez psucia postępu.
-- ✅ Gotowość na synchronizację, analitykę („które słowo sprawia najwięcej trudności”) i wspólną pamięć słów między poziomami.
-- ⚠️ Jednorazowa praca: skrypt nadający ID w `a1.json` + migracja + testy.
-- ⚠️ Autor treści musi pilnować reguły „nie zmieniaj ID” (pomaga walidator porównujący z poprzednią wersją).
+- ✅ Content can be reordered and extended freely without breaking progress.
+- ✅ Ready for sync, analytics ("which word causes the most trouble") and shared word memory across levels and courses.
+- ⚠️ One-time work: a script assigning IDs in `a1.json` + a migration + tests.
+- ⚠️ The content author must follow the "never change an ID" rule (a validator comparing with the previous version helps).
 
-## Rozważane alternatywy
+## Alternatives considered
 
-| Opcja | Dlaczego nie |
+| Option | Why not |
 |---|---|
-| Zostawić indeksy, dodawać tylko na końcu | blokuje porządkowanie treści na zawsze; łatwo o pomyłkę |
-| ID jako hash tekstu angielskiego | poprawka literówki zmienia ID i gubi postęp |
-| UUID | nieczytelne w treści i w diffach; trudna ręczna edycja |
+| Keep indexes, only append at the end | blocks reorganizing content forever; easy to make a mistake |
+| ID as a hash of the English text | fixing a typo changes the ID and loses progress |
+| UUID | unreadable in content and diffs; hard to edit by hand |

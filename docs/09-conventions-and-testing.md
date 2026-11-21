@@ -1,107 +1,102 @@
-# 09. Konwencje kodu i testy
+# 09. Conventions and testing
 
-## 1. Styl kodu
+The workflow (branches, commits, pull requests, Definition of Done) is defined in [CONTRIBUTING.md](../CONTRIBUTING.md).
+This chapter covers code conventions and testing.
 
-- **Kotlin official code style** (`kotlin.code.style=official` w `gradle.properties`). Formatowanie: Android Studio → *Reformat Code*.
-  Docelowo ktlint albo Spotless w CI.
-- **Język**: identyfikatory po angielsku; komentarze i KDoc po polsku (tak jak dziś); teksty UI po polsku, w zasobach ([08](08-ui-i-design-system.md#7-teksty-i-tłumaczenia)).
-- **Długość linii**: do 140 znaków. Obecny kod ma dłuższe linie w Composable; łamiemy je przy okazji zmian.
-- **Nazwy w modelu treści**: krótkie klucze JSON (`o`, `q`, `mist`, `sent`) zostają ze względu na rozmiar i zgodność, ale **w nowym kodzie Kotlin używamy opisowych nazw** i mapujemy przez `@SerialName`:
+## 1. Code style
+
+- **Kotlin official code style** (`kotlin.code.style=official` in `gradle.properties`), editor settings in [`.editorconfig`](../.editorconfig). Formatting: Android Studio → *Reformat Code*.
+  Target: ktlint or Spotless in CI.
+- **Language**: everything in English (identifiers, comments, KDoc). UI strings are Polish app content and belong in resources ([08](08-ui-and-design-system.md#7-ui-strings-and-translations)).
+- **Line length**: up to 140 characters. Existing composables have longer lines; we wrap them when touching the code.
+- **Names in the content model**: short JSON keys (`o`, `q`, `mist`, `sent`) stay for size and compatibility, but **new Kotlin code uses descriptive names** mapped with `@SerialName`:
   ```kotlin
   @Serializable data class Quiz(@SerialName("q") val question: String, @SerialName("o") val options: List<String>, val why: String = "")
   ```
-- **Słowa kluczowe Kotlina jako nazwy pól JSON** (`fun`, `in`, `is`, `object`) zawsze przez `@SerialName`. Tak powstał błąd kompilacji z polem `fun` → `funFact`.
+- **Kotlin keywords as JSON field names** (`fun`, `in`, `is`, `object`) always go through `@SerialName`. That is how the `fun` → `funFact` compile error happened.
 
-## 2. Struktura pakietów
+## 2. Package structure
 
-Obecna struktura jest opisana w [02-architektura](02-architektura.md#struktura). Docelowo:
+The current structure is described in [02](02-architecture.md#structure). Target:
 
 ```
 pl.lisio.app
 ├─ di/                 AppGraph
 ├─ domain/
-│  ├─ content/         modele domenowe treści (ItemId, Unit, Lesson…)
+│  ├─ content/         domain content models (ItemId, Unit, Lesson…)
 │  ├─ lesson/          LessonEngine, LessonPlanner, ExerciseKind, AnswerChecker
 │  ├─ memory/          Scheduler, LeitnerScheduler, ItemMemory
-│  └─ progress/        Gamification (XP, seria, cel)
+│  └─ progress/        Gamification (XP, streak, goal)
 ├─ data/
-│  ├─ content/         DTO JSON, BundledContentRepository
-│  ├─ progress/        ProgressRepository, migracje
+│  ├─ content/         JSON DTOs, BundledContentRepository
+│  ├─ progress/        ProgressRepository, migrations
 │  ├─ settings/
 │  └─ ai/              AiRepository, ProxyAiRepository
-├─ designsystem/       Theme, kolory, komponenty
+├─ designsystem/       theme, colors, components
 ├─ feature/
 │  ├─ home/  lesson/  practice/  grammar/  words/  profile/  ai/
 │     └─ XxxScreen.kt, XxxViewModel.kt, XxxUiState.kt
-└─ platform/           interfejsy usług
+└─ platform/           service interfaces
 ```
 
-## 3. Zasady pisania kodu
+## 3. Coding rules
 
-| Zasada | Dlaczego |
+| Rule | Why |
 |---|---|
-| **Nie łap `Exception` po cichu.** Dziś w kodzie jest 13 bloków `catch (Exception)`, wiele pustych. Łap konkretne wyjątki; jeśli musisz złapać wszystko, zaloguj (`println` w debug, docelowo `Logger`) i obsłuż stan | Ciche błędy ukryły np. potencjalną utratę postępu w `Store.load()` |
-| **Nie łap `CancellationException`** w korutynach (przy `catch (e: Exception)` rzucaj ją dalej) | Inaczej anulowanie zakresu nie działa |
-| **Czas tylko przez `PlatformServices.nowMillis()` / `Clock`**, nigdy `System.currentTimeMillis()` w kodzie wspólnym | Testowalność, spójność dni lokalnych |
-| **Losowość przez wstrzyknięty `Random`** | Deterministyczne testy generatora lekcji |
-| **`expect/actual` tylko dla rzeczy, które muszą być Composable albo stałe kompilacji**; usługi przez interfejsy | Łatwiejsze podróbki w testach |
-| **Stan UI niemutowalny** w nowym kodzie (`data class` + `copy`, `StateFlow`) | [02](02-architektura.md#wzorzec-prezentacji-jednokierunkowy-przepływ-danych-udf) |
-| **Bez logiki nauki w Composable.** Composable decyduje, *jak* pokazać; ViewModel i domena decydują, *co* | Testowalność reguł |
-| **Typy zamiast napisów** (`enum`/`sealed`), np. `ExerciseKind.Pick` zamiast `"pick"` | Literówka = błąd kompilacji |
-| **Publiczne API domeny ma KDoc** (1–2 zdania: co i po co) | Wiki nie zastąpi dokumentacji przy kodzie |
+| **Do not swallow `Exception` silently.** The code has 13 `catch (Exception)` blocks today, many of them empty. Catch specific exceptions; if you must catch everything, log it (`println` in debug, a `Logger` later) and handle the state | Silent errors hid, for example, the possible progress loss in `Store.load()` |
+| **Do not catch `CancellationException`** in coroutines (rethrow it from `catch (e: Exception)`) | Otherwise scope cancellation breaks |
+| **Time only through `PlatformServices.nowMillis()` / `Clock`**, never `System.currentTimeMillis()` in common code | Testability, consistent local days |
+| **Randomness through an injected `Random`** | Deterministic lesson generator tests |
+| **`expect/actual` only for things that must be composables or compile-time constants**; services through interfaces | Easier fakes in tests |
+| **Immutable UI state** in new code (`data class` + `copy`, `StateFlow`) | [02](02-architecture.md#presentation-pattern-unidirectional-data-flow-udf) |
+| **No learning logic in composables.** A composable decides *how* to show; the ViewModel and the domain decide *what* | Testable rules |
+| **Types instead of strings** (`enum`/`sealed`), e.g. `ExerciseKind.Pick` instead of `"pick"` | A typo becomes a compile error |
+| **Public domain APIs have KDoc** (1–2 sentences: what and why) | The wiki does not replace docs next to the code |
 
-## 4. Testy
+## 4. Testing
 
-### Piramida
+### Pyramid
 
-| Poziom | Co | Gdzie | Narzędzia | Cel pokrycia |
+| Level | What | Where | Tools | Coverage goal |
 |---|---|---|---|---|
-| Jednostkowe domeny | `Memory`/`Scheduler`, `normAnswer`, `speechScore`, `parseRich`, `ExerciseFactory`/`LessonPlanner`, `LessonEngine`, XP i seria | `commonTest` | `kotlin.test` | ≥ 80% linii domeny |
-| Treść | walidacja każdego pakietu ([03](03-tresc-kursu.md#44-walidacja)) | `commonTest` | `kotlin.test` + wczytanie JSON | 100% pakietów |
-| Migracje | zapisany JSON starej wersji → nowa | `commonTest` | `kotlin.test` | każda migracja |
-| ViewModele | zdarzenie → stan | `commonTest` | `kotlinx-coroutines-test`, podróbki repozytoriów | kluczowe przepływy (lekcja, sesja) |
-| UI | wybrane ekrany: lekcja, wynik | `androidInstrumentedTest` albo testy Compose Multiplatform | `compose.uiTest` | ścieżki krytyczne |
-| Ręczne | iOS, mikrofon, powiadomienia, TTS | urządzenia | lista kontrolna z [10](10-build-i-wydanie.md#6-lista-kontrolna-wydania) | przed każdym wydaniem |
+| Domain unit tests | `Memory`/`Scheduler`, `normAnswer`, `speechScore`, `parseRich`, `ExerciseFactory`/`LessonPlanner`, `LessonEngine`, XP and streak | `commonTest` | `kotlin.test` | ≥ 80% of domain lines |
+| Content | validation of every package ([03](03-course-content.md#44-validation)) | `commonTest` / `androidUnitTest` | `kotlin.test` + JSON loading | 100% of packages |
+| Migrations | saved JSON of an old version → new | `commonTest` | `kotlin.test` | every migration |
+| ViewModels | event → state | `commonTest` | `kotlinx-coroutines-test`, fake repositories | key flows (lesson, session) |
+| UI | selected screens: lesson, result | `androidInstrumentedTest` or Compose Multiplatform tests | `compose.uiTest` | critical paths |
+| Manual | iOS, microphone, notifications, TTS | devices | checklist in [10](10-build-and-release.md#6-release-checklist) | before every release |
 
-Obecnie (32 testy):
-- [`LogicTest.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/LogicTest.kt) (5): normalizacja, tokeny, ocena mowy, pudełka, parser HTML;
-- [`EngineV2Test.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt) (24): oceny i limit rozpoznania, zapis stanu (też w formacie sprzed v2), dziennik, seria i ochrona serii, planer, test poziomujący, nowe słowa i przeplatanie w generatorze (na sztucznym kursie);
-- [`CourseContentTest.kt`](../composeApp/src/androidUnitTest/kotlin/pl/lisio/app/CourseContentTest.kt) (3, JVM): generator na prawdziwym `a1.json` (każda lekcja każdej części, 5 ziaren losowości; opcje zawierają poprawną odpowiedź), pytania testu poziomującego, sesje treningowe.
+Today (32 tests), run in CI on every pull request:
+- [`LogicTest.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/LogicTest.kt) (5): normalization, tokens, speech scoring, boxes, HTML parser;
+- [`EngineV2Test.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt) (24): grades and the recognition cap, saved state (also in the pre-v2 format), answer log, streak and freezes, planner, placement test, new words and interleaving in the generator (on a synthetic course);
+- [`CourseContentTest.kt`](../composeApp/src/androidUnitTest/kotlin/pl/lisio/app/CourseContentTest.kt) (3, JVM): the generator on the real `a1.json` (every lesson of every unit, 5 random seeds; options contain the correct answer), placement test questions, practice sessions.
 
-### Najważniejsze brakujące testy (w tej kolejności)
+### Most important missing tests (in this order)
 
-1. **Pełna walidacja schematu `a1.json`** (reguły z [03](03-tresc-kursu.md#44-walidacja)): unikalność, `story.q.at`, mówiący, dozwolony HTML.
-2. **`LessonController`/`LessonEngine`**: serca, pierwsze spotkanie bez kary, powrót błędnego zadania, błędy miękkie, zakończenie, test poziomujący w lekcji. Dziś niemożliwe bez Compose; wymaga wydzielenia `LessonEngine` ([02](02-architektura.md#silnik-lekcji-jako-czysta-maszyna-stanów)).
-3. **Granice doby i strefy czasowe** w `Streak` (zmiana czasu, podróż).
+1. **Full schema validation of `a1.json`** (rules from [03](03-course-content.md#44-validation)): uniqueness, `story.q.at`, speakers, allowed HTML.
+2. **`LessonController`/`LessonEngine`**: hearts, first encounter without penalty, failed tasks coming back, soft mistakes, finishing, the placement test in a lesson. Not possible without Compose today; requires extracting `LessonEngine` ([02](02-architecture.md#lesson-engine-as-a-pure-state-machine)).
+3. **Day boundaries and time zones** in `Streak` (DST changes, travel).
 
-### Konwencje testów
+### Test conventions
 
-- Nazwa testu opisuje zachowanie: `@Test fun wrongAnswerReturnsExerciseToEndOfQueue()`.
-- Jeden test, jedno zachowanie; struktura *given / when / then* (komentarzami, jeśli test jest dłuższy niż 10 linii).
-- Podróbki (`FakePlatformServices`, `FakeClock`, `InMemoryKeyValueStore`) w `commonTest/.../fakes/`, współdzielone.
-- Bez `Thread.sleep` i bez prawdziwego czasu; czas przesuwamy ręcznie przez `FakeClock`.
+- The test name describes the behavior: `@Test fun wrongAnswerReturnsExerciseToEndOfQueue()`.
+- One test, one behavior; a *given / when / then* structure (with comments when the test is longer than 10 lines).
+- Fakes (`FakePlatformServices`, `FakeClock`, `InMemoryKeyValueStore`) live in `commonTest/.../fakes/` and are shared.
+- No `Thread.sleep` and no real time; time is advanced manually through `FakeClock`.
 
-Uruchomienie: `./gradlew :composeApp:testDebugUnitTest` (szczegóły środowiska w [10](10-build-i-wydanie.md)).
+Running: `./gradlew :composeApp:testDebugUnitTest` (environment details in [10](10-build-and-release.md)).
 
-## 5. Git i przepływ pracy
+## 5. Git and workflow
 
-> Projekt **nie jest jeszcze repozytorium git**. Pierwszy krok: `git init`, commit stanu obecnego, repozytorium prywatne na GitHubie.
-> `.gitignore` jest gotowy (wyklucza `build/`, `.gradle/`, `local.properties`, `.idea/`, `.kotlin/`).
-> Plik `LisAngielski-kmp.zip` w katalogu głównym to paczka źródłowa projektu: do usunięcia albo do archiwum poza repozytorium.
+The full workflow is in [CONTRIBUTING.md](../CONTRIBUTING.md). In short:
 
-- **Gałęzie**: `main` zawsze się buduje i przechodzi testy. Praca na gałęziach `feat/…`, `fix/…`, `content/…`, `docs/…`, `refactor/…`.
-- **Commity**: Conventional Commits po polsku albo angielsku, ale konsekwentnie, np. `feat(lesson): serca odnawiają się po powtórce`, `content(a1): poprawki w części Rodzina`, `fix(store): migracja nie zeruje postępu`.
-- **Jeden commit = jedna logiczna zmiana.** Zmiany treści oddzielnie od zmian kodu.
-- **Pull request** (nawet przy jednej osobie, bo uruchamia CI) z opisem: co, dlaczego, jak sprawdzone.
+- `main` always builds and passes tests. Work happens on branches `<type>/<issue>-<slug>` (e.g. `feat/12-stable-content-ids`).
+- Commits follow Conventional Commits in English (`feat(lesson): ...`, `content(a1): ...`, `fix(store): ...`).
+- One commit = one logical change. Content changes separate from code changes.
+- One issue = one branch = one pull request, titled `#<issue> type(scope): summary`, merged with squash when CI is green.
+- AI agents follow [CLAUDE.md](../CLAUDE.md).
 
-## 6. Definicja ukończenia (Definition of Done)
+## 6. Definition of Done
 
-Zmiana jest gotowa, gdy:
-
-- [ ] kompiluje się (`assembleDebug`) i przechodzą testy (`testDebugUnitTest`),
-- [ ] nowa logika domeny ma testy,
-- [ ] zmiana treści przechodzi walidację,
-- [ ] zmiana kształtu zapisu ma migrację i test migracji,
-- [ ] nowe teksty UI są w zasobach,
-- [ ] sprawdzona ręcznie na Androidzie (emulator albo telefon); iOS, gdy dotyka kodu platformowego iOS,
-- [ ] wiki i ADR zaktualizowane, jeśli zmiana unieważnia opis.
+See [CONTRIBUTING.md](../CONTRIBUTING.md#definition-of-done). A change is done when it builds, the tests pass, new domain logic has tests,
+saved state changes include a migration, new UI strings are in resources, it was checked manually on Android, and the wiki and ADRs are up to date.

@@ -1,36 +1,36 @@
-# 0007. Stan i prezentacja: ViewModel + StateFlow + UDF, ręczne DI
+# 0007. State and presentation: ViewModel + StateFlow + UDF, manual DI
 
-- **Status:** Proponowana
-- **Data:** 2026-11-21
+- **Status:** Proposed
+- **Date:** 2026-11-21
 
-## Kontekst
+## Context
 
-Dziś `AppController` trzyma cały stan i nawigację, a ekrany dostają go bezpośrednio. `LessonController` miesza reguły lekcji z UI.
-`AppState` jest mutowalny, a odświeżanie wymusza licznik `Store.version`. Przy rosnącej liczbie ekranów i funkcji rośnie koszt każdej
-zmiany, nie da się robić `@Preview` i testować przepływów bez Compose. Android może też zabić proces w tle i trwająca lekcja przepada.
+Today `AppController` holds all state and navigation, and screens receive it directly. `LessonController` mixes lesson rules with the UI.
+`AppState` is mutable, and refreshes are forced by the `Store.version` counter. As the number of screens and features grows, the cost of every
+change grows too; `@Preview` is not possible and flows cannot be tested without Compose. Android can also kill the process in the background, and an ongoing lesson is lost.
 
-## Decyzja
+## Decision
 
-1. **Jednokierunkowy przepływ danych**: ekran = `XxxScreen(state: XxxUiState, onEvent: (XxxEvent) -> Unit)`, bez dostępu do kontrolerów i repozytoriów.
-2. **ViewModel per ekran** (`org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose`, wersja KMP), który wystawia `StateFlow<UiState>` i przyjmuje zdarzenia.
-3. **Niemutowalny stan** (`data class` + `copy`); źródło prawdy to `Flow` z repozytoriów.
-4. **Reguły nauki w domenie** (`LessonEngine`, `Gamification`), a nie w ViewModelu.
-5. **Nawigacja**: własny `Navigator` ze stosem `Route`; Navigation Compose (KMP) dopiero przy linkach głębokich.
-6. **DI ręczne**: `AppGraph` tworzony raz na platformę. Koin rozważamy powyżej ok. 30 zależności albo przy podziale na moduły.
-7. Migracja **przyrostowa**, ekran po ekranie, zaczynając od lekcji ([02 §4](../02-architektura.md#4-plan-dojścia-kolejność-ma-znaczenie)).
+1. **Unidirectional data flow**: a screen is `XxxScreen(state: XxxUiState, onEvent: (XxxEvent) -> Unit)`, with no access to controllers or repositories.
+2. **A ViewModel per screen** (`org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose`, the KMP version) that exposes `StateFlow<UiState>` and accepts events.
+3. **Immutable state** (`data class` + `copy`); the source of truth is a `Flow` from repositories.
+4. **Learning rules in the domain** (`LessonEngine`, `Gamification`), not in the ViewModel.
+5. **Navigation**: our own `Navigator` with a stack of `Route`s; Navigation Compose (KMP) only once deep links are needed.
+6. **Manual DI**: an `AppGraph` created once per platform. We will consider Koin above about 30 dependencies or when splitting into modules.
+7. **Incremental** migration, screen by screen, starting with the lesson ([02 §4](../02-architecture.md#4-migration-plan-order-matters)).
 
-## Konsekwencje
+## Consequences
 
-- ✅ Testy przepływów bez UI, `@Preview` dla ekranów, przeżywanie zmian konfiguracji, mniejszy zasięg zmian.
-- ✅ Standardowy wzorzec z dokumentacją i przykładami w ekosystemie Androida.
-- ⚠️ Więcej plików (State, Event, ViewModel na ekran) i trochę kodu „przekładającego”.
-- ⚠️ Okres przejściowy, w którym współistnieją oba style.
+- ✅ Flow tests without UI, `@Preview` for screens, surviving configuration changes, smaller blast radius of changes.
+- ✅ A standard pattern with documentation and examples in the Android ecosystem.
+- ⚠️ More files (State, Event, ViewModel per screen) and some "mapping" code.
+- ⚠️ A transition period in which both styles coexist.
 
-## Rozważane alternatywy
+## Alternatives considered
 
-| Opcja | Dlaczego nie |
+| Option | Why not |
 |---|---|
-| Zostawić `AppController` | koszt zmian rośnie z każdą funkcją; brak testów przepływów |
-| MVI z biblioteką (Orbit, MVIKotlin) | dodatkowa abstrakcja i nauka; prosty UDF wystarcza |
-| Decompose / Voyager | silne biblioteki, ale zmieniają cały model nawigacji i cyklu życia; niepotrzebne przy obecnej skali |
-| Koin od razu | przy ok. 10 zależnościach ręczne DI jest prostsze i jawne |
+| Keep `AppController` | the cost of change grows with every feature; no flow tests |
+| MVI with a library (Orbit, MVIKotlin) | extra abstraction and learning; simple UDF is enough |
+| Decompose / Voyager | strong libraries, but they change the whole navigation and lifecycle model; unnecessary at the current scale |
+| Koin right away | with about 10 dependencies manual DI is simpler and explicit |

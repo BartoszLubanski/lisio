@@ -1,121 +1,123 @@
-# 10. Build i wydanie
+# 10. Build and release
 
-## 1. Środowisko
+## 1. Environment
 
-| Narzędzie | Wersja | Uwagi |
+| Tool | Version | Notes |
 |---|---|---|
-| Android Studio | Ladybug lub nowsze | z wbudowanym JDK (JBR) |
-| JDK do Gradle | **17 albo 21** | Gradle 8.10.2 **nie działa z JDK 25** |
-| Android SDK | platforma 35 | ścieżka w `local.properties` (`sdk.dir`), plik nie trafia do git |
-| Xcode | 15+ (tylko Mac) | dla iOS |
+| Android Studio | Ladybug or newer | with the bundled JDK (JBR) |
+| JDK for Gradle | **17 or 21** | Gradle 8.10.2 **does not run on JDK 25** |
+| Android SDK | platform 35 | path in `local.properties` (`sdk.dir`), the file is not committed |
+| Xcode | 15+ (Mac only) | for iOS |
 
-### ⚠️ Pułapka: JAVA_HOME w terminalu
+### ⚠️ Pitfall: JAVA_HOME in the terminal
 
-W systemie jest zainstalowana Java 25, której terminal używa domyślnie. Gradle 8.10.2 kończy wtedy pracę błędem
-`What went wrong: 25.0.4.1`. Android Studio używa własnego JBR, więc tam problem nie występuje.
-W terminalu (PowerShell) przed budowaniem ustaw:
+If a newer Java (e.g. 25) is the system default, Gradle 8.10.2 fails with
+`What went wrong: 25.0.4.1`. Android Studio uses its own JBR, so the problem does not occur there.
+In a terminal (PowerShell), set before building:
 
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 ```
 
-Rozwiązanie trwałe: w `gradle.properties` dodać `org.gradle.java.home=...` (lokalnie, nie commitować ścieżki)
-albo ustawić `JAVA_HOME` w zmiennych środowiskowych użytkownika na JBR / JDK 21.
+Permanent fix: add `org.gradle.java.home=...` to your user-level `~/.gradle/gradle.properties` (not the project file)
+or point the `JAVA_HOME` user environment variable to the JBR / JDK 21.
 
-## 2. Najważniejsze komendy
+## 2. Main commands
 
-| Cel | Komenda |
+| Goal | Command |
 |---|---|
 | Debug APK | `./gradlew :composeApp:assembleDebug` |
-| Instalacja na podłączonym urządzeniu | `./gradlew :composeApp:installDebug` |
-| Testy logiki (JVM) | `./gradlew :composeApp:testDebugUnitTest` |
-| Sama kompilacja Kotlina (szybkie sprawdzenie) | `./gradlew :composeApp:compileDebugKotlinAndroid` |
-| Release (AAB do Google Play) | `./gradlew :composeApp:bundleRelease` |
-| Framework iOS (Mac) | `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` |
-| Desktop: uruchomienie (po etapie 2) | `./gradlew :composeApp:run` |
-| Desktop: testy na JVM (po etapie 2) | `./gradlew :composeApp:desktopTest` |
-| Desktop: instalator dla bieżącego systemu (po etapie 2) | `./gradlew :composeApp:packageDistributionForCurrentOS` |
-| Web: serwer deweloperski (po etapie 4) | `./gradlew :composeApp:wasmJsBrowserDevelopmentRun` |
-| Web: wersja do wdrożenia (po etapie 4) | `./gradlew :composeApp:wasmJsBrowserDistribution` |
+| Install on a connected device | `./gradlew :composeApp:installDebug` |
+| Logic tests (JVM) | `./gradlew :composeApp:testDebugUnitTest` |
+| Kotlin compilation only (quick check) | `./gradlew :composeApp:compileDebugKotlinAndroid` |
+| Release (AAB for Google Play) | `./gradlew :composeApp:bundleRelease` |
+| iOS framework (Mac) | `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` |
+| Docs link check | `python scripts/check_links.py` |
+| Desktop: run (after stage 2) | `./gradlew :composeApp:run` |
+| Desktop: JVM tests (after stage 2) | `./gradlew :composeApp:desktopTest` |
+| Desktop: installer for the current OS (after stage 2) | `./gradlew :composeApp:packageDistributionForCurrentOS` |
+| Web: development server (after stage 4) | `./gradlew :composeApp:wasmJsBrowserDevelopmentRun` |
+| Web: production build (after stage 4) | `./gradlew :composeApp:wasmJsBrowserDistribution` |
 
-Na Windowsie targety iOS są wyłączone, a ostrzeżenie ukrywa `kotlin.native.ignoreDisabledTargets=true` w `gradle.properties`.
-Nazwy zadań desktop i web pochodzą z wtyczek Kotlin i Compose; po dodaniu celów sprawdź je poleceniem `./gradlew :composeApp:tasks`.
+On Windows the iOS targets are disabled; `kotlin.native.ignoreDisabledTargets=true` in `gradle.properties` hides the warning.
+Desktop and web task names come from the Kotlin and Compose plugins; check them with `./gradlew :composeApp:tasks` after adding the targets.
 
-## 3. Konfiguracja buildu
+## 3. Build configuration
 
-- Wersje bibliotek i wtyczek: tylko w [`gradle/libs.versions.toml`](../gradle/libs.versions.toml). Nie wpisujemy wersji w `build.gradle.kts`.
+- Library and plugin versions live only in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml). No versions in `build.gradle.kts`.
 - `applicationId` / `namespace`: `pl.lisio.app`.
-- Wersja aplikacji: `versionCode` i `versionName` w [`composeApp/build.gradle.kts`](../composeApp/build.gradle.kts).
-  Zasada: `versionName = MAJOR.MINOR.PATCH`, a `versionCode` rośnie o 1 przy każdym wydaniu w sklepie (docelowo wyliczany z CI).
-- Zasoby Compose: klasa `Res` w pakiecie `pl.lisio.app.resources`, generowana zawsze (`generateResClass = always`).
+- App version: `versionCode` and `versionName` in [`composeApp/build.gradle.kts`](../composeApp/build.gradle.kts).
+  Rule: `versionName = MAJOR.MINOR.PATCH`, `versionCode` increases by 1 with every store release (eventually computed in CI).
+- Compose resources: the `Res` class in the `pl.lisio.app.resources` package, always generated (`generateResClass = always`).
 
-### Aktualizacje zależności
+### Dependency updates
 
-- Raz na kwartał przegląd wersji (Kotlin, Compose Multiplatform, AGP, Ktor). Zawsze **Kotlin i Compose Multiplatform razem**, według tabeli zgodności JetBrains.
-- Aktualizacja to osobny commit/PR z pełnym testem ręcznym na Androidzie.
-- `targetSdk` podnosimy przed terminem Google Play (zwykle co roku, w sierpniu).
+- A quarterly version review (Kotlin, Compose Multiplatform, AGP, Ktor). Always **Kotlin and Compose Multiplatform together**, following the JetBrains compatibility table.
+- An update is a separate pull request with a full manual test on Android.
+- `targetSdk` is raised before the Google Play deadline (usually every year in August).
 
-## 4. Ciągła integracja (do utworzenia)
+## 4. Continuous integration
 
-GitHub Actions, plik `.github/workflows/ci.yml`:
+GitHub Actions, [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), on pushes to `main` and on pull requests:
 
-| Zadanie | Runner | Kroki |
-|---|---|---|
-| `android` | ubuntu-latest | JDK 17 → cache Gradle → `testDebugUnitTest` → `assembleDebug` → artefakt APK |
-| `content` | ubuntu-latest | walidacja treści (część testów, docelowo osobne narzędzie) |
-| `desktop` (etap 2) | ubuntu-latest | `desktopTest` → kompilacja; przy tagu wersji instalatory na runnerach Windows/macOS/Linux → GitHub Releases |
-| `web` (etap 4) | ubuntu-latest | `wasmJsBrowserDistribution` → wdrożenie na GitHub Pages (gałąź `main`) |
-| `ios` (później) | macos-latest | `linkDebugFrameworkIosSimulatorArm64` (+ build Xcode, gdy projekt będzie w repozytorium) |
-| `release-android` (etap 6) | ubuntu-latest | przy tagu wersji: podpisany AAB → ścieżka testów w Google Play |
+| Job | Runner | Steps | Status |
+|---|---|---|---|
+| Unit tests and debug build | ubuntu-latest | JDK 17 → Gradle cache → `testDebugUnitTest` → `assembleDebug` → test reports and the debug APK as artifacts | ✅ |
+| Docs link check | ubuntu-latest | `python scripts/check_links.py` (relative links and anchors) | ✅ |
+| Content validation | ubuntu-latest | full schema validation (part of the tests, later a separate tool) | planned |
+| `desktop` (stage 2) | ubuntu-latest | `desktopTest` → compile; on a version tag installers on Windows/macOS/Linux runners → GitHub Releases | planned |
+| `web` (stage 4) | ubuntu-latest | `wasmJsBrowserDistribution` → deployment to GitHub Pages (branch `main`) | planned |
+| `ios` (later) | macos-latest | `linkDebugFrameworkIosSimulatorArm64` (+ Xcode build once the project is in the repository) | planned |
+| `release-android` (stage 6) | ubuntu-latest | on a version tag: signed AAB → a Google Play testing track | planned |
 
-Wymagane przy PR do `main`: `android` i `content` na zielono (po dodaniu celów także `desktop` i `web`).
+Pull requests are merged only when CI is green. Enforcing it with branch protection requires a public repository (or GitHub Pro).
 
-## 5. Podpisywanie i publikacja
+## 5. Signing and publishing
 
 ### Android (Google Play)
 
-1. Klucz uploadu w pliku `.jks` **poza repozytorium**; hasła w `~/.gradle/gradle.properties` albo w sekretach CI. Włączona usługa **Play App Signing**.
-2. `buildTypes.release`: włączyć `isMinifyEnabled = true` + `isShrinkResources = true`, dodać reguły ProGuard dla kotlinx.serialization i Ktor, przetestować wersję release.
-3. Ścieżki: *testy wewnętrzne* → *testy zamknięte* (wymagane dla nowych kont deweloperskich: co najmniej 12 testerów przez 14 dni, sprawdzić aktualne zasady) → *produkcja* (wdrożenie stopniowe 10% → 50% → 100%).
-4. Formularze Play Console: Data safety, grupa docelowa i treści (jeśli dzieci, to Families Policy), klasyfikacja treści, polityka prywatności (URL).
+1. The upload key in a `.jks` file **outside the repository**; passwords in `~/.gradle/gradle.properties` or CI secrets. **Play App Signing** enabled.
+2. `buildTypes.release`: enable `isMinifyEnabled = true` + `isShrinkResources = true`, add ProGuard rules for kotlinx.serialization and Ktor, test the release build.
+3. Tracks: *internal testing* → *closed testing* (required for new developer accounts: at least 12 testers for 14 days, check the current rules) → *production* (staged rollout 10% → 50% → 100%).
+4. Play Console forms: Data safety, target audience and content (Families Policy if children), content rating, privacy policy (URL).
 
 ### iOS (App Store)
 
-1. Konto Apple Developer, identyfikator `pl.lisio.app`, certyfikaty i profile (automatyczne zarządzanie w Xcode).
-2. Projekt Xcode w repozytorium (dziś go brak, patrz [07](07-platformy.md#3-ios)).
-3. TestFlight → App Review. Opisy uprawnień w `Info.plist` są wymagane (mikrofon, rozpoznawanie mowy).
-4. Formularz „App Privacy” (etykiety prywatności), a przy dzieciach kategoria Kids i jej wymagania.
+1. Apple Developer account, bundle ID `pl.lisio.app`, certificates and profiles (automatic management in Xcode).
+2. Xcode project in the repository (missing today, see [07](07-platforms.md#3-ios)).
+3. TestFlight → App Review. Permission descriptions in `Info.plist` are required (microphone, speech recognition).
+4. The "App Privacy" form (privacy labels), and for children the Kids category with its requirements.
 
 ### Desktop (GitHub Releases)
 
-1. Instalatory z `compose.desktop` (`nativeDistributions`: msi, dmg, deb), budowane w CI na runnerze danego systemu przy tagu wersji.
-2. Wersja instalatora zgodna z `versionName`.
-3. Bez podpisu kodu system ostrzega przy instalacji (Windows SmartScreen, macOS Gatekeeper). Dla projektu portfolio to akceptowalne; opisać w README.
+1. Installers from `compose.desktop` (`nativeDistributions`: msi, dmg, deb), built in CI on the runner of each OS on a version tag.
+2. Installer version matches `versionName`.
+3. Without code signing the OS warns on installation (Windows SmartScreen, macOS Gatekeeper). Acceptable for a portfolio project; explain it in the README.
 
 ### Web (GitHub Pages)
 
-1. Wersja produkcyjna (`wasmJsBrowserDistribution`) wdrażana przez CI przy każdym pushu na `main`.
-2. Link „wypróbuj w przeglądarce” na górze README.
-3. Strona ładowania (lis) na czas pobierania kilku–kilkunastu MB przy pierwszym wejściu.
+1. The production build (`wasmJsBrowserDistribution`) deployed by CI on every push to `main`.
+2. A "try it in the browser" link at the top of the README.
+3. A loading screen (fox) while the first visit downloads several MB.
 
-## 6. Lista kontrolna wydania
+## 6. Release checklist
 
-**Blokery pierwszego wydania**
-- [ ] Funkcje AI ukryte w wydaniu, pole klucza API niewidoczne ([06](06-ai.md), AI odłożone)
-- [ ] Stabilne ID treści i migracja kluczy postępu ([ADR-0004](adr/0004-stabilne-id-tresci.md))
-- [ ] `unlockAll` domyślnie `false` (tryb testowy wyłączony)
-- [ ] Decyzja o grupie wiekowej (rekomendacja: 13+ / dorośli) i spełnione wymagania z niej wynikające ([01](01-wizja-i-zalozenia.md#dla-kogo))
-- [ ] Jeśli są konta: usuwanie konta w aplikacji, dane w regionie UE ([ADR-0011](adr/0011-backend-konta-synchronizacja.md))
-- [ ] Polityka prywatności opublikowana
-- [ ] R8 włączony, wersja release przetestowana
+**Blockers for the first release**
+- [ ] AI features hidden in releases, API key field not visible ([06](06-ai.md), AI postponed)
+- [ ] Stable content IDs and progress key migration ([ADR-0004](adr/0004-stable-content-ids.md))
+- [ ] `unlockAll` defaults to `false` (test mode off)
+- [ ] Age group decision (recommendation: 13+ / adults) and its requirements met ([01](01-vision-and-goals.md#who-it-is-for))
+- [ ] If there are accounts: account deletion in the app, data in an EU region ([ADR-0011](adr/0011-backend-accounts-and-sync.md))
+- [ ] Privacy policy published
+- [ ] R8 enabled, release build tested
 
-**Przed każdym wydaniem**
-- [ ] `versionCode` podniesiony, `versionName` zgodny z changelogiem
-- [ ] CI zielone, testy jednostkowe i walidacja treści przechodzą
-- [ ] Aktualizacja z poprzedniej wersji **zachowuje postęp** (zainstalować starą wersję, zrobić 2 lekcje, zaktualizować)
-- [ ] Test ręczny: pierwsze uruchomienie, test poziomujący, lekcja każdego typu (0–5), powtórka dnia, brak serc, ekran wyniku
-- [ ] Lektor, mikrofon (zgoda i odmowa), przypomnienie (włącz i odbierz), tryb bez dźwięku
-- [ ] AI niewidoczne w wydaniu (dopóki AI jest odłożone)
-- [ ] Desktop i web (gdy są): uruchomienie, lekcja z klawiatury, szerokie okno, zapis postępu po ponownym uruchomieniu
-- [ ] Mały ekran (np. 360×640 dp) i duża czcionka systemowa
-- [ ] Changelog dla użytkowników (po polsku, 2–4 punkty)
+**Before every release**
+- [ ] `versionCode` increased, `versionName` matches the changelog
+- [ ] CI green, unit tests and content validation pass
+- [ ] Updating from the previous version **keeps progress** (install the old version, do 2 lessons, update)
+- [ ] Manual test: first launch, placement test, a lesson of each type (0–5), daily review, out of hearts, result screen
+- [ ] Text-to-speech, microphone (granted and denied), reminder (turn on and receive), silent mode
+- [ ] AI not visible in releases (while AI is postponed)
+- [ ] Desktop and web (when available): launch, a lesson with the keyboard, wide window, progress saved after restart
+- [ ] Small screen (e.g. 360×640 dp) and large system font
+- [ ] Changelog for users (in Polish, 2–4 points)

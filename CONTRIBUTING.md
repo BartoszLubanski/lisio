@@ -138,8 +138,8 @@ The repository is set up so an AI coding agent (Claude Code) can deliver issues 
   acceptance criteria.
 - Problems the agent finds on its own are filed as issues labeled **`proposed`**. They are not worked on until the
   maintainer relabels them `ready-for-agent`.
-- The agent follows the same workflow as everyone else (branch, PR, `#<issue>` title, squash merge) and merges its own
-  PRs only when CI is green.
+- The agent follows the same workflow as everyone else (branch, PR, `#<issue>` title) and works on one issue at a
+  time. It opens the PR, checks that CI is green and stops. The maintainer reviews and merges every PR.
 - Rules for the agent, including what it must ask about first, are in [`CLAUDE.md`](CLAUDE.md).
   Routine commands are allowed and destructive ones blocked in [`.claude/settings.json`](.claude/settings.json).
 

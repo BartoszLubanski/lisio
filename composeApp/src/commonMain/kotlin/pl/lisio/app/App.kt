@@ -1,35 +1,87 @@
 package pl.lisio.app
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import pl.lisio.app.model.Course
+import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.resources.Res
+import pl.lisio.app.ui.*
 
 private val courseJson = Json { ignoreUnknownKeys = true }
 
-/** Temporary entry point: loads the A1 course and shows how many units it has, using the platform services. */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 fun App(platform: PlatformServices) {
     var course by remember { mutableStateOf<Course?>(null) }
+    var loadError by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
-        course = courseJson.decodeFromString(Course.serializer(), Res.readBytes("files/a1.json").decodeToString())
+        try {
+            val bytes = Res.readBytes("files/a1.json")
+            course = courseJson.decodeFromString(Course.serializer(), bytes.decodeToString())
+        } catch (e: Exception) {
+            loadError = e.message ?: "Nie udało się wczytać kursu"
+        }
     }
-    MaterialTheme {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            val c = course
-            val text = if (c == null) "🦊" else "🦊\n${c.level}: ${c.units.size} units\n${platform.name}"
-            Text(text, fontSize = 32.sp, textAlign = TextAlign.Center)
+    LisTheme {
+        val c = course
+        if (c == null) {
+            Box(Modifier.fillMaxSize().background(Color.White), contentAlignment = Alignment.Center) {
+                Text(if (loadError != null) "⚠️ $loadError" else "🦊", fontSize = if (loadError != null) 16.sp else 80.sp, textAlign = TextAlign.Center)
+            }
+        } else {
+            val app = remember(c) { AppController(platform, c) }
+            Root(app)
+        }
+    }
+}
+
+@Composable
+private fun Root(app: AppController) {
+    PlatformBackHandler(enabled = app.screen != Screen.Home || app.tab != Tab.Learn) {
+        when {
+            app.screen is Screen.Lesson -> app.lesson?.let { app.goHome() }
+            app.screen != Screen.Home -> app.goHome()
+            else -> app.tab = Tab.Learn
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        when (val s = app.screen) {
+            Screen.Home -> HomeScreen(app)
+            Screen.Lesson -> app.lesson?.let { LessonScreen(app, it) } ?: HomeScreen(app)
+            is Screen.Done -> DoneScreen(app, s.result)
+            is Screen.Reader -> ReaderScreen(app, s.unit)
+            is Screen.Chat -> ChatScreen(app, s.unit)
+            is Screen.Write -> WriteScreen(app, s.unit)
+        }
+        // toast
+        val msg = app.toast
+        LaunchedEffect(msg) { if (msg != null) { delay(2200); app.toast = null } }
+        AnimatedVisibility(
+            visible = msg != null, enter = fadeIn(), exit = fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 130.dp),
+        ) {
+            Text(
+                msg ?: "", color = Color.White, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF33334A)).padding(horizontal = 16.dp, vertical = 10.dp),
+            )
         }
     }
 }

@@ -1,0 +1,193 @@
+package pl.lisio.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import pl.lisio.app.logic.RichBlock
+import pl.lisio.app.logic.Span
+import pl.lisio.app.logic.parseRich
+
+/** Przycisk „3D” z cieniem pod spodem, jak w aplikacjach do nauki języków. */
+@Composable
+fun Btn3D(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = C.Primary,
+    shadow: Color = C.PrimaryDark,
+    textColor: Color = Color.White,
+    enabled: Boolean = true,
+    upper: Boolean = true,
+    onClick: () -> kotlin.Unit,
+) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val bg = if (enabled) color else C.Line
+    val sh = if (enabled) shadow else Color(0xFFCFCFDC)
+    val tc = if (enabled) textColor else Color(0xFFAFAFC2)
+    val drop = if (pressed && enabled) 1.dp else 4.dp
+    Box(modifier.padding(top = 4.dp - drop)) {
+        Box(Modifier.matchParentSize().padding(top = drop).clip(RoundedCornerShape(16.dp)).background(sh))
+        Box(
+            Modifier.fillMaxWidth().padding(bottom = drop).clip(RoundedCornerShape(16.dp)).background(bg)
+                .clickable(interactionSource = src, indication = null, enabled = enabled, onClick = onClick)
+                .padding(vertical = 15.dp, horizontal = 12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(if (upper) text.uppercase() else text, color = tc, fontWeight = FontWeight.Black, fontSize = 16.sp, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+fun GhostBtn(text: String, modifier: Modifier = Modifier, onClick: () -> kotlin.Unit) =
+    Btn3D(text, modifier, color = Color.White, shadow = C.Line, textColor = C.Muted, onClick = onClick)
+
+/** Karta-przycisk z obramowaniem (opcje odpowiedzi, kafelki). */
+@Composable
+fun OptionCard(
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    state: OptState = OptState.Normal,
+    radius: Dp = 16.dp,
+    onClick: (() -> kotlin.Unit)?,
+    content: @Composable BoxScope.() -> kotlin.Unit,
+) {
+    val (border, bg) = when {
+        state == OptState.Right -> C.Ok to C.OkLight
+        state == OptState.Wrong -> C.Bad to C.BadLight
+        state == OptState.Gone -> C.Line to Color(0xFFF5F5F8)
+        selected -> C.Primary to C.PrimaryLight
+        else -> C.Line to Color.White
+    }
+    val shape = RoundedCornerShape(radius)
+    Box(
+        modifier
+            .padding(bottom = 3.dp)
+            .clip(shape)
+            .background(bg)
+            .border(2.dp, border, shape)
+            .then(if (onClick != null && state != OptState.Gone) Modifier.clickable(onClick = onClick) else Modifier),
+        content = content,
+    )
+}
+
+enum class OptState { Normal, Right, Wrong, Gone }
+
+@Composable
+fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, color: Color = C.Ok, height: Dp = 16.dp) {
+    Box(modifier.height(height).clip(RoundedCornerShape(99.dp)).background(C.Line)) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0f, 1f)).clip(RoundedCornerShape(99.dp)).background(color))
+    }
+}
+
+@Composable
+fun StrengthBars(level: Int) {
+    val colors = listOf(C.Line, C.Bad, C.Orange, C.Teal, C.Ok)
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        listOf(5, 8, 12, 16).forEachIndexed { i, h ->
+            Box(Modifier.width(5.dp).height(h.dp).clip(RoundedCornerShape(2.dp)).background(if (i < level) colors[level] else C.Line))
+        }
+    }
+}
+
+@Composable
+fun Tag(text: String, color: Color = C.Primary) {
+    Text(text, color = color, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.5.sp)
+}
+
+@Composable
+fun Title(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier = modifier.padding(top = 4.dp, bottom = 16.dp), fontSize = 22.sp, fontWeight = FontWeight.Black, color = C.Text, lineHeight = 28.sp)
+}
+
+fun spansToAnnotated(spans: List<Span>, boldColor: Color = C.PrimaryDark): AnnotatedString = buildAnnotatedString {
+    spans.forEach { s ->
+        val style = SpanStyle(
+            fontWeight = if (s.bold) FontWeight.Black else null,
+            color = if (s.bold) boldColor else Color.Unspecified,
+            textDecoration = if (s.strike) TextDecoration.LineThrough else null,
+        )
+        withStyle(style) { append(s.text) }
+    }
+}
+
+/** Wyświetla treść gramatyki zapisaną w prostym HTML (pogrubienia, tabele). */
+@Composable
+fun RichText(html: String, fontSize: Int = 16, boldColor: Color = C.PrimaryDark) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        parseRich(html).forEach { b ->
+            when (b) {
+                is RichBlock.Text -> Text(spansToAnnotated(b.spans, boldColor), fontSize = fontSize.sp, lineHeight = (fontSize * 1.55).sp, color = C.Text, fontWeight = FontWeight.SemiBold)
+                is RichBlock.Table -> Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(2.dp, C.Line, RoundedCornerShape(12.dp))) {
+                    b.rows.forEachIndexed { ri, row ->
+                        Row(Modifier.fillMaxWidth().background(if (ri % 2 == 0) C.Soft else Color.White).padding(horizontal = 8.dp, vertical = 7.dp)) {
+                            row.forEach { cell ->
+                                Text(spansToAnnotated(cell, boldColor), Modifier.weight(1f), fontSize = (fontSize - 1).sp, color = C.Text, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SpeakerButton(size: Dp = 52.dp, emoji: String = "🔊", onClick: () -> kotlin.Unit) {
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(size / 4)).background(C.Blue).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(emoji, fontSize = (size.value * 0.45f).sp) }
+}
+
+@Composable
+fun FoxBubble(text: String) {
+    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(bottom = 18.dp)) {
+        Text("🦊", fontSize = 52.sp)
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.clip(RoundedCornerShape(16.dp)).border(2.dp, C.Line, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = C.Text)
+        }
+    }
+}
+
+@Composable
+fun Pill(text: String, bg: Color, fg: Color = Color.White) {
+    Box(Modifier.clip(CircleShape).background(bg).padding(horizontal = 8.dp, vertical = 2.dp)) {
+        Text(text, color = fg, fontSize = 12.sp, fontWeight = FontWeight.Black)
+    }
+}
+
+@Composable
+fun SectionCard(modifier: Modifier = Modifier, onClick: (() -> kotlin.Unit)? = null, content: @Composable ColumnScope.() -> kotlin.Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier.fillMaxWidth().padding(bottom = 12.dp).clip(shape).border(2.dp, C.Line, shape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(14.dp),
+        content = content,
+    )
+}

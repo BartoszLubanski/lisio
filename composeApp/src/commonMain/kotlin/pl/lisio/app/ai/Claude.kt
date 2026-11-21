@@ -23,11 +23,11 @@ class AiException(message: String) : Exception(message)
 data class ChatMsg(val role: String, val text: String) // role: "user" | "assistant"
 
 /**
- * Minimalny klient Claude API (Messages API).
+ * Minimal Claude API client (Messages API).
  *
- * UWAGA: klucz API jest wpisywany przez użytkownika i trzymany lokalnie na urządzeniu.
- * To wystarcza do osobistych testów. Przed publikacją w sklepie trzeba postawić własny serwer
- * pośredniczący – klucza nie wolno wbudowywać w aplikację.
+ * NOTE: the API key is entered by the user and stored locally on the device.
+ * That is enough for personal testing. Before a store release a proxy server is required:
+ * the key must never be embedded in the app.
  */
 class ClaudeClient(private val apiKey: () -> String) {
     private val http = HttpClient()
@@ -75,7 +75,7 @@ class ClaudeClient(private val apiKey: () -> String) {
     }
 }
 
-/** Gotowe polecenia dla AI. */
+/** Ready-made prompts for the AI features. */
 object Prompts {
     fun roleplay(unit: CourseUnit, level: String): String {
         val role = unit.role

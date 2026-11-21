@@ -34,7 +34,7 @@ private fun ScreenHeader(title: String, onClose: () -> kotlin.Unit) {
     Box(Modifier.fillMaxWidth().height(2.dp).background(C.Line))
 }
 
-// ============================ ŚCIĄGA Z GRAMATYKI ============================
+// ============================ GRAMMAR CHEAT SHEET ============================
 @Composable
 fun ReaderScreen(app: AppController, ui: Int) {
     val u = app.course!!.units[ui]
@@ -78,7 +78,7 @@ fun ReaderScreen(app: AppController, ui: Int) {
     }
 }
 
-// ============================ ROZMOWA Z AI ============================
+// ============================ AI CONVERSATION ============================
 @Composable
 fun ChatScreen(app: AppController, ui: Int) {
     val course = app.course!!
@@ -106,7 +106,7 @@ fun ChatScreen(app: AppController, ui: Int) {
         busy = true; error = null
         scope.launch {
             try {
-                // AI widzi rozmowę od pierwszej wiadomości użytkownika (API wymaga, by zaczynał user)
+                // the AI sees the conversation from the first user message (the API requires a user message first)
                 val history = listOf(ChatMsg("user", "(start the role-play)")) + messages
                 val reply = app.ai.send(Prompts.roleplay(u, app.st.level), history, 300)
                 messages += ChatMsg("assistant", reply)
@@ -142,7 +142,7 @@ fun ChatScreen(app: AppController, ui: Int) {
             }
             return@Column
         }
-        // wybór scenki
+        // scenario picker
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Scenka: ", color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Text("‹", fontSize = 22.sp, color = C.Primary, modifier = Modifier.clickable(enabled = unitIdx > 0) { unitIdx-- }.padding(horizontal = 10.dp))
@@ -194,7 +194,7 @@ private fun ChatBubble(app: AppController, m: ChatMsg) {
     }
 }
 
-// ============================ NAPISZ O SOBIE ============================
+// ============================ WRITE ABOUT YOURSELF ============================
 @Composable
 fun WriteScreen(app: AppController, ui: Int) {
     val course = app.course!!

@@ -5,45 +5,45 @@ import pl.lisio.app.data.Mem
 import pl.lisio.app.model.Course
 import kotlin.math.pow
 
-/** Ocena odpowiedzi. */
+/** Answer grade. */
 enum class Grade {
-    /** Błąd: pudełko spada o połowę, powtórka od razu. */
+    /** Wrong: the box is halved and the item is due immediately. */
     AGAIN,
-    /** Poprawnie, ale z trudem (literówka, druga próba po podpowiedzi): bez awansu. */
+    /** Correct but with effort (typo, second attempt after a hint): no promotion. */
     HARD,
-    /** Poprawnie: awans, jeśli od ostatniej odpowiedzi minęła co najmniej połowa przerwy. */
+    /** Correct: promotion if at least half of the interval has passed since the last answer. */
     GOOD,
 }
 
-/** Rodzaj wysiłku w ćwiczeniu. */
+/** Kind of effort an exercise requires. */
 enum class Effort {
-    /** Wybór spośród podanych opcji (obrazek, wybór, luka, pary, quiz). */
+    /** Picking from given options (picture, choice, gap fill, matching, quiz). */
     RECOGNITION,
-    /** Samodzielne odtworzenie (wpisz, dyktando, ułóż zdanie, powiedz). */
+    /** Producing the answer (type, dictation, build a sentence, speak). */
     RECALL,
 }
 
-/** Co zmieniła odpowiedź w pamięci elementu. */
+/** What an answer changed in the item's memory. */
 data class AnswerOutcome(
-    val wasNew: Boolean,      // pierwsze spotkanie z elementem
-    val wasReview: Boolean,   // element wrócił po przerwie i był zaległy (miara retencji)
+    val wasNew: Boolean,      // first encounter with the item
+    val wasReview: Boolean,   // the item came back after a break and was due (retention measure)
     val boxBefore: Int,
     val boxAfter: Int,
 )
 
 /**
- * Rozłożone powtórki (system pudełek, inspirowany Leitnerem i modelem „half-life” Duolingo).
- * Zasady: docs/04-silnik-nauki.md, decyzja: docs/adr/0009-silnik-nauki-v2.md.
+ * Spaced repetition (box system inspired by Leitner and Duolingo's half-life model).
+ * Rules: see the learning engine chapter of the wiki; decision: ADR-0009.
  */
 object Memory {
     const val DAY = 86_400_000L
     val INTERVAL_DAYS = doubleArrayOf(0.0, 1.0, 2.0, 4.0, 7.0, 15.0, 30.0, 60.0)
     val MAX_BOX = INTERVAL_DAYS.lastIndex
 
-    /** Najwyższe pudełko, do którego słowo albo zdanie może dojść samym rozpoznawaniem. */
+    /** Highest box a word or sentence can reach through recognition alone. */
     const val RECOGNITION_CAP = 2
 
-    /** Minimalna przerwa, po której odpowiedź na zaległy element liczy się jako powtórka (nie ta sama sesja). */
+    /** Minimum gap after which an answer to a due item counts as a review (not the same session). */
     const val REVIEW_GAP = 6 * 60 * 60 * 1000L
 
     fun keyWord(level: String, unit: Int, i: Int) = "w|$level|$unit|$i"
@@ -52,10 +52,10 @@ object Memory {
 
     fun interval(box: Int): Long = (INTERVAL_DAYS[box] * DAY).toLong()
 
-    /** Limit rozpoznania dotyczy słów i zdań; pytania gramatyczne nie mają jeszcze ćwiczeń produkcyjnych. */
+    /** The recognition cap applies to words and sentences; grammar questions have no production exercises yet. */
     private fun recognitionCapped(key: String) = key.startsWith("w|") || key.startsWith("s|")
 
-    /** Zapisuje odpowiedź i aktualizuje pamięć elementu. */
+    /** Records an answer and updates the item's memory. */
     fun answer(st: AppState, key: String, grade: Grade, effort: Effort, now: Long): AnswerOutcome {
         val existing = st.mem[key]
         val m = existing ?: Mem(f = now).also { st.mem[key] = it }
@@ -87,19 +87,19 @@ object Memory {
         return AnswerOutcome(wasNew = existing == null, wasReview = wasReview, boxBefore = before, boxAfter = m.b)
     }
 
-    /** Skrót: poprawnie = GOOD, błąd = AGAIN, ćwiczenie przypominania. */
+    /** Shortcut: correct = GOOD, wrong = AGAIN, recall exercise. */
     fun mark(st: AppState, key: String?, ok: Boolean, now: Long) {
         if (key == null) return
         answer(st, key, if (ok) Grade.GOOD else Grade.AGAIN, Effort.RECALL, now)
     }
 
-    /** Dodaje element jako „prawdopodobnie znany” (test poziomujący). Nie nadpisuje istniejącej pamięci. */
+    /** Adds an item as "probably known" (placement test). Does not overwrite existing memory. */
     fun seed(st: AppState, key: String, box: Int, due: Long, now: Long) {
         if (key in st.mem) return
         st.mem[key] = Mem(b = box, due = due, last = now, f = now)
     }
 
-    /** Szacowane prawdopodobieństwo przypomnienia: p = 2^(-Δ/h). */
+    /** Estimated recall probability: p = 2^(-Δ/h). */
     fun recall(st: AppState, key: String, now: Long): Double {
         val m = st.mem[key] ?: return 0.0
         if (m.lastOk == false) return 0.05
@@ -108,7 +108,7 @@ object Memory {
         return 2.0.pow(-delta / h)
     }
 
-    /** 0 = nowe, 1 = do powtórki, 2 = słabnie, 3 = dobre, 4 = mocne. */
+    /** 0 = new, 1 = due, 2 = fading, 3 = good, 4 = strong. */
     fun strength(st: AppState, key: String, now: Long): Int {
         if (st.mem[key] == null) return 0
         val p = recall(st, key, now)

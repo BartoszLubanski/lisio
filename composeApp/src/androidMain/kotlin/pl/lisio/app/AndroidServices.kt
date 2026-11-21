@@ -25,7 +25,7 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 
-/** Implementacja usług systemowych dla Androida. */
+/** Android implementation of the platform services. */
 class AndroidServices(private val activity: MainActivity) : PlatformServices {
     private val ctx: Context = activity.applicationContext
     override val name = "Android"
@@ -151,7 +151,7 @@ private class AndroidReminders(private val activity: MainActivity) : Reminders {
     )
 }
 
-/** Wyświetla codzienne przypomnienie. */
+/** Shows the daily reminder notification. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         val prefs = context.getSharedPreferences("lisio", Context.MODE_PRIVATE)

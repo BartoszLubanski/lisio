@@ -39,7 +39,7 @@ import pl.lisio.app.logic.Streak
 
 @Composable
 fun HomeScreen(app: AppController) {
-    app.store.version // subskrypcja zmian stanu
+    app.store.version // subscribe to state changes
     Column(Modifier.fillMaxSize().background(Color.White).safeDrawingPadding()) {
         TopBar(app)
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -118,7 +118,7 @@ private fun LevelChips(app: AppController) {
     }
 }
 
-// ============================ ŚCIEŻKA ============================
+// ============================ PATH ============================
 @Composable
 private fun PathTab(app: AppController) {
     val course = app.course
@@ -134,10 +134,10 @@ private fun PathTab(app: AppController) {
         return
     }
     val fo = app.firstOpen()
-    // przewiń do bieżącej części; na samym początku zostań na górze (karta testu poziomującego)
+    // scroll to the current unit; at the very beginning stay at the top (placement test card)
     LaunchedEffect(Unit) { fo?.takeIf { it.first > 0 }?.let { listState.scrollToItem(it.first + 1) } }
     Column(Modifier.fillMaxSize()) {
-    // karta planera zawsze widoczna nad ścieżką (lista przewija się do bieżącej części)
+    // planner card always visible above the path (the list scrolls to the current unit)
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) { PlanCards(app) }
     LazyColumn(state = listState, contentPadding = PaddingValues(16.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
         item { PathHeader(app) }
@@ -205,7 +205,7 @@ private fun PathTab(app: AppController) {
     sheet?.let { (ui, l) ->
         val u = course.units[ui]
         val done = app.isDone(ui, l)
-        // miękki limit nowego materiału: ostrzegamy, ale nie blokujemy
+        // soft new material limit: warn, but do not block
         val limitNote = if (!done && l in 1..2 && app.overNewLimit())
             "\n\n🌱 Dziś poznałeś już ${app.newToday()} nowych elementów (limit ${app.st.newPerDay}). Możesz kontynuować, " +
                 "ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie."
@@ -250,7 +250,7 @@ private fun PathHeader(app: AppController) {
     }
 }
 
-/** Planer dnia: jeden przycisk „Ucz się” + mała karta powtórki, gdy coś czeka poniżej progu. */
+/** Daily planner: a single "Learn" button plus a small review card when items are due below the threshold. */
 @Composable
 private fun PlanCards(app: AppController) {
     val c = app.course ?: return
@@ -279,7 +279,7 @@ private fun PlanCards(app: AppController) {
     }
 }
 
-/** „1 element”, „3 elementy”, „5 elementów”. */
+/** Polish plural of "element": „1 element”, „3 elementy”, „5 elementów”. */
 private fun elements(n: Int): String = "$n " + when {
     n == 1 -> "element"
     n % 10 in 2..4 && n % 100 !in 12..14 -> "elementy"
@@ -331,7 +331,7 @@ private fun SoonBox(icon: String, title: String, text: String, extra: @Composabl
     }
 }
 
-// ============================ TRENING ============================
+// ============================ PRACTICE ============================
 @Composable
 private fun TrainTab(app: AppController) {
     val course = app.course
@@ -409,7 +409,7 @@ private fun WhyItWorks() {
     }
 }
 
-// ============================ GRAMATYKA / SŁÓWKA ============================
+// ============================ GRAMMAR / WORDS ============================
 @Composable
 private fun GrammarTab(app: AppController) {
     val course = app.course ?: run { Text("🚧 Ten poziom jest w przygotowaniu", color = C.Muted); return }
@@ -465,7 +465,7 @@ private fun WordsTab(app: AppController) {
     }
 }
 
-// ============================ PROFIL ============================
+// ============================ PROFILE ============================
 @Composable
 private fun ProfileTab(app: AppController) {
     val st = app.st
@@ -534,7 +534,7 @@ private fun ProfileTab(app: AppController) {
     )
 }
 
-/** Skuteczność nauki z dziennika odpowiedzi: trafność w zaległych powtórkach (cel 80–90%), nowy materiał, ochrona serii. */
+/** Learning effectiveness from the answer log: accuracy on due reviews (target 80–90%), new material, streak freezes. */
 @Composable
 private fun LearningStats(app: AppController) {
     val st = app.st

@@ -46,7 +46,7 @@ val LEVELS = listOf(
     LevelInfo("B2", "Śr. zaawansowany", false), LevelInfo("C1", "Zaawansowany", false), LevelInfo("C2", "Biegły", false),
 )
 
-/** Spina dane kursu, stan, usługi platformy i nawigację. */
+/** Ties together course data, state, platform services and navigation. */
 class AppController(val platform: PlatformServices, val courseA1: Course) {
     val store = Store(platform)
     val ai = ClaudeClient { store.state.apiKey }
@@ -66,7 +66,7 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
     }
 
     val st get() = store.state
-    /** Kurs aktualnego poziomu (null = poziom w przygotowaniu). */
+    /** Course for the current level (null = level not available yet). */
     val course: Course? get() = if (st.level == "A1") courseA1 else null
     fun now() = platform.nowMillis()
     val audioOn get() = platform.tts.available && st.audio
@@ -74,7 +74,7 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
 
     fun factory(c: Course = course ?: courseA1) = ExerciseFactory(c, st, audioOn, now())
 
-    // ---------- postęp ----------
+    // ---------- progress ----------
     fun isDone(ui: Int, l: Int) = "${st.level}|$ui|$l" in st.done
     fun unitDone(ui: Int) = (0 until LESSONS_PER_UNIT).all { isDone(ui, it) }
     fun available(ui: Int, l: Int): Boolean {
@@ -94,7 +94,7 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
     fun newToday(): Int = Journal.newToday(st, store.today())
     fun overNewLimit(): Boolean = Planner.overNewLimit(newToday(), st.newPerDay)
 
-    /** Rekomendacja planera dnia („Ucz się”). */
+    /** Daily planner recommendation (the "Learn" button). */
     fun plan(): Plan = Planner.recommend(dueCount(), newToday(), st.newPerDay, firstOpen())
 
     fun startPlan(p: Plan = plan()) {
@@ -108,12 +108,12 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
 
     fun showToast(msg: String) { toast = msg }
 
-    // ---------- start lekcji / sesji ----------
+    // ---------- starting lessons / sessions ----------
     fun startLesson(ui: Int, l: Int) {
         val c = course ?: return
         val f = factory(c)
         var steps = f.lesson(ui, l)
-        // rozgrzewka przed lekcjami słownymi: 3 elementy do powtórki z innych części
+        // warm-up before vocabulary lessons: 3 due items from other units
         if (l in 1..4) steps = f.warmUp(ui) + steps
         lesson = LessonController(this, steps, LessonMode.Lesson(ui, l, replay = isDone(ui, l)))
         screen = Screen.Lesson

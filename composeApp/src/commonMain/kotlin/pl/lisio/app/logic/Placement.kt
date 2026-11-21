@@ -6,11 +6,11 @@ import kotlin.math.ceil
 import kotlin.math.ln
 
 /**
- * Test poziomujący: wyszukiwanie połówkowe części startowej.
+ * Placement test: binary search for the starting unit.
  *
- * Każda próba sprawdza jedną część dwoma pytaniami (słowo + gramatyka). Obie dobre odpowiedzi = uczeń zna tę część
- * (szukamy dalej), błąd = nie zna (szukamy wcześniej; drugie pytanie pomijamy). Wynik [result] to pierwsza część do nauki.
- * Dwa pytania na próbę obniżają szansę „przejścia na zgadywanie” (ok. 1/4 · 1/3 ≈ 8%).
+ * Each probe checks one unit with two questions (word + grammar). Both correct = the learner knows the unit
+ * (search later units); a mistake = they do not (search earlier units; the second question is skipped).
+ * [result] is the first unit to study. Two questions per probe lower the chance of passing by guessing (about 1/4 · 1/3 ≈ 8%).
  */
 class PlacementTest(val unitCount: Int, val maxProbes: Int = probesFor(unitCount) + 1) {
     var lo = 0
@@ -20,19 +20,19 @@ class PlacementTest(val unitCount: Int, val maxProbes: Int = probesFor(unitCount
     var probes = 0
         private set
 
-    /** Numer pytania w bieżącej próbie: 0 = słowo, 1 = gramatyka. */
+    /** Question number within the current probe: 0 = word, 1 = grammar. */
     var step = 0
         private set
 
     val finished: Boolean get() = lo >= hi || probes >= maxProbes
 
-    /** Pierwsza część do nauki (0 = od początku, [unitCount] = cały poziom znany). */
+    /** First unit to study (0 = from the beginning, [unitCount] = the whole level is known). */
     val result: Int get() = lo
 
-    /** Sprawdzana część. */
+    /** Unit being checked. */
     val currentUnit: Int get() = (lo + hi) / 2
 
-    /** Szacowana liczba pytań (do paska postępu). */
+    /** Estimated number of questions (for the progress bar). */
     val expectedQuestions: Int get() = 2 * probesFor(unitCount)
 
     fun answer(ok: Boolean) {
@@ -48,12 +48,12 @@ class PlacementTest(val unitCount: Int, val maxProbes: Int = probesFor(unitCount
     companion object {
         fun probesFor(n: Int): Int = if (n <= 0) 0 else ceil(ln(n + 1.0) / ln(2.0)).toInt()
 
-        /** Odstęp, na jaki rozkładamy terminy powtórek zasianych elementów. */
+        /** Number of days over which the due dates of seeded items are spread. */
         const val SEED_SPREAD_DAYS = 14
 
         /**
-         * Słowa i pytania gramatyczne z części przed [untilUnit] trafiają do pamięci w pudełku 2
-         * z terminami rozłożonymi na [SEED_SPREAD_DAYS] dni: powtórki szybko zweryfikują, czy uczeń je zna.
+         * Words and grammar questions from units before [untilUnit] are added to memory in box 2,
+         * with due dates spread over [SEED_SPREAD_DAYS] days, so reviews quickly verify whether the learner knows them.
          */
         fun seedKnown(st: AppState, course: Course, untilUnit: Int, now: Long) {
             var i = 0

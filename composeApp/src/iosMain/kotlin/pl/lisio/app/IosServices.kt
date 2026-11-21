@@ -20,9 +20,9 @@ import platform.UserNotifications.UNUserNotificationCenter
 import pl.lisio.app.platform.*
 
 /**
- * Implementacja usług dla iOS.
- * Rozpoznawanie mowy na iOS (SFSpeechRecognizer) jest do dodania w kolejnym kroku –
- * na razie ćwiczenia mówienia działają w trybie samooceny.
+ * iOS implementation of the platform services.
+ * Speech recognition on iOS (SFSpeechRecognizer) is still to be added;
+ * until then speaking exercises use self-assessment.
  */
 class IosServices : PlatformServices {
     override val name = "iOS"

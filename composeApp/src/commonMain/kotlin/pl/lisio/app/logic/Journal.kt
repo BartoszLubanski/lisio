@@ -5,14 +5,14 @@ import pl.lisio.app.data.Ans
 import pl.lisio.app.data.DayStat
 
 /**
- * Dziennik odpowiedzi i statystyki dzienne: dane do mierzenia skuteczności nauki
- * (trafność w zaległych powtórkach, nowy materiał dziennie) i do przyszłego strojenia algorytmu powtórek.
+ * Answer log and daily statistics: data for measuring learning effectiveness
+ * (accuracy on due reviews, new material per day) and for tuning the spaced repetition algorithm later.
  */
 object Journal {
     const val LOG_MAX = 1000
     const val DAYS_MAX = 90
 
-    /** Docelowy przedział trafności w zaległych powtórkach (ok. 85% = optymalna trudność). */
+    /** Target accuracy range for due reviews (about 85% = optimal difficulty). */
     val TARGET_REVIEW_ACCURACY = 0.80..0.90
 
     fun record(st: AppState, key: String, code: String, grade: Grade, outcome: AnswerOutcome, now: Long, day: Long) {
@@ -35,7 +35,7 @@ object Journal {
         val percent: Int? get() = value?.let { (it * 100).toInt() }
     }
 
-    /** Trafność w zaległych powtórkach z ostatnich [days] dni (włącznie z dzisiaj). */
+    /** Accuracy on due reviews over the last [days] days (including today). */
     fun reviewAccuracy(st: AppState, day: Long, days: Int = 7): Rate {
         var ok = 0
         var total = 0
@@ -43,7 +43,7 @@ object Journal {
         return Rate(ok, total)
     }
 
-    /** Trafność wszystkich odpowiedzi z ostatnich [days] dni. */
+    /** Accuracy of all answers over the last [days] days. */
     fun accuracy(st: AppState, day: Long, days: Int = 7): Rate {
         var ok = 0
         var total = 0

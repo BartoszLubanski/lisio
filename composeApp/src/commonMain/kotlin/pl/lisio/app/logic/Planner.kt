@@ -1,36 +1,36 @@
 package pl.lisio.app.logic
 
-/** Co planer proponuje jako następny krok. */
+/** What the planner suggests as the next step. */
 sealed class Plan {
-    /** Najpierw zaległe powtórki. */
+    /** Due reviews first. */
     data class Review(val due: Int) : Plan()
 
-    /** Następna lekcja na ścieżce ([warmUp] = ile powtórek trafi do rozgrzewki). */
+    /** Next lesson on the path ([warmUp] = how many reviews go into the warm-up). */
     data class Lesson(val unit: Int, val lesson: Int, val warmUp: Int) : Plan()
 
-    /** Limit nowego materiału osiągnięty i nic nie czeka: trening albo przerwa do jutra. */
+    /** New material limit reached and nothing is due: practice or a break until tomorrow. */
     data object Rest : Plan()
 
-    /** Cały poziom ukończony i nic nie czeka. */
+    /** The whole level is finished and nothing is due. */
     data object LevelDone : Plan()
 }
 
 /**
- * Planer dnia: jeden przycisk „Ucz się”. Kolejność: zaległe powtórki → nowy materiał (z limitem dziennym).
- * Limit jest miękki: planer go pilnuje, ale ścieżka pozwala uczyć się dalej.
+ * Daily planner behind the single "Learn" button. Order: due reviews → new material (with a daily limit).
+ * The limit is soft: the planner respects it, but the path still lets the learner continue.
  */
 object Planner {
-    /** Od tylu zaległych powtórek planer kieruje najpierw do powtórki. */
+    /** From this many due reviews on, the planner suggests a review first. */
     const val REVIEW_FIRST = 12
 
-    /** Ile powtórek mieści rozgrzewka przed lekcją słowną. */
+    /** How many reviews fit into the warm-up before a vocabulary lesson. */
     const val WARMUP_MAX = 3
 
     /**
-     * @param due liczba zaległych powtórek
-     * @param newToday elementy spotkane dziś pierwszy raz
-     * @param newPerDay dzienny limit nowych elementów
-     * @param next następna lekcja na ścieżce (część, lekcja) albo null, gdy poziom ukończony
+     * @param due number of due reviews
+     * @param newToday items encountered for the first time today
+     * @param newPerDay daily limit of new items
+     * @param next next lesson on the path (unit, lesson), or null when the level is finished
      */
     fun recommend(due: Int, newToday: Int, newPerDay: Int, next: Pair<Int, Int>?): Plan = when {
         due >= REVIEW_FIRST -> Plan.Review(due)
@@ -40,6 +40,6 @@ object Planner {
         else -> Plan.LevelDone
     }
 
-    /** Czy przed rozpoczęciem nowej lekcji warto ostrzec o limicie nowego materiału. */
+    /** Whether to warn about the new material limit before starting a new lesson. */
     fun overNewLimit(newToday: Int, newPerDay: Int) = newToday >= newPerDay
 }

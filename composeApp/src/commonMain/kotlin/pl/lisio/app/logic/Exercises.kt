@@ -4,7 +4,7 @@ import pl.lisio.app.data.AppState
 import pl.lisio.app.model.*
 import kotlin.random.Random
 
-/** Pojedynczy krok lekcji. key = klucz pamięci (rozłożone powtórki), tag = etykieta nad zadaniem. */
+/** A single lesson step. key = memory key (spaced repetition), tag = label shown above the task. */
 sealed class Ex {
     open val key: String? get() = null
     open val tag: String? get() = null
@@ -27,10 +27,10 @@ sealed class Ex {
         val target get() = if (targetIsA) pair.a else pair.b
     }
 
-    /** Czy krok jest tylko do przeczytania (bez sprawdzania)? */
+    /** Is this step read-only (nothing to check)? */
     val isCard get() = this is GCard || this is GMist || this is GFun || this is SLine
 
-    /** Krótki kod typu ćwiczenia (dziennik odpowiedzi). */
+    /** Short exercise type code (answer log). */
     val code: String get() = when (this) {
         is Pick -> "pick"
         is Mc -> "mc"
@@ -46,7 +46,7 @@ sealed class Ex {
         is GCard, is GMist, is GFun, is SLine -> "card"
     }
 
-    /** Wybór z opcji (rozpoznanie) czy samodzielne odtworzenie (przypomnienie). */
+    /** Picking from options (recognition) or producing the answer (recall). */
     val effort: Effort get() = when (this) {
         is Type, is Build, is Speak -> Effort.RECALL
         else -> Effort.RECOGNITION
@@ -75,7 +75,7 @@ class ExerciseFactory(
         fun next(): T { if (bag.isEmpty()) bag = src.shuffled(rnd).toMutableList(); return bag.removeAt(bag.lastIndex) }
     }
 
-    // ---------- pule słów do kafelków ----------
+    // ---------- word pools for tiles ----------
     private fun poolFor(unit: CourseUnit, exclude: List<String>): List<String> {
         val ex = exclude.map { it.lowercase() }.toSet()
         val seen = mutableSetOf<String>()
@@ -87,7 +87,7 @@ class ExerciseFactory(
         return out
     }
 
-    // ---------- pojedyncze ćwiczenia ----------
+    // ---------- single exercises ----------
     fun word(type: String, ui: Int, w: Word, tag: String? = null): Ex {
         val unit = u(ui)
         val key = Memory.keyWord(lvl, ui, unit.words.indexOf(w))
@@ -143,7 +143,7 @@ class ExerciseFactory(
         return Ex.Gq(ui, q.q, q.o[0], q.o.shuffled(rnd), q.why, Memory.keyGram(lvl, ui, qi), tag)
     }
 
-    /** Ćwiczenie dopasowane do siły pamięci: słabo znane → rozpoznawanie, dobrze znane → przypominanie i mówienie. */
+    /** Exercise matched to memory strength: weak items → recognition, strong items → recall and speaking. */
     fun adaptive(key: String, tag: String? = null): Ex? {
         val r = Memory.parse(key, lvl, course) ?: return null
         val b = st.mem[key]?.b ?: 0
@@ -169,7 +169,7 @@ class ExerciseFactory(
         }
     }
 
-    // ---------- lekcje ----------
+    // ---------- lessons ----------
     private val plans = listOf(
         listOf("pick", "pick", "mc", "pick", "match", "mc", "type", "pick", "build", "fill"),
         listOf("pick", "mc", "match", "pick", "build", "type", "dict", "mc", "fill", "build"),
@@ -177,7 +177,7 @@ class ExerciseFactory(
         listOf("type", "build", "gq", "fill", "dict", "mcs", "speak", "build", "pgq", "prev", "type", "fill", "listen", "prev", "build"),
     )
 
-    /** Etykieta pierwszego spotkania z nowym słowem. */
+    /** Label for the first encounter with a new word. */
     private val NEW_TAG = "✨ NOWE SŁOWO"
 
     fun lesson(ui: Int, lesson: Int): List<Ex> = when (lesson) {
@@ -186,7 +186,7 @@ class ExerciseFactory(
         else -> wordLesson(ui, lesson - 1)
     }
 
-    /** Rozgrzewka: maks. 3 elementy do powtórki z innych części (powtórka „przy okazji”). */
+    /** Warm-up: up to 3 due items from other units (incidental review). */
     fun warmUp(ui: Int): List<Ex> {
         val due = Memory.dueKeys(st, course, now)
             .filter { Memory.parse(it, lvl, course)?.unit != ui }
@@ -210,10 +210,10 @@ class ExerciseFactory(
         val ns = Cycler(sents.ifEmpty { unit.sent }, rnd)
         val nsAll = Cycler(unit.sent, rnd)
         val ngq = Cycler(unit.gram.quiz.indices.toList(), rnd)
-        // słowa już spotkane (w pamięci albo wcześniej w tej lekcji)
+        // words already encountered (in memory or earlier in this lesson)
         val seen = w.indices.filter { Memory.keyWord(lvl, ui, it) in st.mem }.map { w[it] }.toMutableSet()
 
-        /** Pierwsze spotkanie ze słowem: zawsze rozpoznanie (bez kary za błąd) z etykietą „nowe słowo”. */
+        /** First encounter with a word: always recognition (no penalty for mistakes) with the "new word" label. */
         fun newAware(t: String, wd: Word): Ex {
             if (wd in seen) return word(t, ui, wd)
             seen += wd
@@ -283,7 +283,7 @@ class ExerciseFactory(
         return steps
     }
 
-    // ---------- sesje treningowe ----------
+    // ---------- practice sessions ----------
     private fun practiceUnits(): List<Int> {
         val r = course.units.indices.filter { ui -> (0 until 6).any { "$lvl|$ui|$it" in st.done } }
         return r.ifEmpty { listOf(0) }
@@ -328,13 +328,13 @@ class ExerciseFactory(
                 List(10) { val ui = src.pick(); val g = u(ui).gram; gram(ui, rnd.nextInt(g.quiz.size), "🔀 ${g.topic.uppercase()}") }
             }
             SessionKind.PAIRS -> course.pairs.flatMap { g -> g.pairs.map { p -> Ex.PairEx(g, p, rnd.nextBoolean()) } }.shuffled(rnd).take(12)
-            SessionKind.PLACEMENT -> emptyList() // test poziomujący generuje pytania na bieżąco: PlacementTest
+            SessionKind.PLACEMENT -> emptyList() // the placement test generates questions on the fly: PlacementTest
         }
     }
 
     /**
-     * Pytanie testu poziomującego dla części [ui]: [n] = 0 słowo (znaczenie), [n] = 1 gramatyka.
-     * Pytanie o słowo jest typu „wybierz znaczenie”, bo test ma szybko oszacować poziom, nie uczyć.
+     * Placement test question for unit [ui]: [n] = 0 word (meaning), [n] = 1 grammar.
+     * The word question is "pick the meaning" because the test should estimate the level quickly, not teach.
      */
     fun placementQuestion(ui: Int, n: Int): Ex {
         val unit = u(ui)

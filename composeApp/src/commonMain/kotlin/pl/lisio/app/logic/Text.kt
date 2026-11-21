@@ -1,0 +1,115 @@
+package pl.lisio.app.logic
+
+/** Normalizacja odpowiedzi wpisywanej: małe litery, bez interpunkcji, bez przedimka na początku. */
+fun normAnswer(s: String): String {
+    val cleaned = s.lowercase()
+        .replace('’', '\'').replace('`', '\'')
+        .replace(Regex("[^a-z' ]"), " ")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+    return cleaned.replace(Regex("^(a|an|the|to) "), "")
+}
+
+/** Słowa zdania bez znaków . , ! ? */
+fun tokens(s: String): List<String> = s.replace(Regex("[.,!?]"), "").split(" ").filter { it.isNotEmpty() }
+
+/** Odległość Levenshteina. */
+fun levenshtein(a: String, b: String): Int {
+    val d = Array(a.length + 1) { IntArray(b.length + 1) }
+    for (i in 0..a.length) d[i][0] = i
+    for (j in 0..b.length) d[0][j] = j
+    for (i in 1..a.length) for (j in 1..b.length) {
+        d[i][j] = minOf(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+    }
+    return d[a.length][b.length]
+}
+
+/**
+ * Ocena wypowiedzi z rozpoznawania mowy: odsetek słów wzorca, które padły w wypowiedzi
+ * (kolejność nie musi być idealna). Zwraca wartość 0–1.
+ */
+fun speechScore(target: String, heard: String): Double {
+    val t = normAnswer(target).split(" ").filter { it.isNotEmpty() }
+    val h = normAnswer(heard).split(" ").filter { it.isNotEmpty() }.toMutableList()
+    if (t.isEmpty()) return 0.0
+    var hit = 0
+    for (w in t) {
+        val idx = h.indexOfFirst { it == w || (w.length > 3 && levenshtein(it, w) <= 1) }
+        if (idx >= 0) { hit++; h.removeAt(idx) }
+    }
+    return hit.toDouble() / t.size
+}
+
+/** Zamiana prostego HTML z treści kursu (b, s, br, table) na bloki do wyświetlenia. */
+sealed class RichBlock {
+    data class Text(val spans: List<Span>) : RichBlock()
+    data class Table(val rows: List<List<List<Span>>>) : RichBlock()
+}
+
+data class Span(val text: String, val bold: Boolean = false, val strike: Boolean = false)
+
+fun parseRich(html: String): List<RichBlock> {
+    val out = mutableListOf<RichBlock>()
+    var rest = html
+    val tableRe = Regex("<table[^>]*>(.*?)</table>", RegexOption.DOT_MATCHES_ALL)
+    while (true) {
+        val m = tableRe.find(rest) ?: break
+        val before = rest.substring(0, m.range.first)
+        if (before.isNotBlank()) out += RichBlock.Text(parseInline(before))
+        val rows = Regex("<tr[^>]*>(.*?)</tr>", RegexOption.DOT_MATCHES_ALL).findAll(m.groupValues[1]).map { tr ->
+            Regex("<td[^>]*>(.*?)</td>", RegexOption.DOT_MATCHES_ALL).findAll(tr.groupValues[1]).map { parseInline(it.groupValues[1]) }.toList()
+        }.toList()
+        out += RichBlock.Table(rows)
+        rest = rest.substring(m.range.last + 1)
+    }
+    if (rest.isNotBlank()) out += RichBlock.Text(parseInline(rest))
+    return out
+}
+
+fun parseInline(html: String): List<Span> {
+    val spans = mutableListOf<Span>()
+    var bold = false
+    var strike = false
+    val sb = StringBuilder()
+    fun flush() { if (sb.isNotEmpty()) { spans += Span(sb.toString(), bold, strike); sb.clear() } }
+    var i = 0
+    while (i < html.length) {
+        val c = html[i]
+        if (c == '<') {
+            val end = html.indexOf('>', i)
+            if (end < 0) { sb.append(c); i++; continue }
+            val tag = html.substring(i + 1, end).trim().lowercase()
+            when {
+                tag == "b" || tag == "strong" -> { flush(); bold = true }
+                tag == "/b" || tag == "/strong" -> { flush(); bold = false }
+                tag == "s" -> { flush(); strike = true }
+                tag == "/s" -> { flush(); strike = false }
+                tag.startsWith("br") -> sb.append('\n')
+                else -> {}
+            }
+            i = end + 1
+        } else if (c == '&') {
+            val end = html.indexOf(';', i)
+            val ent = if (end > i) html.substring(i, end + 1) else ""
+            val rep = when (ent) {
+                "&amp;" -> "&"
+                "&lt;" -> "<"
+                "&gt;" -> ">"
+                "&nbsp;" -> " "
+                "&quot;" -> "\""
+                else -> null
+            }
+            if (rep == null) { sb.append(c); i++ } else { sb.append(rep); i = end + 1 }
+        } else { sb.append(c); i++ }
+    }
+    flush()
+    return spans
+}
+
+/** Usuwa znaczniki HTML (np. do tekstu wysyłanego do AI). */
+fun stripTags(html: String): String = parseRich(html).joinToString("\n") { b ->
+    when (b) {
+        is RichBlock.Text -> b.spans.joinToString("") { it.text }
+        is RichBlock.Table -> b.rows.joinToString("\n") { r -> r.joinToString(" | ") { c -> c.joinToString("") { it.text } } }
+    }
+}

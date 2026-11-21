@@ -1,0 +1,269 @@
+package pl.lisio.app
+
+import pl.lisio.app.data.AppState
+import pl.lisio.app.logic.*
+import pl.lisio.app.model.*
+import kotlin.random.Random
+import kotlin.test.*
+
+/** Silnik nauki v2 (ADR-0009): oceny, limit rozpoznania, dziennik, seria, planer, test poziomujący, generator. */
+class EngineV2Test {
+    private val day = Memory.DAY
+    private val w = "w|A1|0|0"
+    private val g = "g|A1|0|0"
+
+    // ---------- pamięć ----------
+
+    @Test fun recognitionAloneStopsAtBox2() {
+        val st = AppState()
+        var t = 0L
+        repeat(8) { Memory.answer(st, w, Grade.GOOD, Effort.RECOGNITION, t); t += 40 * day }
+        assertEquals(Memory.RECOGNITION_CAP, st.mem[w]!!.b)
+        // przypomnienie prowadzi wyżej
+        Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t)
+        assertEquals(Memory.RECOGNITION_CAP + 1, st.mem[w]!!.b)
+    }
+
+    @Test fun recognitionDoesNotDemoteHigherBox() {
+        val st = AppState()
+        var t = 0L
+        repeat(5) { Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t); t += 40 * day }
+        val b = st.mem[w]!!.b
+        assertTrue(b > Memory.RECOGNITION_CAP)
+        Memory.answer(st, w, Grade.GOOD, Effort.RECOGNITION, t)
+        assertEquals(b, st.mem[w]!!.b)
+    }
+
+    @Test fun grammarIsNotRecognitionCapped() {
+        val st = AppState()
+        var t = 0L
+        repeat(6) { Memory.answer(st, g, Grade.GOOD, Effort.RECOGNITION, t); t += 40 * day }
+        assertTrue(st.mem[g]!!.b > Memory.RECOGNITION_CAP)
+    }
+
+    @Test fun hardKeepsBoxButSchedules() {
+        val st = AppState()
+        Memory.answer(st, w, Grade.HARD, Effort.RECALL, 0)
+        assertEquals(1, st.mem[w]!!.b) // nowy element: „widziany i z trudem przypomniany”
+        Memory.answer(st, w, Grade.HARD, Effort.RECALL, 5 * day)
+        assertEquals(1, st.mem[w]!!.b)
+        assertEquals(5 * day + Memory.interval(1), st.mem[w]!!.due)
+    }
+
+    @Test fun correctRightAfterErrorDoesNotRestoreBox() {
+        val st = AppState()
+        var t = 0L
+        repeat(4) { Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t); t += 40 * day }
+        assertEquals(4, st.mem[w]!!.b)
+        Memory.answer(st, w, Grade.AGAIN, Effort.RECALL, t)
+        assertEquals(2, st.mem[w]!!.b)
+        // zadanie wraca na koniec lekcji, minutę później
+        Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t + 60_000)
+        assertEquals(2, st.mem[w]!!.b)
+        assertEquals(t + 60_000 + Memory.interval(2), st.mem[w]!!.due)
+    }
+
+    @Test fun outcomeFlagsNewAndReview() {
+        val st = AppState()
+        val first = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, 0)
+        assertTrue(first.wasNew); assertFalse(first.wasReview)
+        val sameSession = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, 1000)
+        assertFalse(sameSession.wasNew); assertFalse(sameSession.wasReview)
+        val later = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, 3 * day)
+        assertTrue(later.wasReview)
+    }
+
+    @Test fun seedDoesNotOverwrite() {
+        val st = AppState()
+        Memory.answer(st, w, Grade.AGAIN, Effort.RECALL, 0)
+        Memory.seed(st, w, box = 2, due = day, now = 0)
+        assertEquals(0, st.mem[w]!!.b)
+    }
+
+    // ---------- zapis stanu ----------
+
+    @Test fun stateWithJournalRoundTrips() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        val st = AppState(freezes = 1, newPerDay = 15, hearts = false)
+        val o = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, 0)
+        Journal.record(st, w, "type", Grade.GOOD, o, 0, day = 20_000)
+        val back = json.decodeFromString(AppState.serializer(), json.encodeToString(AppState.serializer(), st))
+        assertEquals(st, back)
+        assertEquals(1, back.days[20_000L]!!.newItems)
+    }
+
+    @Test fun stateSavedBeforeV2StillLoads() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        val old = """{"level":"A1","done":["A1|0|0"],"mem":{"w|A1|0|0":{"b":3,"due":5,"last":1,"n":4,"bad":1,"lastOk":true}},"xp":40,"streak":2}"""
+        val st = json.decodeFromString(AppState.serializer(), old)
+        assertEquals(3, st.mem[w]!!.b)
+        assertEquals(0, st.mem[w]!!.f)
+        assertEquals(30, st.newPerDay)
+        assertTrue(st.hearts)
+        assertTrue(st.log.isEmpty())
+    }
+
+    // ---------- dziennik ----------
+
+    @Test fun journalCountsReviewsAndNewItems() {
+        val st = AppState()
+        val today = 100L
+        fun ans(key: String, grade: Grade, t: Long) {
+            val o = Memory.answer(st, key, grade, Effort.RECALL, t)
+            Journal.record(st, key, "type", grade, o, t, today)
+        }
+        ans("w|A1|0|1", Grade.GOOD, 0)
+        ans("w|A1|0|2", Grade.AGAIN, 0)
+        assertEquals(2, Journal.newToday(st, today))
+        ans("w|A1|0|1", Grade.GOOD, 2 * day)     // zaległa powtórka, dobrze
+        ans("w|A1|0|2", Grade.AGAIN, 2 * day)    // zaległa powtórka, źle
+        val r = Journal.reviewAccuracy(st, today)
+        assertEquals(2, r.total); assertEquals(1, r.ok); assertEquals(50, r.percent)
+        assertEquals(4, st.log.size)
+    }
+
+    @Test fun journalLogIsCapped() {
+        val st = AppState()
+        repeat(Journal.LOG_MAX + 50) { i ->
+            val o = Memory.answer(st, "w|A1|0|${i % 10}", Grade.GOOD, Effort.RECALL, i.toLong())
+            Journal.record(st, "w|A1|0|${i % 10}", "type", Grade.GOOD, o, i.toLong(), 1)
+        }
+        assertEquals(Journal.LOG_MAX, st.log.size)
+    }
+
+    // ---------- seria i ochrona ----------
+
+    @Test fun freezeEarnedEverySevenDaysAndCapped() {
+        val st = AppState()
+        var earned = 0
+        for (d in 1L..21L) if (Streak.addXp(st, d, 10).freezeEarned) earned++
+        assertEquals(21, st.streak)
+        assertEquals(Streak.MAX_FREEZES, st.freezes)
+        assertEquals(2, earned)
+    }
+
+    @Test fun freezeSavesStreakForMissedDay() {
+        val st = AppState(streak = 10, lastDay = 50, freezes = 1)
+        Streak.roll(st, 52) // opuszczony dzień 51
+        assertEquals(10, st.streak); assertEquals(0, st.freezes); assertEquals(1, st.freezeUsed); assertEquals(51, st.lastDay)
+        Streak.addXp(st, 52, 10)
+        assertEquals(11, st.streak)
+    }
+
+    @Test fun streakBreaksWhenNotEnoughFreezes() {
+        val st = AppState(streak = 10, lastDay = 50, freezes = 1)
+        Streak.roll(st, 53) // opuszczone 2 dni
+        assertEquals(0, st.streak); assertEquals(1, st.freezes)
+    }
+
+    @Test fun goalHitReportedOnce() {
+        val st = AppState(goal = 20)
+        assertFalse(Streak.addXp(st, 1, 10).goalHit)
+        assertTrue(Streak.addXp(st, 1, 10).goalHit)
+        assertFalse(Streak.addXp(st, 1, 10).goalHit)
+    }
+
+    // ---------- planer ----------
+
+    @Test fun plannerPrefersReviewWhenBacklogBig() {
+        assertEquals(Plan.Review(15), Planner.recommend(due = 15, newToday = 0, newPerDay = 30, next = 3 to 1))
+    }
+
+    @Test fun plannerProposesLessonWithWarmUp() {
+        assertEquals(Plan.Lesson(3, 1, warmUp = 3), Planner.recommend(due = 5, newToday = 0, newPerDay = 30, next = 3 to 1))
+        assertEquals(Plan.Lesson(3, 0, warmUp = 0), Planner.recommend(due = 5, newToday = 0, newPerDay = 30, next = 3 to 0))
+    }
+
+    @Test fun plannerRespectsNewLimit() {
+        assertEquals(Plan.Review(4), Planner.recommend(due = 4, newToday = 30, newPerDay = 30, next = 3 to 1))
+        assertEquals(Plan.Rest, Planner.recommend(due = 0, newToday = 31, newPerDay = 30, next = 3 to 1))
+    }
+
+    @Test fun plannerLevelDone() {
+        assertEquals(Plan.LevelDone, Planner.recommend(due = 0, newToday = 0, newPerDay = 30, next = null))
+        assertEquals(Plan.Review(2), Planner.recommend(due = 2, newToday = 0, newPerDay = 30, next = null))
+    }
+
+    // ---------- test poziomujący ----------
+
+    /** Symulacja ucznia, który zna części < [knows] i zawsze odpowiada zgodnie z wiedzą. */
+    private fun runPlacement(units: Int, knows: Int): Pair<Int, Int> {
+        val t = PlacementTest(units)
+        var asked = 0
+        while (!t.finished) { t.answer(t.currentUnit < knows); asked++ }
+        return t.result to asked
+    }
+
+    @Test fun placementFindsStartUnit() {
+        for (k in 0..22) {
+            val (result, asked) = runPlacement(22, k)
+            assertEquals(k, result, "uczeń zna $k części")
+            assertTrue(asked <= 2 * PlacementTest(22).maxProbes)
+        }
+    }
+
+    @Test fun placementSeedsSkippedUnits() {
+        val st = AppState()
+        val course = testCourse(3)
+        PlacementTest.seedKnown(st, course, untilUnit = 2, now = 0)
+        val seeded = st.mem.keys
+        assertEquals(2 * (10 + 6), seeded.size)
+        assertTrue(seeded.none { it.contains("|2|") })
+        assertTrue(st.mem.values.all { it.b == 2 && it.due in day..(PlacementTest.SEED_SPREAD_DAYS * day) })
+    }
+
+    // ---------- generator lekcji ----------
+
+    @Test fun newWordsFirstAppearAsRecognitionWithTag() {
+        val course = testCourse(2)
+        repeat(20) { seed ->
+            val st = AppState()
+            val steps = ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(seed)).lesson(0, 1)
+            assertTrue(steps.isNotEmpty())
+            val firstPerWord = steps.filter { it.key?.startsWith("w|") == true && it !is Ex.Match }.groupBy { it.key }.mapValues { it.value.first() }
+            val matchIdx = steps.indexOfFirst { it is Ex.Match }
+            firstPerWord.values.forEach { ex ->
+                if (steps.indexOf(ex) < matchIdx || matchIdx < 0) {
+                    assertTrue(ex is Ex.Pick || ex is Ex.Mc, "pierwsze spotkanie powinno być rozpoznaniem: $ex")
+                    assertEquals("✨ NOWE SŁOWO", ex.tag)
+                }
+            }
+        }
+    }
+
+    @Test fun reviewLessonInterleavesEarlierGrammar() {
+        val course = testCourse(3)
+        val found = (0 until 30).any { seed ->
+            ExerciseFactory(course, AppState(), audioOn = true, now = 0, rnd = Random(seed)).lesson(2, 4)
+                .any { it is Ex.Gq && it.ui < 2 }
+        }
+        assertTrue(found)
+    }
+
+    @Test fun exerciseEffortClassification() {
+        val wd = Word("cat", "kot", "🐱")
+        assertEquals(Effort.RECOGNITION, Ex.Pick(0, wd, listOf(wd), null).effort)
+        assertEquals(Effort.RECALL, Ex.Type(0, wd, dictation = true, key = null).effort)
+        assertEquals("dict", Ex.Type(0, wd, dictation = true, key = null).code)
+    }
+
+    companion object {
+        private val EMOJI = listOf("🐱", "🐶", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮")
+
+        fun testCourse(units: Int) = Course(
+            level = "A1",
+            units = List(units) { ui ->
+                CourseUnit(
+                    title = "Unit $ui", desc = "", icon = "⭐",
+                    words = List(10) { i -> Word("word$ui$i", "słowo$ui$i", EMOJI[i]) },
+                    sent = List(10) { i -> Sentence("I see word$ui$i today.", "Widzę słowo$ui$i dziś.") },
+                    gram = Grammar(
+                        topic = "Topic $ui", cards = listOf(GramCard("h", "body")), mist = Mistake("bad", "good", "why"), funFact = "fun",
+                        quiz = List(6) { i -> Quiz("Q$ui$i ___", listOf("a$i", "b$i", "c$i")) },
+                    ),
+                    story = Story("S", listOf(Speaker("A", "Tom", "👦")), listOf(StoryLine("A", "Hello there my friend.", "Cześć.")), emptyList()),
+                )
+            },
+        )
+    }
+}

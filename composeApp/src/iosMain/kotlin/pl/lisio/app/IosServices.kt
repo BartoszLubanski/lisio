@@ -1,0 +1,86 @@
+package pl.lisio.app
+
+import platform.AVFAudio.AVSpeechBoundary
+import platform.AVFAudio.AVSpeechSynthesisVoice
+import platform.AVFAudio.AVSpeechSynthesizer
+import platform.AVFAudio.AVSpeechUtterance
+import platform.AudioToolbox.AudioServicesPlaySystemSound
+import platform.Foundation.NSDate
+import platform.Foundation.NSDateComponents
+import platform.Foundation.NSTimeZone
+import platform.Foundation.NSUserDefaults
+import platform.Foundation.localTimeZone
+import platform.Foundation.timeIntervalSince1970
+import platform.UserNotifications.UNAuthorizationOptionAlert
+import platform.UserNotifications.UNAuthorizationOptionSound
+import platform.UserNotifications.UNCalendarNotificationTrigger
+import platform.UserNotifications.UNMutableNotificationContent
+import platform.UserNotifications.UNNotificationRequest
+import platform.UserNotifications.UNUserNotificationCenter
+import pl.lisio.app.platform.*
+
+/**
+ * Implementacja usług dla iOS.
+ * Rozpoznawanie mowy na iOS (SFSpeechRecognizer) jest do dodania w kolejnym kroku –
+ * na razie ćwiczenia mówienia działają w trybie samooceny.
+ */
+class IosServices : PlatformServices {
+    override val name = "iOS"
+    override val tts: Tts = IosTts()
+    override val stt: SpeechInput = object : SpeechInput {
+        override val available = false
+        override fun listen(onResult: (List<String>?) -> kotlin.Unit) = onResult(null)
+        override fun cancel() {}
+    }
+    override val storage: KeyValueStore = object : KeyValueStore {
+        private val d = NSUserDefaults.standardUserDefaults
+        override fun getString(key: String): String? = d.stringForKey(key)
+        override fun putString(key: String, value: String) { d.setObject(value, forKey = key) }
+    }
+    override val reminders: Reminders = IosReminders()
+
+    override fun beep(ok: Boolean) { AudioServicesPlaySystemSound(if (ok) 1057u else 1053u) }
+    override fun nowMillis(): Long = (NSDate().timeIntervalSince1970 * 1000.0).toLong()
+    override fun tzOffsetMillis(): Long = NSTimeZone.localTimeZone.secondsFromGMT * 1000L
+}
+
+private class IosTts : Tts {
+    private val synth = AVSpeechSynthesizer()
+    override val available = true
+
+    override fun speak(text: String, slow: Boolean, pitch: Float) {
+        synth.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
+        val u = AVSpeechUtterance.speechUtteranceWithString(text)
+        u.voice = AVSpeechSynthesisVoice.voiceWithLanguage("en-US")
+        u.rate = if (slow) 0.3f else 0.45f
+        u.pitchMultiplier = pitch
+        synth.speakUtterance(u)
+    }
+
+    override fun stop() { synth.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate) }
+}
+
+private class IosReminders : Reminders {
+    private val center = UNUserNotificationCenter.currentNotificationCenter()
+    override val available = true
+
+    override fun schedule(hour: Int, title: String, body: String) {
+        center.requestAuthorizationWithOptions(UNAuthorizationOptionAlert or UNAuthorizationOptionSound) { granted, _ ->
+            if (!granted) return@requestAuthorizationWithOptions
+            val content = UNMutableNotificationContent()
+            content.setTitle(title)
+            content.setBody(body)
+            val comps = NSDateComponents()
+            comps.hour = hour.toLong()
+            comps.minute = 0
+            val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(comps, repeats = true)
+            val req = UNNotificationRequest.requestWithIdentifier(ID, content, trigger)
+            center.removePendingNotificationRequestsWithIdentifiers(listOf(ID))
+            center.addNotificationRequest(req, withCompletionHandler = null)
+        }
+    }
+
+    override fun cancel() { center.removePendingNotificationRequestsWithIdentifiers(listOf(ID)) }
+
+    companion object { const val ID = "daily-reminder" }
+}

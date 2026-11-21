@@ -1,5 +1,7 @@
 # Lisio 🦊 – nauka języków (Kotlin Multiplatform)
 
+[![CI](https://github.com/BartoszLubanski/lisio/actions/workflows/ci.yml/badge.svg)](https://github.com/BartoszLubanski/lisio/actions/workflows/ci.yml)
+
 Aplikacja do nauki języków – na start angielski (poziom A1) na **Androida i iOS** – Kotlin Multiplatform + Compose Multiplatform.
 Wspólny jest cały kod logiki i interfejsu, a osobno dla każdego systemu tylko lektor, mikrofon, powiadomienia i zapis danych.
 

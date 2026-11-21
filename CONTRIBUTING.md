@@ -55,7 +55,8 @@ Note: Git treats lines starting with `#` as comments when a commit message is ed
 The issue prefix is meant for PR titles (GitHub creates the squash commit). Commits made locally on a branch
 use the plain commit message format without the prefix.
 
-The only exception is the very first commit, made directly on `main` while the repository was empty.
+Exceptions: the very first commit, made directly on `main` while the repository was empty, and the layered import
+of the pre-existing codebase (issue #3), merged with "Rebase and merge" to keep its layers visible.
 
 ## Commit messages
 
@@ -128,6 +129,19 @@ A change is done when:
 - [ ] it was checked manually on Android (emulator or device), and on iOS when iOS code changed,
 - [ ] the wiki and ADRs are updated if the change makes them outdated,
 - [ ] everything in the change (code, comments, docs, commit messages) is in English, apart from app content.
+
+## Working with the AI agent
+
+The repository is set up so an AI coding agent (Claude Code) can deliver issues on its own, within limits:
+
+- The agent works only on issues labeled **`ready-for-agent`**. Add this label only when the issue has clear
+  acceptance criteria.
+- Problems the agent finds on its own are filed as issues labeled **`proposed`**. They are not worked on until the
+  maintainer relabels them `ready-for-agent`.
+- The agent follows the same workflow as everyone else (branch, PR, `#<issue>` title, squash merge) and merges its own
+  PRs only when CI is green.
+- Rules for the agent, including what it must ask about first, are in [`CLAUDE.md`](CLAUDE.md).
+  Routine commands are allowed and destructive ones blocked in [`.claude/settings.json`](.claude/settings.json).
 
 ## License
 

@@ -1,12 +1,10 @@
 # Lisio 🦊 – learn English (Kotlin Multiplatform)
 
-[![CI](https://github.com/BartoszLubanski/lisio/actions/workflows/ci.yml/badge.svg)](https://github.com/BartoszLubanski/lisio/actions/workflows/ci.yml)
-
 Lisio is an English-learning app for Polish speakers (level A1 today), built for **Android and iOS** with
 Kotlin Multiplatform and Compose Multiplatform. All logic and UI code is shared; each platform only provides
 text-to-speech, the microphone, notifications and storage. Desktop and web are planned.
 
-It is a portfolio project built to commercial standards: a documented architecture, ADRs, tests, CI and an
+It is a portfolio project built to commercial standards: a documented architecture, ADRs, tests, automated checks and an
 issue-driven workflow.
 
 📚 **Project wiki (architecture, course content, learning engine, data, build, roadmap): [`docs/`](docs/README.md)**

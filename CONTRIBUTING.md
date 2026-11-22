@@ -37,7 +37,7 @@ When you touch existing Polish comments or docs, translate them as part of your 
    - the **PR title starts with the issue number, followed by the commit message format**, because it becomes
      the commit on `main` (e.g. `#12 feat(content): add stable content IDs`),
    - the **PR description links the issue** with `Closes #12`.
-5. **Merge with "Squash and merge"** (the default) when CI is green and the [Definition of Done](#definition-of-done) is met.
+5. **Merge with "Squash and merge"** (the default) when the checks pass and the [Definition of Done](#definition-of-done) is met.
    `main` gets exactly one commit per task. GitHub also appends the PR number, so the commit shows both:
    `#12 feat(content): add stable content IDs (#13)` (issue first, pull request last).
 6. Delete the branch after merging. Start the next issue only after the previous pull request is merged.
@@ -139,7 +139,7 @@ The repository is set up so an AI coding agent (Claude Code) can deliver issues 
 - Problems the agent finds on its own are filed as issues labeled **`proposed`**. They are not worked on until the
   maintainer relabels them `ready-for-agent`.
 - The agent follows the same workflow as everyone else (branch, PR, `#<issue>` title) and works on one issue at a
-  time. It opens the PR, checks that CI is green and stops. The maintainer reviews and merges every PR.
+  time. It pushes (the pre-push hook must pass), opens the PR and stops. The maintainer reviews and merges every PR.
 - Rules for the agent, including what it must ask about first, are in [`CLAUDE.md`](CLAUDE.md).
   Routine commands are allowed and destructive ones blocked in [`.claude/settings.json`](.claude/settings.json).
 

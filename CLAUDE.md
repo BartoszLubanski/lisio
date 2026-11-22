@@ -19,7 +19,10 @@ Gradle 8.10 does not run on JDK 25. Use JDK 17/21, e.g. the JBR bundled with And
 export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash on Windows
 ./gradlew :composeApp:testDebugUnitTest    # unit tests (must pass)
 ./gradlew :composeApp:assembleDebug        # debug APK (must build)
+git config core.hooksPath .githooks        # once per clone: pre-push hook runs tests, build and docs link check
 ```
+
+GitHub CI is paused; the pre-push hook is the gate. Never skip it with `--no-verify`.
 
 GitHub CLI on this machine: `C:\Program Files\GitHub CLI\gh.exe` (may not be on PATH in agent shells).
 
@@ -37,7 +40,7 @@ Talk to the maintainer in Polish.
 3. Commit in small steps using Conventional Commits (`feat(scope): add ...`). Branch commits do not start with `#`.
    End commit messages with `Co-Authored-By: Claude <noreply@anthropic.com>` (use the model name you run as).
 4. Open a PR with the template. Title: `#<issue> <type>(<scope>): <summary>`; body includes `Closes #<issue>`.
-5. Check that CI is green, then **stop**: the maintainer reviews and merges the PR (squash). After the merge,
+5. Push (the pre-push hook must pass), open the PR, then **stop**: the maintainer reviews and merges the PR (squash). After the merge,
    sync `main` and start the next issue.
 
 Full rules: [CONTRIBUTING.md](CONTRIBUTING.md).

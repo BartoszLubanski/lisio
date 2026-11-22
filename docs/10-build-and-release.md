@@ -58,7 +58,13 @@ Desktop and web task names come from the Kotlin and Compose plugins; check them 
 
 ## 4. Continuous integration
 
-GitHub Actions, [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), on pushes to `main` and on pull requests:
+**Current setup (since #27): local pre-push hook, GitHub CI paused.**
+[`.githooks/pre-push`](../.githooks/pre-push) runs before every push: the docs link check, then unit tests and `assembleDebug`
+(skipped for docs-only changes). A failure blocks the push. Enable it once per clone with `git config core.hooksPath .githooks`.
+The workflow below stays in the repository but runs only manually (`workflow_dispatch`, Actions tab).
+It will be re-enabled for pull requests when the repository goes public, together with branch protection.
+
+GitHub Actions, [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (when enabled: pushes to `main` and pull requests):
 
 | Job | Runner | Steps | Status |
 |---|---|---|---|
@@ -70,7 +76,7 @@ GitHub Actions, [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), on pu
 | `ios` (later) | macos-latest | `linkDebugFrameworkIosSimulatorArm64` (+ Xcode build once the project is in the repository) | planned |
 | `release-android` (stage 6) | ubuntu-latest | on a version tag: signed AAB → a Google Play testing track | planned |
 
-Pull requests are merged only when CI is green. Enforcing it with branch protection requires a public repository (or GitHub Pro).
+Pull requests are merged only when the checks pass. Enforcing it with branch protection requires a public repository (or GitHub Pro).
 
 ## 5. Signing and publishing
 

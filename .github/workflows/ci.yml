@@ -1,9 +1,12 @@
 name: CI
 
+# Paused (issue #27): checks run locally in the pre-push hook (.githooks/pre-push).
+# Manual runs only, from the Actions tab. To re-enable, restore:
+#   push:
+#     branches: [main]
+#   pull_request:
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}

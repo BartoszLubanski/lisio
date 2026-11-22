@@ -11,14 +11,14 @@ The decisions behind the architecture are recorded as [ADRs](adr/README.md).
 
 | Area | Technology | Version |
 |---|---|---|
-| Language | Kotlin Multiplatform | 2.1.0 |
-| UI | Compose Multiplatform (Material 3) | 1.7.3 |
-| Serialization | kotlinx.serialization (JSON) | 1.7.3 |
+| Language | Kotlin Multiplatform | 2.4.21 |
+| UI | Compose Multiplatform (Material 3) | 1.11.1 |
+| Serialization | kotlinx.serialization (JSON) | 1.13.0 |
 | Concurrency | kotlinx.coroutines | 1.9.0 |
 | HTTP | Ktor Client (OkHttp on Android, Darwin on iOS) | 3.0.3 |
-| Build | Gradle 8.10.2, AGP 8.7.3, version catalog `gradle/libs.versions.toml` | |
+| Build | Gradle 8.14.8, AGP 8.13.2, compileSdk 36, version catalog `gradle/libs.versions.toml` | AGP 9 (needed by Compose 1.12) requires splitting the Android app into its own module |
 | Android | minSdk 26, targetSdk/compileSdk 35, JVM 17 | |
-| iOS | iosX64, iosArm64, iosSimulatorArm64; static framework `ComposeApp` | |
+| iOS | iosArm64, iosSimulatorArm64; static framework `ComposeApp` | iosX64 (Intel simulator) dropped: Compose no longer publishes it |
 | Desktop (planned) | `jvm("desktop")`, installers from `compose.desktop` | stage 2 |
 | Web (planned) | `wasmJs { browser() }`, Compose on Wasm (beta) | stage 4 |
 

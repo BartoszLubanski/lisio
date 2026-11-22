@@ -25,7 +25,7 @@ issue-driven workflow.
 
 ## Build and run
 
-> Building from the terminal needs JDK 17 or 21 (Gradle 8.10 does not run on JDK 25), e.g. the JBR bundled with
+> Building from the terminal needs JDK 17 or 21 (Gradle 8.14 does not run on JDK 25), e.g. the JBR bundled with
 > Android Studio: `$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"`.
 > Details: [docs/10-build-and-release.md](docs/10-build-and-release.md).
 
@@ -33,7 +33,7 @@ issue-driven workflow.
 
 1. Install **Android Studio** (Ladybug or newer) with JDK 17.
 2. *File → Open* → choose the `Lisio` folder.
-3. Wait for the Gradle sync (Kotlin 2.1.0, Compose Multiplatform 1.7.3, AGP 8.7.3).
+3. Wait for the Gradle sync (Kotlin 2.4.21, Compose Multiplatform 1.11.1, AGP 8.13.2).
 4. Pick the **composeApp** configuration and run it on a phone or emulator (Android 8.0+).
 5. Unit tests: `./gradlew :composeApp:testDebugUnitTest`
 

@@ -36,6 +36,9 @@ import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Streak
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.resources.*
 
 @Composable
 fun HomeScreen(app: AppController) {
@@ -93,7 +96,7 @@ private fun BottomBar(app: AppController) {
                         Pill(if (due > 99) "99+" else "$due", C.Bad)
                     }
                 }
-                Text(t.label, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = if (on) C.Primary else C.Muted)
+                Text(stringResource(t.label), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = if (on) C.Primary else C.Muted)
             }
         }
     }
@@ -112,7 +115,7 @@ private fun LevelChips(app: AppController) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(l.id, fontWeight = FontWeight.Black, fontSize = 17.sp, color = if (on) C.Primary else if (l.ready) C.Text else C.Muted)
-                Text(if (l.ready) l.name else "wkrótce", fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = C.Muted)
+                Text(stringResource(if (l.ready) l.name else Res.string.level_soon), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = C.Muted)
             }
         }
     }
@@ -185,8 +188,8 @@ private fun PathTab(app: AppController) {
                                     Box(
                                         Modifier.size(72.dp, 66.dp).clip(CircleShape).background(bg).clickable {
                                             when {
-                                                trophy -> app.showToast(if (done) "Część ukończona! 🏆" else "Ukończ wszystkie $LESSONS_PER_UNIT lekcji, aby zdobyć puchar")
-                                                !open && !done -> app.showToast("Najpierw ukończ wcześniejsze lekcje 🔒")
+                                                trophy -> app.showToast(if (done) text(Res.string.path_unit_done) else text(Res.string.path_trophy_locked, LESSONS_PER_UNIT))
+                                                !open && !done -> app.showToast(text(Res.string.path_lesson_locked))
                                                 else -> sheet = ui to l
                                             }
                                         },
@@ -207,15 +210,16 @@ private fun PathTab(app: AppController) {
         val done = app.isDone(ui, l)
         // soft new material limit: warn, but do not block
         val limitNote = if (!done && l in 1..2 && app.overNewLimit())
-            "\n\n🌱 Dziś poznałeś już ${app.newToday()} nowych elementów (limit ${app.st.newPerDay}). Możesz kontynuować, " +
-                "ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie."
+            "\n\n" + pluralStringResource(Res.plurals.sheet_new_limit, app.newToday(), app.newToday(), app.st.newPerDay)
         else ""
+        val body = stringResource(Res.string.sheet_body, l + 1, LESSONS_PER_UNIT, stringResource(LESSON_DESC[l]))
+        val xpInfo = stringResource(if (done) Res.string.sheet_xp_replay else Res.string.sheet_xp_new)
         AlertDialog(
             onDismissRequest = { sheet = null },
-            title = { Text("${LESSON_ICONS[l]} ${u.title} · ${LESSON_NAMES[l]}", fontWeight = FontWeight.Black) },
-            text = { Text("Lekcja ${l + 1} z $LESSONS_PER_UNIT: ${LESSON_DESC[l]}\n\n${if (done) "Powtórka: +5 XP" else "+10 XP (+5 za brak błędów)"}$limitNote") },
-            confirmButton = { TextButton({ sheet = null; app.startLesson(ui, l) }) { Text(if (done) "Powtórz" else "Zacznij", fontWeight = FontWeight.Black) } },
-            dismissButton = { if (l != 0) TextButton({ sheet = null; app.screen = Screen.Reader(ui) }) { Text("📘 Gramatyka") } },
+            title = { Text("${LESSON_ICONS[l]} ${u.title} · ${stringResource(LESSON_NAMES[l])}", fontWeight = FontWeight.Black) },
+            text = { Text("$body\n\n$xpInfo$limitNote") },
+            confirmButton = { TextButton({ sheet = null; app.startLesson(ui, l) }) { Text(stringResource(if (done) Res.string.sheet_repeat else Res.string.sheet_start), fontWeight = FontWeight.Black) } },
+            dismissButton = { if (l != 0) TextButton({ sheet = null; app.screen = Screen.Reader(ui) }) { Text(stringResource(Res.string.sheet_grammar)) } },
         )
     }
 }
@@ -259,8 +263,8 @@ private fun PlanCards(app: AppController) {
         when (val p = app.plan()) {
             is Plan.Review -> ActionCard("🔁", "Ucz się: najpierw powtórka", "${elements(p.due)} czeka – utrwal, zanim zapomnisz", C.Primary) { app.startPlan(p) }
             is Plan.Lesson -> ActionCard(
-                "▶️", "Ucz się: ${c.units[p.unit].title} · ${LESSON_NAMES[p.lesson]}",
-                if (p.warmUp > 0) "Na rozgrzewkę ${p.warmUp} ${if (p.warmUp == 1) "powtórka" else "powtórki"}, potem nowa lekcja" else LESSON_DESC[p.lesson],
+                "▶️", stringResource(Res.string.plan_lesson_title, c.units[p.unit].title, stringResource(LESSON_NAMES[p.lesson])),
+                if (p.warmUp > 0) pluralStringResource(Res.plurals.plan_lesson_warm_up, p.warmUp, p.warmUp) else stringResource(LESSON_DESC[p.lesson]),
                 C.Primary,
             ) { app.startPlan(p) }
             Plan.Rest -> SectionCard(onClick = { app.startPlan(p) }) {
@@ -471,6 +475,8 @@ private fun ProfileTab(app: AppController) {
     val st = app.st
     var confirmReset by remember { mutableStateOf(false) }
     var keyDraft by remember { mutableStateOf(st.apiKey) }
+    val reminderTitle = stringResource(Res.string.reminder_title)
+    val reminderBody = stringResource(Res.string.reminder_body)
     Title("🦊 Twój profil")
     val stats = listOf(
         "🔥" to "${st.streak}" to "dni z rzędu", "💎" to "${st.xp}" to "punktów XP",
@@ -501,13 +507,13 @@ private fun ProfileTab(app: AppController) {
         SettingRow("🗣️ Ćwiczenia mówienia", "Wyłącz, gdy nie możesz mówić na głos", st.speak) { v -> app.store.update { speak = v } }
         SettingRow("🎤 Sprawdzaj wymowę mikrofonem", if (app.platform.stt.available) "Rozpoznawanie mowy w ćwiczeniach mówienia" else "Niedostępne na tym urządzeniu", st.useMic && app.platform.stt.available) { v -> app.store.update { useMic = v } }
         SettingRow("⏰ Codzienne przypomnienie", if (app.platform.reminders.available) "Codziennie o ${st.reminderHour}:00" else "Niedostępne", st.reminder) { v ->
-            app.store.update { reminder = v }; app.applyReminder()
+            app.store.update { reminder = v }; app.applyReminder(reminderTitle, reminderBody)
         }
         if (st.reminder) Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(8, 12, 16, 17, 18, 19, 20).forEach { h ->
                 val on = st.reminderHour == h
                 Text("$h:00", Modifier.clip(RoundedCornerShape(10.dp)).border(2.dp, if (on) C.Primary else C.Line, RoundedCornerShape(10.dp))
-                    .clickable { app.store.update { reminderHour = h }; app.applyReminder() }.padding(horizontal = 10.dp, vertical = 6.dp),
+                    .clickable { app.store.update { reminderHour = h }; app.applyReminder(reminderTitle, reminderBody) }.padding(horizontal = 10.dp, vertical = 6.dp),
                     fontWeight = FontWeight.ExtraBold, color = if (on) C.Primary else C.Text)
             }
         }
@@ -519,7 +525,7 @@ private fun ProfileTab(app: AppController) {
         OutlinedTextField(keyDraft, { keyDraft = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("sk-ant-…") }, visualTransformation = PasswordVisualTransformation())
         Spacer(Modifier.height(8.dp))
         Btn3D(if (st.apiKey.isBlank()) "Zapisz klucz" else "Zaktualizuj klucz", Modifier.fillMaxWidth(), upper = false) {
-            app.store.update { apiKey = keyDraft.trim() }; app.showToast("Zapisano ✅")
+            app.store.update { apiKey = keyDraft.trim() }; app.showToast(text(Res.string.toast_saved))
         }
     }
     GhostBtn("🎯 Zrób test poziomujący", Modifier.fillMaxWidth()) { app.startSession(SessionKind.PLACEMENT) }

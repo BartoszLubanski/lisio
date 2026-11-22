@@ -77,6 +77,9 @@ class ClaudeClient(private val apiKey: () -> String) {
 
 /** Ready-made prompts for the AI features. */
 object Prompts {
+    /** System prompt for one-off teacher requests (e.g. mnemonics). */
+    const val TEACHER = "Jesteś pomocnym nauczycielem angielskiego."
+
     fun roleplay(unit: CourseUnit, level: String): String {
         val role = unit.role
         val words = unit.words.joinToString(", ") { it.en }

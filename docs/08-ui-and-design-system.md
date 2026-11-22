@@ -87,13 +87,15 @@ App
 
 ## 7. UI strings and translations
 
-Today about 170 lines of Polish text are hardcoded in the code (`ui/*.kt`).
+UI strings live in `composeResources/values/strings.xml` and are used through `stringResource(Res.string.xxx)`.
+The lesson flow is migrated; the Home tabs and AI screens still contain hardcoded text until #15.
+Course content stays in JSON, not in `strings.xml`.
 
-**Rule from now on:** new UI strings go to `composeResources/values/strings.xml` and are used through `stringResource(Res.string.xxx)`.
-Existing ones are moved when the screen is touched. Course content stays in JSON, not in `strings.xml`.
-
-Key naming: `<screen>_<element>[_<variant>]`, e.g. `lesson_check`, `lesson_feedback_correct`, `profile_reminder_title`.
-Plurals (Polish has several forms) go through `pluralStringResource`, not through `if` in code (today: `LessonController.finish`).
+- Key naming: `<screen>_<element>[_<variant>]`, e.g. `lesson_quit_title`, `feedback_typo`, `profile_reminder`.
+- One full sentence per key with `%1$d` / `%1$s` arguments, no concatenation.
+- Plurals go through `pluralStringResource` (`one` / `few` / `many`; `other` repeats `many`, because the plural rule follows the device language).
+- Code outside composables (controllers, click handlers) returns `UiText` (`ui/UiText.kt`), which the UI resolves.
+  The learning engine returns typed values (e.g. `ExTag`, `SessionKind`) that the UI maps to strings.
 
 ## 8. Large screens, keyboard and web
 

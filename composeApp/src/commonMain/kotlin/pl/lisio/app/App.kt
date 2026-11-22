@@ -22,7 +22,9 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 import pl.lisio.app.model.Course
 import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.platform.PlatformServices
+import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.Res
+import pl.lisio.app.resources.app_load_error
 import pl.lisio.app.ui.*
 
 private val courseJson = Json { ignoreUnknownKeys = true }
@@ -32,12 +34,13 @@ private val courseJson = Json { ignoreUnknownKeys = true }
 fun App(platform: PlatformServices) {
     var course by remember { mutableStateOf<Course?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
+    val loadErrorFallback = stringResource(Res.string.app_load_error)
     LaunchedEffect(Unit) {
         try {
             val bytes = Res.readBytes("files/a1.json")
             course = courseJson.decodeFromString(Course.serializer(), bytes.decodeToString())
         } catch (e: Exception) {
-            loadError = e.message ?: "Nie udało się wczytać kursu"
+            loadError = e.message ?: loadErrorFallback
         }
     }
     LisTheme {
@@ -79,7 +82,7 @@ private fun Root(app: AppController) {
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 130.dp),
         ) {
             Text(
-                msg ?: "", color = Color.White, fontWeight = FontWeight.ExtraBold,
+                msg?.resolve() ?: "", color = Color.White, fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF33334A)).padding(horizontal = 16.dp, vertical = 10.dp),
             )
         }

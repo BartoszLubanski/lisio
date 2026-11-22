@@ -14,6 +14,8 @@ import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.model.Course
 import pl.lisio.app.platform.PlatformServices
+import pl.lisio.app.resources.*
+import org.jetbrains.compose.resources.StringResource
 
 sealed class Screen {
     data object Home : Screen()
@@ -24,27 +26,38 @@ sealed class Screen {
     data class Write(val unit: Int) : Screen()
 }
 
-enum class Tab(val icon: String, val label: String) {
-    Learn("🏠", "Nauka"), Train("🏋️", "Trening"), Grammar("📘", "Gramatyka"), Words("📖", "Słówka"), Profile("🦊", "Profil")
+enum class Tab(val icon: String, val label: StringResource) {
+    Learn("🏠", Res.string.tab_learn), Train("🏋️", Res.string.tab_train), Grammar("📘", Res.string.tab_grammar),
+    Words("📖", Res.string.tab_words), Profile("🦊", Res.string.tab_profile)
 }
 
-val LESSON_NAMES = listOf("Gramatyka", "Nowe słowa I", "Nowe słowa II", "Zdania", "Powtórka", "Historyjka")
+val LESSON_NAMES = listOf(
+    Res.string.lesson_name_grammar, Res.string.lesson_name_words1, Res.string.lesson_name_words2,
+    Res.string.lesson_name_sentences, Res.string.lesson_name_review, Res.string.lesson_name_story,
+)
 val LESSON_ICONS = listOf("📘", "🌱", "🌿", "💬", "🔁", "📖")
 val LESSON_DESC = listOf(
-    "Objaśnienie reguły, częsty błąd, ciekawostka i ćwiczenia",
-    "Poznajesz pierwsze 5 słówek",
-    "Poznajesz kolejne 5 słówek",
-    "Słówka w zdaniach, słuchanie i mówienie",
-    "Trudniejsze zadania + powtórka z wcześniejszych części",
-    "Dialog do posłuchania i pytania o treść",
+    Res.string.lesson_desc_grammar, Res.string.lesson_desc_words1, Res.string.lesson_desc_words2,
+    Res.string.lesson_desc_sentences, Res.string.lesson_desc_review, Res.string.lesson_desc_story,
 )
 const val LESSONS_PER_UNIT = 6
 
-data class LevelInfo(val id: String, val name: String, val ready: Boolean)
+data class LevelInfo(val id: String, val name: StringResource, val ready: Boolean)
 val LEVELS = listOf(
-    LevelInfo("A1", "Początkujący", true), LevelInfo("A2", "Podstawowy", false), LevelInfo("B1", "Średni", false),
-    LevelInfo("B2", "Śr. zaawansowany", false), LevelInfo("C1", "Zaawansowany", false), LevelInfo("C2", "Biegły", false),
+    LevelInfo("A1", Res.string.level_a1, true), LevelInfo("A2", Res.string.level_a2, false), LevelInfo("B1", Res.string.level_b1, false),
+    LevelInfo("B2", Res.string.level_b2, false), LevelInfo("C1", Res.string.level_c1, false), LevelInfo("C2", Res.string.level_c2, false),
 )
+
+/** Display name of a practice session. */
+val SessionKind.title: StringResource get() = when (this) {
+    SessionKind.REVIEW -> Res.string.session_review
+    SessionKind.MISTAKES -> Res.string.session_mistakes
+    SessionKind.LISTEN -> Res.string.session_listen
+    SessionKind.SPEAK -> Res.string.session_speak
+    SessionKind.GRAMMAR -> Res.string.session_grammar
+    SessionKind.PAIRS -> Res.string.session_pairs
+    SessionKind.PLACEMENT -> Res.string.session_placement
+}
 
 /** Ties together course data, state, platform services and navigation. */
 class AppController(val platform: PlatformServices, val courseA1: Course) {
@@ -54,13 +67,13 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
     var screen by mutableStateOf<Screen>(Screen.Home)
     var tab by mutableStateOf(Tab.Learn)
     var lesson by mutableStateOf<LessonController?>(null)
-    var toast by mutableStateOf<String?>(null)
+    var toast by mutableStateOf<UiText?>(null)
 
     init {
         store.rollDay()
         val used = store.state.freezeUsed
         if (used > 0) {
-            toast = "🧊 Ochrona serii uratowała Twoją serię (${store.state.streak} dni)!"
+            toast = plural(Res.plurals.toast_freeze_saved, store.state.streak)
             store.update { freezeUsed = 0 }
         }
     }
@@ -106,7 +119,7 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
         }
     }
 
-    fun showToast(msg: String) { toast = msg }
+    fun showToast(msg: UiText) { toast = msg }
 
     // ---------- starting lessons / sessions ----------
     fun startLesson(ui: Int, l: Int) {
@@ -131,7 +144,7 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
         }
         val steps = f.session(kind)
         if (steps.isEmpty()) {
-            showToast(if (kind == SessionKind.MISTAKES) "Nie masz błędów do poprawy 🎉" else "Najpierw ukończ kilka lekcji – słówka trafią do powtórek")
+            showToast(text(if (kind == SessionKind.MISTAKES) Res.string.toast_no_mistakes else Res.string.toast_no_reviews))
             return
         }
         lesson = LessonController(this, steps, LessonMode.Session(kind))
@@ -145,9 +158,10 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
         screen = Screen.Home
     }
 
-    fun applyReminder() {
+    /** Schedules or cancels the daily reminder. The UI passes the resolved notification texts. */
+    fun applyReminder(title: String, body: String) {
         if (st.reminder && platform.reminders.available) {
-            platform.reminders.schedule(st.reminderHour, "Czas na naukę z Lisio! 🦊", "Twoje słówka czekają na powtórkę – wystarczy 5 minut.")
+            platform.reminders.schedule(st.reminderHour, title, body)
         } else platform.reminders.cancel()
     }
 }

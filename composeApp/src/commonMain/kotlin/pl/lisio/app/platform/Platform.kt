@@ -19,6 +19,9 @@ interface PlatformServices {
     /** Daily reminders. */
     val reminders: Reminders
 
+    /** True in debug builds. Features that are not ready for release (e.g. AI, ADR-0006) are shown only then. */
+    val debugBuild: Boolean
+
     /** Short sound after an answer. */
     fun beep(ok: Boolean)
 

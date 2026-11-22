@@ -39,6 +39,9 @@ class IosServices : PlatformServices {
     }
     override val reminders: Reminders = IosReminders()
 
+    @OptIn(kotlin.experimental.ExperimentalNativeApi::class)
+    override val debugBuild: Boolean = kotlin.native.Platform.isDebugBinary
+
     override fun beep(ok: Boolean) { AudioServicesPlaySystemSound(if (ok) 1057u else 1053u) }
     override fun nowMillis(): Long = (NSDate().timeIntervalSince1970 * 1000.0).toLong()
     override fun tzOffsetMillis(): Long = NSTimeZone.localTimeZone.secondsFromGMT * 1000L

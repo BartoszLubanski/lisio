@@ -24,8 +24,8 @@ What assumes English today:
 1. **Course = target language + its levels.** A `CourseCatalog` lists courses (`id` = language code, e.g. `en`, `es`; display name;
    flag emoji; ordered level files). `Course.language` holds the code. A course can be hidden until its first level is complete.
 2. **Content files** are named `files/<lang>-<level>.json` (`en-a1.json`, `es-a1.json`). IDs use the language prefix (`es.w.madre`).
-3. **Per-course state:** `AppState.course` (selected course) and a map `courses: Map<String, CourseProgress>` with `level`,
-   `placementDone` and per-course lesson counters. Item memory, `done`, the log and `writes` stay in their existing maps, because
+3. **Per-course state:** `AppState.course` (selected course) and a map `courses: Map<String, CourseProgress>` with `level`
+   and `placementDone` (lesson and session counters stay shared, like XP). Item memory, `done`, the log and `writes` stay in their existing maps, because
    their keys are already language-prefixed. **Shared across courses:** XP, streak and freezes, daily goal, all settings.
    Migration 2→3 moves today's `level` and `placementDone` into `courses["en"]`.
 4. **`LanguageProfile`** (interface in `logic/`) holds everything language-specific: articles/particles ignored in answers,

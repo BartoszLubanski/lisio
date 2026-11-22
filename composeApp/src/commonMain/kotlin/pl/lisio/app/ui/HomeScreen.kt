@@ -238,7 +238,7 @@ private fun PathHeader(app: AppController) {
                 Text("${st.dayXp}/${st.goal} XP", fontWeight = FontWeight.ExtraBold)
             }
         }
-        if (!st.placementDone && st.done.isEmpty()) {
+        if (!st.placementDone && st.done.none { it.startsWith("${app.courseInfo.id}.") }) {
             ActionCard("🎯", stringResource(Res.string.path_placement_title), stringResource(Res.string.path_placement_sub), C.Teal) { app.startSession(SessionKind.PLACEMENT) }
         }
         val c = app.course!!

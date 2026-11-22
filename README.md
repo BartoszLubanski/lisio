@@ -1,6 +1,6 @@
-# Lisio 🦊 – learn English (Kotlin Multiplatform)
+# Lisio 🦊 – learn English and Spanish (Kotlin Multiplatform)
 
-Lisio is an English-learning app for Polish speakers (level A1 today), built for **Android and iOS** with
+Lisio is a language-learning app for Polish speakers: **English and Spanish**, level A1 today. It is built for **Android and iOS** with
 Kotlin Multiplatform and Compose Multiplatform. All logic and UI code is shared; each platform only provides
 text-to-speech, the microphone, notifications and storage. Desktop and web are planned.
 
@@ -15,7 +15,8 @@ issue-driven workflow.
   spaced repetition with answer grades, a recognition cap (only recall exercises build long-term strength),
   pretesting of new words without penalties, second-chance hints and a daily planner that keeps review debt low.
 - **Adaptive placement test** that seeds reviews for skipped units.
-- **22 A1 units × 6 lessons** (grammar, new words, sentences, review, story) and 13 exercise types generated from
+- **Two courses, English 🇬🇧 and Spanish 🇪🇸 (Spain)**, each with **22 A1 units × 6 lessons** (grammar, new words, sentences,
+  review, story) and 13 exercise types generated from
   one JSON content file.
 - **Gamification without dark patterns**: XP, streaks with freezes, a daily goal, hearts with an optional no-hearts mode.
 - **Pronunciation practice**: speaking exercises checked with the microphone (Android) and minimal pairs that are
@@ -52,7 +53,8 @@ The repository contains only the Swift files (`iosApp/iosApp`), not an Xcode pro
 ```
 composeApp/src/
 ├─ commonMain/
-│  ├─ composeResources/files/en-a1.json   ← the whole course (words, sentences, grammar, stories, role-plays…)
+│  ├─ composeResources/files/en-a1.json   ← English A1 course (words, sentences, grammar, stories, role-plays…)
+│  ├─ composeResources/files/es-a1.json   ← Spanish A1 course (same schema)
 │  └─ kotlin/pl/lisio/app/
 │     ├─ App.kt            ← entry point: loads the course, navigation
 │     ├─ model/            ← content models (kotlinx.serialization)

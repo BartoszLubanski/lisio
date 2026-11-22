@@ -2,7 +2,7 @@
 
 ## Why Lisio exists
 
-Lisio teaches foreign languages to Polish speakers (English today, Spanish next, [ADR-0012](adr/0012-multiple-target-languages.md)) in short daily sessions (5–10 minutes), focusing on:
+Lisio teaches foreign languages to Polish speakers (English and Spanish, [ADR-0012](adr/0012-multiple-target-languages.md)) in short daily sessions (5–10 minutes), focusing on:
 
 - **difficulties typical for Poles**: sound pairs (ship/sheep, think/sink), common mistakes ("Good night" as a greeting),
   grammar explanations that refer to Polish,

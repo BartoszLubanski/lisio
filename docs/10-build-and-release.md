@@ -29,6 +29,8 @@ or point the `JAVA_HOME` user environment variable to the JBR / JDK 21.
 | Debug APK | `./gradlew :composeApp:assembleDebug` |
 | Install on a connected device | `./gradlew :composeApp:installDebug` |
 | Logic tests (JVM) | `./gradlew :composeApp:testDebugUnitTest` |
+| Logic tests (desktop JVM) | `./gradlew :composeApp:desktopTest` |
+| Run the desktop app | `./gradlew :composeApp:run` |
 | Kotlin compilation only (quick check) | `./gradlew :composeApp:compileDebugKotlinAndroid` |
 | Release (AAB for Google Play) | `./gradlew :composeApp:bundleRelease` |
 | iOS framework (Mac) | `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` |

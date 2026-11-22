@@ -90,15 +90,15 @@ Decision: [ADR-0012](adr/0012-multiple-target-languages.md). Milestone "Stage 1.
 
 ## Stage 2: Desktop
 
-[ADR-0010](adr/0010-target-platforms.md), [07 §4](07-platforms.md#4-desktop-planned).
+[ADR-0010](adr/0010-target-platforms.md), [07 §4](07-platforms.md#4-desktop).
 
 | Task | Size | Status |
 |---|---|---|
-| `jvm("desktop")` target, `desktopMain` source set, app window | S | ⬜ |
+| `jvm("desktop")` target, `desktopMain` source set, app window (#22) | S | ✅ |
 | `DesktopServices`: file storage, text-to-speech (system commands or none), `stt.available = false`, sound | M | ⬜ |
-| `actual PlatformBackHandler` (Esc) | S | ⬜ |
+| `actual PlatformBackHandler` (Esc) (#22) | S | ✅ |
 | Wide-window layout (centered content, max width) + keyboard shortcuts (Enter, 1–4) | M | ⬜ |
-| Logic tests running on the desktop target (faster than Android) | S | ⬜ |
+| Logic tests running on the desktop target (`desktopTest`, #22) | S | ✅ |
 | Installers (`compose.desktop`: msi/dmg/deb) and GitHub Releases from CI | M | ⬜ |
 
 ## Stage 3: Architecture and local database

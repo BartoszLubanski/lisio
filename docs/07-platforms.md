@@ -81,9 +81,16 @@ generate an empty KMP project (kmp.jetbrains.com, "Share UI"), copy `iosApp` wit
 | 3 | No Xcode project | see above |
 | 4 | Text-to-speech does not check for an `en-US` voice | check `AVSpeechSynthesisVoice.voiceWithLanguage` ≠ null and set `available` |
 
-## 4. Desktop (planned)
+## 4. Desktop
 
-Roadmap stage 2, [ADR-0010](adr/0010-target-platforms.md). Text-to-speech: Java has no common API, so system commands (Windows, `say` on macOS) or recordings from content packages. Speech: `available = false` (self-assessment). Storage: a file in the user directory. Back: Esc. Plus a wide-window layout and keyboard shortcuts (Enter, 1–4).
+Target `jvm("desktop")`, source set `desktopMain` (#22). Run with `./gradlew :composeApp:run`.
+
+| Element | Implementation | Notes |
+|---|---|---|
+| Window | `main.kt`: `application { Window(…) }`, 480 × 860 | Esc is the back button (`DesktopBack`, `actual PlatformBackHandler`) |
+| Services | `DesktopServices` | first version: no TTS / speech recognition / reminders, progress kept in memory; file storage, sound and TTS in #23 |
+| `debugBuild` | system property `lisio.debug=true` | false by default, so desktop behaves like a release build |
+| Tests | `./gradlew :composeApp:desktopTest` runs `commonTest` on the JVM | also run by the pre-push hook |
 
 ## 5. Web (planned)
 

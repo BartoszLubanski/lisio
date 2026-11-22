@@ -36,6 +36,13 @@ Today this needs a few code changes, because the app assumes a single course:
 
 In the target architecture `ContentRepository` takes care of this ([03 §4.5](03-course-content.md#45-more-levels-and-app-size)).
 
+## Pronunciation pairs for a course
+
+`pairs` in a course file is optional. Without it the "Trening wymowy" card is hidden.
+Each group has a `sound` (e.g. "ɪ / iː"), a Polish `tip` (rich text) and minimal pairs `a`/`b` with Polish meanings `aPl`/`bPl`.
+Choose contrasts that Polish speakers really confuse in the target language (English: ship/sheep, think/sink).
+The card shows the first two pairs as examples, so put the clearest ones first.
+
 ## New exercise type
 
 Example: "Pick what is missing in the picture".

@@ -356,7 +356,9 @@ private fun TrainTab(app: AppController) {
     val mis = app.mistakeCount()
     TrainCard("🔁", stringResource(Res.string.session_review), if (due > 0) stringResource(Res.string.train_review_due, due) else stringResource(Res.string.train_review_none), due) { app.startSession(SessionKind.REVIEW) }
     TrainCard("❌", stringResource(Res.string.train_mistakes_title), if (mis > 0) stringResource(Res.string.train_mistakes_count, mis) else stringResource(Res.string.train_mistakes_none), mis) { app.startSession(SessionKind.MISTAKES) }
-    if (app.audioOn) TrainCard("👂", stringResource(Res.string.session_pairs), stringResource(Res.string.train_pairs_sub), 0) { app.startSession(SessionKind.PAIRS) }
+    // pronunciation pairs are optional per course (ADR-0012); examples come from the course content
+    val pairExamples = course.pairs.flatMap { it.pairs }.take(2).joinToString(", ") { "${it.a}/${it.b}" }
+    if (app.audioOn && pairExamples.isNotEmpty()) TrainCard("👂", stringResource(Res.string.session_pairs), stringResource(Res.string.train_pairs_sub, pairExamples), 0) { app.startSession(SessionKind.PAIRS) }
     if (app.audioOn) TrainCard("🎧", stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub), 0) { app.startSession(SessionKind.LISTEN) }
     if (st.speak) TrainCard("🗣️", stringResource(Res.string.session_speak), stringResource(if (app.micOn) Res.string.train_speak_mic else Res.string.train_speak_self), 0) { app.startSession(SessionKind.SPEAK) }
     TrainCard("🔀", stringResource(Res.string.session_grammar), stringResource(Res.string.train_grammar_sub), 0) { app.startSession(SessionKind.GRAMMAR) }

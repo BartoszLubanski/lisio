@@ -168,7 +168,7 @@
     <string name="train_mistakes_title">Popraw błędy</string>
     <string name="train_mistakes_count">%1$d do poprawienia</string>
     <string name="train_mistakes_none">Brak błędów do poprawy 🎉</string>
-    <string name="train_pairs_sub">Pary słów trudne dla Polaków: ship/sheep, think/sink…</string>
+    <string name="train_pairs_sub">Pary słów trudne dla Polaków: %1$s…</string>
     <string name="train_listen_sub">Rozumienie ze słuchu i dyktando</string>
     <string name="train_speak_mic">Mów do mikrofonu – aplikacja sprawdzi wymowę</string>
     <string name="train_speak_self">Mów na głos całe zdania – to wzmacnia pamięć</string>

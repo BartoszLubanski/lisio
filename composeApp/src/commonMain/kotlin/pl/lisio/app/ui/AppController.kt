@@ -94,7 +94,7 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
     fun factory(c: Course = course ?: courseA1) = ExerciseFactory(c, st, audioOn, now())
 
     // ---------- progress ----------
-    fun isDone(ui: Int, l: Int) = "${st.level}|$ui|$l" in st.done
+    fun isDone(ui: Int, l: Int) = course?.let { Memory.lessonKey(it, ui, l) in st.done } == true
     fun unitDone(ui: Int) = (0 until LESSONS_PER_UNIT).all { isDone(ui, it) }
     fun available(ui: Int, l: Int): Boolean {
         if (st.unlockAll || isDone(ui, l)) return true

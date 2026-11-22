@@ -32,16 +32,35 @@ class StateStorageTest {
     }
 
     @Test
-    fun unversionedStateLoadsAsVersion1WithoutLoss() {
+    fun unversionedStateIsMigratedToContentIdsWithoutLoss() {
         val storage = MapStorage(StateStorage.KEY to v1)
         val r = StateStorage.load(storage)
         assertNull(r.problem)
         assertEquals(120, r.state.xp)
         assertEquals(5, r.state.streak)
-        assertEquals(3, r.state.mem.getValue("w|A1|0|3").b)
-        assertEquals(setOf("A1|0|0", "A1|0|1"), r.state.done)
+        assertEquals(3, r.state.mem.getValue("en.w.no").b)
+        assertEquals(setOf("en.u01.powitania#0", "en.u01.powitania#1"), r.state.done)
         assertEquals(StateMigrations.CURRENT, r.state.schemaVersion)
-        assertEquals(setOf(StateStorage.KEY), storage.map.keys) // nothing to migrate, no backup
+        assertEquals(v1, storage.map[StateStorage.backupKey(1)])
+    }
+
+    @Test
+    fun migrationV1ToV2MovesAllPositionalKeys() {
+        val old = """
+            {"done":["A1|3|0","A1|3|5","B2|0|0"],
+             "mem":{"w|A1|0|3":{"b":2},"s|A1|3|2":{"b":1},"g|A1|3|1":{"b":4},"w|A1|99|0":{"b":1}},
+             "log":[{"k":"s|A1|3|2","x":"build","g":2,"r":false,"b":0,"t":5}],
+             "writes":{"A1|3":"I like red."},"xp":10}
+        """.trimIndent()
+        val r = StateStorage.load(MapStorage(StateStorage.KEY to old))
+        assertNull(r.problem)
+        val st = r.state
+        assertEquals(setOf("en.w.no", "en.s.u04.03", "en.g.u04.02", "w|A1|99|0"), st.mem.keys) // unknown keys kept
+        assertEquals(4, st.mem.getValue("en.g.u04.02").b)
+        assertEquals(setOf("en.u04.kolory#0", "en.u04.kolory#5", "B2|0|0"), st.done)
+        assertEquals("en.s.u04.03", st.log.single().k)
+        assertEquals(mapOf("en.u04.kolory" to "I like red."), st.writes)
+        assertEquals(10, st.xp)
     }
 
     @Test

@@ -335,7 +335,7 @@ private fun TrainTab(app: AppController) {
     if (course == null) { LevelChips(app); Text(stringResource(Res.string.common_level_wip), color = C.Muted); return }
     val st = app.st
     val now = app.now()
-    val wordKeys = Memory.levelKeys(st, course).filter { it.startsWith("w|") }
+    val wordKeys = Memory.levelKeys(st, course).filter { Memory.kindOf(it) == 'w' }
     val cnt = IntArray(5)
     wordKeys.forEach { cnt[Memory.strength(st, it, now)]++ }
     val tot = maxOf(1, wordKeys.size)
@@ -440,14 +440,14 @@ private fun WordsTab(app: AppController) {
     Text(stringResource(Res.string.words_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
     course.units.forEachIndexed { ui, u ->
         var open by remember(ui) { mutableStateOf(false) }
-        val known = u.words.indices.count { st.mem[Memory.keyWord(st.level, ui, it)] != null }
+        val known = u.words.indices.count { st.mem[Memory.keyWord(course, ui, it)] != null }
         SectionCard(onClick = { open = !open }) {
             Row {
                 Text("${u.icon} ${u.title}", fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.weight(1f))
                 Text("$known/${u.words.size}  ${if (open) "▲" else "▼"}", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
             }
             if (open) u.words.forEachIndexed { wi, w ->
-                val s = Memory.strength(st, Memory.keyWord(st.level, ui, wi), now)
+                val s = Memory.strength(st, Memory.keyWord(course, ui, wi), now)
                 Row(Modifier.fillMaxWidth().clickable { app.platform.tts.speak(w.en) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(w.emoji.ifEmpty { "📝" }, fontSize = 26.sp)
                     Spacer(Modifier.width(12.dp))
@@ -474,8 +474,8 @@ private fun ProfileTab(app: AppController) {
     val stats = listOf(
         Triple("🔥", st.streak, Res.plurals.profile_stat_streak), Triple("💎", st.xp, Res.plurals.profile_stat_xp),
         Triple("📚", st.lessons, Res.plurals.profile_stat_lessons), Triple("🔁", st.sessions, Res.plurals.profile_stat_sessions),
-        Triple("🧠", st.mem.keys.count { it.startsWith("w|") }, Res.plurals.profile_stat_words),
-        Triple("📘", st.done.count { it.endsWith("|0") }, Res.plurals.profile_stat_grammar),
+        Triple("🧠", st.mem.keys.count { Memory.kindOf(it) == 'w' }, Res.plurals.profile_stat_words),
+        Triple("📘", st.done.count { it.endsWith("#0") }, Res.plurals.profile_stat_grammar),
     )
     stats.chunked(2).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 10.dp)) {

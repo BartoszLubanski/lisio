@@ -7,7 +7,8 @@ Step-by-step instructions for the most common changes. They describe the **curre
 ## New course unit (in an existing level)
 
 1. Open [`a1.json`](../composeApp/src/commonMain/composeResources/files/a1.json) and add an object to `units` in the right place.
-   - ⚠️ **Until progress keys use the IDs** (#18, [ADR-0004](adr/0004-stable-content-ids.md)): add new units **only at the end**. Inserting in the middle shifts the indexes of the following units and mixes up users' progress (`w|A1|<unit>|…`).
+   Progress is keyed by stable IDs ([ADR-0004](adr/0004-stable-content-ids.md)), so inserting a unit in the middle is safe.
+   Unit IDs contain the position at creation time (`en.u23.…`); that is only a name, it does not have to match the order.
 2. Fill in all fields according to the schema in [03](03-course-content.md#2-schema-current-state): 10 words (≥ 4 with emoji), 10 sentences, 3–4 cards, a mistake, a fun fact, 6–7 questions (`o[0]` correct), a story, 2 can-do statements, a role-play and a writing task.
 3. If the unit starts a new section, set `sec`.
    Then run `python scripts/assign_content_ids.py` to give the new items stable IDs (existing IDs are never changed).
@@ -18,8 +19,9 @@ Step-by-step instructions for the most common changes. They describe the **curre
 ## Fixing existing content
 
 - **Typo / better translation**: change the text, do not change the order. Progress stays.
-- **Replacing a word with another**: today the old word's progress moves to the new one (same index). Acceptable for A1 before release; after release only with stable IDs.
-- **Removing an item**: today it shifts the indexes of the following items in the unit. Replace the content instead of removing it.
+- **Replacing a word with another**: remove the old `id` from the item and run `scripts/assign_content_ids.py`, so the new word gets a new ID and starts without progress. Never give an ID to a different word.
+- **Removing an item**: safe; its progress is ignored. Never reuse its ID.
+- **Reordering**: safe; IDs and progress move with the items.
 
 ## New level (e.g. A2)
 
@@ -30,7 +32,7 @@ Today this needs a few code changes, because the app assumes a single course:
 3. `AppController`: accept the course map; `course` returns `courses[st.level]`; `factory()` uses the current course.
 4. `LEVELS`: set `ready = true` for the new level.
 5. Check texts that assume A1 (e.g. "You know the whole level…" in `LessonController.finish`).
-6. Memory and completion keys include the level (`w|A2|…`, `A2|…`), so progress per level stays separate without changes.
+6. Progress keys are content IDs; a word shared by several levels shares its memory (same `en.w.…` ID). Give the new level's units their own IDs with the script.
 
 In the target architecture `ContentRepository` takes care of this ([03 §4.5](03-course-content.md#45-more-levels-and-app-size)).
 

@@ -46,14 +46,23 @@ object Memory {
     /** Minimum gap after which an answer to a due item counts as a review (not the same session). */
     const val REVIEW_GAP = 6 * 60 * 60 * 1000L
 
-    fun keyWord(level: String, unit: Int, i: Int) = "w|$level|$unit|$i"
-    fun keySent(level: String, unit: Int, i: Int) = "s|$level|$unit|$i"
-    fun keyGram(level: String, unit: Int, i: Int) = "g|$level|$unit|$i"
+    // Progress keys are stable content IDs (ADR-0004): "en.w.mother", "en.s.u04.01", "en.g.u04.01".
+    fun keyWord(course: Course, unit: Int, i: Int) = course.units[unit].words[i].id
+    fun keySent(course: Course, unit: Int, i: Int) = course.units[unit].sent[i].id
+    fun keyGram(course: Course, unit: Int, i: Int) = course.units[unit].gram.quiz[i].id
+
+    /** Lesson completion key: "<unit id>#<lesson number>", e.g. "en.u04.kolory#2". */
+    fun lessonKey(course: Course, unit: Int, lesson: Int) = "${course.units[unit].id}#$lesson"
+
+    private val KIND = Regex("""^[a-z]{2}\.([wsg])\.""")
+
+    /** Item kind from its key: 'w' word, 's' sentence, 'g' grammar question, null for anything else. */
+    fun kindOf(key: String): Char? = KIND.find(key)?.groupValues?.get(1)?.first()
 
     fun interval(box: Int): Long = (INTERVAL_DAYS[box] * DAY).toLong()
 
     /** The recognition cap applies to words and sentences; grammar questions have no production exercises yet. */
-    private fun recognitionCapped(key: String) = key.startsWith("w|") || key.startsWith("s|")
+    private fun recognitionCapped(key: String) = kindOf(key).let { it == 'w' || it == 's' }
 
     /** Records an answer and updates the item's memory. */
     fun answer(st: AppState, key: String, grade: Grade, effort: Effort, now: Long): AnswerOutcome {
@@ -122,23 +131,30 @@ object Memory {
 
     data class Ref(val type: Char, val unit: Int, val index: Int)
 
-    fun parse(key: String, level: String, course: Course): Ref? {
-        val p = key.split("|")
-        if (p.size != 4 || p[1] != level) return null
-        val ui = p[2].toIntOrNull() ?: return null
-        val i = p[3].toIntOrNull() ?: return null
-        val u = course.units.getOrNull(ui) ?: return null
-        val ok = when (p[0]) {
-            "w" -> i in u.words.indices
-            "s" -> i in u.sent.indices
-            "g" -> i in u.gram.quiz.indices
-            else -> false
+    /** Where the item with this key is in the course (null = not in this course). */
+    fun parse(key: String, course: Course): Ref? = index(course)[key]
+
+    private var indexedCourse: Course? = null
+    private var itemIndex: Map<String, Ref> = emptyMap()
+
+    /** ID → position, built once per course object. A word shared by several units maps to its first unit. */
+    private fun index(course: Course): Map<String, Ref> {
+        if (indexedCourse !== course) {
+            val map = mutableMapOf<String, Ref>()
+            course.units.forEachIndexed { ui, u ->
+                u.words.forEachIndexed { i, w -> map.getOrPut(w.id) { Ref('w', ui, i) } }
+                u.sent.forEachIndexed { i, s -> map.getOrPut(s.id) { Ref('s', ui, i) } }
+                u.gram.quiz.forEachIndexed { i, q -> map.getOrPut(q.id) { Ref('g', ui, i) } }
+            }
+            map.remove("")
+            itemIndex = map
+            indexedCourse = course
         }
-        return if (ok) Ref(p[0][0], ui, i) else null
+        return itemIndex
     }
 
     fun levelKeys(st: AppState, course: Course): List<String> =
-        st.mem.keys.filter { parse(it, st.level, course) != null }
+        st.mem.keys.filter { parse(it, course) != null }
 
     fun dueKeys(st: AppState, course: Course, now: Long): List<String> =
         levelKeys(st, course).filter { st.mem.getValue(it).due <= now }

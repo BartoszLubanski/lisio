@@ -14,7 +14,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 
 | Group | Fields | Notes |
 |---|---|---|
-| Progress | `level`, `done` (`"A1\|ui\|lesson"`), `mem` (item memory), `writes` ("Write about yourself" texts), `placementDone` | `done` and `mem` use position-based keys, see below |
+| Progress | `level`, `done` (`"<unit id>#<lesson>"`), `mem` (item memory), `writes` ("Write about yourself" texts, keyed by unit ID), `placementDone` | keys are stable content IDs, see below |
 | Statistics | `xp`, `streak`, `lastDay`, `dayXp`, `dayIdx`, `lessons`, `sessions` | days computed as `(nowMillis + tzOffset) / 86,400,000` |
 | Settings | `goal`, `audio`, `sound`, `speak`, `useMic`, `unlockAll`, `reminder`, `reminderHour`, `newPerDay` (new item limit, 30 by default), `hearts` (false = no-hearts mode) | |
 | Habit | `freezes` (streak freezes, max 2), `freezeUsed` (for a one-time notice) | engine v2 |
@@ -27,16 +27,19 @@ Since v2, `Mem` (item memory) has an `f` field: the time of the first encounter.
 
 All v2 fields have default values, so state saved before v2 loads without a migration.
 
-### Memory keys
+### Progress keys
+
+Since schema version 2 (#18) all progress keys are stable content IDs ([ADR-0004](adr/0004-stable-content-ids.md)):
 
 ```
-w|<level>|<unit>|<word index>       e.g. w|A1|0|3   → 4th word of the 1st unit
-s|<level>|<unit>|<sentence index>
-g|<level>|<unit>|<question index>
+mem, log[].k   en.w.mother   en.s.u04.01   en.g.u04.01     (word, sentence, grammar question)
+done           en.u04.kolory#2                             (unit ID + lesson number)
+writes         en.u04.kolory
 ```
 
-`Memory.parse` rejects keys that do not point to an existing item, so removing an item does not crash the app,
-but **inserting or reordering an item attaches progress to another item**. That is why we move to stable IDs ([ADR-0004](adr/0004-stable-content-ids.md)).
+`Memory.parse` looks the ID up in the course, so reordering or inserting content keeps progress on the same item.
+Removing an item does not crash the app: its key is simply not found. The kind of an item comes from its ID (`Memory.kindOf`).
+State saved before version 2 used positions (`w|A1|0|3`, `A1|0|2`) and is migrated on start (§4).
 
 ### Save cycle
 
@@ -132,7 +135,7 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
 
 | From → to | Change |
 |---|---|
-| 1 → 2 | keys `w\|A1\|u\|i`, `s\|…`, `g\|…` → stable IDs following the order in `a1.json` on the migration date (the map lives in the migration code); `done` → lesson IDs; `apiKey` removed after moving to the AI server |
+| 1 → 2 ✅ (#18) | keys `w\|A1\|u\|i`, `s\|…`, `g\|…` (memory and log) → stable IDs following the order in `a1.json` on 2026-11-22 (frozen map `MigrationV2Map`); `done` → `<unit id>#<lesson>`; `writes` → unit IDs; unknown keys kept. `apiKey` removal postponed to a later migration |
 | 2 → 3 | move from KV to SQLDelight (`item_memory`, `lesson_completion`, `writing`, log `log` → `review_log`, `days` → `daily_stats`); settings stay in KV |
 
 ## 5. Local data privacy

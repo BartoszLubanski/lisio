@@ -509,7 +509,7 @@ private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foot
     var wrong by remember { mutableStateOf<Pair<String, String>?>(null) }
     footer.hidden = true
     val unit = app.course!!.units[ex.ui]
-    fun keyOf(en: String) = pl.lisio.app.logic.Memory.keyWord(app.st.level, ex.ui, unit.words.indexOfFirst { it.en == en })
+    fun keyOf(en: String) = unit.words.first { it.en == en }.id
     LaunchedEffect(selL, selR) {
         val l = selL; val r = selR
         if (l != null && r != null) {

@@ -9,8 +9,8 @@ import kotlin.test.*
 /** Learning engine v2 (ADR-0009): grades, recognition cap, answer log, streak, planner, placement test, lesson generator. */
 class EngineV2Test {
     private val day = Memory.DAY
-    private val w = "w|A1|0|0"
-    private val g = "g|A1|0|0"
+    private val w = "en.w.word00"
+    private val g = "en.g.u01.01"
 
     // ---------- memory ----------
 
@@ -93,11 +93,15 @@ class EngineV2Test {
     }
 
     @Test fun stateSavedBeforeV2StillLoads() {
-        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
         val old = """{"level":"A1","done":["A1|0|0"],"mem":{"w|A1|0|0":{"b":3,"due":5,"last":1,"n":4,"bad":1,"lastOk":true}},"xp":40,"streak":2}"""
-        val st = json.decodeFromString(AppState.serializer(), old)
-        assertEquals(3, st.mem[w]!!.b)
-        assertEquals(0, st.mem[w]!!.f)
+        val storage = object : pl.lisio.app.platform.KeyValueStore {
+            override fun getString(key: String) = if (key == pl.lisio.app.data.StateStorage.KEY) old else null
+            override fun putString(key: String, value: String) {}
+        }
+        val st = pl.lisio.app.data.StateStorage.load(storage).state
+        val hello = "en.w.hello" // word 0 of unit 0 in a1.json (migration 1→2)
+        assertEquals(3, st.mem[hello]!!.b)
+        assertEquals(0, st.mem[hello]!!.f)
         assertEquals(30, st.newPerDay)
         assertTrue(st.hearts)
         assertTrue(st.log.isEmpty())
@@ -208,7 +212,7 @@ class EngineV2Test {
         PlacementTest.seedKnown(st, course, untilUnit = 2, now = 0)
         val seeded = st.mem.keys
         assertEquals(2 * (10 + 6), seeded.size)
-        assertTrue(seeded.none { it.contains("|2|") })
+        assertTrue(seeded.none { it.startsWith("en.w.word2") || it.startsWith("en.g.u03.") })
         assertTrue(st.mem.values.all { it.b == 2 && it.due in day..(PlacementTest.SEED_SPREAD_DAYS * day) })
     }
 
@@ -250,16 +254,19 @@ class EngineV2Test {
     companion object {
         private val EMOJI = listOf("🐱", "🐶", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮")
 
+        private fun nn(n: Int) = n.toString().padStart(2, '0')
+
         fun testCourse(units: Int) = Course(
             level = "A1",
             units = List(units) { ui ->
                 CourseUnit(
+                    id = "en.u${nn(ui + 1)}.unit$ui",
                     title = "Unit $ui", desc = "", icon = "⭐",
-                    words = List(10) { i -> Word("word$ui$i", "słowo$ui$i", EMOJI[i]) },
-                    sent = List(10) { i -> Sentence("I see word$ui$i today.", "Widzę słowo$ui$i dziś.") },
+                    words = List(10) { i -> Word("word$ui$i", "słowo$ui$i", EMOJI[i], id = "en.w.word$ui$i") },
+                    sent = List(10) { i -> Sentence("I see word$ui$i today.", "Widzę słowo$ui$i dziś.", "en.s.u${nn(ui + 1)}.${nn(i + 1)}") },
                     gram = Grammar(
                         topic = "Topic $ui", cards = listOf(GramCard("h", "body")), mist = Mistake("bad", "good", "why"), funFact = "fun",
-                        quiz = List(6) { i -> Quiz("Q$ui$i ___", listOf("a$i", "b$i", "c$i")) },
+                        quiz = List(6) { i -> Quiz("Q$ui$i ___", listOf("a$i", "b$i", "c$i"), id = "en.g.u${nn(ui + 1)}.${nn(i + 1)}") },
                     ),
                     story = Story("S", listOf(Speaker("A", "Tom", "👦")), listOf(StoryLine("A", "Hello there my friend.", "Cześć.")), emptyList()),
                 )

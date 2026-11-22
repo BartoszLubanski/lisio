@@ -2,6 +2,7 @@ package pl.lisio.app
 
 import kotlinx.serialization.json.Json
 import pl.lisio.app.data.AppState
+import pl.lisio.app.data.MigrationV2Map
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.SessionKind
@@ -30,6 +31,15 @@ class CourseContentTest {
     @Test fun contentIdsAreValidAndUnique() {
         val problems = ContentIds.validate(course)
         assertTrue(problems.isEmpty(), problems.joinToString(System.lineSeparator()))
+    }
+
+    /** Migration 1→2 must not point at IDs that no longer exist (content may be reordered, never re-ID'd). */
+    @Test fun migrationMapPointsAtExistingIds() {
+        val ids = course.units.flatMap { u -> listOf(u.id) + u.words.map { it.id } + u.sent.map { it.id } + u.gram.quiz.map { it.id } }.toSet()
+        val mapped = MigrationV2Map.A1.flatMap { listOf(it.unit) + it.words + it.sentences + it.grammar }
+        assertTrue(mapped.isNotEmpty())
+        val missing = mapped.filter { it !in ids }
+        assertTrue(missing.isEmpty(), "IDs missing from a1.json: $missing")
     }
 
     @Test fun everyLessonGeneratesValidSteps() {

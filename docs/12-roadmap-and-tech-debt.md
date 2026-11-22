@@ -97,7 +97,7 @@ Decision: [ADR-0012](adr/0012-multiple-target-languages.md). Milestone "Stage 1.
 | `jvm("desktop")` target, `desktopMain` source set, app window (#22) | S | ✅ |
 | `DesktopServices`: file storage, text-to-speech (system commands or none), `stt.available = false`, sound (#23) | M | ✅ |
 | `actual PlatformBackHandler` (Esc) (#22) | S | ✅ |
-| Wide-window layout (centered content, max width) + keyboard shortcuts (Enter, 1–4) | M | ⬜ |
+| Wide-window layout (centered content, max width) + keyboard shortcuts (Enter, 1–4) (#24) | M | ✅ |
 | Logic tests running on the desktop target (`desktopTest`, #22) | S | ✅ |
 | Installers (`compose.desktop`: msi/dmg/deb) and GitHub Releases from CI | M | ⬜ |
 

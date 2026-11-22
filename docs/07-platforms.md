@@ -92,6 +92,7 @@ Target `jvm("desktop")`, source set `desktopMain` (#22). Run with `./gradlew :co
 | Text-to-speech | `DesktopTts`: Windows System.Speech via PowerShell, macOS `say`, Linux `espeak-ng` | `available` once a voice for the course language is installed (Windows: Settings → Time & language → Speech) |
 | Sound | `Tones`: generated tones (javax.sound) | |
 | Speech recognition, reminders | not available | exercises use self-assessment |
+| Layout and keys | content centered, max 640 dp (`App.kt`); Enter = check / continue, 1–4 = options, Esc = back (`handleLessonKey`) | matching and sentence building still need the mouse |
 | `debugBuild` | system property `lisio.debug=true` | false by default, so desktop behaves like a release build |
 | Tests | `./gradlew :composeApp:desktopTest` runs `commonTest` on the JVM | also run by the pre-push hook |
 

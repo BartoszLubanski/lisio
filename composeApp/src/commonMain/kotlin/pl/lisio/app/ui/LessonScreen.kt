@@ -20,6 +20,14 @@ import org.jetbrains.compose.resources.StringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -51,12 +59,21 @@ class FooterState {
     var hidden by mutableStateOf(false)
     var cardLabel by mutableStateOf<StringResource?>(null)
     var onCheck: (() -> kotlin.Unit)? = null
+    /** Choice exercises: selects option n (keys 1–4). */
+    var onOption: ((Int) -> kotlin.Unit)? = null
 }
 
 @Composable
 fun LessonScreen(app: AppController, lc: LessonController) {
     var confirmClose by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(Color.White).safeDrawingPadding()) {
+    val footer = remember(lc.stepId) { FooterState() }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(lc.stepId) { runCatching { focus.requestFocus() } }
+    Column(
+        Modifier.fillMaxSize().background(Color.White).safeDrawingPadding()
+            .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && handleLessonKey(e.key, lc, footer) }
+            .focusRequester(focus).focusable(),
+    ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("✕", fontSize = 24.sp, color = C.Muted, modifier = Modifier.clickable { confirmClose = true }.padding(4.dp))
             Spacer(Modifier.width(12.dp))
@@ -64,7 +81,6 @@ fun LessonScreen(app: AppController, lc: LessonController) {
             Spacer(Modifier.width(12.dp))
             if (lc.heartsOn) Text("❤️ ${lc.hearts}", fontWeight = FontWeight.Black, color = C.Bad, fontSize = 17.sp)
         }
-        val footer = remember(lc.stepId) { FooterState() }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             key(lc.stepId) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp)) {
@@ -90,6 +106,28 @@ fun LessonScreen(app: AppController, lc: LessonController) {
         confirmButton = { TextButton({ lc.outOfHearts = false; lc.restart() }) { Text(stringResource(Res.string.lesson_retry)) } },
         dismissButton = { TextButton({ app.goHome() }) { Text(stringResource(Res.string.common_back), color = C.Muted) } },
     )
+}
+
+/**
+ * Keyboard shortcuts (hardware keyboard, desktop): Enter = the footer button (check / continue / next),
+ * 1–4 = pick an option in choice exercises. Returns true when the key was used.
+ */
+private fun handleLessonKey(key: Key, lc: LessonController, footer: FooterState): Boolean {
+    if (key == Key.Enter || key == Key.NumPadEnter) {
+        when {
+            lc.feedback != null -> lc.next()
+            footer.cardLabel != null -> lc.cardNext()
+            footer.ready && !footer.hidden -> footer.onCheck?.invoke()
+            else -> return false
+        }
+        return true
+    }
+    val option = listOf(Key.One, Key.Two, Key.Three, Key.Four).indexOf(key)
+        .takeIf { it >= 0 } ?: listOf(Key.NumPad1, Key.NumPad2, Key.NumPad3, Key.NumPad4).indexOf(key).takeIf { it >= 0 }
+    val select = footer.onOption
+    if (option == null || select == null || lc.feedback != null) return false
+    select(option)
+    return true
 }
 
 @Composable
@@ -257,6 +295,7 @@ private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer
         }
     }
     footer.ready = sel >= 0
+    footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
     footer.onCheck = { lc.submit(ex.opts[sel] == ex.w, answer = "${ex.w.emoji} ${ex.w.en} – ${ex.w.pl}", mnemonicWord = ex.w) }
 }
 
@@ -273,6 +312,7 @@ private fun ChoiceEx(
     }
     OptionList(opts, sel, locked) { sel = it }
     footer.ready = sel >= 0
+    footer.onOption = { i -> if (!locked && i in opts.indices) sel = i }
     footer.onCheck = { onResult(sel == right) }
 }
 
@@ -322,9 +362,11 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
         }
     }
     hint?.let { Text("💡 ${it.resolve()}", color = Color(0xFFB67A00), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.padding(bottom = 10.dp)) }
+    val field = remember { FocusRequester() }
+    LaunchedEffect(Unit) { delay(100); runCatching { field.requestFocus() } } // type right away (after the lesson root took focus)
     OutlinedTextField(
         value = text, onValueChange = { if (!locked) text = it },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().focusRequester(field),
         placeholder = { Text(stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id))) },
         singleLine = true,
         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold),
@@ -381,6 +423,7 @@ private fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, footer
         }
     }
     footer.ready = sel >= 0
+    footer.onOption = { i -> if (!locked && i in ex.opts.indices) { sel = i; app.platform.tts.speak(ex.opts[i]) } }
     footer.onCheck = { lc.submit(ex.opts[sel].equals(ex.ans, ignoreCase = true), answer = ex.s.en, speakOnOk = ex.s.en) }
 }
 
@@ -560,6 +603,7 @@ private fun GqEx(app: AppController, lc: LessonController, ex: Ex.Gq, footer: Fo
     footer.ready = sel >= 0
     val full = if ("___" in ex.q) ex.q.replace("___", ex.ans) else ex.ans
     val speakable = isSpeakableQuestion(ex.q, app.lang)
+    footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
     footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = full, why = raw(ex.why), speakOnOk = if (speakable) full else null) }
 }
 
@@ -617,6 +661,7 @@ private fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq,
     Title(ex.q)
     OptionList(ex.opts, sel, locked) { sel = it }
     footer.ready = sel >= 0
+    footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
     footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = ex.ans, soft = true) }
 }
 
@@ -637,6 +682,7 @@ private fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx, 
         }
     }
     footer.ready = sel >= 0
+    footer.onOption = { i -> if (!locked && i in 0..1) sel = i }
     footer.onCheck = {
         val ok = (sel == 0) == ex.targetIsA
         lc.submit(ok, answer = "${ex.target} (${if (ex.targetIsA) ex.pair.aPl else ex.pair.bPl})", why = raw(stripTags(ex.group.tip)), markKey = false)

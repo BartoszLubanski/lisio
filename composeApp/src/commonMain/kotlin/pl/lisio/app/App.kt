@@ -50,6 +50,9 @@ fun App(platform: PlatformServices) {
         }
     }
     LisTheme {
+        // wide windows (desktop, tablets): content centered with a phone-like maximum width
+        Box(Modifier.fillMaxSize().background(Color.White), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.fillMaxHeight().widthIn(max = MAX_CONTENT_WIDTH)) {
         val c = course?.takeIf { it.language == info.id }
         if (c == null) {
             Box(Modifier.fillMaxSize().background(Color.White), contentAlignment = Alignment.Center) {
@@ -59,8 +62,12 @@ fun App(platform: PlatformServices) {
             val app = remember(c) { AppController(platform, store, info, c) }
             if (app.needsCoursePick) CoursePickerScreen(app) else Root(app)
         }
+        }
+        }
     }
 }
+
+private val MAX_CONTENT_WIDTH = 640.dp
 
 @Composable
 private fun Root(app: AppController) {

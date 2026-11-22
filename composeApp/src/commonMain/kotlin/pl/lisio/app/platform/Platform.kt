@@ -33,14 +33,19 @@ interface PlatformServices {
 }
 
 interface Tts {
+    /** False when the device has no voice for the current language; exercises then use their non-audio variants. */
     val available: Boolean
+    /** Voice language as a BCP 47 tag (e.g. "en-US", "es-ES"), from the course LanguageProfile. */
+    fun setLanguage(tag: String)
     fun speak(text: String, slow: Boolean = false, pitch: Float = 1f)
     fun stop()
 }
 
 interface SpeechInput {
     val available: Boolean
-    /** Listens to one utterance in English. Returns the recognition alternatives, or null (error / no permission). */
+    /** Recognition language as a BCP 47 tag, from the course LanguageProfile. */
+    fun setLanguage(tag: String)
+    /** Listens to one utterance in the current language. Returns the recognition alternatives, or null (error / no permission). */
     fun listen(onResult: (List<String>?) -> kotlin.Unit)
     fun cancel()
 }

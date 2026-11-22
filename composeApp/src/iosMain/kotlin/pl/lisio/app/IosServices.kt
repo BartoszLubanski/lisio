@@ -29,6 +29,7 @@ class IosServices : PlatformServices {
     override val tts: Tts = IosTts()
     override val stt: SpeechInput = object : SpeechInput {
         override val available = false
+        override fun setLanguage(tag: String) {}
         override fun listen(onResult: (List<String>?) -> kotlin.Unit) = onResult(null)
         override fun cancel() {}
     }
@@ -49,12 +50,15 @@ class IosServices : PlatformServices {
 
 private class IosTts : Tts {
     private val synth = AVSpeechSynthesizer()
-    override val available = true
+    private var tag = "en-US"
+    override val available: Boolean get() = AVSpeechSynthesisVoice.voiceWithLanguage(tag) != null
+
+    override fun setLanguage(tag: String) { this.tag = tag }
 
     override fun speak(text: String, slow: Boolean, pitch: Float) {
         synth.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
         val u = AVSpeechUtterance.speechUtteranceWithString(text)
-        u.voice = AVSpeechSynthesisVoice.voiceWithLanguage("en-US")
+        u.voice = AVSpeechSynthesisVoice.voiceWithLanguage(tag)
         u.rate = if (slow) 0.3f else 0.45f
         u.pitchMultiplier = pitch
         synth.speakUtterance(u)

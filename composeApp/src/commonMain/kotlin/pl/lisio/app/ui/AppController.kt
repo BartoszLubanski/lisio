@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pl.lisio.app.ai.ClaudeClient
+import pl.lisio.app.data.LoadProblem
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.Journal
@@ -71,6 +72,11 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
 
     init {
         store.rollDay()
+        when (store.loadProblem) {
+            LoadProblem.CORRUPTED -> toast = text(Res.string.toast_state_corrupted)
+            LoadProblem.NEWER_VERSION -> toast = text(Res.string.toast_state_newer)
+            null -> {}
+        }
         val used = store.state.freezeUsed
         if (used > 0) {
             toast = plural(Res.plurals.toast_freeze_saved, store.state.streak)

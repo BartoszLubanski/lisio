@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import pl.lisio.app.logic.Streak
 import pl.lisio.app.logic.XpResult
 import pl.lisio.app.platform.PlatformServices
@@ -72,28 +71,26 @@ data class AppState(
     var hearts: Boolean = true,                              // false = no-hearts mode
     var freezes: Int = 0,                                    // streak freezes
     var freezeUsed: Int = 0,                                 // freezes used since the last notice
+    var schemaVersion: Int = StateMigrations.CURRENT,        // saved state format version (see StateMigrations)
 )
 
 /**
  * Holds the app state, persists it and notifies Compose about changes (version counter).
  */
 class Store(private val platform: PlatformServices) {
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-    var state: AppState = load()
+    private val loaded = StateStorage.load(platform.storage)
+    var state: AppState = loaded.state
         private set
+
+    /** Set when saved progress could not be read; the raw data was kept (see [StateStorage]). */
+    val loadProblem: LoadProblem? = loaded.problem
 
     /** Changes after every modification; the UI reads it to recompose. */
     var version by mutableIntStateOf(0)
         private set
 
-    private fun load(): AppState = try {
-        platform.storage.getString(KEY)?.let { json.decodeFromString(AppState.serializer(), it) } ?: AppState()
-    } catch (e: Exception) {
-        AppState()
-    }
-
     fun save() {
-        try { platform.storage.putString(KEY, json.encodeToString(AppState.serializer(), state)) } catch (_: Exception) {}
+        try { platform.storage.putString(StateStorage.KEY, StateStorage.encode(state)) } catch (_: Exception) {}
         version++
     }
 
@@ -126,7 +123,6 @@ class Store(private val platform: PlatformServices) {
     }
 
     companion object {
-        const val KEY = "lisio-state-v1"
         const val DAY_MS = 86_400_000L
     }
 }

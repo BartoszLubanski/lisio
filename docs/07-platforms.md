@@ -88,7 +88,10 @@ Target `jvm("desktop")`, source set `desktopMain` (#22). Run with `./gradlew :co
 | Element | Implementation | Notes |
 |---|---|---|
 | Window | `main.kt`: `application { Window(…) }`, 480 × 860 | Esc is the back button (`DesktopBack`, `actual PlatformBackHandler`) |
-| Services | `DesktopServices` | first version: no TTS / speech recognition / reminders, progress kept in memory; file storage, sound and TTS in #23 |
+| Storage | `FileKeyValueStore`: one file per key in `%APPDATA%\Lisio`, `~/Library/Application Support/Lisio` or `~/.local/share/lisio` | written to a temporary file first (#23) |
+| Text-to-speech | `DesktopTts`: Windows System.Speech via PowerShell, macOS `say`, Linux `espeak-ng` | `available` once a voice for the course language is installed (Windows: Settings → Time & language → Speech) |
+| Sound | `Tones`: generated tones (javax.sound) | |
+| Speech recognition, reminders | not available | exercises use self-assessment |
 | `debugBuild` | system property `lisio.debug=true` | false by default, so desktop behaves like a release build |
 | Tests | `./gradlew :composeApp:desktopTest` runs `commonTest` on the JVM | also run by the pre-push hook |
 

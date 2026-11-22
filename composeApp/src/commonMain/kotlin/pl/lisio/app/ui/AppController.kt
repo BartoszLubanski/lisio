@@ -8,6 +8,8 @@ import pl.lisio.app.data.LoadProblem
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.Journal
+import pl.lisio.app.logic.LanguageProfile
+import pl.lisio.app.logic.LanguageProfiles
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.PlacementTest
 import pl.lisio.app.logic.Plan
@@ -94,6 +96,9 @@ class AppController(val platform: PlatformServices, val courseInfo: CourseInfo, 
     fun now() = platform.nowMillis()
     val audioOn get() = platform.tts.available && st.audio
     val micOn get() = platform.stt.available && st.useMic
+
+    /** Language-specific rules of the selected course (ADR-0012). */
+    val lang: LanguageProfile get() = LanguageProfiles.of(courseInfo.id)
 
     /** AI features are postponed (ADR-0006): visible only in debug builds, hidden in releases. */
     val aiEnabled get() = platform.debugBuild

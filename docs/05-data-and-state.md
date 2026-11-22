@@ -14,7 +14,8 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 
 | Group | Fields | Notes |
 |---|---|---|
-| Progress | `level`, `done` (`"<unit id>#<lesson>"`), `mem` (item memory), `writes` ("Write about yourself" texts, keyed by unit ID), `placementDone` | keys are stable content IDs, see below |
+| Courses (v3, [ADR-0012](adr/0012-multiple-target-languages.md)) | `course` (selected language), `courses: Map<lang, CourseProgress>` with `level`, `placementDone`; `AppState.level` / `placementDone` read the selected course | XP, streak, goal and settings are shared |
+| Progress | `done` (`"<unit id>#<lesson>"`), `mem` (item memory), `writes` ("Write about yourself" texts, keyed by unit ID), `placementDone` | keys are stable content IDs, see below |
 | Statistics | `xp`, `streak`, `lastDay`, `dayXp`, `dayIdx`, `lessons`, `sessions` | days computed as `(nowMillis + tzOffset) / 86,400,000` |
 | Settings | `goal`, `audio`, `sound`, `speak`, `useMic`, `unlockAll`, `reminder`, `reminderHour`, `newPerDay` (new item limit, 30 by default), `hearts` (false = no-hearts mode) | |
 | Habit | `freezes` (streak freezes, max 2), `freezeUsed` (for a one-time notice) | engine v2 |
@@ -136,7 +137,8 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
 | From → to | Change |
 |---|---|
 | 1 → 2 ✅ (#18) | keys `w\|A1\|u\|i`, `s\|…`, `g\|…` (memory and log) → stable IDs following the order in `a1.json` on 2026-11-22 (frozen map `MigrationV2Map`); `done` → `<unit id>#<lesson>`; `writes` → unit IDs; unknown keys kept. `apiKey` removal postponed to a later migration |
-| 2 → 3 | move from KV to SQLDelight (`item_memory`, `lesson_completion`, `writing`, log `log` → `review_log`, `days` → `daily_stats`); settings stay in KV |
+| 2 → 3 ✅ (#38) | `level` and `placementDone` move into `courses["en"]`, `course = "en"` |
+| 3 → 4 | move from KV to SQLDelight (`item_memory`, `lesson_completion`, `writing`, log `log` → `review_log`, `days` → `daily_stats`); settings stay in KV |
 
 ## 5. Local data privacy
 

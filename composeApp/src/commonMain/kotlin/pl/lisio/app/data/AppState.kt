@@ -41,9 +41,17 @@ data class DayStat(
     var newItems: Int = 0,   // items encountered for the first time
 )
 
+/** Progress that belongs to one course (target language, ADR-0012). */
+@Serializable
+data class CourseProgress(
+    var level: String = "A1",
+    var placementDone: Boolean = false,
+)
+
 @Serializable
 data class AppState(
-    var level: String = "A1",
+    var course: String = "en",                               // selected course (language code, see CourseCatalog)
+    val courses: MutableMap<String, CourseProgress> = mutableMapOf(),
     val done: MutableSet<String> = mutableSetOf(),          // "A1|unit|lesson"
     val mem: MutableMap<String, Mem> = mutableMapOf(),       // "w|A1|unit|i", "s|…", "g|…"
     val writes: MutableMap<String, String> = mutableMapOf(), // "write about yourself" texts
@@ -63,7 +71,6 @@ data class AppState(
     var reminder: Boolean = false,
     var reminderHour: Int = 18,
     var apiKey: String = "",
-    var placementDone: Boolean = false,
     // ---- learning engine v2 ----
     val log: MutableList<Ans> = mutableListOf(),             // answer log
     val days: MutableMap<Long, DayStat> = mutableMapOf(),    // daily statistics (local day index)
@@ -72,7 +79,21 @@ data class AppState(
     var freezes: Int = 0,                                    // streak freezes
     var freezeUsed: Int = 0,                                 // freezes used since the last notice
     var schemaVersion: Int = StateMigrations.CURRENT,        // saved state format version (see StateMigrations)
-)
+) {
+    // Item memory, done, log and writes are shared maps: their keys carry the language prefix (ADR-0004).
+    // XP, streak, goal and settings are shared by all courses on purpose (ADR-0012).
+
+    /** Progress of the selected course (created on first use). */
+    val progress: CourseProgress get() = courses.getOrPut(course) { CourseProgress() }
+
+    var level: String
+        get() = progress.level
+        set(value) { progress.level = value }
+
+    var placementDone: Boolean
+        get() = progress.placementDone
+        set(value) { progress.placementDone = value }
+}
 
 /**
  * Holds the app state, persists it and notifies Compose about changes (version counter).
@@ -102,7 +123,7 @@ class Store(private val platform: PlatformServices) {
     fun reset() {
         val keep = state
         state = AppState(
-            unlockAll = keep.unlockAll, goal = keep.goal, apiKey = keep.apiKey,
+            course = keep.course, unlockAll = keep.unlockAll, goal = keep.goal, apiKey = keep.apiKey,
             newPerDay = keep.newPerDay, hearts = keep.hearts,
         )
         save()

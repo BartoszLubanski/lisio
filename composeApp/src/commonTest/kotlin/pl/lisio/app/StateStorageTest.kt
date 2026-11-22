@@ -115,4 +115,35 @@ class StateStorageTest {
         assertEquals(state, r.state)
         assertTrue(""""schemaVersion":${StateMigrations.CURRENT}""" in StateStorage.encode(state))
     }
+
+    @Test
+    fun migrationV2ToV3MovesLevelAndPlacementIntoTheEnglishCourse() {
+        val v2 = """{"schemaVersion":2,"level":"A1","placementDone":true,"xp":55,"done":["en.u01.powitania#0"]}"""
+        val storage = MapStorage(StateStorage.KEY to v2)
+        val r = StateStorage.load(storage)
+        assertNull(r.problem)
+        assertEquals("en", r.state.course)
+        assertEquals(setOf("en"), r.state.courses.keys)
+        assertTrue(r.state.courses.getValue("en").placementDone)
+        assertTrue(r.state.placementDone)
+        assertEquals("A1", r.state.level)
+        assertEquals(55, r.state.xp)
+        assertEquals(v2, storage.map[StateStorage.backupKey(2)])
+        assertFalse(""""level"""" in StateStorage.encode(r.state).substringBefore("\"courses\""))
+    }
+
+    @Test
+    fun switchingCoursesKeepsEachCoursesProgress() {
+        val st = AppState()
+        st.placementDone = true
+        st.course = "es"
+        assertFalse(st.placementDone)
+        st.level = "A2"
+        st.course = "en"
+        assertTrue(st.placementDone)
+        assertEquals("A1", st.level)
+        val reloaded = StateStorage.load(MapStorage(StateStorage.KEY to StateStorage.encode(st))).state
+        assertEquals("A2", reloaded.courses.getValue("es").level)
+        assertTrue(reloaded.courses.getValue("en").placementDone)
+    }
 }

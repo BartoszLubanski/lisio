@@ -1,5 +1,8 @@
 package pl.lisio.app.model
 
+import pl.lisio.app.logic.LanguageProfile
+import pl.lisio.app.logic.LanguageProfiles
+
 /**
  * Checks the content conventions the code relies on (wiki: 03, "Conventions the code relies on" and §4.4).
  * Every problem names the unit and the item, so a failing test points straight at the content to fix.
@@ -30,6 +33,7 @@ object ContentValidator {
 
     private fun conventions(course: Course): List<String> {
         val p = mutableListOf<String>()
+        val lang = LanguageProfiles.of(course.language)
         course.units.forEachIndexed { ui, u ->
             val at = "unit ${ui + 1} (${u.title})"
 
@@ -46,7 +50,8 @@ object ContentValidator {
                 val what = "$at, sentence '${s.en}'"
                 text(p, what, "en", s.en)
                 text(p, what, "pl", s.pl)
-                if (s.en.firstOrNull()?.isUpperCase() != true) p += "$what: does not start with a capital letter"
+                if (s.en.trimStart(*lang.openingMarks.toCharArray()).firstOrNull()?.isUpperCase() != true) p += "$what: does not start with a capital letter"
+                pairedMarks(p, what, s.en, lang)
                 if (SENTENCE_FORBIDDEN.containsMatchIn(s.en)) p += "$what: punctuation other than . , ! ?"
                 if (s.en.split(' ').count { it.any(Char::isLetterOrDigit) } < 2) p += "$what: fewer than 2 words"
             }
@@ -62,6 +67,7 @@ object ContentValidator {
                 if (l.who !in speakers) p += "$what: unknown speaker '${l.who}'"
                 text(p, what, "en", l.en)
                 text(p, what, "pl", l.pl)
+                pairedMarks(p, what, l.en, lang)
             }
             u.story.q.forEach { q ->
                 val what = "$at, story question '${q.q}'"
@@ -80,6 +86,13 @@ object ContentValidator {
             '<' in value -> p += "$what: HTML in $field"
             "  " in value -> p += "$what: double space in $field"
             SPACE_BEFORE_PUNCTUATION.containsMatchIn(value) -> p += "$what: space before punctuation in $field"
+        }
+    }
+
+    /** Languages with opening marks (Spanish ¿ ¡): every question or exclamation needs its opening mark. */
+    private fun pairedMarks(p: MutableList<String>, what: String, text: String, lang: LanguageProfile) {
+        lang.pairedMarks.forEach { (closing, opening) ->
+            if (text.count { it == closing } != text.count { it == opening }) p += "$what: '$closing' without a matching '$opening'"
         }
     }
 

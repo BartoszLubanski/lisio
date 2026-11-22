@@ -16,6 +16,11 @@ interface LanguageProfile {
     fun normalize(s: String): String
     /** Words of a sentence without punctuation (tiles in "build the sentence"). */
     fun tokens(s: String): List<String>
+    /** Closing mark → opening mark that must precede it (Spanish `?` → `¿`, `!` → `¡`); empty for English. */
+    val pairedMarks: Map<Char, Char> get() = emptyMap()
+    /** Opening marks that may come before the first letter of a sentence. */
+    val openingMarks: String get() = pairedMarks.values.joinToString("")
+
     /** Whether a sentence-initial word keeps its capital letter when used as a tile (e.g. English "I", day names). */
     fun keepsCapital(token: String): Boolean
 }
@@ -57,7 +62,9 @@ object EnglishProfile : SimpleLanguageProfile(
 object SpanishProfile : SimpleLanguageProfile(
     code = "es", speechLocale = "es-ES", extraLetters = "áéíóúüñ",
     leadingArticles = listOf("el", "la", "los", "las", "un", "una", "unos", "unas"), punctuation = ".,!?¿¡",
-)
+) {
+    override val pairedMarks = mapOf('?' to '¿', '!' to '¡')
+}
 
 object LanguageProfiles {
     private val all = listOf(EnglishProfile, SpanishProfile).associateBy { it.code }

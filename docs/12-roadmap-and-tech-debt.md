@@ -83,7 +83,7 @@ Decision: [ADR-0012](adr/0012-multiple-target-languages.md). Milestone "Stage 1.
 | Course catalog, `en-a1.json`, loading the selected course (#37) | M | ✅ |
 | Per-course progress and settings, migration 2→3 (#38) | M | ✅ |
 | `LanguageProfile` for answer checking and text processing (#40) | M | ✅ |
-| Content tooling for several languages (#43) | S | ⬜ |
+| Content tooling for several languages (#43) | S | ✅ |
 | Speech in the course language (#41), UI strings naming the language (#42) | M | ⬜ |
 | Course picker (#39), optional pronunciation pairs (#44) | M | ⬜ |
 | Spanish A1 pilot, units 1–3 (#45), then units 4–22 (#46) | L | ⬜ |

@@ -41,4 +41,14 @@ class LanguageProfileTest {
     }
 
     @Test fun unknownLanguageFallsBackToEnglish() = assertSame(EnglishProfile, LanguageProfiles.of("xx"))
+
+    @Test fun spanishAnswersWithoutAccentsAreRecognized() {
+        val goods = listOf(normAnswer("la canción", SpanishProfile))
+        assertTrue(matchesWithoutAccents(normAnswer("cancion", SpanishProfile), goods, SpanishProfile))
+        assertTrue(matchesWithoutAccents("nino", listOf("niño"), SpanishProfile))
+        assertFalse(matchesWithoutAccents("canción", goods, SpanishProfile)) // exact match is handled earlier
+        assertFalse(matchesWithoutAccents("cansion", goods, SpanishProfile))
+        assertFalse(matchesWithoutAccents("cafe", listOf("tea"), EnglishProfile))
+        assertEquals("cafe", EnglishProfile.foldAccents("cafe"))
+    }
 }

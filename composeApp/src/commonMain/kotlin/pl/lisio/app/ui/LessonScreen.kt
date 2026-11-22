@@ -39,6 +39,7 @@ import pl.lisio.app.logic.levenshtein
 import pl.lisio.app.logic.normAnswer
 import pl.lisio.app.logic.speechScore
 import pl.lisio.app.logic.isSpeakableQuestion
+import pl.lisio.app.logic.matchesWithoutAccents
 import pl.lisio.app.logic.stripTags
 import pl.lisio.app.logic.ExTag
 import org.jetbrains.compose.resources.stringResource
@@ -311,6 +312,8 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
                 true, speakOnOk = ex.w.en,
                 grade = if (retry) Grade.HARD else Grade.GOOD, note = if (retry) text(Res.string.feedback_second_try) else null,
             )
+            matchesWithoutAccents(v, goods, app.lang) ->
+                lc.submit(true, note = text(Res.string.feedback_accent, ex.w.en), speakOnOk = ex.w.en, grade = Grade.HARD)
             goods.any { it.length > 3 && levenshtein(v, it) == 1 } ->
                 lc.submit(true, note = text(Res.string.feedback_typo, ex.w.en), speakOnOk = ex.w.en, grade = Grade.HARD)
             !retry && v.isNotEmpty() && goods.any { it.length >= 3 && levenshtein(v, it) <= 2 } ->

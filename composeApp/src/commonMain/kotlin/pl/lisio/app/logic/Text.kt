@@ -6,6 +6,15 @@ fun normAnswer(s: String, lang: LanguageProfile = EnglishProfile): String = lang
 /** Words of a sentence without punctuation (rules of [lang]). */
 fun tokens(s: String, lang: LanguageProfile = EnglishProfile): List<String> = lang.tokens(s)
 
+/**
+ * A typed answer that matches a correct one only when accents are ignored (e.g. "cancion" for "canción").
+ * Both sides must already be normalized with [normAnswer]. Accepted as HARD with a note about the spelling.
+ */
+fun matchesWithoutAccents(answer: String, goods: List<String>, lang: LanguageProfile): Boolean {
+    val a = lang.foldAccents(answer)
+    return answer !in goods && goods.any { lang.foldAccents(it) == a }
+}
+
 private const val POLISH_LETTERS = "ąćęłńóśźż"
 
 /**

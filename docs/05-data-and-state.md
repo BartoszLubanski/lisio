@@ -118,11 +118,15 @@ CREATE TABLE writing (
 
 ### Rules
 
-1. Saved state has `schemaVersion: Int`. A missing field means version 1 (the current `lisio-state-v1`).
-2. Migrations are pure functions `migrateVnToVn+1(json): json`, run in order on start, **before** decoding into the model.
-3. Before migrating we save a copy of the raw state (`lisio-state-backup-v<n>`). The copy is removed after the next version starts successfully.
-4. A migration error **never silently resets the state**. We keep the copy, log the error and show a message with an option to continue.
-5. Every migration has a test: a saved sample JSON of the old version → expected result.
+Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue #16.
+
+1. Saved state has `schemaVersion: Int`. A missing field means version 1 (state saved before versioning).
+2. Migrations are pure steps `n → n+1` on the raw JSON (`StateMigrations.steps`), run in order on start, **before** decoding into the model.
+   A released step is never changed; a format change adds a step and raises `StateMigrations.CURRENT`.
+3. Before migrating, the raw state is copied to `lisio-state-backup-v<n>` (kept; the key-value store has no delete yet).
+4. Loading **never silently resets the state**. If the state is corrupted, a step is missing, or it was saved by a newer
+   app version, the raw JSON is copied to `lisio-state-unreadable`, the app starts with a fresh state and shows a message.
+5. Every migration has a test: a saved sample JSON of the old version → expected result (`StateStorageTest`).
 
 ### Planned migrations
 

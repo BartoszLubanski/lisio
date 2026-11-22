@@ -71,6 +71,8 @@
     <string name="toast_combo">🔥 %1$d poprawnych z rzędu!</string>
     <string name="toast_freeze_earned">🧊 Zdobywasz ochronę serii – jeden opuszczony dzień nie przerwie serii</string>
     <string name="toast_saved">Zapisano ✅</string>
+    <string name="toast_state_corrupted">⚠️ Nie udało się wczytać postępu. Kopia danych została zachowana.</string>
+    <string name="toast_state_newer">⚠️ Postęp zapisała nowsza wersja Lisio. Zaktualizuj aplikację – kopia danych została zachowana.</string>
 
     <!-- reminder notification -->
     <string name="reminder_title">Czas na naukę z Lisio! 🦊</string>

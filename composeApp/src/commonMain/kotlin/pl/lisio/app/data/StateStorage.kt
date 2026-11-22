@@ -1,0 +1,83 @@
+package pl.lisio.app.data
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import pl.lisio.app.platform.KeyValueStore
+
+/** A migration step: takes the saved state of version n and returns version n + 1. */
+typealias Migration = (JsonObject) -> JsonObject
+
+/**
+ * Saved state versions and migrations, run on the raw JSON before decoding into [AppState].
+ * Rules: see the data chapter of the wiki (05 §4).
+ */
+object StateMigrations {
+    /** Version written by this app. Raise it together with a new step in [steps]. */
+    const val CURRENT = 1
+    const val FIELD = "schemaVersion"
+
+    /** Step n migrates version n to n + 1. Never change a released step; add a new one. */
+    val steps: Map<Int, Migration> = emptyMap()
+
+    /** A missing field means version 1 (state saved before versioning). */
+    fun versionOf(obj: JsonObject): Int = obj[FIELD]?.jsonPrimitive?.intOrNull ?: 1
+
+    fun migrate(obj: JsonObject, steps: Map<Int, Migration> = this.steps, target: Int = CURRENT): JsonObject {
+        var current = obj
+        var version = versionOf(obj)
+        while (version < target) {
+            val step = steps[version] ?: error("No migration from version $version")
+            current = step(current)
+            version++
+        }
+        return JsonObject(current + (FIELD to JsonPrimitive(target)))
+    }
+}
+
+/** Why saved progress could not be loaded. The raw data is kept under [StateStorage.KEY_UNREADABLE]. */
+enum class LoadProblem { CORRUPTED, NEWER_VERSION }
+
+class LoadedState(val state: AppState, val problem: LoadProblem? = null)
+
+/** Reads and writes [AppState] in the key-value store. Never silently drops saved progress. */
+object StateStorage {
+    const val KEY = "lisio-state-v1"
+    const val KEY_UNREADABLE = "lisio-state-unreadable"
+    fun backupKey(fromVersion: Int) = "lisio-state-backup-v$fromVersion"
+
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    fun encode(state: AppState): String = json.encodeToString(AppState.serializer(), state)
+
+    /**
+     * Loads the state. Before a migration the raw JSON is copied to [backupKey]. If the state cannot be read
+     * (corrupted, or saved by a newer app version), the raw JSON is copied to [KEY_UNREADABLE] and a fresh
+     * state is returned together with the [LoadProblem], so the app can tell the learner.
+     */
+    fun load(
+        storage: KeyValueStore,
+        steps: Map<Int, Migration> = StateMigrations.steps,
+        target: Int = StateMigrations.CURRENT,
+    ): LoadedState {
+        val raw = storage.getString(KEY) ?: return LoadedState(AppState())
+        return try {
+            val obj = json.parseToJsonElement(raw).jsonObject
+            val from = StateMigrations.versionOf(obj)
+            if (from > target) return keepUnreadable(storage, raw, LoadProblem.NEWER_VERSION)
+            if (from < target) storage.putString(backupKey(from), raw)
+            val migrated = StateMigrations.migrate(obj, steps, target)
+            LoadedState(json.decodeFromJsonElement(AppState.serializer(), migrated))
+        } catch (e: Exception) {
+            keepUnreadable(storage, raw, LoadProblem.CORRUPTED)
+        }
+    }
+
+    private fun keepUnreadable(storage: KeyValueStore, raw: String, problem: LoadProblem): LoadedState {
+        storage.putString(KEY_UNREADABLE, raw)
+        return LoadedState(AppState(), problem)
+    }
+}

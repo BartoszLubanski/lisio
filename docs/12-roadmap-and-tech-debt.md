@@ -67,9 +67,9 @@ Based on [13](13-research.md), decision [ADR-0009](adr/0009-learning-engine-v2.m
 | AI feature flag: hidden in releases (e.g. debug builds only), API key field not visible | S | ⬜ |
 | UI strings in resources: lesson flow (#6), Home and AI screens (#15) | M | ✅ |
 | Stable content IDs ([ADR-0004](adr/0004-stable-content-ids.md)): a script assigning IDs in `a1.json` (#7) | M | ⬜ |
-| `schemaVersion` in saved state + migration mechanism + backup before migration ([05 §4](05-data-and-state.md#4-migrations)) (#7) | M | ⬜ |
+| `schemaVersion` in saved state + migration mechanism + backup before migration ([05 §4](05-data-and-state.md#4-migrations)) (#16) | M | ✅ |
 | Migration 1→2: positional keys → IDs (#7) | M | ⬜ |
-| `Store.load()` never silently resets the state (#7) | S | ⬜ |
+| `Store.load()` never silently resets the state (#16) | S | ✅ |
 
 ## Stage 2: Desktop
 

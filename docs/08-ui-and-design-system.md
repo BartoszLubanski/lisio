@@ -88,7 +88,7 @@ App
 ## 7. UI strings and translations
 
 UI strings live in `composeResources/values/strings.xml` and are used through `stringResource(Res.string.xxx)`.
-The lesson flow is migrated; the Home tabs and AI screens still contain hardcoded text until #15.
+All screens are migrated (#6, #15); `ui/*.kt` has no Polish literals.
 Course content stays in JSON, not in `strings.xml`.
 
 - Key naming: `<screen>_<element>[_<variant>]`, e.g. `lesson_quit_title`, `feedback_typo`, `profile_reminder`.

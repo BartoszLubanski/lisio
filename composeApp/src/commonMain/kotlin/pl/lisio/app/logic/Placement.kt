@@ -59,8 +59,8 @@ class PlacementTest(val unitCount: Int, val maxProbes: Int = probesFor(unitCount
             var i = 0
             for (ui in 0 until minOf(untilUnit, course.units.size)) {
                 val u = course.units[ui]
-                val keys = u.words.indices.map { Memory.keyWord(st.level, ui, it) } +
-                    u.gram.quiz.indices.map { Memory.keyGram(st.level, ui, it) }
+                val keys = u.words.indices.map { Memory.keyWord(course, ui, it) } +
+                    u.gram.quiz.indices.map { Memory.keyGram(course, ui, it) }
                 keys.forEach { k ->
                     Memory.seed(st, k, box = 2, due = now + (1 + i % SEED_SPREAD_DAYS) * Memory.DAY, now = now)
                     i++

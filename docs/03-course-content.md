@@ -88,8 +88,7 @@ Other tags are **silently skipped**. `quiz[].why`, `cando` and all `pl`/`en` fie
 
 Every unit, word, sentence, grammar question and story question has a permanent `id` (assigned by
 `scripts/assign_content_ids.py`, validated by `ContentIds` in `CourseContentTest`, #17), prefixed with the target language
-so that future courses can share it. Story questions use `en.q.u04.01`. Progress is still attached to the **position**
-(`w|A1|3|7`) until the key migration (#18):
+so that future courses can share it. Story questions use `en.q.u04.01`. Progress is keyed by these IDs (#18):
 
 ```json
 { "id": "en.u04.family", "title": "Rodzina", ...,
@@ -104,7 +103,7 @@ ID rules:
 - words have IDs independent of units (`en.w.mother`), so the same word in two units has one memory,
 - fixing a typo keeps the ID; changing the meaning (a different word) gets a new ID.
 
-Migration: a one-time mapping `w|A1|<unit>|<idx>` → `id` based on the order in the current `a1.json` ([05](05-data-and-state.md#4-migrations)).
+Migration (done, #18): a one-time mapping `w|A1|<unit>|<idx>` → `id` based on the order in `a1.json` on 2026-11-22 ([05](05-data-and-state.md#4-migrations)).
 
 ### 4.2 Package metadata
 

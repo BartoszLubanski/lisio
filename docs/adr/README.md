@@ -23,7 +23,7 @@ Six months later it explains **why** something is done the way it is.
 | [0001](0001-kotlin-multiplatform-compose.md) | Kotlin Multiplatform + Compose Multiplatform with shared UI | Accepted |
 | [0002](0002-content-as-bundled-json.md) | Course content as JSON packages bundled with the app | Accepted |
 | [0003](0003-platform-services.md) | Platform services through the `PlatformServices` interface | Accepted |
-| [0004](0004-stable-content-ids.md) | Stable content item identifiers | Proposed |
+| [0004](0004-stable-content-ids.md) | Stable content item identifiers | Accepted |
 | [0005](0005-spaced-repetition-box-system.md) | Spaced repetition: a box system with a replaceable algorithm | Accepted |
 | [0006](0006-ai-proxy-server.md) | Proxy server for AI | Postponed |
 | [0007](0007-state-and-presentation.md) | State and presentation: ViewModel + StateFlow + UDF, manual DI | Proposed |

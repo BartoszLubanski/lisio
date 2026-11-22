@@ -108,7 +108,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         val g = grade ?: if (ok) Grade.GOOD else Grade.AGAIN
         // first encounter with a word = a guess (pretest): no penalty for a mistake, the feedback teaches.
         // Sentences and grammar questions come after the words / rule were introduced, so mistakes there are a real signal.
-        val firstTime = ex.key?.let { it.startsWith("w|") && it !in app.st.mem } == true
+        val firstTime = ex.key?.let { Memory.kindOf(it) == 'w' && it !in app.st.mem } == true
         if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.code)
         if (app.st.sound) app.platform.beep(ok)
         if (ok) {
@@ -185,7 +185,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
             is LessonMode.Placement -> {
                 xp = 10
                 val startUnit = m.test.result
-                for (ui in 0 until startUnit) for (l in 0 until LESSONS_PER_UNIT) st.done += "${st.level}|$ui|$l"
+                app.course?.let { c -> for (ui in 0 until startUnit) for (l in 0 until LESSONS_PER_UNIT) st.done += Memory.lessonKey(c, ui, l) }
                 app.course?.let { PlacementTest.seedKnown(st, it, startUnit, app.now()) }
                 st.placementDone = true
                 title = text(Res.string.done_placement_title)
@@ -199,7 +199,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
             is LessonMode.Lesson -> {
                 xp = (if (m.replay) 5 else 10) + if (perfect) 5 else 0
                 val wasDone = app.unitDone(m.unit)
-                st.done += "${st.level}|${m.unit}|${m.lesson}"
+                app.course?.let { c -> st.done += Memory.lessonKey(c, m.unit, m.lesson) }
                 st.lessons++
                 val justDone = !wasDone && app.unitDone(m.unit)
                 val c = app.course

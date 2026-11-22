@@ -1,6 +1,6 @@
 # 0004. Stable content item identifiers
 
-- **Status:** Proposed (implementation tracked in issue #7)
+- **Status:** Accepted (implemented in #16, #17 and #18)
 - **Date:** 2026-11-21
 
 ## Context

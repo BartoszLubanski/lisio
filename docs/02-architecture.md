@@ -91,7 +91,7 @@ flowchart TD
 
 | # | Problem | Consequence | Where |
 |---|---|---|---|
-| A1 | **Progress keys based on position** (`w\|A1\|3\|7` = 8th word of the 4th unit) | Inserting or reordering a word in the JSON attaches progress to another word | `Memory.keyWord`, `st.done` |
+| A1 | ~~**Progress keys based on position**~~ fixed in #18: keys are stable content IDs ([ADR-0004](adr/0004-stable-content-ids.md)) | — | — |
 | A2 | **`AppController` does everything** | Every screen depends on the whole app. Hard to test and to preview (`@Preview`) | `ui/AppController.kt` |
 | A3 | **Lesson engine mixed with UI and navigation** | `LessonController` sets `app.screen`, plays sounds, saves state. Lesson rules cannot be tested without Compose | `ui/LessonController.kt` |
 | A4 | **Mutable `AppState` + `version` counter** | Changing a field without `save()` does not refresh the UI. No atomicity, easy to get inconsistent | `data/AppState.kt` |

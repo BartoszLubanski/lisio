@@ -203,7 +203,7 @@ fun WriteScreen(app: AppController, ui: Int) {
     var unitIdx by remember { mutableStateOf(ui) }
     val u = course.units[unitIdx]
     val task = u.write
-    val wkey = "${app.st.level}|$unitIdx"
+    val wkey = u.id
     var text by remember(unitIdx) { mutableStateOf(app.st.writes[wkey] ?: "") }
     var feedback by remember(unitIdx) { mutableStateOf<String?>(null) }
     var showExample by remember(unitIdx) { mutableStateOf(false) }

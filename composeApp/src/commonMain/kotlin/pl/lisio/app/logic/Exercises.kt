@@ -98,7 +98,7 @@ class ExerciseFactory(
     // ---------- single exercises ----------
     fun word(type: String, ui: Int, w: Word, tag: ExTag? = null): Ex {
         val unit = u(ui)
-        val key = Memory.keyWord(lvl, ui, unit.words.indexOf(w))
+        val key = w.id
         val withPic = unit.words.filter { it.emoji.isNotEmpty() }
         var t = type
         if (t == "dict" && !audioOn) t = "type"
@@ -114,7 +114,7 @@ class ExerciseFactory(
     fun sentence(type: String, ui: Int, s: Sentence, tag: ExTag? = null, speakOn: Boolean = st.speak): Ex {
         val unit = u(ui)
         val idx = unit.sent.indexOf(s)
-        val key = if (idx >= 0) Memory.keySent(lvl, ui, idx) else null
+        val key = if (idx >= 0) Memory.keySent(course, ui, idx) else null
         var t = type
         if (t == "listen" && !audioOn) t = "build"
         if (t == "speak" && !speakOn) t = "build"
@@ -148,12 +148,12 @@ class ExerciseFactory(
 
     fun gram(ui: Int, qi: Int, tag: ExTag? = null): Ex.Gq {
         val q = u(ui).gram.quiz[qi]
-        return Ex.Gq(ui, q.q, q.o[0], q.o.shuffled(rnd), q.why, Memory.keyGram(lvl, ui, qi), tag)
+        return Ex.Gq(ui, q.q, q.o[0], q.o.shuffled(rnd), q.why, Memory.keyGram(course, ui, qi), tag)
     }
 
     /** Exercise matched to memory strength: weak items → recognition, strong items → recall and speaking. */
     fun adaptive(key: String, tag: ExTag? = null): Ex? {
-        val r = Memory.parse(key, lvl, course) ?: return null
+        val r = Memory.parse(key, course) ?: return null
         val b = st.mem[key]?.b ?: 0
         val unit = u(r.unit)
         return when (r.type) {
@@ -197,7 +197,7 @@ class ExerciseFactory(
     /** Warm-up: up to 3 due items from other units (incidental review). */
     fun warmUp(ui: Int): List<Ex> {
         val due = Memory.dueKeys(st, course, now)
-            .filter { Memory.parse(it, lvl, course)?.unit != ui }
+            .filter { Memory.parse(it, course)?.unit != ui }
             .sortedBy { Memory.recall(st, it, now) }
             .take(3)
         return due.mapNotNull { adaptive(it, ExTag.WarmUp) }
@@ -219,7 +219,7 @@ class ExerciseFactory(
         val nsAll = Cycler(unit.sent, rnd)
         val ngq = Cycler(unit.gram.quiz.indices.toList(), rnd)
         // words already encountered (in memory or earlier in this lesson)
-        val seen = w.indices.filter { Memory.keyWord(lvl, ui, it) in st.mem }.map { w[it] }.toMutableSet()
+        val seen = w.indices.filter { Memory.keyWord(course, ui, it) in st.mem }.map { w[it] }.toMutableSet()
 
         /** First encounter with a word: always recognition (no penalty for mistakes) with the "new word" label. */
         fun newAware(t: String, wd: Word): Ex {
@@ -293,7 +293,7 @@ class ExerciseFactory(
 
     // ---------- practice sessions ----------
     private fun practiceUnits(): List<Int> {
-        val r = course.units.indices.filter { ui -> (0 until 6).any { "$lvl|$ui|$it" in st.done } }
+        val r = course.units.indices.filter { ui -> (0 until 6).any { Memory.lessonKey(course, ui, it) in st.done } }
         return r.ifEmpty { listOf(0) }
     }
 
@@ -310,7 +310,7 @@ class ExerciseFactory(
             SessionKind.MISTAKES -> Memory.mistakeKeys(st, course)
                 .sortedByDescending { st.mem.getValue(it).last }.take(12)
                 .mapNotNull { k ->
-                    val r = Memory.parse(k, lvl, course) ?: return@mapNotNull null
+                    val r = Memory.parse(k, course) ?: return@mapNotNull null
                     when (r.type) {
                         'w' -> word(if (rnd.nextBoolean()) "type" else "mc", r.unit, u(r.unit).words[r.index])
                         's' -> sentence("build", r.unit, u(r.unit).sent[r.index])
@@ -322,12 +322,12 @@ class ExerciseFactory(
                 List(10) { i -> val ui = pu.pick(); if (i % 2 == 1) word("dict", ui, u(ui).words.pick()) else sentence("listen", ui, u(ui).sent.pick()) }
             }
             SessionKind.SPEAK -> {
-                val learned = keys.filter { it.startsWith("s|") }
-                if (learned.size >= 5) learned.sample(8).mapNotNull { k -> Memory.parse(k, lvl, course)?.let { sentence("speak", it.unit, u(it.unit).sent[it.index], speakOn = true) } }
+                val learned = keys.filter { Memory.kindOf(it) == 's' }
+                if (learned.size >= 5) learned.sample(8).mapNotNull { k -> Memory.parse(k, course)?.let { sentence("speak", it.unit, u(it.unit).sent[it.index], speakOn = true) } }
                 else { val pu = practiceUnits(); List(8) { val ui = pu.pick(); sentence("speak", ui, u(ui).sent.pick(), speakOn = true) } }
             }
             SessionKind.GRAMMAR -> {
-                val gu = course.units.indices.filter { "$lvl|$it|0" in st.done }
+                val gu = course.units.indices.filter { Memory.lessonKey(course, it, 0) in st.done }
                 val src = when {
                     gu.size >= 2 -> gu
                     practiceUnits().size >= 2 -> practiceUnits()

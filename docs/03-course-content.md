@@ -132,7 +132,8 @@ A `:tools:content` tool (or a simple script to start with) **validates and merge
 
 ### 4.4 Validation
 
-Implemented in `model/ContentValidator.kt` (#21), run on the real content by `CourseContentTest.contentFollowsConventions`.
+Implemented in `model/ContentValidator.kt` (#21), run on **every catalog file** by `CourseContentTest.contentFollowsConventions` (#43).
+Language rules come from the course `LanguageProfile`; Spanish questions and exclamations need `¿` / `¡`.
 Errors fail the test; warnings are printed. It checks:
 
 - all rules from the "Conventions" table above,

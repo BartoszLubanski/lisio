@@ -61,4 +61,14 @@ class ContentValidatorTest {
         assertEquals(emptyList(), ContentValidator.validate(noEmoji))
         assertTrue(ContentValidator.warnings(noEmoji).single().contains("0 words with emoji"))
     }
+
+    @Test fun spanishNeedsOpeningMarks() {
+        fun spanish(en: String) = base.copy(language = "es", units = listOf(unit.copy(sent = unit.sent.mapIndexed { i, s -> if (i == 0) s.copy(en = en) else s })))
+        assertEquals(emptyList(), ContentValidator.validate(spanish("¿Cómo estás?")))
+        assertEquals(emptyList(), ContentValidator.validate(spanish("¡Hola, Ana!")))
+        assertTrue(ContentValidator.validate(spanish("Cómo estás?")).any { "'?' without a matching '¿'" in it })
+        assertTrue(ContentValidator.validate(spanish("¿cómo estás?")).any { "capital letter" in it })
+        // English has no opening marks
+        assertEquals(emptyList(), ContentValidator.validate(base.copy(units = listOf(unit.copy(sent = unit.sent.mapIndexed { i, s -> if (i == 0) s.copy(en = "How are you?") else s })))))
+    }
 }

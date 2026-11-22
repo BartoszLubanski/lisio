@@ -4,9 +4,12 @@
 Adds an "id" to every unit, word, sentence, grammar question and story question that has none.
 Existing IDs are never changed, so the script is safe to run again after adding new content.
 
-    python scripts/assign_content_ids.py [path/to/en-a1.json]
+    python scripts/assign_content_ids.py [path/to/<lang>-<level>.json ...]
 
-Formats (target language prefix "en"):
+Without arguments every content file (files/<lang>-<level>.json) is processed.
+The prefix is the course language ("language" field, default "en"), e.g. es.w.madre for Spanish.
+
+Formats (shown for English):
     unit             en.u04.<unit-title-slug>
     word             en.w.<english-slug>        (shared by the same word in several units)
     sentence         en.s.u04.01
@@ -14,13 +17,14 @@ Formats (target language prefix "en"):
     story question   en.q.u04.01
 New sentences and questions get the next free number in their unit, so numbers are not positions.
 """
+import glob
 import json
+import os
 import re
 import sys
 import unicodedata
 
-DEFAULT = "composeApp/src/commonMain/composeResources/files/en-a1.json"
-LANG = "en"
+CONTENT_DIR = "composeApp/src/commonMain/composeResources/files"
 
 
 def slug(text: str) -> str:
@@ -53,27 +57,29 @@ def number_items(items: list, prefix: str) -> list:
 
 
 def assign(course: dict) -> dict:
+    lang = course.get("language", "en")
     units = []
     for ui, unit in enumerate(course["units"]):
         u = f"u{ui + 1:02d}"
-        unit = with_id(unit, f"{LANG}.{u}.{slug(unit['title'])}")
-        unit["words"] = [with_id(w, f"{LANG}.w.{slug(w['en'])}") for w in unit["words"]]
-        unit["sent"] = number_items(unit["sent"], f"{LANG}.s.{u}.")
-        unit["gram"]["quiz"] = number_items(unit["gram"]["quiz"], f"{LANG}.g.{u}.")
-        unit["story"]["q"] = number_items(unit["story"]["q"], f"{LANG}.q.{u}.")
+        unit = with_id(unit, f"{lang}.{u}.{slug(unit['title'])}")
+        unit["words"] = [with_id(w, f"{lang}.w.{slug(w['en'])}") for w in unit["words"]]
+        unit["sent"] = number_items(unit["sent"], f"{lang}.s.{u}.")
+        unit["gram"]["quiz"] = number_items(unit["gram"]["quiz"], f"{lang}.g.{u}.")
+        unit["story"]["q"] = number_items(unit["story"]["q"], f"{lang}.q.{u}.")
         units.append(unit)
     course["units"] = units
     return course
 
 
 def main() -> None:
-    path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
-    with open(path, encoding="utf-8") as f:
-        course = json.load(f)
-    course = assign(course)
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(json.dumps(course, ensure_ascii=False, separators=(",", ":")))
-    print(f"IDs assigned in {path}")
+    paths = sys.argv[1:] or sorted(glob.glob(os.path.join(CONTENT_DIR, "*-*.json")))
+    for path in paths:
+        with open(path, encoding="utf-8") as f:
+            course = json.load(f)
+        course = assign(course)
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(json.dumps(course, ensure_ascii=False, separators=(",", ":")))
+        print(f"IDs assigned in {path}")
 
 
 if __name__ == "__main__":

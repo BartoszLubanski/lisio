@@ -73,7 +73,7 @@ class ExerciseFactory(
     private val now: Long,
     private val rnd: Random = Random.Default,
 ) {
-    private val lvl get() = st.level
+    private val lang = LanguageProfiles.of(course.language)
     private fun u(ui: Int) = course.units[ui]
     private fun <T> List<T>.pick(): T = this[rnd.nextInt(size)]
     private fun <T> List<T>.sample(n: Int): List<T> = shuffled(rnd).take(n)
@@ -90,8 +90,7 @@ class ExerciseFactory(
         val out = mutableListOf<String>()
         fun add(w: String) { val k = w.lowercase(); if (w.isEmpty() || k in ex || k in seen) return; seen += k; out += w }
         unit.words.forEach { if (' ' !in it.en) add(it.en) }
-        val dayRe = Regex("^[A-Z][a-z]+day$")
-        unit.sent.forEach { s -> tokens(s.en).forEachIndexed { i, t -> add(if (i == 0 && t != "I" && !dayRe.matches(t)) t.lowercase() else t) } }
+        unit.sent.forEach { s -> tokens(s.en, lang).forEachIndexed { i, t -> add(if (i == 0 && !lang.keepsCapital(t)) t.lowercase() else t) } }
         return out
     }
 
@@ -123,7 +122,7 @@ class ExerciseFactory(
             "fill" -> fill(ui, s, key, tag)
             "speak" -> Ex.Speak(ui, s, key, tag)
             else -> {
-                val tk = tokens(s.en)
+                val tk = tokens(s.en, lang)
                 val extra = poolFor(unit, tk).sample(if (tk.size <= 3) 2 else 3)
                 Ex.Build(ui, s, tk, (tk + extra).shuffled(rnd), t == "listen", key, tag)
             }
@@ -132,7 +131,7 @@ class ExerciseFactory(
 
     private fun fill(ui: Int, s: Sentence, key: String?, tag: ExTag?): Ex.Fill {
         val unit = u(ui)
-        val tk = tokens(s.en)
+        val tk = tokens(s.en, lang)
         val uw = unit.words.flatMap { listOf(it.en) + it.alts }.map { it.lowercase() }.toSet()
         var cand = tk.indices.filter { tk[it].lowercase() in uw }
         if (cand.isEmpty()) cand = tk.indices.filter { tk[it].length >= 4 }
@@ -281,10 +280,10 @@ class ExerciseFactory(
             steps += Ex.SLine(ui, i + 1)
             s.q.filter { it.at == i + 1 }.forEach { q -> steps += Ex.Sq(ui, i + 1, q.q, q.o[0], q.o.shuffled(rnd)) }
         }
-        val cand = s.lines.filter { tokens(it.en).size in 3..8 }
+        val cand = s.lines.filter { tokens(it.en, lang).size in 3..8 }
         if (cand.isNotEmpty()) {
             val ln = cand.pick()
-            val tk = tokens(ln.en)
+            val tk = tokens(ln.en, lang)
             val extra = poolFor(unit, tk).sample(3)
             steps += Ex.Build(ui, Sentence(ln.en, ln.pl), tk, (tk + extra).shuffled(rnd), false, null, ExTag.StorySentence)
         }

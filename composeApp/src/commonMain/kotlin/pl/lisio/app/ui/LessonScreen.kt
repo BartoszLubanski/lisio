@@ -38,6 +38,7 @@ import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.levenshtein
 import pl.lisio.app.logic.normAnswer
 import pl.lisio.app.logic.speechScore
+import pl.lisio.app.logic.isSpeakableQuestion
 import pl.lisio.app.logic.stripTags
 import pl.lisio.app.logic.ExTag
 import org.jetbrains.compose.resources.stringResource
@@ -301,8 +302,8 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
         }
     }
     val check: () -> kotlin.Unit = {
-        val v = normAnswer(text)
-        val goods = (listOf(ex.w.en) + ex.w.alts).map { normAnswer(it) }
+        val v = normAnswer(text, app.lang)
+        val goods = (listOf(ex.w.en) + ex.w.alts).map { normAnswer(it, app.lang) }
         val ans = ex.w.en + " – " + ex.w.pl
         val retry = hint != null
         when {
@@ -454,8 +455,8 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
                             stage = "listening"
                             app.platform.stt.listen { results ->
                                 if (results.isNullOrEmpty()) { stage = "mic"; heard = nothingHeard; return@listen }
-                                val best = results.maxBy { speechScore(ex.s.en, it) }
-                                val score = speechScore(ex.s.en, best)
+                                val best = results.maxBy { speechScore(ex.s.en, it, app.lang) }
+                                val score = speechScore(ex.s.en, best, app.lang)
                                 if (score >= 0.8) {
                                     lc.submit(true, note = text(Res.string.feedback_heard, best), speakOnOk = null)
                                 } else if (heard != null) {
@@ -555,7 +556,7 @@ private fun GqEx(app: AppController, lc: LessonController, ex: Ex.Gq, footer: Fo
     OptionList(ex.opts, sel, locked) { sel = it }
     footer.ready = sel >= 0
     val full = if ("___" in ex.q) ex.q.replace("___", ex.ans) else ex.ans
-    val speakable = "___" in ex.q && !Regex("[ąćęłńóśźż:(]", RegexOption.IGNORE_CASE).containsMatchIn(ex.q)
+    val speakable = isSpeakableQuestion(ex.q, app.lang)
     footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = full, why = raw(ex.why), speakOnOk = if (speakable) full else null) }
 }
 

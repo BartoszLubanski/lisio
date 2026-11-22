@@ -1,17 +1,22 @@
 package pl.lisio.app.logic
 
-/** Normalizes a typed answer: lowercase, no punctuation, no leading article. */
-fun normAnswer(s: String): String {
-    val cleaned = s.lowercase()
-        .replace('’', '\'').replace('`', '\'')
-        .replace(Regex("[^a-z' ]"), " ")
-        .replace(Regex("\\s+"), " ")
-        .trim()
-    return cleaned.replace(Regex("^(a|an|the|to) "), "")
-}
+/** Normalizes a typed answer: lowercase, no punctuation, no leading article (rules of [lang]). */
+fun normAnswer(s: String, lang: LanguageProfile = EnglishProfile): String = lang.normalize(s)
 
-/** Words of a sentence without . , ! ? */
-fun tokens(s: String): List<String> = s.replace(Regex("[.,!?]"), "").split(" ").filter { it.isNotEmpty() }
+/** Words of a sentence without punctuation (rules of [lang]). */
+fun tokens(s: String, lang: LanguageProfile = EnglishProfile): List<String> = lang.tokens(s)
+
+private const val POLISH_LETTERS = "ąćęłńóśźż"
+
+/**
+ * Whether a grammar question with a gap can be read aloud by the target-language voice:
+ * no Polish-only letters and no instructions (":" or "(").
+ */
+fun isSpeakableQuestion(q: String, lang: LanguageProfile = EnglishProfile): Boolean {
+    if ("___" !in q) return false
+    val polishOnly = POLISH_LETTERS.filter { it !in lang.extraLetters }
+    return q.lowercase().none { it in polishOnly || it == ':' || it == '(' }
+}
 
 /** Levenshtein distance. */
 fun levenshtein(a: String, b: String): Int {
@@ -28,9 +33,9 @@ fun levenshtein(a: String, b: String): Int {
  * Scores a speech recognition result: the share of target words that appear in the utterance
  * (word order does not have to be perfect). Returns a value from 0 to 1.
  */
-fun speechScore(target: String, heard: String): Double {
-    val t = normAnswer(target).split(" ").filter { it.isNotEmpty() }
-    val h = normAnswer(heard).split(" ").filter { it.isNotEmpty() }.toMutableList()
+fun speechScore(target: String, heard: String, lang: LanguageProfile = EnglishProfile): Double {
+    val t = normAnswer(target, lang).split(" ").filter { it.isNotEmpty() }
+    val h = normAnswer(heard, lang).split(" ").filter { it.isNotEmpty() }.toMutableList()
     if (t.isEmpty()) return 0.0
     var hit = 0
     for (w in t) {

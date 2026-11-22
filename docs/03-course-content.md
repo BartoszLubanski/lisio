@@ -55,8 +55,8 @@ Course
 | `story.q[].at` is within `1..lines.size` | The question appears after line `at` | The question never shows |
 | `story.lines[].who` exists in `who[].id` | Speech bubble and voice | No speaker |
 | Words in `words[].en` have no punctuation | Compared via `normAnswer` | The answer is not accepted |
-| Leading articles `a/an/the/to` are ignored in answers | `normAnswer` removes them | — (intended) |
-| Sentences start with a capital letter and use only `.` `,` `!` `?` | `tokens()` removes only these characters | Tiles with odd punctuation |
+| Leading articles are ignored in answers (English `a/an/the/to`, Spanish `el/la/los/las/un/una/unos/unas`) | `LanguageProfile.normalize` removes them | — (intended) |
+| Sentences start with a capital letter and use only `.` `,` `!` `?` (Spanish also `¿` `¡`) | `LanguageProfile.tokens` removes only these characters | Tiles with odd punctuation |
 
 ### Allowed HTML in content fields
 

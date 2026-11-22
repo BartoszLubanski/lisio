@@ -40,7 +40,8 @@ issue-driven workflow.
 
 ### Desktop (Windows, macOS, Linux)
 
-`./gradlew :composeApp:run` opens the app in a window (Esc = back). Speech and saving progress on desktop are in progress.
+`./gradlew :composeApp:run` opens the app in a window (Esc = back). Progress is saved in the user data folder; audio uses the
+system voices (install English / Spanish voices in the OS for listening exercises).
 
 ### iOS (requires a Mac)
 

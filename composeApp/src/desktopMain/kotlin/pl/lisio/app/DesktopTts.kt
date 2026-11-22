@@ -1,0 +1,125 @@
+package pl.lisio.app
+
+import pl.lisio.app.platform.Tts
+import javax.sound.sampled.AudioFormat
+import javax.sound.sampled.AudioSystem
+import kotlin.concurrent.thread
+import kotlin.math.PI
+import kotlin.math.sin
+
+/**
+ * Text-to-speech through the system voices, without extra libraries:
+ * Windows – System.Speech via PowerShell, macOS – `say`, Linux – `espeak-ng`.
+ * The text is passed on stdin or as a separate argument, never through a shell.
+ * [available] turns true once a voice for the current language is found (checked in the background).
+ */
+class DesktopTts : Tts {
+    private enum class Os { WINDOWS, MAC, LINUX }
+
+    private val os = System.getProperty("os.name").lowercase().let {
+        when {
+            "win" in it -> Os.WINDOWS
+            "mac" in it -> Os.MAC
+            else -> Os.LINUX
+        }
+    }
+
+    @Volatile private var tag = "en-US"
+    @Volatile private var voice: String? = null
+    @Volatile private var current: Process? = null
+
+    override val available: Boolean get() = voice != null
+
+    init { setLanguage(tag) }
+
+    override fun setLanguage(tag: String) {
+        this.tag = tag
+        voice = null
+        thread(isDaemon = true, name = "lisio-tts-probe") {
+            val found = runCatching { findVoice(tag) }.getOrNull()
+            if (this.tag == tag) voice = found
+        }
+    }
+
+    override fun speak(text: String, slow: Boolean, pitch: Float) {
+        val v = voice ?: return
+        stop()
+        thread(isDaemon = true, name = "lisio-tts") {
+            runCatching {
+                val p = when (os) {
+                    Os.WINDOWS -> ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_SPEAK)
+                        .also { it.environment()["LISIO_VOICE"] = v; it.environment()["LISIO_RATE"] = if (slow) "-5" else "0" }
+                        .start().also { proc -> proc.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(text) } }
+                    Os.MAC -> ProcessBuilder("say", "-v", v, "-r", if (slow) "110" else "175", text).start()
+                    Os.LINUX -> ProcessBuilder("espeak-ng", "-v", v, "-s", if (slow) "110" else "160", text).start()
+                }
+                current = p
+                p.waitFor()
+            }
+        }
+    }
+
+    override fun stop() {
+        current?.destroy()
+        current = null
+    }
+
+    /** Returns the system voice name (or espeak language) for a BCP 47 tag, or null when none is installed. */
+    private fun findVoice(tag: String): String? {
+        val lang = tag.substringBefore('-')
+        return when (os) {
+            Os.WINDOWS -> run("powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_VOICES)
+                .lines().map { it.trim().split('|') }.filter { it.size == 2 }
+                .let { voices -> voices.firstOrNull { it[1].equals(tag, true) } ?: voices.firstOrNull { it[1].startsWith("$lang-", true) } }
+                ?.get(0)
+            Os.MAC -> run("say", "-v", "?").lines()
+                .mapNotNull { line -> Regex("""^(.+?)\s+([a-z]{2})[_-]([A-Z]{2})\s""").find(line)?.groupValues }
+                .let { voices -> voices.firstOrNull { "${it[2]}-${it[3]}".equals(tag, true) } ?: voices.firstOrNull { it[2] == lang } }
+                ?.get(1)?.trim()
+            Os.LINUX -> if (run("espeak-ng", "--voices=$lang").lines().size > 1) lang else null
+        }
+    }
+
+    private fun run(vararg cmd: String): String {
+        val p = ProcessBuilder(*cmd).redirectErrorStream(true).start()
+        val out = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
+        p.waitFor()
+        return out
+    }
+
+    private companion object {
+        const val WINDOWS_VOICES =
+            "Add-Type -AssemblyName System.Speech; " +
+                "(New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | " +
+                "Where-Object { \$_.Enabled } | ForEach-Object { \$_.VoiceInfo.Name + '|' + \$_.VoiceInfo.Culture.Name }"
+        const val WINDOWS_SPEAK =
+            "Add-Type -AssemblyName System.Speech; " +
+                "\$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; " +
+                "\$s.SelectVoice(\$env:LISIO_VOICE); \$s.Rate = [int]\$env:LISIO_RATE; " +
+                "\$s.Speak([Console]::In.ReadToEnd())"
+    }
+}
+
+/** Short answer sounds generated in code: a rising tone for correct answers, a low one for mistakes. */
+object Tones {
+    fun play(ok: Boolean) {
+        thread(isDaemon = true, name = "lisio-beep") {
+            runCatching {
+                val rate = 22050f
+                val notes = if (ok) listOf(660.0, 880.0) else listOf(220.0)
+                val ms = if (ok) 90 else 220
+                val samples = notes.flatMap { f ->
+                    val n = (rate * ms / 1000).toInt()
+                    List(n) { i -> (sin(2 * PI * f * i / rate) * 0.25 * 127 * (1 - i.toDouble() / n)).toInt().toByte() }
+                }.toByteArray()
+                val format = AudioFormat(rate, 8, 1, true, false)
+                AudioSystem.getSourceDataLine(format).use { line ->
+                    line.open(format)
+                    line.start()
+                    line.write(samples, 0, samples.size)
+                    line.drain()
+                }
+            }
+        }
+    }
+}

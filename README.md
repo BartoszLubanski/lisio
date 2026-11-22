@@ -52,7 +52,7 @@ The repository contains only the Swift files (`iosApp/iosApp`), not an Xcode pro
 ```
 composeApp/src/
 ├─ commonMain/
-│  ├─ composeResources/files/a1.json   ← the whole course (words, sentences, grammar, stories, role-plays…)
+│  ├─ composeResources/files/en-a1.json   ← the whole course (words, sentences, grammar, stories, role-plays…)
 │  └─ kotlin/pl/lisio/app/
 │     ├─ App.kt            ← entry point: loads the course, navigation
 │     ├─ model/            ← content models (kotlinx.serialization)

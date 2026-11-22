@@ -77,7 +77,7 @@ We use [Conventional Commits](https://www.conventionalcommits.org/):
 | `refactor` | code change that neither fixes a bug nor adds a feature |
 | `test` | adding or fixing tests |
 | `docs` | documentation |
-| `content` | course content (`a1.json` and future content sources) |
+| `content` | course content (`en-a1.json` and future content sources) |
 | `build` | Gradle, dependencies, version catalog |
 | `ci` | CI configuration |
 | `chore` | other maintenance |

@@ -7,7 +7,7 @@ Guidance for AI coding agents (Claude Code) working in this repository. Humans: 
 Lisio is an English-learning app for Polish speakers, built with Kotlin Multiplatform and Compose Multiplatform
 (Android and iOS today, desktop and web planned). It is a portfolio project built to commercial standards.
 All logic and UI live in `composeApp/src/commonMain`; platforms only implement `PlatformServices`.
-The course content is `composeApp/src/commonMain/composeResources/files/a1.json`.
+The course content is `composeApp/src/commonMain/composeResources/files/en-a1.json`.
 
 Start with the wiki: [docs/README.md](docs/README.md) (architecture, learning engine, data, roadmap, ADRs).
 

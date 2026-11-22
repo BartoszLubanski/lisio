@@ -80,7 +80,7 @@ Decision: [ADR-0012](adr/0012-multiple-target-languages.md). Milestone "Stage 1.
 | Task | Size | Status |
 |---|---|---|
 | ADR-0012 and wiki (#36) | S | ✅ |
-| Course catalog, `en-a1.json`, loading the selected course (#37) | M | ⬜ |
+| Course catalog, `en-a1.json`, loading the selected course (#37) | M | ✅ |
 | Per-course progress and settings, migration 2→3 (#38) | M | ⬜ |
 | `LanguageProfile` for answer checking and text processing (#40) | M | ⬜ |
 | Content tooling for several languages (#43) | S | ⬜ |

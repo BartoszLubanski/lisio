@@ -73,7 +73,7 @@ Today (32 tests), run by the pre-push hook before every push:
 
 ### Most important missing tests (in this order)
 
-1. **Full schema validation of `a1.json`** (rules from [03](03-course-content.md#44-validation)): uniqueness, `story.q.at`, speakers, allowed HTML.
+1. **Full schema validation of `en-a1.json`** (rules from [03](03-course-content.md#44-validation)): uniqueness, `story.q.at`, speakers, allowed HTML.
 2. **`LessonController`/`LessonEngine`**: hearts, first encounter without penalty, failed tasks coming back, soft mistakes, finishing, the placement test in a lesson. Not possible without Compose today; requires extracting `LessonEngine` ([02](02-architecture.md#lesson-engine-as-a-pure-state-machine)).
 3. **Day boundaries and time zones** in `Streak` (DST changes, travel).
 

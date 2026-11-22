@@ -20,6 +20,7 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import pl.lisio.app.model.Course
+import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.platform.PlatformServices
 import org.jetbrains.compose.resources.stringResource
@@ -37,7 +38,8 @@ fun App(platform: PlatformServices) {
     val loadErrorFallback = stringResource(Res.string.app_load_error)
     LaunchedEffect(Unit) {
         try {
-            val bytes = Res.readBytes("files/a1.json")
+            val file = CourseCatalog.default.file("A1") ?: error("No A1 content for ${CourseCatalog.default.id}")
+            val bytes = Res.readBytes(file)
             course = courseJson.decodeFromString(Course.serializer(), bytes.decodeToString())
         } catch (e: Exception) {
             loadError = e.message ?: loadErrorFallback
@@ -50,7 +52,7 @@ fun App(platform: PlatformServices) {
                 Text(if (loadError != null) "⚠️ $loadError" else "🦊", fontSize = if (loadError != null) 16.sp else 80.sp, textAlign = TextAlign.Center)
             }
         } else {
-            val app = remember(c) { AppController(platform, c) }
+            val app = remember(c) { AppController(platform, CourseCatalog.default, c) }
             Root(app)
         }
     }

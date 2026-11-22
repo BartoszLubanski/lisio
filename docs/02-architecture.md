@@ -33,7 +33,7 @@ One Gradle module `:composeApp`, about 3,300 lines of Kotlin.
 ```
 composeApp/src/
 ├─ commonMain/
-│  ├─ composeResources/files/a1.json      A1 course content (about 112 KB)
+│  ├─ composeResources/files/en-a1.json      A1 course content (about 112 KB)
 │  └─ kotlin/pl/lisio/app/
 │     ├─ App.kt                 entry point: course loading, main screen switch, toast
 │     ├─ model/Course.kt        content models (@Serializable)
@@ -60,7 +60,7 @@ iosApp/iosApp/                  Swift files (no Xcode project)
 ```mermaid
 flowchart TD
     MA[MainActivity / MainViewController] -->|PlatformServices| App
-    App -->|Res.readBytes a1.json| Course
+    App -->|Res.readBytes en-a1.json| Course
     App --> AC[AppController]
     AC --> Store[Store / AppState]
     AC --> AI[ClaudeClient]

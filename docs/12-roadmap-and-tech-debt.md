@@ -36,7 +36,7 @@ Internal testing on Google Play can start any time after stage 1, regardless of 
 | Pre-push hook with tests, build and link check; GitHub CI paused (#27) | S | ✅ |
 | Make the repository public; re-enable CI; branch protection with required CI checks | S | ⬜ |
 | GitHub Project board (needs the `project` token scope) | S | ⬜ |
-| Content validation test ([03 §4.4](03-course-content.md#44-validation)): the generator runs on the real content (`CourseContentTest`), full schema validation is missing | M | 🟨 |
+| Content validation test ([03 §4.4](03-course-content.md#44-validation)): `ContentValidator` on the real content (#21) | M | ✅ |
 | `ExerciseFactory` tests with `Random(seed)` for all units and lessons (`CourseContentTest`) | M | ✅ |
 
 ## Stage 0.5: Learning engine v2 ✅ (2026-11-21)

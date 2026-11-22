@@ -13,7 +13,7 @@ Step-by-step instructions for the most common changes. They describe the **curre
 3. If the unit starts a new section, set `sec`.
    Then run `python scripts/assign_content_ids.py` to give the new items stable IDs (existing IDs are never changed).
 4. Check the editorial rules ([03 §3](03-course-content.md#3-editorial-rules)).
-5. Run the tests (`CourseContentTest` runs the new unit through the generator and validates the IDs).
+5. Run the tests (`CourseContentTest` runs the new unit through the generator and checks all content conventions and IDs).
 6. Run the app in test mode and go through **all 6 lessons** of the new unit. Pay attention to the tiles in "build the sentence" and the gaps in "fill the gap", because they are generated automatically.
 
 ## Fixing existing content

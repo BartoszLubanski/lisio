@@ -21,6 +21,7 @@ import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
+import pl.lisio.app.data.Store
 import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.platform.PlatformServices
 import org.jetbrains.compose.resources.stringResource
@@ -33,12 +34,15 @@ private val courseJson = Json { ignoreUnknownKeys = true }
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 fun App(platform: PlatformServices) {
+    val store = remember { Store(platform) }
+    store.version // reload when the selected course changes
+    val info = CourseCatalog.find(store.state.course) ?: CourseCatalog.default
+    val file = info.file(store.state.level) ?: info.levels.first().file
     var course by remember { mutableStateOf<Course?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
     val loadErrorFallback = stringResource(Res.string.app_load_error)
-    LaunchedEffect(Unit) {
+    LaunchedEffect(file) {
         try {
-            val file = CourseCatalog.default.file("A1") ?: error("No A1 content for ${CourseCatalog.default.id}")
             val bytes = Res.readBytes(file)
             course = courseJson.decodeFromString(Course.serializer(), bytes.decodeToString())
         } catch (e: Exception) {
@@ -46,14 +50,14 @@ fun App(platform: PlatformServices) {
         }
     }
     LisTheme {
-        val c = course
+        val c = course?.takeIf { it.language == info.id }
         if (c == null) {
             Box(Modifier.fillMaxSize().background(Color.White), contentAlignment = Alignment.Center) {
                 Text(if (loadError != null) "⚠️ $loadError" else "🦊", fontSize = if (loadError != null) 16.sp else 80.sp, textAlign = TextAlign.Center)
             }
         } else {
-            val app = remember(c) { AppController(platform, CourseCatalog.default, c) }
-            Root(app)
+            val app = remember(c) { AppController(platform, store, info, c) }
+            if (app.needsCoursePick) CoursePickerScreen(app) else Root(app)
         }
     }
 }

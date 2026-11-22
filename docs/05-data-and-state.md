@@ -14,7 +14,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 
 | Group | Fields | Notes |
 |---|---|---|
-| Courses (v3, [ADR-0012](adr/0012-multiple-target-languages.md)) | `course` (selected language), `courses: Map<lang, CourseProgress>` with `level`, `placementDone`; `AppState.level` / `placementDone` read the selected course | XP, streak, goal and settings are shared |
+| Courses (v3, [ADR-0012](adr/0012-multiple-target-languages.md)) | `course` (selected language), `courses: Map<lang, CourseProgress>` with `level`, `placementDone`; `courseChosen` (first-run picker done); `AppState.level` / `placementDone` read the selected course | XP, streak, goal and settings are shared |
 | Progress | `done` (`"<unit id>#<lesson>"`), `mem` (item memory), `writes` ("Write about yourself" texts, keyed by unit ID), `placementDone` | keys are stable content IDs, see below |
 | Statistics | `xp`, `streak`, `lastDay`, `dayXp`, `dayIdx`, `lessons`, `sessions` | days computed as `(nowMillis + tzOffset) / 86,400,000` |
 | Settings | `goal`, `audio`, `sound`, `speak`, `useMic`, `unlockAll`, `reminder`, `reminderHour`, `newPerDay` (new item limit, 30 by default), `hearts` (false = no-hearts mode) | |

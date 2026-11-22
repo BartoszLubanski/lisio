@@ -17,6 +17,12 @@
     <string name="lang_es_adverb">po hiszpańsku</string>
     <string name="lang_es_genitive">hiszpańskiego</string>
 
+    <!-- course picker -->
+    <string name="course_pick_title">Czego chcesz się uczyć?</string>
+    <string name="course_pick_sub">Kurs zmienisz w każdej chwili w Profilu. Postęp każdego języka zostaje zapisany.</string>
+    <string name="profile_course">🌍 Kurs</string>
+    <string name="course_beta">beta</string>
+
     <!-- common -->
     <string name="common_cancel">Anuluj</string>
     <string name="common_back">Wróć</string>

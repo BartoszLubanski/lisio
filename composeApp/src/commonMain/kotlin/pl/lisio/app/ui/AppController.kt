@@ -16,6 +16,7 @@ import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.model.Course
+import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.model.CourseInfo
 import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.resources.*
@@ -67,8 +68,12 @@ val SessionKind.title: StringResource get() = when (this) {
  * Ties together course data, state, platform services and navigation.
  * [courseInfo] is the selected course (target language); [loaded] its content for the loaded level.
  */
-class AppController(val platform: PlatformServices, val courseInfo: CourseInfo, private val loaded: Course) {
-    val store = Store(platform)
+class AppController(
+    val platform: PlatformServices,
+    val store: Store,
+    val courseInfo: CourseInfo,
+    private val loaded: Course,
+) {
     val ai = ClaudeClient { store.state.apiKey }
 
     var screen by mutableStateOf<Screen>(Screen.Home)
@@ -79,7 +84,7 @@ class AppController(val platform: PlatformServices, val courseInfo: CourseInfo, 
     init {
         applyCourseLanguage()
         store.rollDay()
-        when (store.loadProblem) {
+        when (store.consumeLoadProblem()) {
             LoadProblem.CORRUPTED -> toast = text(Res.string.toast_state_corrupted)
             LoadProblem.NEWER_VERSION -> toast = text(Res.string.toast_state_newer)
             null -> {}
@@ -100,6 +105,18 @@ class AppController(val platform: PlatformServices, val courseInfo: CourseInfo, 
 
     /** Language-specific rules of the selected course (ADR-0012). */
     val lang: LanguageProfile get() = LanguageProfiles.of(courseInfo.id)
+
+    /** Courses the learner can pick: visible ones, plus hidden ones (in progress) in debug builds. */
+    val availableCourses: List<CourseInfo> get() = CourseCatalog.all.filter { it.visible || platform.debugBuild }
+
+    /** First run with more than one course: ask which language to learn. */
+    val needsCoursePick: Boolean get() = !st.courseChosen && availableCourses.size > 1
+
+    /** Switches the course; `App` then loads its content and creates a new controller. */
+    fun switchCourse(id: String) {
+        platform.tts.stop()
+        store.update { course = id; courseChosen = true }
+    }
 
     /** Sets the voice and speech recognition to the course language. */
     fun applyCourseLanguage() {

@@ -18,6 +18,7 @@ Gradle 8.14 does not run on JDK 25. Use JDK 17/21, e.g. the JBR bundled with And
 ```
 export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash on Windows
 ./gradlew :composeApp:testDebugUnitTest    # unit tests (must pass)
+./gradlew :composeApp:desktopTest          # common tests on the desktop JVM (must pass)
 ./gradlew :composeApp:assembleDebug        # debug APK (must build)
 git config core.hooksPath .githooks        # once per clone: pre-push hook runs tests, build and docs link check
 ```

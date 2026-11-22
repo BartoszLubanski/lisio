@@ -38,6 +38,10 @@ issue-driven workflow.
 4. Pick the **composeApp** configuration and run it on a phone or emulator (Android 8.0+).
 5. Unit tests: `./gradlew :composeApp:testDebugUnitTest`
 
+### Desktop (Windows, macOS, Linux)
+
+`./gradlew :composeApp:run` opens the app in a window (Esc = back). Speech and saving progress on desktop are in progress.
+
 ### iOS (requires a Mac)
 
 The repository contains only the Swift files (`iosApp/iosApp`), not an Xcode project. With Xcode 15+:

@@ -49,5 +49,5 @@ if [ -z "$major" ] || [ "$major" -lt 17 ] || [ "$major" -gt 21 ]; then
 fi
 
 echo "pre-push: unit tests and debug build"
-./gradlew -q :composeApp:testDebugUnitTest :composeApp:assembleDebug
+./gradlew -q :composeApp:testDebugUnitTest :composeApp:desktopTest :composeApp:assembleDebug
 echo "pre-push: all checks passed"

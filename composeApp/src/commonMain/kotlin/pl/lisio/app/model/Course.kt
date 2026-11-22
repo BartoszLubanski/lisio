@@ -9,6 +9,8 @@ data class Course(
     val level: String,
     val units: List<CourseUnit>,
     val pairs: List<PairGroup> = emptyList(),
+    /** Target language code (ADR-0012); matches the content ID prefix. */
+    val language: String = "en",
 )
 
 @Serializable

@@ -14,6 +14,7 @@ import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.model.Course
+import pl.lisio.app.model.CourseInfo
 import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.resources.*
 import org.jetbrains.compose.resources.StringResource
@@ -60,8 +61,11 @@ val SessionKind.title: StringResource get() = when (this) {
     SessionKind.PLACEMENT -> Res.string.session_placement
 }
 
-/** Ties together course data, state, platform services and navigation. */
-class AppController(val platform: PlatformServices, val courseA1: Course) {
+/**
+ * Ties together course data, state, platform services and navigation.
+ * [courseInfo] is the selected course (target language); [loaded] its content for the loaded level.
+ */
+class AppController(val platform: PlatformServices, val courseInfo: CourseInfo, private val loaded: Course) {
     val store = Store(platform)
     val ai = ClaudeClient { store.state.apiKey }
 
@@ -86,7 +90,7 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
 
     val st get() = store.state
     /** Course for the current level (null = level not available yet). */
-    val course: Course? get() = if (st.level == "A1") courseA1 else null
+    val course: Course? get() = if (st.level == loaded.level) loaded else null
     fun now() = platform.nowMillis()
     val audioOn get() = platform.tts.available && st.audio
     val micOn get() = platform.stt.available && st.useMic
@@ -94,7 +98,7 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
     /** AI features are postponed (ADR-0006): visible only in debug builds, hidden in releases. */
     val aiEnabled get() = platform.debugBuild
 
-    fun factory(c: Course = course ?: courseA1) = ExerciseFactory(c, st, audioOn, now())
+    fun factory(c: Course = course ?: loaded) = ExerciseFactory(c, st, audioOn, now())
 
     // ---------- progress ----------
     fun isDone(ui: Int, l: Int) = course?.let { Memory.lessonKey(it, ui, l) in st.done } == true

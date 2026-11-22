@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
  */
 class CourseContentTest {
     private val course: Course by lazy {
-        val f = listOf("src/commonMain/composeResources/files/a1.json", "composeApp/src/commonMain/composeResources/files/a1.json")
+        val f = listOf("src/commonMain/composeResources/files/en-a1.json", "composeApp/src/commonMain/composeResources/files/en-a1.json")
             .map(::File).first { it.exists() }
         json.decodeFromString(Course.serializer(), f.readText())
     }
@@ -41,7 +41,7 @@ class CourseContentTest {
         val mapped = MigrationV2Map.A1.flatMap { listOf(it.unit) + it.words + it.sentences + it.grammar }
         assertTrue(mapped.isNotEmpty())
         val missing = mapped.filter { it !in ids }
-        assertTrue(missing.isEmpty(), "IDs missing from a1.json: $missing")
+        assertTrue(missing.isEmpty(), "IDs missing from en-a1.json: $missing")
     }
 
     @Test fun everyLessonGeneratesValidSteps() {

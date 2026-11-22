@@ -6,7 +6,7 @@ Step-by-step instructions for the most common changes. They describe the **curre
 
 ## New course unit (in an existing level)
 
-1. Open [`a1.json`](../composeApp/src/commonMain/composeResources/files/a1.json) and add an object to `units` in the right place.
+1. Open [`en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json) and add an object to `units` in the right place.
    Progress is keyed by stable IDs ([ADR-0004](adr/0004-stable-content-ids.md)), so inserting a unit in the middle is safe.
    Unit IDs contain the position at creation time (`en.u23.…`); that is only a name, it does not have to match the order.
 2. Fill in all fields according to the schema in [03](03-course-content.md#2-schema-current-state): 10 words (≥ 4 with emoji), 10 sentences, 3–4 cards, a mistake, a fun fact, 6–7 questions (`o[0]` correct), a story, 2 can-do statements, a role-play and a writing task.

@@ -4,7 +4,7 @@
 Adds an "id" to every unit, word, sentence, grammar question and story question that has none.
 Existing IDs are never changed, so the script is safe to run again after adding new content.
 
-    python scripts/assign_content_ids.py [path/to/a1.json]
+    python scripts/assign_content_ids.py [path/to/en-a1.json]
 
 Formats (target language prefix "en"):
     unit             en.u04.<unit-title-slug>
@@ -19,7 +19,7 @@ import re
 import sys
 import unicodedata
 
-DEFAULT = "composeApp/src/commonMain/composeResources/files/a1.json"
+DEFAULT = "composeApp/src/commonMain/composeResources/files/en-a1.json"
 LANG = "en"
 
 

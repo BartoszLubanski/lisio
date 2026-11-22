@@ -7,8 +7,9 @@ Course content is app content, so it stays in Polish (translations, explanations
 
 ## 1. Where it lives and how it gets into the app
 
-- File: [`composeApp/src/commonMain/composeResources/files/a1.json`](../composeApp/src/commonMain/composeResources/files/a1.json)
-- Loading: `App.kt` → `Res.readBytes("files/a1.json")` → `Json { ignoreUnknownKeys = true }` → `Course`
+- File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
+- Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<lang>-<level>.json`; the file has `"language": "en"`
+- Loading: `App.kt` → `Res.readBytes(CourseCatalog.default.file("A1"))` → `Json { ignoreUnknownKeys = true }` → `Course`
 - Models: [`model/Course.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/model/Course.kt)
 - Levels: the `LEVELS` list in `ui/AppController.kt`. Only A1 is ready (`ready = true`), and `AppController.course` returns a course for A1 only.
 

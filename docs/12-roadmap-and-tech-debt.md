@@ -73,7 +73,7 @@ Based on [13](13-research.md), decision [ADR-0009](adr/0009-learning-engine-v2.m
 | Migration 1→2: positional keys → IDs (#18) | M | ✅ |
 | `Store.load()` never silently resets the state (#16) | S | ✅ |
 
-## Stage 1.5: More target languages
+## Stage 1.5: More target languages ✅ (2026-11-22)
 
 Decision: [ADR-0012](adr/0012-multiple-target-languages.md). Milestone "Stage 1.5: Multiple target languages".
 
@@ -86,7 +86,7 @@ Decision: [ADR-0012](adr/0012-multiple-target-languages.md). Milestone "Stage 1.
 | Content tooling for several languages (#43) | S | ✅ |
 | Speech in the course language (#41), UI strings naming the language (#42) | M | ✅ |
 | Course picker (#39), optional pronunciation pairs (#44) | M | ✅ |
-| Spanish A1 pilot, units 1–3 (#45) ✅, units 4–15 ✅, units 16–22 (#46) | L | 🟨 |
+| Spanish A1: pilot units 1–3 (#45), units 4–22 (#46) | L | ✅ |
 
 ## Stage 2: Desktop
 

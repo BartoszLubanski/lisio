@@ -21,6 +21,9 @@ interface LanguageProfile {
     /** Opening marks that may come before the first letter of a sentence. */
     val openingMarks: String get() = pairedMarks.values.joinToString("")
 
+    /** Removes diacritics for a lenient comparison (Spanish "canción" → "cancion"); identity for English. */
+    fun foldAccents(s: String): String = s
+
     /** Whether a sentence-initial word keeps its capital letter when used as a tile (e.g. English "I", day names). */
     fun keepsCapital(token: String): Boolean
 }
@@ -64,6 +67,9 @@ object SpanishProfile : SimpleLanguageProfile(
     leadingArticles = listOf("el", "la", "los", "las", "un", "una", "unos", "unas"), punctuation = ".,!?¿¡",
 ) {
     override val pairedMarks = mapOf('?' to '¿', '!' to '¡')
+
+    private val folded = mapOf('á' to 'a', 'é' to 'e', 'í' to 'i', 'ó' to 'o', 'ú' to 'u', 'ü' to 'u', 'ñ' to 'n')
+    override fun foldAccents(s: String) = s.map { folded[it] ?: it }.joinToString("")
 }
 
 object LanguageProfiles {

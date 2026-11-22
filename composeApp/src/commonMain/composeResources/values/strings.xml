@@ -302,6 +302,7 @@
     <string name="feedback_mnemonic_loading">🦊 Wymyślam skojarzenie…</string>
     <string name="feedback_mnemonic_ask">💡 Pomóż mi zapamiętać „%1$s”</string>
     <string name="feedback_second_try">Dobrze – za drugim razem.</string>
+    <string name="feedback_accent">Dobrze! Pamiętaj o akcentach: %1$s</string>
     <string name="feedback_typo">Mała literówka – poprawnie: %1$s</string>
     <string name="feedback_heard">Usłyszałem: „%1$s”</string>
     <string name="feedback_say_again">Powtórz zdanie jeszcze raz na głos – wróci w powtórce.</string>

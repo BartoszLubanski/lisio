@@ -67,7 +67,7 @@ Unlocking: lessons unlock in order (`AppController.available`), unless **test mo
 |---|---|---|---|---|---|
 | `Pick` | What is it? | EN (text + speech) → picture | recognition | word | options are **emoji only**; needs ≥ 4 words with emoji, otherwise `Mc` |
 | `Mc` | What does this word mean? | EN → PL | recognition | word | 4 options |
-| `Type` (`dictation=false`) | Write it in English | PL → EN | recall | word | accepts `alts`; a typo (distance 1) = "hard"; **second chance** at distance ≤ 2 |
+| `Type` (`dictation=false`) | Write it in the target language | PL → target | recall | word | accepts `alts`; missing accents only (Spanish) = "hard" with a spelling note; a typo (distance 1) = "hard"; **second chance** at distance ≤ 2 |
 | `Type` (`dictation=true`) | Dictation | listening → EN | recall | word | without text-to-speech it becomes typing |
 | `Mcs` | What does this sentence mean? | EN → PL | recognition | sentence | 3 options |
 | `Fill` | Fill the gap | sentence with a gap | recognition | sentence | the gap prefers a word from the unit |
@@ -143,7 +143,7 @@ cap = RECOGNITION_CAP for recognition exercises on words and sentences, otherwis
 | Source of the grade | Grade |
 |---|---|
 | correct answer | GOOD |
-| typo (distance 1) when typing | HARD |
+| typo (distance 1) or missing accents only (`LanguageProfile.foldAccents`, #57) when typing | HARD |
 | correct second attempt after a hint | HARD |
 | mistake (including the second attempt) | AGAIN |
 

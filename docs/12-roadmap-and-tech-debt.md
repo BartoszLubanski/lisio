@@ -86,7 +86,7 @@ Decision: [ADR-0012](adr/0012-multiple-target-languages.md). Milestone "Stage 1.
 | Content tooling for several languages (#43) | S | ✅ |
 | Speech in the course language (#41), UI strings naming the language (#42) | M | ✅ |
 | Course picker (#39), optional pronunciation pairs (#44) | M | ✅ |
-| Spanish A1 pilot, units 1–3 (#45) ✅, units 4–8 ✅, units 9–22 (#46) | L | 🟨 |
+| Spanish A1 pilot, units 1–3 (#45) ✅, units 4–15 ✅, units 16–22 (#46) | L | 🟨 |
 
 ## Stage 2: Desktop
 

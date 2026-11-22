@@ -89,6 +89,8 @@ App
 
 UI strings live in `composeResources/values/strings.xml` and are used through `stringResource(Res.string.xxx)`.
 All screens are migrated (#6, #15); `ui/*.kt` has no Polish literals.
+Strings never hard-code the target language: they take a phrase from `LanguageNames` (`lang_<code>_name`, `_adverb` "po angielsku",
+`_genitive` "angielskiego"), e.g. "Napisz %1$s" ([ADR-0012](adr/0012-multiple-target-languages.md), #42).
 Course content stays in JSON, not in `strings.xml`.
 
 - Key naming: `<screen>_<element>[_<variant>]`, e.g. `lesson_quit_title`, `feedback_typo`, `profile_reminder`.

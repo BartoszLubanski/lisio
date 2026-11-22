@@ -158,9 +158,9 @@ fun ChatScreen(app: AppController, ui: Int) {
         error?.let { Text("⚠️ $it", color = C.BadDark, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp)) }
         if (busy) Text(stringResource(Res.string.chat_thinking), color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         if (summary == null) {
-            Text(stringResource(Res.string.chat_counter, turns, maxTurns), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
+            Text(stringResource(Res.string.chat_counter, turns, maxTurns, LanguageNames.adverb(app.courseInfo.id)), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(input, { input = it }, Modifier.weight(1f), placeholder = { Text(stringResource(Res.string.chat_placeholder)) }, enabled = !busy && turns < maxTurns, maxLines = 3)
+                OutlinedTextField(input, { input = it }, Modifier.weight(1f), placeholder = { Text(stringResource(Res.string.chat_placeholder, LanguageNames.adverb(app.courseInfo.id))) }, enabled = !busy && turns < maxTurns, maxLines = 3)
                 if (app.micOn) {
                     Spacer(Modifier.width(8.dp))
                     SpeakerButton(52.dp, if (listening) "⏺️" else "🎤") {

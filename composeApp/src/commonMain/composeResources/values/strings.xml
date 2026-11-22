@@ -9,6 +9,14 @@
     <!-- app -->
     <string name="app_load_error">Nie udało się wczytać kursu</string>
 
+    <!-- target languages (ADR-0012): name, "po …", genitive -->
+    <string name="lang_en_name">Angielski</string>
+    <string name="lang_en_adverb">po angielsku</string>
+    <string name="lang_en_genitive">angielskiego</string>
+    <string name="lang_es_name">Hiszpański</string>
+    <string name="lang_es_adverb">po hiszpańsku</string>
+    <string name="lang_es_genitive">hiszpańskiego</string>
+
     <!-- common -->
     <string name="common_cancel">Anuluj</string>
     <string name="common_back">Wróć</string>
@@ -90,7 +98,7 @@
     <string name="path_lesson_locked">Najpierw ukończ wcześniejsze lekcje 🔒</string>
     <string name="path_level_end_title">Koniec poziomu A1</string>
     <string name="path_level_end_text">Następny poziom: A2 – wkrótce!</string>
-    <string name="path_placement_title">Znasz już trochę angielskiego?</string>
+    <string name="path_placement_title">Znasz już trochę %1$s?</string>
     <string name="path_placement_sub">Zrób 3-minutowy test i zacznij od odpowiedniej części</string>
     <string name="path_progress">Postęp %1$s</string>
 
@@ -317,14 +325,14 @@
     <string name="ex_mistake_title">Uważaj na to!</string>
     <string name="ex_fun_title">Czy wiesz, że…?</string>
     <string name="ex_dictation_title">Napisz, co słyszysz</string>
-    <string name="ex_type_title">Napisz po angielsku</string>
-    <string name="ex_type_placeholder">Wpisz po angielsku…</string>
+    <string name="ex_type_title">Napisz %1$s</string>
+    <string name="ex_type_placeholder">Wpisz %1$s…</string>
     <string name="ex_type_hint">Prawie! Spróbuj jeszcze raz. Podpowiedź: %1$s</string>
     <string name="ex_fill_title">Uzupełnij lukę</string>
     <string name="ex_build_listen_title">Posłuchaj i ułóż zdanie</string>
     <string name="ex_build_translate_title">Przetłumacz to zdanie</string>
     <string name="ex_build_hint">Dobre słowa, ale kolejność nie ta. Spróbuj jeszcze raz!</string>
-    <string name="ex_speak_title">Powiedz to zdanie po angielsku</string>
+    <string name="ex_speak_title">Powiedz to zdanie %1$s</string>
     <string name="ex_speak_listening">Słucham… mów teraz 🎙️</string>
     <string name="ex_speak_press_mic">Naciśnij mikrofon i powiedz całe zdanie.</string>
     <string name="ex_speak_heard_retry">Usłyszałem: „%1$s” – spróbuj jeszcze raz</string>
@@ -386,8 +394,8 @@
     <string name="chat_scenario">Scenka:</string>
     <string name="chat_summary">🦊 Podsumowanie</string>
     <string name="chat_thinking">🦊 Myślę…</string>
-    <string name="chat_counter">Wiadomości: %1$d/%2$d · Pisz po angielsku – AI poprawi błędy ✏️</string>
-    <string name="chat_placeholder">Napisz po angielsku…</string>
+    <string name="chat_counter">Wiadomości: %1$d/%2$d · Pisz %3$s – AI poprawi błędy ✏️</string>
+    <string name="chat_placeholder">Napisz %1$s…</string>
     <string name="chat_finish_and_rate">Zakończ i zobacz ocenę</string>
     <string name="chat_finish">Zakończ rozmowę</string>
     <string name="chat_done">Gotowe (+15 XP)</string>

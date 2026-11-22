@@ -492,6 +492,10 @@ private fun ProfileTab(app: AppController) {
     }
     Spacer(Modifier.height(10.dp))
     LearningStats(app)
+    if (app.availableCourses.size > 1) SectionCard {
+        Text(stringResource(Res.string.profile_course), fontWeight = FontWeight.Black, modifier = Modifier.padding(bottom = 8.dp))
+        CourseChoices(app)
+    }
     SectionCard {
         ChoiceRow(stringResource(Res.string.profile_goal), null, listOf(10, 20, 30, 50), st.goal) { g -> app.store.update { goal = g } }
         ChoiceRow(stringResource(Res.string.profile_new_per_day), stringResource(Res.string.profile_new_per_day_sub), listOf(15, 30, 50), st.newPerDay) { n ->

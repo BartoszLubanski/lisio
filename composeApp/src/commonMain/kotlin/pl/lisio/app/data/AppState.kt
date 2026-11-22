@@ -52,6 +52,7 @@ data class CourseProgress(
 data class AppState(
     var course: String = "en",                               // selected course (language code, see CourseCatalog)
     val courses: MutableMap<String, CourseProgress> = mutableMapOf(),
+    var courseChosen: Boolean = false,                       // the learner picked a course (first-run picker shown)
     val done: MutableSet<String> = mutableSetOf(),          // "A1|unit|lesson"
     val mem: MutableMap<String, Mem> = mutableMapOf(),       // "w|A1|unit|i", "s|…", "g|…"
     val writes: MutableMap<String, String> = mutableMapOf(), // "write about yourself" texts
@@ -103,8 +104,12 @@ class Store(private val platform: PlatformServices) {
     var state: AppState = loaded.state
         private set
 
-    /** Set when saved progress could not be read; the raw data was kept (see [StateStorage]). */
-    val loadProblem: LoadProblem? = loaded.problem
+    /** Set when saved progress could not be read; the raw data was kept (see [StateStorage]). Reported once. */
+    var loadProblem: LoadProblem? = loaded.problem
+        private set
+
+    /** Returns the load problem once, so it is not reported again after a course switch. */
+    fun consumeLoadProblem(): LoadProblem? = loadProblem.also { loadProblem = null }
 
     /** Changes after every modification; the UI reads it to recompose. */
     var version by mutableIntStateOf(0)

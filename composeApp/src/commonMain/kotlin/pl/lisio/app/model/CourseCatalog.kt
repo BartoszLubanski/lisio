@@ -16,6 +16,8 @@ data class CourseInfo(val id: String, val flag: String, val levels: List<LevelFi
 object CourseCatalog {
     val all: List<CourseInfo> = listOf(
         CourseInfo("en", "🇬🇧", listOf(LevelFile("A1", "files/en-a1.json"))),
+        // Spanish pilot (units 1–3): hidden in release builds until A1 is complete (#46)
+        CourseInfo("es", "🇪🇸", listOf(LevelFile("A1", "files/es-a1.json")), visible = false),
     )
 
     val default: CourseInfo get() = all.first()

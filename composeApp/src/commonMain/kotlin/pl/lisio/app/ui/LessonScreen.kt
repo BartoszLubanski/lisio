@@ -186,7 +186,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
         is Ex.Sq -> StoryQuestionEx(app, lc, ex, footer, locked)
         is Ex.PairEx -> PairExView(app, lc, ex, footer, locked)
     }
-    // autoplay for tasks with English text
+    // autoplay for tasks with target-language text
     LaunchedEffect(lc.stepId) {
         delay(300)
         if (!app.audioOn) return@LaunchedEffect
@@ -229,8 +229,8 @@ fun ExampleList(app: AppController, items: List<Pair<String, String>>) {
 }
 
 /**
- * Picture exercise: the learner sees and hears the English word and picks a picture (EN → picture).
- * The options are emoji only, so the task cannot be solved without understanding the English word.
+ * Picture exercise: the learner sees and hears the target-language word and picks a picture (EN → picture).
+ * The options are emoji only, so the task cannot be solved without understanding the word.
  */
 @Composable
 private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer: FooterState, locked: Boolean) {
@@ -295,7 +295,7 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
         Title(stringResource(Res.string.ex_dictation_title))
         ListenButtons(app, ex.w.en)
     } else {
-        Title(stringResource(Res.string.ex_type_title))
+        Title(stringResource(Res.string.ex_type_title, LanguageNames.adverb(app.courseInfo.id)))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 22.dp)) {
             if (ex.w.emoji.isNotEmpty()) { Text(ex.w.emoji, fontSize = 54.sp); Spacer(Modifier.width(12.dp)) }
             Text(ex.w.pl, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text)
@@ -322,7 +322,7 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
     OutlinedTextField(
         value = text, onValueChange = { if (!locked) text = it },
         modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text(stringResource(Res.string.ex_type_placeholder)) },
+        placeholder = { Text(stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id))) },
         singleLine = true,
         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold),
         shape = RoundedCornerShape(16.dp),
@@ -442,7 +442,7 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
     val nothingHeard = stringResource(Res.string.ex_speak_heard_nothing)
     footer.hidden = true
     Tag(stringResource(Res.string.tag_speak), C.Pink)
-    Title(stringResource(Res.string.ex_speak_title))
+    Title(stringResource(Res.string.ex_speak_title, LanguageNames.adverb(app.courseInfo.id)))
     FoxBubble(ex.s.pl)
     when (stage) {
         "mic", "listening" -> {

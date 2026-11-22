@@ -1,0 +1,28 @@
+package pl.lisio.app.ui
+
+import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.resources.*
+
+/**
+ * Polish phrases that name a target language (ADR-0012). Polish needs several forms, so each one is its own string:
+ * name ("Angielski"), adverb ("po angielsku") and genitive ("angielskiego").
+ */
+object LanguageNames {
+    private class Forms(val name: StringResource, val adverb: StringResource, val genitive: StringResource)
+
+    private val forms = mapOf(
+        "en" to Forms(Res.string.lang_en_name, Res.string.lang_en_adverb, Res.string.lang_en_genitive),
+        "es" to Forms(Res.string.lang_es_name, Res.string.lang_es_adverb, Res.string.lang_es_genitive),
+    )
+
+    /** Languages with Polish names in resources; every catalog course must be here. */
+    val codes: Set<String> get() = forms.keys
+
+    private fun of(code: String) = forms[code] ?: forms.getValue("en")
+
+    @Composable fun name(code: String) = stringResource(of(code).name)
+    @Composable fun adverb(code: String) = stringResource(of(code).adverb)
+    @Composable fun genitive(code: String) = stringResource(of(code).genitive)
+}

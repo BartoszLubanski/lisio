@@ -67,7 +67,7 @@ private fun ScrollTab(content: @Composable ColumnScope.() -> kotlin.Unit) {
 private fun TopBar(app: AppController) {
     val st = app.st
     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("🇬🇧", fontSize = 26.sp)
+        Text(app.courseInfo.flag, fontSize = 26.sp)
         Spacer(Modifier.width(6.dp))
         Pill(st.level, C.Primary)
         Spacer(Modifier.weight(1f))
@@ -239,7 +239,7 @@ private fun PathHeader(app: AppController) {
             }
         }
         if (!st.placementDone && st.done.none { it.startsWith("${app.courseInfo.id}.") }) {
-            ActionCard("🎯", stringResource(Res.string.path_placement_title), stringResource(Res.string.path_placement_sub), C.Teal) { app.startSession(SessionKind.PLACEMENT) }
+            ActionCard("🎯", stringResource(Res.string.path_placement_title, LanguageNames.genitive(app.courseInfo.id)), stringResource(Res.string.path_placement_sub), C.Teal) { app.startSession(SessionKind.PLACEMENT) }
         }
         val c = app.course!!
         val total = c.units.size * LESSONS_PER_UNIT

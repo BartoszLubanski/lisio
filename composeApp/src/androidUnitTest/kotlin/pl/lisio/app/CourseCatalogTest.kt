@@ -15,6 +15,13 @@ class CourseCatalogTest {
     private fun resource(path: String): File =
         listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first { it.exists() }
 
+    @Test fun everyCourseHasPolishLanguageNamesAndAProfile() {
+        CourseCatalog.all.forEach { info ->
+            assertTrue(info.id in pl.lisio.app.ui.LanguageNames.codes, "${info.id}: add lang_${info.id}_* strings to LanguageNames")
+            assertEquals(info.id, pl.lisio.app.logic.LanguageProfiles.of(info.id).code, "${info.id}: add a LanguageProfile")
+        }
+    }
+
     @Test fun catalogFilesExistAndMatch() {
         assertTrue(CourseCatalog.visible.isNotEmpty())
         assertEquals(CourseCatalog.all.size, CourseCatalog.all.map { it.id }.toSet().size, "duplicate course ids")

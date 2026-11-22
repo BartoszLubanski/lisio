@@ -1,0 +1,108 @@
+package pl.lisio.app.model
+
+/**
+ * Checks the content conventions the code relies on (wiki: 03, "Conventions the code relies on" and §4.4).
+ * Every problem names the unit and the item, so a failing test points straight at the content to fix.
+ */
+object ContentValidator {
+    const val WORDS_PER_UNIT = 10
+    const val MIN_EMOJI_WORDS = 4
+    const val MIN_SENTENCES = 7
+    private val GAP_RUN = Regex("_{3,}")
+
+    private val ALLOWED_TAGS = setOf("b", "strong", "s", "br", "table", "tr", "td")
+    private val TAG = Regex("""<\s*(/?)\s*([a-zA-Z]+)[^>]*>""")
+    private val WORD_PUNCTUATION = Regex("""[.,!?;:"()]""")
+    private val SENTENCE_FORBIDDEN = Regex("""[;:"()\[\]…]""")
+    private val SPACE_BEFORE_PUNCTUATION = Regex(""" [.,!?]""")
+
+    /** All problems in the course; an empty list means the content is valid. */
+    fun validate(course: Course): List<String> = ContentIds.validate(course) + conventions(course)
+
+    /**
+     * Soft rules: the app degrades gracefully, but the content should be improved.
+     * Fewer than [MIN_EMOJI_WORDS] words with emoji: the picture exercise falls back to a plain choice.
+     */
+    fun warnings(course: Course): List<String> = course.units.mapIndexedNotNull { ui, u ->
+        val emoji = u.words.count { it.emoji.isNotBlank() }
+        if (emoji < MIN_EMOJI_WORDS) "unit ${ui + 1} (${u.title}): $emoji words with emoji, picture exercise needs $MIN_EMOJI_WORDS" else null
+    }
+
+    private fun conventions(course: Course): List<String> {
+        val p = mutableListOf<String>()
+        course.units.forEachIndexed { ui, u ->
+            val at = "unit ${ui + 1} (${u.title})"
+
+            if (u.words.size != WORDS_PER_UNIT) p += "$at: ${u.words.size} words, expected $WORDS_PER_UNIT"
+            if (u.sent.size < MIN_SENTENCES) p += "$at: ${u.sent.size} sentences, expected at least $MIN_SENTENCES"
+
+            u.words.forEach { w ->
+                val what = "$at, word '${w.en}'"
+                text(p, what, "en", w.en)
+                text(p, what, "pl", w.pl)
+                if (WORD_PUNCTUATION.containsMatchIn(w.en)) p += "$what: punctuation in en"
+            }
+            u.sent.forEach { s ->
+                val what = "$at, sentence '${s.en}'"
+                text(p, what, "en", s.en)
+                text(p, what, "pl", s.pl)
+                if (s.en.firstOrNull()?.isUpperCase() != true) p += "$what: does not start with a capital letter"
+                if (SENTENCE_FORBIDDEN.containsMatchIn(s.en)) p += "$what: punctuation other than . , ! ?"
+                if (s.en.split(' ').count { it.any(Char::isLetterOrDigit) } < 2) p += "$what: fewer than 2 words"
+            }
+
+            u.gram.quiz.forEach { q -> options(p, "$at, grammar question '${q.q}'", q.o); gap(p, "$at, grammar question '${q.q}'", q.q) }
+            u.gram.cards.forEachIndexed { i, c -> html(p, "$at, grammar card ${i + 1}", c.body) }
+            html(p, "$at, common mistake", u.gram.mist.why)
+            html(p, "$at, fun fact", u.gram.funFact)
+
+            val speakers = u.story.who.map { it.id }.toSet()
+            u.story.lines.forEachIndexed { i, l ->
+                val what = "$at, story line ${i + 1}"
+                if (l.who !in speakers) p += "$what: unknown speaker '${l.who}'"
+                text(p, what, "en", l.en)
+                text(p, what, "pl", l.pl)
+            }
+            u.story.q.forEach { q ->
+                val what = "$at, story question '${q.q}'"
+                options(p, what, q.o)
+                if (q.at !in 1..u.story.lines.size) p += "$what: at = ${q.at} outside 1..${u.story.lines.size}"
+            }
+        }
+        course.pairs.forEach { g -> html(p, "pronunciation group '${g.sound}'", g.tip) }
+        return p
+    }
+
+    /** Plain text: not blank, no HTML, no double spaces, no space before punctuation. */
+    private fun text(p: MutableList<String>, what: String, field: String, value: String) {
+        when {
+            value.isBlank() -> p += "$what: empty $field"
+            '<' in value -> p += "$what: HTML in $field"
+            "  " in value -> p += "$what: double space in $field"
+            SPACE_BEFORE_PUNCTUATION.containsMatchIn(value) -> p += "$what: space before punctuation in $field"
+        }
+    }
+
+    /** o[0] is the correct answer: at least 2 options, no duplicates, o[0] not empty. */
+    private fun options(p: MutableList<String>, what: String, o: List<String>) {
+        if (o.size < 2) p += "$what: fewer than 2 options"
+        if (o.firstOrNull().isNullOrBlank()) p += "$what: empty correct answer o[0]"
+        if (o.map { it.trim().lowercase() }.toSet().size != o.size) p += "$what: duplicate options"
+    }
+
+    /** A question with a gap has exactly one (the UI fills it with the chosen option). */
+    private fun gap(p: MutableList<String>, what: String, q: String) {
+        if (GAP_RUN.findAll(q).count() > 1) p += "$what: more than one gap"
+    }
+
+    /** Rich text: only tags supported by parseRich, with <b> and <s> closed. */
+    private fun html(p: MutableList<String>, what: String, value: String) {
+        val open = mutableMapOf<String, Int>()
+        TAG.findAll(value).forEach { m ->
+            val name = m.groupValues[2].lowercase()
+            if (name !in ALLOWED_TAGS) p += "$what: unsupported tag <$name>"
+            open[name] = (open[name] ?: 0) + if (m.groupValues[1] == "/") -1 else 1
+        }
+        listOf("b", "s", "strong").forEach { t -> if ((open[t] ?: 0) != 0) p += "$what: unclosed <$t>" }
+    }
+}

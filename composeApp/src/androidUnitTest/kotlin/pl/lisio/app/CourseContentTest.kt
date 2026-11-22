@@ -6,7 +6,7 @@ import pl.lisio.app.data.MigrationV2Map
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.SessionKind
-import pl.lisio.app.model.ContentIds
+import pl.lisio.app.model.ContentValidator
 import pl.lisio.app.model.Course
 import java.io.File
 import kotlin.random.Random
@@ -28,8 +28,10 @@ class CourseContentTest {
         val json = Json { ignoreUnknownKeys = true }
     }
 
-    @Test fun contentIdsAreValidAndUnique() {
-        val problems = ContentIds.validate(course)
+    /** All content conventions and stable IDs (ContentValidator, wiki 03 §4.4). */
+    @Test fun contentFollowsConventions() {
+        ContentValidator.warnings(course).forEach { println("content warning: $it") }
+        val problems = ContentValidator.validate(course)
         assertTrue(problems.isEmpty(), problems.joinToString(System.lineSeparator()))
     }
 

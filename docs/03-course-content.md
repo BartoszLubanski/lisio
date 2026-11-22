@@ -131,7 +131,8 @@ A `:tools:content` tool (or a simple script to start with) **validates and merge
 
 ### 4.4 Validation
 
-A test (roadmap stage 0, partly done in `CourseContentTest`) loads every package and checks:
+Implemented in `model/ContentValidator.kt` (#21), run on the real content by `CourseContentTest.contentFollowsConventions`.
+Errors fail the test; warnings are printed. It checks:
 
 - all rules from the "Conventions" table above,
 - `id` uniqueness across the level,
@@ -139,7 +140,8 @@ A test (roadmap stage 0, partly done in `CourseContentTest`) loads every package
 - HTML uses only allowed tags, with closed `<b>` and `<s>`,
 - no double spaces and no spaces before punctuation,
 - sentences have tokens that can form a "build the sentence" exercise (≥ 2 words),
-- warnings (not errors): a word in a sentence outside the vocabulary of this and earlier units, sentences longer than 10 words at A1.
+- warnings (not errors): fewer than 4 words with emoji (the picture exercise falls back to a plain choice; today unit 13).
+- planned warnings: a word in a sentence outside the vocabulary of this and earlier units, sentences longer than 10 words at A1.
 
 ### 4.5 More levels and app size
 

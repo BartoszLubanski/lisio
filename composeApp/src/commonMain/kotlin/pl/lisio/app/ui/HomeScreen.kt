@@ -130,8 +130,8 @@ private fun PathTab(app: AppController) {
     if (course == null) {
         ScrollTab {
             LevelChips(app)
-            SoonBox("🚧", "Poziom ${app.st.level}", "Ten poziom jest w przygotowaniu. Na razie ćwicz A1!") {
-                Btn3D("Wróć do A1", Modifier.fillMaxWidth()) { app.store.update { level = "A1" } }
+            SoonBox("🚧", stringResource(Res.string.path_level_title, app.st.level), stringResource(Res.string.path_level_wip)) {
+                Btn3D(stringResource(Res.string.path_back_to_a1), Modifier.fillMaxWidth()) { app.store.update { level = "A1" } }
             }
         }
         return
@@ -154,13 +154,13 @@ private fun PathTab(app: AppController) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("CZĘŚĆ ${ui + 1}", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Black)
+                        Text(stringResource(Res.string.path_unit_label, ui + 1), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Black)
                         Text(u.title, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Black)
                         Text(u.desc, color = Color.White, fontSize = 14.sp)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             MiniChip("📘 ${u.gram.topic}") { app.screen = Screen.Reader(ui) }
-                            if (u.role != null) MiniChip("💬 Rozmowa") { app.screen = Screen.Chat(ui) }
+                            if (u.role != null) MiniChip(stringResource(Res.string.path_chat_chip)) { app.screen = Screen.Chat(ui) }
                         }
                     }
                     Text(u.icon, fontSize = 38.sp)
@@ -181,7 +181,7 @@ private fun PathTab(app: AppController) {
                         Box(Modifier.offset(x = (offsets[l] * side).dp), contentAlignment = Alignment.TopCenter) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 if (cur) Box(Modifier.offset(y = (-6).dp).clip(RoundedCornerShape(10.dp)).border(2.dp, C.Line, RoundedCornerShape(10.dp)).background(Color.White).padding(horizontal = 10.dp, vertical = 3.dp)) {
-                                    Text("START", color = color, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                                    Text(stringResource(Res.string.path_start), color = color, fontWeight = FontWeight.Black, fontSize = 13.sp)
                                 }
                                 Box(Modifier.size(width = 72.dp, height = 73.dp)) {
                                     Box(Modifier.size(72.dp, 66.dp).offset(y = 7.dp).clip(CircleShape).background(sh))
@@ -202,7 +202,7 @@ private fun PathTab(app: AppController) {
                 }
             }
         }
-        item { SoonBox("🎓", "Koniec poziomu A1", "Następny poziom: A2 – wkrótce!") {} }
+        item { SoonBox("🎓", stringResource(Res.string.path_level_end_title), stringResource(Res.string.path_level_end_text)) {} }
     }
     }
     sheet?.let { (ui, l) ->
@@ -239,13 +239,13 @@ private fun PathHeader(app: AppController) {
             }
         }
         if (!st.placementDone && st.done.isEmpty()) {
-            ActionCard("🎯", "Znasz już trochę angielskiego?", "Zrób 3-minutowy test i zacznij od odpowiedniej części", C.Teal) { app.startSession(SessionKind.PLACEMENT) }
+            ActionCard("🎯", stringResource(Res.string.path_placement_title), stringResource(Res.string.path_placement_sub), C.Teal) { app.startSession(SessionKind.PLACEMENT) }
         }
         val c = app.course!!
         val total = c.units.size * LESSONS_PER_UNIT
         val doneCount = c.units.indices.sumOf { ui -> (0 until LESSONS_PER_UNIT).count { app.isDone(ui, it) } }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
-            Text("Postęp ${st.level}", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+            Text(stringResource(Res.string.path_progress, st.level), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
             Spacer(Modifier.width(10.dp))
             ProgressBar(doneCount.toFloat() / total, Modifier.weight(1f), color = C.Primary, height = 8.dp)
             Spacer(Modifier.width(10.dp))
@@ -261,33 +261,26 @@ private fun PlanCards(app: AppController) {
     Column {
         val due = app.dueCount()
         when (val p = app.plan()) {
-            is Plan.Review -> ActionCard("🔁", "Ucz się: najpierw powtórka", "${elements(p.due)} czeka – utrwal, zanim zapomnisz", C.Primary) { app.startPlan(p) }
+            is Plan.Review -> ActionCard("🔁", stringResource(Res.string.plan_review_title), pluralStringResource(Res.plurals.plan_review_sub, p.due, p.due), C.Primary) { app.startPlan(p) }
             is Plan.Lesson -> ActionCard(
                 "▶️", stringResource(Res.string.plan_lesson_title, c.units[p.unit].title, stringResource(LESSON_NAMES[p.lesson])),
                 if (p.warmUp > 0) pluralStringResource(Res.plurals.plan_lesson_warm_up, p.warmUp, p.warmUp) else stringResource(LESSON_DESC[p.lesson]),
                 C.Primary,
             ) { app.startPlan(p) }
             Plan.Rest -> SectionCard(onClick = { app.startPlan(p) }) {
-                Text("🌱 Na dziś wystarczy nowego materiału", fontWeight = FontWeight.Black, fontSize = 17.sp)
-                Text("Poznałeś dziś ${app.newToday()} nowych elementów. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.",
+                Text(stringResource(Res.string.plan_rest_title), fontWeight = FontWeight.Black, fontSize = 17.sp)
+                Text(pluralStringResource(Res.plurals.plan_rest_text, app.newToday(), app.newToday()),
                     color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
             Plan.LevelDone -> SectionCard(onClick = { app.startPlan(p) }) {
-                Text("🎓 Poziom ukończony", fontWeight = FontWeight.Black, fontSize = 17.sp)
-                Text("Powtarzaj, żeby nie zapomnieć – system podpowie, kiedy.", color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(stringResource(Res.string.plan_level_done_title), fontWeight = FontWeight.Black, fontSize = 17.sp)
+                Text(stringResource(Res.string.plan_level_done_text), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
         }
         if (due in 1 until Planner.REVIEW_FIRST) SectionCard(onClick = { app.startSession(SessionKind.REVIEW) }) {
-            Text("🔁 Powtórka dnia: ${elements(due)}", fontWeight = FontWeight.Black, fontSize = 15.sp)
+            Text(pluralStringResource(Res.plurals.plan_daily_review, due, due), fontWeight = FontWeight.Black, fontSize = 15.sp)
         }
     }
-}
-
-/** Polish plural of "element": „1 element”, „3 elementy”, „5 elementów”. */
-private fun elements(n: Int): String = "$n " + when {
-    n == 1 -> "element"
-    n % 10 in 2..4 && n % 100 !in 12..14 -> "elementy"
-    else -> "elementów"
 }
 
 @Composable
@@ -339,16 +332,16 @@ private fun SoonBox(icon: String, title: String, text: String, extra: @Composabl
 @Composable
 private fun TrainTab(app: AppController) {
     val course = app.course
-    if (course == null) { LevelChips(app); Text("🚧 Ten poziom jest w przygotowaniu", color = C.Muted); return }
+    if (course == null) { LevelChips(app); Text(stringResource(Res.string.common_level_wip), color = C.Muted); return }
     val st = app.st
     val now = app.now()
     val wordKeys = Memory.levelKeys(st, course).filter { it.startsWith("w|") }
     val cnt = IntArray(5)
     wordKeys.forEach { cnt[Memory.strength(st, it, now)]++ }
     val tot = maxOf(1, wordKeys.size)
-    Title("🏋️ Trening")
+    Title(stringResource(Res.string.train_title))
     SectionCard {
-        Row { Text("Twoja pamięć słówek", fontWeight = FontWeight.Black); Spacer(Modifier.weight(1f)); Text("${wordKeys.size} poznanych", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp) }
+        Row { Text(stringResource(Res.string.train_memory), fontWeight = FontWeight.Black); Spacer(Modifier.weight(1f)); Text(pluralStringResource(Res.plurals.train_known, wordKeys.size, wordKeys.size), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp) }
         Spacer(Modifier.height(10.dp))
         val colors = mapOf(4 to C.Ok, 3 to C.Teal, 2 to C.Orange, 1 to C.Bad)
         Row(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(99.dp)).background(C.Line)) {
@@ -357,22 +350,22 @@ private fun TrainTab(app: AppController) {
             if (rest > 0 || wordKeys.isEmpty()) Box(Modifier.weight(maxOf(rest, 1).toFloat() / tot).fillMaxHeight())
         }
         Spacer(Modifier.height(8.dp))
-        Text("🟩 Mocne ${cnt[4]}   🟦 Dobre ${cnt[3]}   🟧 Słabną ${cnt[2]}   🟥 Do powtórki ${cnt[1]}", fontSize = 12.5.sp, color = C.Muted, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(Res.string.train_strength_legend, cnt[4], cnt[3], cnt[2], cnt[1]), fontSize = 12.5.sp, color = C.Muted, fontWeight = FontWeight.ExtraBold)
     }
     val due = app.dueCount()
     val mis = app.mistakeCount()
-    TrainCard("🔁", "Powtórka dnia", if (due > 0) "$due do powtórki – system wie, co zaraz zapomnisz" else "Nic nie czeka – poćwicz najsłabsze elementy", due) { app.startSession(SessionKind.REVIEW) }
-    TrainCard("❌", "Popraw błędy", if (mis > 0) "$mis do poprawienia" else "Brak błędów do poprawy 🎉", mis) { app.startSession(SessionKind.MISTAKES) }
-    if (app.audioOn) TrainCard("👂", "Trening wymowy", "Pary słów trudne dla Polaków: ship/sheep, think/sink…", 0) { app.startSession(SessionKind.PAIRS) }
-    if (app.audioOn) TrainCard("🎧", "Trening słuchu", "Rozumienie ze słuchu i dyktando", 0) { app.startSession(SessionKind.LISTEN) }
-    if (st.speak) TrainCard("🗣️", "Trening mówienia", if (app.micOn) "Mów do mikrofonu – aplikacja sprawdzi wymowę" else "Mów na głos całe zdania – to wzmacnia pamięć", 0) { app.startSession(SessionKind.SPEAK) }
-    TrainCard("🔀", "Gramatyka mieszana", "Pytania z różnych tematów naraz – uczysz się je rozróżniać", 0) { app.startSession(SessionKind.GRAMMAR) }
+    TrainCard("🔁", stringResource(Res.string.session_review), if (due > 0) stringResource(Res.string.train_review_due, due) else stringResource(Res.string.train_review_none), due) { app.startSession(SessionKind.REVIEW) }
+    TrainCard("❌", stringResource(Res.string.train_mistakes_title), if (mis > 0) stringResource(Res.string.train_mistakes_count, mis) else stringResource(Res.string.train_mistakes_none), mis) { app.startSession(SessionKind.MISTAKES) }
+    if (app.audioOn) TrainCard("👂", stringResource(Res.string.session_pairs), stringResource(Res.string.train_pairs_sub), 0) { app.startSession(SessionKind.PAIRS) }
+    if (app.audioOn) TrainCard("🎧", stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub), 0) { app.startSession(SessionKind.LISTEN) }
+    if (st.speak) TrainCard("🗣️", stringResource(Res.string.session_speak), stringResource(if (app.micOn) Res.string.train_speak_mic else Res.string.train_speak_self), 0) { app.startSession(SessionKind.SPEAK) }
+    TrainCard("🔀", stringResource(Res.string.session_grammar), stringResource(Res.string.train_grammar_sub), 0) { app.startSession(SessionKind.GRAMMAR) }
     Spacer(Modifier.height(8.dp))
-    Text("Z AI", fontWeight = FontWeight.Black, fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(bottom = 8.dp))
+    Text(stringResource(Res.string.train_ai_header), fontWeight = FontWeight.Black, fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(bottom = 8.dp))
     val fo = app.firstOpen()?.first ?: 0
-    TrainCard("💬", "Rozmowa w scence", "Porozmawiaj z AI: ${course.units[fo].role?.pl ?: course.units[fo].title}", 0) { app.screen = Screen.Chat(fo) }
-    TrainCard("✍️", "Napisz o sobie", course.units[fo].write?.p ?: "Krótkie wypracowanie", 0) { app.screen = Screen.Write(fo) }
-    if (!app.ai.configured) Text("Rozmowy i poprawianie tekstów wymagają klucza API – dodasz go w Profilu.", color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    TrainCard("💬", stringResource(Res.string.train_chat_title), stringResource(Res.string.train_chat_sub, course.units[fo].role?.pl ?: course.units[fo].title), 0) { app.screen = Screen.Chat(fo) }
+    TrainCard("✍️", stringResource(Res.string.train_write_title), course.units[fo].write?.p ?: stringResource(Res.string.train_write_default), 0) { app.screen = Screen.Write(fo) }
+    if (!app.ai.configured) Text(stringResource(Res.string.train_ai_key_needed), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(12.dp))
     WhyItWorks()
 }
@@ -396,18 +389,18 @@ private fun TrainCard(icon: String, title: String, sub: String, badge: Int, onCl
 private fun WhyItWorks() {
     var open by remember { mutableStateOf(false) }
     SectionCard(onClick = { open = !open }) {
-        Text("🧠 Dlaczego to działa? ${if (open) "▲" else "▼"}", fontWeight = FontWeight.Black, fontSize = 16.sp)
+        Text("${stringResource(Res.string.why_title)} ${if (open) "▲" else "▼"}", fontWeight = FontWeight.Black, fontSize = 16.sp)
         if (open) {
             val items = listOf(
-                "Rozłożone powtórki" to "Aplikacja śledzi każde słowo i podsuwa je tuż przed zapomnieniem – za każdym razem z dłuższą przerwą (1, 2, 4, 7, 15, 30 dni…).",
-                "Przypominanie zamiast czytania" to "Samodzielne wydobycie słowa z pamięci utrwala je mocniej. Im lepiej znasz słowo, tym trudniejsze zadanie: od obrazka, przez wpisywanie, po dyktando.",
-                "Mówienie na głos" to "Słowa wypowiedziane na głos zapamiętujemy lepiej niż przeczytane po cichu (efekt produkcji).",
-                "Mieszanie tematów" to "Przeplatanie zagadnień w kolejnych sesjach uczy je rozróżniać i daje trwalsze efekty.",
-                "Zwroty w kontekście" to "Historyjki i rozmowy uczą całych zwrotów, nie tylko pojedynczych słów.",
+                Res.string.why_spacing_title to Res.string.why_spacing_text,
+                Res.string.why_retrieval_title to Res.string.why_retrieval_text,
+                Res.string.why_production_title to Res.string.why_production_text,
+                Res.string.why_interleaving_title to Res.string.why_interleaving_text,
+                Res.string.why_context_title to Res.string.why_context_text,
             )
             items.forEach { (h, t) ->
-                Text(h, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 10.dp))
-                Text(t, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
+                Text(stringResource(h), fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 10.dp))
+                Text(stringResource(t), fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
             }
         }
     }
@@ -416,9 +409,9 @@ private fun WhyItWorks() {
 // ============================ GRAMMAR / WORDS ============================
 @Composable
 private fun GrammarTab(app: AppController) {
-    val course = app.course ?: run { Text("🚧 Ten poziom jest w przygotowaniu", color = C.Muted); return }
-    Title("📘 Gramatyka ${app.st.level}")
-    Text("Wszystkie tematy: objaśnienia, przykłady z wymową, częste błędy i ciekawostki.", color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
+    val course = app.course ?: run { Text(stringResource(Res.string.common_level_wip), color = C.Muted); return }
+    Title(stringResource(Res.string.grammar_title, app.st.level))
+    Text(stringResource(Res.string.grammar_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
     course.units.forEachIndexed { ui, u ->
         u.sec?.let { SectionDivider(it) }
         val color = C.UnitColors[ui % C.UnitColors.size]
@@ -430,7 +423,7 @@ private fun GrammarTab(app: AppController) {
             Box(Modifier.width(6.dp).height(64.dp).background(color))
             Text(u.icon, fontSize = 28.sp, modifier = Modifier.padding(horizontal = 12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Część ${ui + 1} · ${u.title}", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                Text(stringResource(Res.string.grammar_unit_label, ui + 1, u.title), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                 Text(u.gram.topic, fontWeight = FontWeight.Black, fontSize = 17.sp)
             }
             Text(if (app.isDone(ui, 0)) "✅" else "›", fontSize = 20.sp, color = C.Muted, modifier = Modifier.padding(end = 12.dp))
@@ -440,11 +433,11 @@ private fun GrammarTab(app: AppController) {
 
 @Composable
 private fun WordsTab(app: AppController) {
-    val course = app.course ?: run { Text("🚧 Ten poziom jest w przygotowaniu", color = C.Muted); return }
+    val course = app.course ?: run { Text(stringResource(Res.string.common_level_wip), color = C.Muted); return }
     val st = app.st
     val now = app.now()
-    Title("Słówka ${st.level}")
-    Text("Paski pokazują, jak mocno pamiętasz słowo. Słabnące słówka trafiają do Powtórki dnia.", color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
+    Title(stringResource(Res.string.words_title, st.level))
+    Text(stringResource(Res.string.words_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
     course.units.forEachIndexed { ui, u ->
         var open by remember(ui) { mutableStateOf(false) }
         val known = u.words.indices.count { st.mem[Memory.keyWord(st.level, ui, it)] != null }
@@ -462,7 +455,7 @@ private fun WordsTab(app: AppController) {
                         Text(w.en, fontWeight = FontWeight.Black, fontSize = 17.sp)
                         Text(w.pl, color = C.Muted, fontSize = 14.sp)
                     }
-                    if (s > 0) StrengthBars(s) else Pill("nowe", C.PrimaryLight, C.Primary)
+                    if (s > 0) StrengthBars(s) else Pill(stringResource(Res.string.words_new), C.PrimaryLight, C.Primary)
                 }
             }
         }
@@ -477,19 +470,20 @@ private fun ProfileTab(app: AppController) {
     var keyDraft by remember { mutableStateOf(st.apiKey) }
     val reminderTitle = stringResource(Res.string.reminder_title)
     val reminderBody = stringResource(Res.string.reminder_body)
-    Title("🦊 Twój profil")
+    Title(stringResource(Res.string.profile_title))
     val stats = listOf(
-        "🔥" to "${st.streak}" to "dni z rzędu", "💎" to "${st.xp}" to "punktów XP",
-        "📚" to "${st.lessons}" to "lekcji", "🔁" to "${st.sessions}" to "treningów",
-        "🧠" to "${st.mem.keys.count { it.startsWith("w|") }}" to "słówek", "📘" to "${st.done.count { it.endsWith("|0") }}" to "tematów gramatyki",
+        Triple("🔥", st.streak, Res.plurals.profile_stat_streak), Triple("💎", st.xp, Res.plurals.profile_stat_xp),
+        Triple("📚", st.lessons, Res.plurals.profile_stat_lessons), Triple("🔁", st.sessions, Res.plurals.profile_stat_sessions),
+        Triple("🧠", st.mem.keys.count { it.startsWith("w|") }, Res.plurals.profile_stat_words),
+        Triple("📘", st.done.count { it.endsWith("|0") }, Res.plurals.profile_stat_grammar),
     )
     stats.chunked(2).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 10.dp)) {
-            row.forEach { (a, label) ->
+            row.forEach { (icon, value, label) ->
                 Row(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).border(2.dp, C.Line, RoundedCornerShape(16.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(a.first, fontSize = 26.sp)
+                    Text(icon, fontSize = 26.sp)
                     Spacer(Modifier.width(10.dp))
-                    Column { Text(a.second, fontWeight = FontWeight.Black, fontSize = 21.sp); Text(label, color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                    Column { Text("$value", fontWeight = FontWeight.Black, fontSize = 21.sp); Text(pluralStringResource(label, value), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 }
             }
         }
@@ -497,16 +491,16 @@ private fun ProfileTab(app: AppController) {
     Spacer(Modifier.height(10.dp))
     LearningStats(app)
     SectionCard {
-        ChoiceRow("🎯 Cel dnia (XP)", null, listOf(10, 20, 30, 50), st.goal) { g -> app.store.update { goal = g } }
-        ChoiceRow("🌱 Nowe elementy dziennie", "Ile nowych słów, zdań i pytań planer proponuje na dzień", listOf(15, 30, 50), st.newPerDay) { n ->
+        ChoiceRow(stringResource(Res.string.profile_goal), null, listOf(10, 20, 30, 50), st.goal) { g -> app.store.update { goal = g } }
+        ChoiceRow(stringResource(Res.string.profile_new_per_day), stringResource(Res.string.profile_new_per_day_sub), listOf(15, 30, 50), st.newPerDay) { n ->
             app.store.update { newPerDay = n }
         }
-        SettingRow("❤️ Serca w lekcjach", "Wyłącz, jeśli błędy mają nie przerywać lekcji", st.hearts) { v -> app.store.update { hearts = v } }
-        SettingRow("🔔 Dźwięki", null, st.sound) { v -> app.store.update { sound = v } }
-        SettingRow("🎧 Ćwiczenia ze słuchu", if (app.platform.tts.available) null else "Lektor niedostępny", st.audio && app.platform.tts.available) { v -> app.store.update { audio = v } }
-        SettingRow("🗣️ Ćwiczenia mówienia", "Wyłącz, gdy nie możesz mówić na głos", st.speak) { v -> app.store.update { speak = v } }
-        SettingRow("🎤 Sprawdzaj wymowę mikrofonem", if (app.platform.stt.available) "Rozpoznawanie mowy w ćwiczeniach mówienia" else "Niedostępne na tym urządzeniu", st.useMic && app.platform.stt.available) { v -> app.store.update { useMic = v } }
-        SettingRow("⏰ Codzienne przypomnienie", if (app.platform.reminders.available) "Codziennie o ${st.reminderHour}:00" else "Niedostępne", st.reminder) { v ->
+        SettingRow(stringResource(Res.string.profile_hearts), stringResource(Res.string.profile_hearts_sub), st.hearts) { v -> app.store.update { hearts = v } }
+        SettingRow(stringResource(Res.string.profile_sounds), null, st.sound) { v -> app.store.update { sound = v } }
+        SettingRow(stringResource(Res.string.profile_audio), if (app.platform.tts.available) null else stringResource(Res.string.profile_audio_unavailable), st.audio && app.platform.tts.available) { v -> app.store.update { audio = v } }
+        SettingRow(stringResource(Res.string.profile_speak), stringResource(Res.string.profile_speak_sub), st.speak) { v -> app.store.update { speak = v } }
+        SettingRow(stringResource(Res.string.profile_mic), stringResource(if (app.platform.stt.available) Res.string.profile_mic_sub else Res.string.profile_mic_unavailable), st.useMic && app.platform.stt.available) { v -> app.store.update { useMic = v } }
+        SettingRow(stringResource(Res.string.profile_reminder), if (app.platform.reminders.available) stringResource(Res.string.profile_reminder_at, st.reminderHour) else stringResource(Res.string.profile_reminder_unavailable), st.reminder) { v ->
             app.store.update { reminder = v }; app.applyReminder(reminderTitle, reminderBody)
         }
         if (st.reminder) Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -517,26 +511,26 @@ private fun ProfileTab(app: AppController) {
                     fontWeight = FontWeight.ExtraBold, color = if (on) C.Primary else C.Text)
             }
         }
-        SettingRow("🔓 Tryb testowy", "Wszystkie lekcje odblokowane", st.unlockAll) { v -> app.store.update { unlockAll = v } }
+        SettingRow(stringResource(Res.string.profile_test_mode), stringResource(Res.string.profile_test_mode_sub), st.unlockAll) { v -> app.store.update { unlockAll = v } }
     }
     SectionCard {
-        Text("🤖 Klucz API Claude (rozmowy z AI)", fontWeight = FontWeight.Black)
-        Text("Klucz zostaje tylko na tym urządzeniu. Do publikacji w sklepie potrzebny będzie własny serwer.", color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 6.dp))
+        Text(stringResource(Res.string.profile_api_key_title), fontWeight = FontWeight.Black)
+        Text(stringResource(Res.string.profile_api_key_info), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 6.dp))
         OutlinedTextField(keyDraft, { keyDraft = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("sk-ant-…") }, visualTransformation = PasswordVisualTransformation())
         Spacer(Modifier.height(8.dp))
-        Btn3D(if (st.apiKey.isBlank()) "Zapisz klucz" else "Zaktualizuj klucz", Modifier.fillMaxWidth(), upper = false) {
+        Btn3D(stringResource(if (st.apiKey.isBlank()) Res.string.profile_api_key_save else Res.string.profile_api_key_update), Modifier.fillMaxWidth(), upper = false) {
             app.store.update { apiKey = keyDraft.trim() }; app.showToast(text(Res.string.toast_saved))
         }
     }
-    GhostBtn("🎯 Zrób test poziomujący", Modifier.fillMaxWidth()) { app.startSession(SessionKind.PLACEMENT) }
+    GhostBtn(stringResource(Res.string.profile_placement), Modifier.fillMaxWidth()) { app.startSession(SessionKind.PLACEMENT) }
     Spacer(Modifier.height(10.dp))
-    GhostBtn("Zacznij od nowa", Modifier.fillMaxWidth()) { confirmReset = true }
+    GhostBtn(stringResource(Res.string.profile_reset), Modifier.fillMaxWidth()) { confirmReset = true }
     if (confirmReset) AlertDialog(
         onDismissRequest = { confirmReset = false },
-        title = { Text("Zacząć od nowa? 🤔") },
-        text = { Text("Cały postęp, XP, seria i pamięć słówek zostaną usunięte.") },
-        confirmButton = { TextButton({ confirmReset = false; app.store.reset() }) { Text("Usuń postęp", color = C.Bad) } },
-        dismissButton = { TextButton({ confirmReset = false }) { Text("Anuluj") } },
+        title = { Text(stringResource(Res.string.profile_reset_title)) },
+        text = { Text(stringResource(Res.string.profile_reset_text)) },
+        confirmButton = { TextButton({ confirmReset = false; app.store.reset() }) { Text(stringResource(Res.string.profile_reset_confirm), color = C.Bad) } },
+        dismissButton = { TextButton({ confirmReset = false }) { Text(stringResource(Res.string.common_cancel)) } },
     )
 }
 
@@ -548,31 +542,31 @@ private fun LearningStats(app: AppController) {
     val rev = Journal.reviewAccuracy(st, today)
     val pct = rev.percent
     SectionCard {
-        Text("📈 Skuteczność nauki", fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
+        Text(stringResource(Res.string.stats_title), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
         if (pct == null || rev.total < 10) {
-            Text("Trafność w powtórkach pojawi się po kilku dniach nauki (potrzeba co najmniej 10 powtórek z ostatnich 7 dni).",
+            Text(stringResource(Res.string.stats_not_enough),
                 color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         } else {
             val lo = (Journal.TARGET_REVIEW_ACCURACY.start * 100).toInt()
             val hi = (Journal.TARGET_REVIEW_ACCURACY.endInclusive * 100).toInt()
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Trafność w powtórkach (7 dni)", fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text(stringResource(Res.string.stats_accuracy), fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
                 Text("$pct%", fontWeight = FontWeight.Black, fontSize = 20.sp, color = if (pct in lo..hi) C.OkDark else C.Orange)
             }
             Text(
                 when {
-                    pct < lo -> "Powtórki są dla Ciebie trudne. Spróbuj mniejszego limitu nowych elementów – lepiej mniej, a trwale."
-                    pct > hi -> "Świetnie pamiętasz! Jeśli chcesz szybciej, zwiększ limit nowych elementów."
-                    else -> "Idealny poziom trudności (cel $lo–$hi%): uczysz się najszybciej, gdy czasem się mylisz."
+                    pct < lo -> stringResource(Res.string.stats_too_hard)
+                    pct > hi -> stringResource(Res.string.stats_too_easy)
+                    else -> stringResource(Res.string.stats_ideal, lo, hi)
                 },
                 color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp),
             )
         }
         Row(Modifier.padding(top = 4.dp)) {
-            Text("🌱 Nowe dziś: ${app.newToday()}/${st.newPerDay}", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
-            Text("🧊 Ochrona serii: ${st.freezes}/${Streak.MAX_FREEZES}", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+            Text(stringResource(Res.string.stats_new_today, app.newToday(), st.newPerDay), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.stats_freezes, st.freezes, Streak.MAX_FREEZES), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
         }
-        Text("Ochronę serii dostajesz co ${Streak.FREEZE_EVERY} dni nauki z rzędu – ratuje serię, gdy opuścisz dzień.",
+        Text(stringResource(Res.string.stats_freeze_info, Streak.FREEZE_EVERY),
             color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
     }
 }

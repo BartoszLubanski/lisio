@@ -91,6 +91,9 @@ class AppController(val platform: PlatformServices, val courseA1: Course) {
     val audioOn get() = platform.tts.available && st.audio
     val micOn get() = platform.stt.available && st.useMic
 
+    /** AI features are postponed (ADR-0006): visible only in debug builds, hidden in releases. */
+    val aiEnabled get() = platform.debugBuild
+
     fun factory(c: Course = course ?: courseA1) = ExerciseFactory(c, st, audioOn, now())
 
     // ---------- progress ----------

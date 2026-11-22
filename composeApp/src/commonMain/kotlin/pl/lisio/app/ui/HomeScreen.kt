@@ -160,7 +160,7 @@ private fun PathTab(app: AppController) {
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             MiniChip("📘 ${u.gram.topic}") { app.screen = Screen.Reader(ui) }
-                            if (u.role != null) MiniChip(stringResource(Res.string.path_chat_chip)) { app.screen = Screen.Chat(ui) }
+                            if (app.aiEnabled && u.role != null) MiniChip(stringResource(Res.string.path_chat_chip)) { app.screen = Screen.Chat(ui) }
                         }
                     }
                     Text(u.icon, fontSize = 38.sp)
@@ -360,12 +360,14 @@ private fun TrainTab(app: AppController) {
     if (app.audioOn) TrainCard("🎧", stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub), 0) { app.startSession(SessionKind.LISTEN) }
     if (st.speak) TrainCard("🗣️", stringResource(Res.string.session_speak), stringResource(if (app.micOn) Res.string.train_speak_mic else Res.string.train_speak_self), 0) { app.startSession(SessionKind.SPEAK) }
     TrainCard("🔀", stringResource(Res.string.session_grammar), stringResource(Res.string.train_grammar_sub), 0) { app.startSession(SessionKind.GRAMMAR) }
-    Spacer(Modifier.height(8.dp))
-    Text(stringResource(Res.string.train_ai_header), fontWeight = FontWeight.Black, fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(bottom = 8.dp))
-    val fo = app.firstOpen()?.first ?: 0
-    TrainCard("💬", stringResource(Res.string.train_chat_title), stringResource(Res.string.train_chat_sub, course.units[fo].role?.pl ?: course.units[fo].title), 0) { app.screen = Screen.Chat(fo) }
-    TrainCard("✍️", stringResource(Res.string.train_write_title), course.units[fo].write?.p ?: stringResource(Res.string.train_write_default), 0) { app.screen = Screen.Write(fo) }
-    if (!app.ai.configured) Text(stringResource(Res.string.train_ai_key_needed), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    if (app.aiEnabled) {
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(Res.string.train_ai_header), fontWeight = FontWeight.Black, fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(bottom = 8.dp))
+        val fo = app.firstOpen()?.first ?: 0
+        TrainCard("💬", stringResource(Res.string.train_chat_title), stringResource(Res.string.train_chat_sub, course.units[fo].role?.pl ?: course.units[fo].title), 0) { app.screen = Screen.Chat(fo) }
+        TrainCard("✍️", stringResource(Res.string.train_write_title), course.units[fo].write?.p ?: stringResource(Res.string.train_write_default), 0) { app.screen = Screen.Write(fo) }
+        if (!app.ai.configured) Text(stringResource(Res.string.train_ai_key_needed), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    }
     Spacer(Modifier.height(12.dp))
     WhyItWorks()
 }
@@ -513,7 +515,7 @@ private fun ProfileTab(app: AppController) {
         }
         SettingRow(stringResource(Res.string.profile_test_mode), stringResource(Res.string.profile_test_mode_sub), st.unlockAll) { v -> app.store.update { unlockAll = v } }
     }
-    SectionCard {
+    if (app.aiEnabled) SectionCard {
         Text(stringResource(Res.string.profile_api_key_title), fontWeight = FontWeight.Black)
         Text(stringResource(Res.string.profile_api_key_info), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 6.dp))
         OutlinedTextField(keyDraft, { keyDraft = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("sk-ant-…") }, visualTransformation = PasswordVisualTransformation())

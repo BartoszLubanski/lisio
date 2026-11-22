@@ -2,6 +2,7 @@ package pl.lisio.app
 
 import android.Manifest
 import android.app.AlarmManager
+import android.content.pm.ApplicationInfo
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -34,6 +35,7 @@ class AndroidServices(private val activity: MainActivity) : PlatformServices {
     override val stt: SpeechInput = AndroidStt(activity)
     override val storage: KeyValueStore = PrefsStore(ctx)
     override val reminders: Reminders = AndroidReminders(activity)
+    override val debugBuild: Boolean = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     private val tones = try { ToneGenerator(AudioManager.STREAM_MUSIC, 40) } catch (_: Exception) { null }
 

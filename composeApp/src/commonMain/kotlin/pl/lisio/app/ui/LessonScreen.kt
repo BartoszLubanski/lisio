@@ -111,7 +111,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
             fb.note?.let { Text(it.resolve(), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Text) }
             fb.why?.resolve()?.takeIf { it.isNotBlank() }?.let { Text("💡 $it", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Text, modifier = Modifier.padding(top = 4.dp)) }
             val w = fb.mnemonicWord
-            if (w != null && app.ai.configured) {
+            if (w != null && app.aiEnabled && app.ai.configured) {
                 if (mnemonic == null) Text(
                     if (loading) stringResource(Res.string.feedback_mnemonic_loading) else stringResource(Res.string.feedback_mnemonic_ask, w.en),
                     color = C.Primary, fontWeight = FontWeight.Black, fontSize = 15.sp,

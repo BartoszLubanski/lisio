@@ -115,7 +115,7 @@ Rules:
 ./gradlew :composeApp:assembleDebug       # debug build
 ```
 
-Building from a terminal requires JDK 17 or 21 (Gradle 8.10 does not run on JDK 25).
+Building from a terminal requires JDK 17 or 21 (Gradle 8.14 does not run on JDK 25).
 See the build and release chapter of the [wiki](docs/README.md) for environment setup.
 
 ## Definition of Done

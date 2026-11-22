@@ -13,7 +13,7 @@ Start with the wiki: [docs/README.md](docs/README.md) (architecture, learning en
 
 ## Build and test
 
-Gradle 8.10 does not run on JDK 25. Use JDK 17/21, e.g. the JBR bundled with Android Studio:
+Gradle 8.14 does not run on JDK 25. Use JDK 17/21, e.g. the JBR bundled with Android Studio:
 
 ```
 export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash on Windows

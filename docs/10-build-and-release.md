@@ -5,13 +5,13 @@
 | Tool | Version | Notes |
 |---|---|---|
 | Android Studio | Ladybug or newer | with the bundled JDK (JBR) |
-| JDK for Gradle | **17 or 21** | Gradle 8.10.2 **does not run on JDK 25** |
+| JDK for Gradle | **17 or 21** | Gradle 8.14 **does not run on JDK 25** |
 | Android SDK | platform 35 | path in `local.properties` (`sdk.dir`), the file is not committed |
 | Xcode | 15+ (Mac only) | for iOS |
 
 ### ⚠️ Pitfall: JAVA_HOME in the terminal
 
-If a newer Java (e.g. 25) is the system default, Gradle 8.10.2 fails with
+If a newer Java (e.g. 25) is the system default, Gradle 8.14 fails with
 `What went wrong: 25.0.4.1`. Android Studio uses its own JBR, so the problem does not occur there.
 In a terminal (PowerShell), set before building:
 

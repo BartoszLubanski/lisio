@@ -18,7 +18,7 @@ import pl.lisio.app.resources.*
 @Composable
 fun CoursePickerScreen(app: AppController) {
     Column(
-        Modifier.fillMaxSize().background(Color.White).safeDrawingPadding().padding(24.dp),
+        Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Text("🦊", fontSize = 80.sp)

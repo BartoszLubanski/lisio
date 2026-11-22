@@ -70,7 +70,7 @@ fun LessonScreen(app: AppController, lc: LessonController) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(lc.stepId) { runCatching { focus.requestFocus() } }
     Column(
-        Modifier.fillMaxSize().background(Color.White).safeDrawingPadding()
+        Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()
             .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && handleLessonKey(e.key, lc, footer) }
             .focusRequester(focus).focusable(),
     ) {
@@ -692,7 +692,7 @@ private fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx, 
 @Composable
 fun DoneScreen(app: AppController, r: LessonResult) {
     Column(
-        Modifier.fillMaxSize().background(Color.White).safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Text("🦊", fontSize = 100.sp)

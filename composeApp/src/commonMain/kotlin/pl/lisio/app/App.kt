@@ -51,11 +51,11 @@ fun App(platform: PlatformServices) {
     }
     LisTheme {
         // wide windows (desktop, tablets): content centered with a phone-like maximum width
-        Box(Modifier.fillMaxSize().background(Color.White), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.TopCenter) {
         Box(Modifier.fillMaxHeight().widthIn(max = MAX_CONTENT_WIDTH)) {
         val c = course?.takeIf { it.language == info.id }
         if (c == null) {
-            Box(Modifier.fillMaxSize().background(Color.White), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {
                 Text(if (loadError != null) "⚠️ $loadError" else "🦊", fontSize = if (loadError != null) 16.sp else 80.sp, textAlign = TextAlign.Center)
             }
         } else {

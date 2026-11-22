@@ -183,9 +183,9 @@ fun Pill(text: String, bg: Color, fg: Color = Color.White) {
 
 @Composable
 fun SectionCard(modifier: Modifier = Modifier, onClick: (() -> kotlin.Unit)? = null, content: @Composable ColumnScope.() -> kotlin.Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     Column(
-        modifier.fillMaxWidth().padding(bottom = 12.dp).clip(shape).border(2.dp, C.Line, shape)
+        modifier.fillMaxWidth().padding(bottom = 12.dp).clip(shape).background(Color.White).border(1.dp, C.Line, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(14.dp),
         content = content,

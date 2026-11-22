@@ -43,7 +43,7 @@ import pl.lisio.app.resources.*
 @Composable
 fun HomeScreen(app: AppController) {
     app.store.version // subscribe to state changes
-    Column(Modifier.fillMaxSize().background(Color.White).safeDrawingPadding()) {
+    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         TopBar(app)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (app.tab) {

@@ -2,7 +2,7 @@
 
 ## Why Lisio exists
 
-Lisio teaches English to Polish speakers in short daily sessions (5–10 minutes), focusing on:
+Lisio teaches foreign languages to Polish speakers (English today, Spanish next, [ADR-0012](adr/0012-multiple-target-languages.md)) in short daily sessions (5–10 minutes), focusing on:
 
 - **difficulties typical for Poles**: sound pairs (ship/sheep, think/sink), common mistakes ("Good night" as a greeting),
   grammar explanations that refer to Polish,
@@ -42,7 +42,7 @@ Consequences:
 1. **Offline first.** The whole course, reviews and progress work without internet. Account, sync and AI are extras, not requirements.
 2. **Short and daily.** A lesson takes 2–4 minutes. The daily goal and streak encourage regularity, not marathons.
 3. **A mistake is information, not punishment.** Every mistake has an explanation ("why"), and a failed task returns at the end of the lesson.
-4. **Polish when teaching, English when practicing.** Instructions and explanations are in Polish, the material is in English.
+4. **Polish when teaching, the target language when practicing.** Instructions and explanations are in Polish, the material is in the language being learned.
 5. **Content separate from code.** A new level is a new content file, not new code.
 6. **Privacy by default.** Progress stays on the device. We do not collect personal data without a clear need and consent.
 
@@ -63,7 +63,7 @@ Consequences:
 
 ### Not doing (for now)
 - Payments, subscriptions and ads (non-commercial project).
-- Target languages other than English and UI languages other than Polish (the code is being prepared for i18n, see [08](08-ui-and-design-system.md)).
+- UI languages other than Polish (the learner is always a Polish speaker). More target languages are planned ([ADR-0012](adr/0012-multiple-target-languages.md)).
 - Leaderboards and social features.
 
 ## Success metrics (proposal)

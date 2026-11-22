@@ -12,6 +12,7 @@ account and sync ([ADR-0011](adr/0011-backend-accounts-and-sync.md)), a real rel
 | 0 | Foundations: git, public repository, CI | the first thing a recruiter sees; commit history from the start |
 | 0.5 | Learning engine v2 ✅ | — |
 | 1 | Library upgrades and data safety | prerequisite for desktop and web; stable IDs before any release and sync |
+| 1.5 | More target languages (Spanish first) | maintainer priority; builds on stable IDs and migrations from stage 1 |
 | 2 | Desktop | cheap, speeds up development, enforces clean platform code |
 | 3 | Architecture and local database | the strongest portfolio point; asynchronous repositories needed for web |
 | 4 | Web | a "try it in the browser" demo in the README |
@@ -71,6 +72,21 @@ Based on [13](13-research.md), decision [ADR-0009](adr/0009-learning-engine-v2.m
 | `schemaVersion` in saved state + migration mechanism + backup before migration ([05 §4](05-data-and-state.md#4-migrations)) (#16) | M | ✅ |
 | Migration 1→2: positional keys → IDs (#18) | M | ✅ |
 | `Store.load()` never silently resets the state (#16) | S | ✅ |
+
+## Stage 1.5: More target languages
+
+Decision: [ADR-0012](adr/0012-multiple-target-languages.md). Milestone "Stage 1.5: Multiple target languages".
+
+| Task | Size | Status |
+|---|---|---|
+| ADR-0012 and wiki (#36) | S | ✅ |
+| Course catalog, `en-a1.json`, loading the selected course (#37) | M | ⬜ |
+| Per-course progress and settings, migration 2→3 (#38) | M | ⬜ |
+| `LanguageProfile` for answer checking and text processing (#40) | M | ⬜ |
+| Content tooling for several languages (#43) | S | ⬜ |
+| Speech in the course language (#41), UI strings naming the language (#42) | M | ⬜ |
+| Course picker (#39), optional pronunciation pairs (#44) | M | ⬜ |
+| Spanish A1 pilot, units 1–3 (#45), then units 4–22 (#46) | L | ⬜ |
 
 ## Stage 2: Desktop
 

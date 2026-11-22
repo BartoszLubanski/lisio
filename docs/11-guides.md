@@ -7,11 +7,12 @@ Step-by-step instructions for the most common changes. They describe the **curre
 ## New course unit (in an existing level)
 
 1. Open [`a1.json`](../composeApp/src/commonMain/composeResources/files/a1.json) and add an object to `units` in the right place.
-   - ⚠️ **Until stable IDs exist** ([ADR-0004](adr/0004-stable-content-ids.md)): add new units **only at the end**. Inserting in the middle shifts the indexes of the following units and mixes up users' progress (`w|A1|<unit>|…`).
+   - ⚠️ **Until progress keys use the IDs** (#18, [ADR-0004](adr/0004-stable-content-ids.md)): add new units **only at the end**. Inserting in the middle shifts the indexes of the following units and mixes up users' progress (`w|A1|<unit>|…`).
 2. Fill in all fields according to the schema in [03](03-course-content.md#2-schema-current-state): 10 words (≥ 4 with emoji), 10 sentences, 3–4 cards, a mistake, a fun fact, 6–7 questions (`o[0]` correct), a story, 2 can-do statements, a role-play and a writing task.
 3. If the unit starts a new section, set `sec`.
+   Then run `python scripts/assign_content_ids.py` to give the new items stable IDs (existing IDs are never changed).
 4. Check the editorial rules ([03 §3](03-course-content.md#3-editorial-rules)).
-5. Run the tests (`CourseContentTest` runs the new unit through the generator).
+5. Run the tests (`CourseContentTest` runs the new unit through the generator and validates the IDs).
 6. Run the app in test mode and go through **all 6 lessons** of the new unit. Pay attention to the tiles in "build the sentence" and the gaps in "fill the gap", because they are generated automatically.
 
 ## Fixing existing content

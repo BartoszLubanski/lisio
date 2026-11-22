@@ -5,6 +5,7 @@ import pl.lisio.app.data.AppState
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.SessionKind
+import pl.lisio.app.model.ContentIds
 import pl.lisio.app.model.Course
 import java.io.File
 import kotlin.random.Random
@@ -24,6 +25,11 @@ class CourseContentTest {
 
     private companion object {
         val json = Json { ignoreUnknownKeys = true }
+    }
+
+    @Test fun contentIdsAreValidAndUnique() {
+        val problems = ContentIds.validate(course)
+        assertTrue(problems.isEmpty(), problems.joinToString(System.lineSeparator()))
     }
 
     @Test fun everyLessonGeneratesValidSteps() {

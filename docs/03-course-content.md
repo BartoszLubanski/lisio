@@ -86,8 +86,10 @@ Other tags are **silently skipped**. `quiz[].why`, `cando` and all `pl`/`en` fie
 
 ### 4.1 Stable identifiers ([ADR-0004](adr/0004-stable-content-ids.md))
 
-Today progress is attached to the **position** in the file (`w|A1|3|7`). In the target model every item has a permanent `id`,
-prefixed with the target language so that future courses can share it:
+Every unit, word, sentence, grammar question and story question has a permanent `id` (assigned by
+`scripts/assign_content_ids.py`, validated by `ContentIds` in `CourseContentTest`, #17), prefixed with the target language
+so that future courses can share it. Story questions use `en.q.u04.01`. Progress is still attached to the **position**
+(`w|A1|3|7`) until the key migration (#18):
 
 ```json
 { "id": "en.u04.family", "title": "Rodzina", ...,

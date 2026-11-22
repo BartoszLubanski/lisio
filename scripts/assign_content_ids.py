@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Assign stable IDs to course content items (ADR-0004).
+
+Adds an "id" to every unit, word, sentence, grammar question and story question that has none.
+Existing IDs are never changed, so the script is safe to run again after adding new content.
+
+    python scripts/assign_content_ids.py [path/to/a1.json]
+
+Formats (target language prefix "en"):
+    unit             en.u04.<unit-title-slug>
+    word             en.w.<english-slug>        (shared by the same word in several units)
+    sentence         en.s.u04.01
+    grammar question en.g.u04.01
+    story question   en.q.u04.01
+New sentences and questions get the next free number in their unit, so numbers are not positions.
+"""
+import json
+import re
+import sys
+import unicodedata
+
+DEFAULT = "composeApp/src/commonMain/composeResources/files/a1.json"
+LANG = "en"
+
+
+def slug(text: str) -> str:
+    text = text.replace("ł", "l").replace("Ł", "L")
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def with_id(obj: dict, new_id: str) -> dict:
+    """Returns the object with "id" as the first key (keeps an existing ID)."""
+    if obj.get("id"):
+        return obj
+    return {"id": new_id, **obj}
+
+
+def next_number(items: list, prefix: str) -> int:
+    used = [int(i["id"][len(prefix):]) for i in items if i.get("id", "").startswith(prefix)]
+    return max(used, default=0) + 1
+
+
+def number_items(items: list, prefix: str) -> list:
+    n = next_number(items, prefix)
+    out = []
+    for item in items:
+        if not item.get("id"):
+            item = with_id(item, f"{prefix}{n:02d}")
+            n += 1
+        out.append(item)
+    return out
+
+
+def assign(course: dict) -> dict:
+    units = []
+    for ui, unit in enumerate(course["units"]):
+        u = f"u{ui + 1:02d}"
+        unit = with_id(unit, f"{LANG}.{u}.{slug(unit['title'])}")
+        unit["words"] = [with_id(w, f"{LANG}.w.{slug(w['en'])}") for w in unit["words"]]
+        unit["sent"] = number_items(unit["sent"], f"{LANG}.s.{u}.")
+        unit["gram"]["quiz"] = number_items(unit["gram"]["quiz"], f"{LANG}.g.{u}.")
+        unit["story"]["q"] = number_items(unit["story"]["q"], f"{LANG}.q.{u}.")
+        units.append(unit)
+    course["units"] = units
+    return course
+
+
+def main() -> None:
+    path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
+    with open(path, encoding="utf-8") as f:
+        course = json.load(f)
+    course = assign(course)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(json.dumps(course, ensure_ascii=False, separators=(",", ":")))
+    print(f"IDs assigned in {path}")
+
+
+if __name__ == "__main__":
+    main()

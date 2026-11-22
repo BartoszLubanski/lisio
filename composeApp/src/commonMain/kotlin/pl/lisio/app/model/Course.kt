@@ -3,6 +3,7 @@ package pl.lisio.app.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/** Content IDs (`id` fields) are stable: never changed or reused. See ADR-0004 and [ContentIds]. */
 @Serializable
 data class Course(
     val level: String,
@@ -12,6 +13,7 @@ data class Course(
 
 @Serializable
 data class CourseUnit(
+    val id: String = "",
     val sec: String? = null,
     val title: String,
     val desc: String,
@@ -26,10 +28,10 @@ data class CourseUnit(
 )
 
 @Serializable
-data class Word(val en: String, val pl: String, val emoji: String = "", val alts: List<String> = emptyList())
+data class Word(val en: String, val pl: String, val emoji: String = "", val alts: List<String> = emptyList(), val id: String = "")
 
 @Serializable
-data class Sentence(val en: String, val pl: String)
+data class Sentence(val en: String, val pl: String, val id: String = "")
 
 @Serializable
 data class Grammar(
@@ -48,7 +50,7 @@ data class Mistake(val bad: String, val good: String, val why: String)
 
 /** Multiple-choice question: o[0] is the correct answer. */
 @Serializable
-data class Quiz(val q: String, val o: List<String>, val why: String = "")
+data class Quiz(val q: String, val o: List<String>, val why: String = "", val id: String = "")
 
 @Serializable
 data class Story(
@@ -65,7 +67,7 @@ data class Speaker(val id: String, val name: String, val emoji: String, val pitc
 data class StoryLine(val who: String, val en: String, val pl: String)
 
 @Serializable
-data class StoryQuestion(val at: Int, val q: String, val o: List<String>)
+data class StoryQuestion(val at: Int, val q: String, val o: List<String>, val id: String = "")
 
 @Serializable
 data class Role(val pl: String, val ai: String, val start: String)

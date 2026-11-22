@@ -7,17 +7,17 @@ import kotlin.random.Random
 /** A single lesson step. key = memory key (spaced repetition), tag = label shown above the task. */
 sealed class Ex {
     open val key: String? get() = null
-    open val tag: String? get() = null
+    open val tag: ExTag? get() = null
 
-    data class Pick(val ui: Int, val w: Word, val opts: List<Word>, override val key: String?, override val tag: String? = null) : Ex()
-    data class Mc(val ui: Int, val w: Word, val opts: List<Word>, override val key: String?, override val tag: String? = null) : Ex()
-    data class Type(val ui: Int, val w: Word, val dictation: Boolean, override val key: String?, override val tag: String? = null) : Ex()
-    data class Mcs(val ui: Int, val s: Sentence, val opts: List<Sentence>, override val key: String?, override val tag: String? = null) : Ex()
-    data class Fill(val ui: Int, val s: Sentence, val toks: List<String>, val blank: Int, val ans: String, val opts: List<String>, override val key: String?, override val tag: String? = null) : Ex()
-    data class Build(val ui: Int, val s: Sentence, val toks: List<String>, val tiles: List<String>, val listen: Boolean, override val key: String?, override val tag: String? = null) : Ex()
-    data class Speak(val ui: Int, val s: Sentence, override val key: String?, override val tag: String? = null) : Ex()
+    data class Pick(val ui: Int, val w: Word, val opts: List<Word>, override val key: String?, override val tag: ExTag? = null) : Ex()
+    data class Mc(val ui: Int, val w: Word, val opts: List<Word>, override val key: String?, override val tag: ExTag? = null) : Ex()
+    data class Type(val ui: Int, val w: Word, val dictation: Boolean, override val key: String?, override val tag: ExTag? = null) : Ex()
+    data class Mcs(val ui: Int, val s: Sentence, val opts: List<Sentence>, override val key: String?, override val tag: ExTag? = null) : Ex()
+    data class Fill(val ui: Int, val s: Sentence, val toks: List<String>, val blank: Int, val ans: String, val opts: List<String>, override val key: String?, override val tag: ExTag? = null) : Ex()
+    data class Build(val ui: Int, val s: Sentence, val toks: List<String>, val tiles: List<String>, val listen: Boolean, override val key: String?, override val tag: ExTag? = null) : Ex()
+    data class Speak(val ui: Int, val s: Sentence, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class Match(val ui: Int, val pairs: List<Word>) : Ex()
-    data class Gq(val ui: Int, val q: String, val ans: String, val opts: List<String>, val why: String, override val key: String?, override val tag: String? = null) : Ex()
+    data class Gq(val ui: Int, val q: String, val ans: String, val opts: List<String>, val why: String, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class GCard(val card: GramCard, val n: Int, val of: Int, val topic: String) : Ex()
     data class GMist(val m: Mistake) : Ex()
     data class GFun(val text: String) : Ex()
@@ -53,10 +53,18 @@ sealed class Ex {
     }
 }
 
-enum class SessionKind(val title: String) {
-    REVIEW("Powtórka dnia"), MISTAKES("Poprawa błędów"), LISTEN("Trening słuchu"),
-    SPEAK("Trening mówienia"), GRAMMAR("Gramatyka mieszana"), PAIRS("Trening wymowy"), PLACEMENT("Test poziomujący")
+/** Label shown above a task. The UI maps it to a string resource. */
+sealed interface ExTag {
+    data object NewWord : ExTag
+    data object WarmUp : ExTag
+    data class GrammarFromUnit(val unitTitle: String) : ExTag
+    data class FromUnit(val unitTitle: String) : ExTag
+    data object StorySentence : ExTag
+    data class GrammarTopic(val topic: String) : ExTag
+    data class Test(val unitNumber: Int) : ExTag
 }
+
+enum class SessionKind { REVIEW, MISTAKES, LISTEN, SPEAK, GRAMMAR, PAIRS, PLACEMENT }
 
 class ExerciseFactory(
     private val course: Course,
@@ -88,7 +96,7 @@ class ExerciseFactory(
     }
 
     // ---------- single exercises ----------
-    fun word(type: String, ui: Int, w: Word, tag: String? = null): Ex {
+    fun word(type: String, ui: Int, w: Word, tag: ExTag? = null): Ex {
         val unit = u(ui)
         val key = Memory.keyWord(lvl, ui, unit.words.indexOf(w))
         val withPic = unit.words.filter { it.emoji.isNotEmpty() }
@@ -103,7 +111,7 @@ class ExerciseFactory(
         }
     }
 
-    fun sentence(type: String, ui: Int, s: Sentence, tag: String? = null, speakOn: Boolean = st.speak): Ex {
+    fun sentence(type: String, ui: Int, s: Sentence, tag: ExTag? = null, speakOn: Boolean = st.speak): Ex {
         val unit = u(ui)
         val idx = unit.sent.indexOf(s)
         val key = if (idx >= 0) Memory.keySent(lvl, ui, idx) else null
@@ -122,7 +130,7 @@ class ExerciseFactory(
         }
     }
 
-    private fun fill(ui: Int, s: Sentence, key: String?, tag: String?): Ex.Fill {
+    private fun fill(ui: Int, s: Sentence, key: String?, tag: ExTag?): Ex.Fill {
         val unit = u(ui)
         val tk = tokens(s.en)
         val uw = unit.words.flatMap { listOf(it.en) + it.alts }.map { it.lowercase() }.toSet()
@@ -138,13 +146,13 @@ class ExerciseFactory(
         return Ex.Fill(ui, s, tk, bi, ans, opts, key, tag)
     }
 
-    fun gram(ui: Int, qi: Int, tag: String? = null): Ex.Gq {
+    fun gram(ui: Int, qi: Int, tag: ExTag? = null): Ex.Gq {
         val q = u(ui).gram.quiz[qi]
         return Ex.Gq(ui, q.q, q.o[0], q.o.shuffled(rnd), q.why, Memory.keyGram(lvl, ui, qi), tag)
     }
 
     /** Exercise matched to memory strength: weak items → recognition, strong items → recall and speaking. */
-    fun adaptive(key: String, tag: String? = null): Ex? {
+    fun adaptive(key: String, tag: ExTag? = null): Ex? {
         val r = Memory.parse(key, lvl, course) ?: return null
         val b = st.mem[key]?.b ?: 0
         val unit = u(r.unit)
@@ -178,7 +186,7 @@ class ExerciseFactory(
     )
 
     /** Label for the first encounter with a new word. */
-    private val NEW_TAG = "✨ NOWE SŁOWO"
+    private val NEW_TAG = ExTag.NewWord
 
     fun lesson(ui: Int, lesson: Int): List<Ex> = when (lesson) {
         0 -> grammarLesson(ui)
@@ -192,7 +200,7 @@ class ExerciseFactory(
             .filter { Memory.parse(it, lvl, course)?.unit != ui }
             .sortedBy { Memory.recall(st, it, now) }
             .take(3)
-        return due.mapNotNull { adaptive(it, "🔥 ROZGRZEWKA") }
+        return due.mapNotNull { adaptive(it, ExTag.WarmUp) }
     }
 
     private fun wordLesson(ui: Int, l: Int): List<Ex> {
@@ -228,14 +236,14 @@ class ExerciseFactory(
                     ui > 0 -> {
                         val uj = rnd.nextInt(ui)
                         val qz = u(uj).gram.quiz
-                        if (qz.isEmpty()) null else gram(uj, rnd.nextInt(qz.size), "🔀 GRAMATYKA Z CZĘŚCI „${u(uj).title.uppercase()}”")
+                        if (qz.isEmpty()) null else gram(uj, rnd.nextInt(qz.size), ExTag.GrammarFromUnit(u(uj).title))
                     }
                     unit.gram.quiz.isNotEmpty() -> gram(ui, ngq.next())
                     else -> null
                 }
                 "prev" -> if (ui == 0) newAware("type", nw.next()) else {
                     val uj = rnd.nextInt(ui)
-                    word(if (rnd.nextBoolean()) "type" else "mc", uj, u(uj).words.pick(), "🔀 Z CZĘŚCI „${u(uj).title.uppercase()}”")
+                    word(if (rnd.nextBoolean()) "type" else "mc", uj, u(uj).words.pick(), ExTag.FromUnit(u(uj).title))
                 }
                 "match" -> {
                     val pairs = if (l >= 2) w.sample(5) else sub
@@ -278,7 +286,7 @@ class ExerciseFactory(
             val ln = cand.pick()
             val tk = tokens(ln.en)
             val extra = poolFor(unit, tk).sample(3)
-            steps += Ex.Build(ui, Sentence(ln.en, ln.pl), tk, (tk + extra).shuffled(rnd), false, null, "📖 ZDANIE Z HISTORYJKI")
+            steps += Ex.Build(ui, Sentence(ln.en, ln.pl), tk, (tk + extra).shuffled(rnd), false, null, ExTag.StorySentence)
         }
         return steps
     }
@@ -325,7 +333,7 @@ class ExerciseFactory(
                     practiceUnits().size >= 2 -> practiceUnits()
                     else -> course.units.indices.take(4).toList()
                 }
-                List(10) { val ui = src.pick(); val g = u(ui).gram; gram(ui, rnd.nextInt(g.quiz.size), "🔀 ${g.topic.uppercase()}") }
+                List(10) { val ui = src.pick(); val g = u(ui).gram; gram(ui, rnd.nextInt(g.quiz.size), ExTag.GrammarTopic(g.topic)) }
             }
             SessionKind.PAIRS -> course.pairs.flatMap { g -> g.pairs.map { p -> Ex.PairEx(g, p, rnd.nextBoolean()) } }.shuffled(rnd).take(12)
             SessionKind.PLACEMENT -> emptyList() // the placement test generates questions on the fly: PlacementTest
@@ -338,7 +346,7 @@ class ExerciseFactory(
      */
     fun placementQuestion(ui: Int, n: Int): Ex {
         val unit = u(ui)
-        val tag = "🎯 TEST · CZĘŚĆ ${ui + 1}"
+        val tag = ExTag.Test(ui + 1)
         return if (n == 0 || unit.gram.quiz.isEmpty()) word("mc", ui, unit.words.pick(), tag)
         else gram(ui, rnd.nextInt(unit.gram.quiz.size), tag)
     }

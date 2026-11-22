@@ -12,6 +12,7 @@ import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.PlacementTest
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.model.Word
+import pl.lisio.app.resources.*
 
 sealed class LessonMode {
     data class Lesson(val unit: Int, val lesson: Int, val replay: Boolean) : LessonMode()
@@ -19,21 +20,24 @@ sealed class LessonMode {
     data class Placement(val test: PlacementTest) : LessonMode()
 }
 
-data class LessonResult(val title: String, val sub: String, val xp: Int, val accuracy: Int, val seconds: Int, val cando: List<String> = emptyList())
+data class LessonResult(val title: UiText, val sub: UiText, val xp: Int, val accuracy: Int, val seconds: Int, val cando: List<String> = emptyList())
 
 data class Feedback(
     val ok: Boolean,
-    val title: String,
+    val title: UiText,
     val answer: String? = null,
     val yours: String? = null,
-    val why: String? = null,
-    val note: String? = null,
+    val why: UiText? = null,
+    val note: UiText? = null,
     val mnemonicWord: Word? = null,
     /** First encounter with a word: a mistake is a guess, and the feedback teaches. */
     val firstTime: Boolean = false,
 )
 
-private val PRAISE = listOf("Świetnie!", "Doskonale!", "Brawo!", "Super!", "Tak jest!", "Znakomicie!", "Pięknie!")
+private val PRAISE = listOf(
+    Res.string.feedback_praise_1, Res.string.feedback_praise_2, Res.string.feedback_praise_3, Res.string.feedback_praise_4,
+    Res.string.feedback_praise_5, Res.string.feedback_praise_6, Res.string.feedback_praise_7,
+)
 
 /**
  * Lesson engine: step queue, hearts, repeating failed tasks at the end, saving to memory and the answer log.
@@ -92,8 +96,8 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         ok: Boolean,
         answer: String? = null,
         yours: String? = null,
-        why: String? = null,
-        note: String? = null,
+        why: UiText? = null,
+        note: UiText? = null,
         soft: Boolean = false,
         speakOnOk: String? = null,
         mnemonicWord: Word? = null,
@@ -110,8 +114,8 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         if (ok) {
             correct++; combo++
             if (speakOnOk != null && app.audioOn) app.platform.tts.speak(speakOnOk)
-            if (combo == 5 || combo == 8 || combo == 12) app.showToast("🔥 $combo poprawnych z rzędu!")
-            feedback = Feedback(true, "✓ " + PRAISE.random(), note = note, why = why)
+            if (combo == 5 || combo == 8 || combo == 12) app.showToast(text(Res.string.toast_combo, combo))
+            feedback = Feedback(true, text(PRAISE.random()), note = note, why = why)
         } else {
             mistakes++; combo = 0
             when {
@@ -122,9 +126,9 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
                 }
             }
             val title = when {
-                soft -> "Poprawnie:"
-                firstTime && !isPlacement -> "✨ Nowe! Zapamiętaj:"
-                else -> "✗ Poprawna odpowiedź:"
+                soft -> text(Res.string.feedback_soft)
+                firstTime && !isPlacement -> text(Res.string.feedback_new)
+                else -> text(Res.string.feedback_wrong)
             }
             feedback = Feedback(false, title, answer = answer, yours = yours, why = why, mnemonicWord = mnemonicWord, firstTime = firstTime)
         }
@@ -166,17 +170,17 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
     private fun finish() {
         val st = app.st
         val perfect = mistakes == 0
-        val title: String
-        var sub = ""
+        val title: UiText
+        var sub: UiText? = null
         var cando = emptyList<String>()
         val xp: Int
         when (val m = mode) {
             is LessonMode.Session -> {
                 xp = 10 + if (perfect) 5 else 0
                 st.sessions++
-                title = m.kind.title + " – gotowe!"
+                title = text(Res.string.done_session_title, text(m.kind.title))
                 val due = app.dueCount()
-                sub = if (due > 0) "Do powtórki zostało jeszcze: $due" else "Wszystko powtórzone na dziś 🧠"
+                sub = if (due > 0) text(Res.string.done_due_left, due) else text(Res.string.done_all_reviewed)
             }
             is LessonMode.Placement -> {
                 xp = 10
@@ -184,13 +188,12 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
                 for (ui in 0 until startUnit) for (l in 0 until LESSONS_PER_UNIT) st.done += "${st.level}|$ui|$l"
                 app.course?.let { PlacementTest.seedKnown(st, it, startUnit, app.now()) }
                 st.placementDone = true
-                title = "Wynik testu"
+                title = text(Res.string.done_placement_title)
                 val n = app.course?.units?.size ?: 0
                 sub = when {
-                    startUnit == 0 -> "Zaczynasz od początku – to najlepsza droga! 🌱"
-                    startUnit >= n -> "Znasz cały poziom ${st.level}! Słówka trafiły do powtórek – sprawdzimy, czy na pewno. 🎓"
-                    else -> "Zaczynasz od części ${startUnit + 1}: ${app.course?.units?.get(startUnit)?.title}. " +
-                        "Słówka z wcześniejszych części trafiły do powtórek – w najbliższych dniach sprawdzimy, czy je znasz."
+                    startUnit == 0 -> text(Res.string.done_placement_from_start)
+                    startUnit >= n -> text(Res.string.done_placement_all_known, st.level)
+                    else -> text(Res.string.done_placement_from_unit, startUnit + 1, app.course?.units?.get(startUnit)?.title ?: "")
                 }
             }
             is LessonMode.Lesson -> {
@@ -201,27 +204,27 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
                 val justDone = !wasDone && app.unitDone(m.unit)
                 val c = app.course
                 title = when {
-                    justDone -> "Część ukończona! 🏆"
-                    perfect -> "Bezbłędnie!"
-                    else -> "Lekcja ukończona!"
+                    justDone -> text(Res.string.path_unit_done)
+                    perfect -> text(Res.string.done_perfect)
+                    else -> text(Res.string.done_lesson)
                 }
                 if (justDone && c != null) {
                     cando = c.units[m.unit].cando
-                    if (m.unit < c.units.size - 1) sub = "Następna część: " + c.units[m.unit + 1].title
+                    if (m.unit < c.units.size - 1) sub = text(Res.string.done_next_unit, c.units[m.unit + 1].title)
                 } else {
                     val due = app.dueCount()
-                    if (due >= 8) sub = "🔁 $due elementów czeka na powtórkę"
+                    if (due >= 8) sub = plural(Res.plurals.done_due_waiting, due)
                 }
             }
         }
         val r = app.store.addXp(xp)
-        if (r.goalHit) sub = "🎯 Cel dnia osiągnięty!"
-        if (r.freezeEarned) app.showToast("🧊 Zdobywasz ochronę serii – jeden opuszczony dzień nie przerwie serii")
-        if (sub.isEmpty()) sub = "🔥 Seria: ${st.streak} ${if (st.streak == 1) "dzień" else "dni"}"
+        if (r.goalHit) sub = text(Res.string.done_goal_hit)
+        if (r.freezeEarned) app.showToast(text(Res.string.toast_freeze_earned))
+        val subtitle = sub ?: plural(Res.plurals.done_streak, st.streak)
         app.store.save()
         val secs = ((app.now() - start) / 1000).toInt()
         val acc = (total * 100) / maxOf(1, total + mistakes)
         app.platform.beep(true)
-        app.screen = Screen.Done(LessonResult(title, sub, xp, acc, secs, cando))
+        app.screen = Screen.Done(LessonResult(title, subtitle, xp, acc, secs, cando))
     }
 }

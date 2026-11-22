@@ -225,7 +225,7 @@ class EngineV2Test {
             firstPerWord.values.forEach { ex ->
                 if (steps.indexOf(ex) < matchIdx || matchIdx < 0) {
                     assertTrue(ex is Ex.Pick || ex is Ex.Mc, "the first encounter should be recognition: $ex")
-                    assertEquals("✨ NOWE SŁOWO", ex.tag)
+                    assertEquals(ExTag.NewWord, ex.tag)
                 }
             }
         }

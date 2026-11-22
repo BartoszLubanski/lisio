@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import org.jetbrains.compose.resources.StringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,12 +39,15 @@ import pl.lisio.app.logic.levenshtein
 import pl.lisio.app.logic.normAnswer
 import pl.lisio.app.logic.speechScore
 import pl.lisio.app.logic.stripTags
+import pl.lisio.app.logic.ExTag
+import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.resources.*
 
 /** Footer state set by the current exercise. */
 class FooterState {
     var ready by mutableStateOf(false)
     var hidden by mutableStateOf(false)
-    var cardLabel by mutableStateOf<String?>(null)
+    var cardLabel by mutableStateOf<StringResource?>(null)
     var onCheck: (() -> kotlin.Unit)? = null
 }
 
@@ -62,7 +66,7 @@ fun LessonScreen(app: AppController, lc: LessonController) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             key(lc.stepId) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp)) {
-                    lc.current.tag?.let { Tag(it, Color(0xFFA05CE0)); Spacer(Modifier.height(4.dp)) }
+                    lc.current.tag?.let { Tag(it.label(), Color(0xFFA05CE0)); Spacer(Modifier.height(4.dp)) }
                     ExerciseView(app, lc, lc.current, footer, locked = lc.feedback != null)
                     Spacer(Modifier.height(20.dp))
                 }
@@ -72,17 +76,17 @@ fun LessonScreen(app: AppController, lc: LessonController) {
     }
     if (confirmClose) AlertDialog(
         onDismissRequest = { confirmClose = false },
-        title = { Text("Chcesz przerwać? 😢") },
-        text = { Text("Postęp tej lekcji przepadnie, ale zapamiętane słówka zostają w powtórkach.") },
-        confirmButton = { TextButton({ confirmClose = false }) { Text("Ucz się dalej") } },
-        dismissButton = { TextButton({ confirmClose = false; app.goHome() }) { Text("Przerwij", color = C.Muted) } },
+        title = { Text(stringResource(Res.string.lesson_quit_title)) },
+        text = { Text(stringResource(Res.string.lesson_quit_text)) },
+        confirmButton = { TextButton({ confirmClose = false }) { Text(stringResource(Res.string.lesson_quit_continue)) } },
+        dismissButton = { TextButton({ confirmClose = false; app.goHome() }) { Text(stringResource(Res.string.lesson_quit_confirm), color = C.Muted) } },
     )
     if (lc.outOfHearts) AlertDialog(
         onDismissRequest = {},
-        title = { Text("💔 Skończyły się serca") },
-        text = { Text("Nic nie szkodzi – każdy błąd to nauka. Trudne słówka trafiły do „Popraw błędy”.") },
-        confirmButton = { TextButton({ lc.outOfHearts = false; lc.restart() }) { Text("Spróbuj ponownie") } },
-        dismissButton = { TextButton({ app.goHome() }) { Text("Wróć", color = C.Muted) } },
+        title = { Text(stringResource(Res.string.lesson_no_hearts_title)) },
+        text = { Text(stringResource(Res.string.lesson_no_hearts_text)) },
+        confirmButton = { TextButton({ lc.outOfHearts = false; lc.restart() }) { Text(stringResource(Res.string.lesson_retry)) } },
+        dismissButton = { TextButton({ app.goHome() }) { Text(stringResource(Res.string.common_back), color = C.Muted) } },
     )
 }
 
@@ -99,22 +103,22 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
     Column(Modifier.fillMaxWidth().background(bg).padding(horizontal = 18.dp, vertical = 14.dp)) {
         if (fb != null) {
             val accent = when { fb.ok -> C.OkDark; learnNew -> C.PrimaryDark; else -> C.BadDark }
-            Text(fb.title, fontSize = 20.sp, fontWeight = FontWeight.Black, color = accent)
+            Text(fb.title.resolve(), fontSize = 20.sp, fontWeight = FontWeight.Black, color = accent)
             fb.answer?.let { Text(it, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (learnNew) C.PrimaryDark else C.BadDark) }
             fb.yours?.takeIf { it.isNotBlank() }?.let {
-                Text("Twoja odpowiedź: $it", fontSize = 14.sp, color = C.Text, textDecoration = TextDecoration.LineThrough)
+                Text(stringResource(Res.string.feedback_yours, it), fontSize = 14.sp, color = C.Text, textDecoration = TextDecoration.LineThrough)
             }
-            fb.note?.let { Text(it, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Text) }
-            fb.why?.takeIf { it.isNotBlank() }?.let { Text("💡 $it", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Text, modifier = Modifier.padding(top = 4.dp)) }
+            fb.note?.let { Text(it.resolve(), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Text) }
+            fb.why?.resolve()?.takeIf { it.isNotBlank() }?.let { Text("💡 $it", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Text, modifier = Modifier.padding(top = 4.dp)) }
             val w = fb.mnemonicWord
             if (w != null && app.ai.configured) {
                 if (mnemonic == null) Text(
-                    if (loading) "🦊 Wymyślam skojarzenie…" else "💡 Pomóż mi zapamiętać „${w.en}”",
+                    if (loading) stringResource(Res.string.feedback_mnemonic_loading) else stringResource(Res.string.feedback_mnemonic_ask, w.en),
                     color = C.Primary, fontWeight = FontWeight.Black, fontSize = 15.sp,
                     modifier = Modifier.padding(top = 8.dp).clickable(enabled = !loading) {
                         loading = true
                         scope.launch {
-                            mnemonic = try { app.ai.send("Jesteś pomocnym nauczycielem angielskiego.", listOf(ChatMsg("user", Prompts.mnemonic(w.en, w.pl))), 200) } catch (e: Exception) { "⚠️ ${e.message}" }
+                            mnemonic = try { app.ai.send(Prompts.TEACHER, listOf(ChatMsg("user", Prompts.mnemonic(w.en, w.pl))), 200) } catch (e: Exception) { "⚠️ ${e.message}" }
                             loading = false
                         }
                     },
@@ -122,14 +126,14 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
             }
             Spacer(Modifier.height(12.dp))
             Btn3D(
-                when { fb.ok -> "Dalej"; learnNew -> "Zapamiętam"; else -> "Rozumiem" }, Modifier.fillMaxWidth(),
+                stringResource(when { fb.ok -> Res.string.common_next; learnNew -> Res.string.common_remember; else -> Res.string.common_understood }), Modifier.fillMaxWidth(),
                 color = when { fb.ok -> C.Ok; learnNew -> C.Primary; else -> C.Bad },
                 shadow = when { fb.ok -> C.OkDark; learnNew -> C.PrimaryDark; else -> C.BadDark },
             ) { lc.next() }
         } else if (footer.cardLabel != null) {
-            Btn3D(footer.cardLabel!!, Modifier.fillMaxWidth()) { lc.cardNext() }
+            Btn3D(stringResource(footer.cardLabel!!), Modifier.fillMaxWidth()) { lc.cardNext() }
         } else {
-            Btn3D("Sprawdź", Modifier.fillMaxWidth(), enabled = footer.ready) { footer.onCheck?.invoke() }
+            Btn3D(stringResource(Res.string.common_check), Modifier.fillMaxWidth(), enabled = footer.ready) { footer.onCheck?.invoke() }
         }
     }
 }
@@ -139,9 +143,9 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
     val tts = app.platform.tts
     when (ex) {
         is Ex.Pick -> PickEx(app, lc, ex, footer, locked)
-        is Ex.Mc -> ChoiceEx(app, lc, "Co znaczy to słowo?", ex.w.en, ex.opts.map { it.pl }, ex.opts.indexOf(ex.w), footer, locked,
+        is Ex.Mc -> ChoiceEx(app, lc, stringResource(Res.string.ex_mc_title), ex.w.en, ex.opts.map { it.pl }, ex.opts.indexOf(ex.w), footer, locked,
             onResult = { ok -> lc.submit(ok, answer = ex.w.en + " – " + ex.w.pl, mnemonicWord = ex.w) })
-        is Ex.Mcs -> ChoiceEx(app, lc, "Co znaczy to zdanie?", ex.s.en, ex.opts.map { it.pl }, ex.opts.indexOf(ex.s), footer, locked,
+        is Ex.Mcs -> ChoiceEx(app, lc, stringResource(Res.string.ex_mcs_title), ex.s.en, ex.opts.map { it.pl }, ex.opts.indexOf(ex.s), footer, locked,
             onResult = { ok -> lc.submit(ok, answer = ex.s.pl) })
         is Ex.Type -> TypeEx(app, lc, ex, footer, locked)
         is Ex.Fill -> FillEx(app, lc, ex, footer, locked)
@@ -150,7 +154,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
         is Ex.Match -> MatchEx(app, lc, ex, footer)
         is Ex.Gq -> GqEx(app, lc, ex, footer, locked)
         is Ex.GCard -> {
-            footer.cardLabel = "Dalej"
+            footer.cardLabel = Res.string.common_next
             Tag("📘 ${ex.topic.uppercase()} · ${ex.n}/${ex.of}")
             Title(stripTags(ex.card.h))
             RichText(ex.card.body)
@@ -158,9 +162,9 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             ExampleList(app, ex.card.ex.map { it.en to it.pl })
         }
         is Ex.GMist -> {
-            footer.cardLabel = "Zapamiętam"
-            Tag("⚠️ CZĘSTY BŁĄD", C.BadDark)
-            Title("Uważaj na to!")
+            footer.cardLabel = Res.string.common_remember
+            Tag(stringResource(Res.string.tag_common_mistake), C.BadDark)
+            Title(stringResource(Res.string.ex_mistake_title))
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFECEC)).padding(12.dp)) {
                 Text("❌ ${ex.m.bad}", color = C.BadDark, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, textDecoration = TextDecoration.LineThrough)
             }
@@ -172,9 +176,9 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             RichText(ex.m.why)
         }
         is Ex.GFun -> {
-            footer.cardLabel = "Super!"
-            Tag("💡 CIEKAWOSTKA", Color(0xFFD99A00))
-            Title("Czy wiesz, że…?")
+            footer.cardLabel = Res.string.common_super
+            Tag(stringResource(Res.string.tag_fun_fact), Color(0xFFD99A00))
+            Title(stringResource(Res.string.ex_fun_title))
             FunBox(ex.text)
         }
         is Ex.SLine -> StoryLineEx(app, ex, footer)
@@ -230,8 +234,8 @@ fun ExampleList(app: AppController, items: List<Pair<String, String>>) {
 @Composable
 private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer: FooterState, locked: Boolean) {
     var sel by remember { mutableStateOf(-1) }
-    if (ex.tag == null) Tag("✨ SŁÓWKO")
-    Title("Co to jest?")
+    if (ex.tag == null) Tag(stringResource(Res.string.tag_word))
+    Title(stringResource(Res.string.ex_pick_title))
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 18.dp)) {
         if (app.platform.tts.available) { SpeakerButton { app.platform.tts.speak(ex.w.en) }; Spacer(Modifier.width(14.dp)) }
         Text(ex.w.en, fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.Text)
@@ -284,13 +288,13 @@ fun OptionList(opts: List<String>, sel: Int, locked: Boolean, onSelect: (Int) ->
 @Composable
 private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer: FooterState, locked: Boolean) {
     var text by remember { mutableStateOf("") }
-    var hint by remember { mutableStateOf<String?>(null) } // second chance: hint for an almost correct answer
+    var hint by remember { mutableStateOf<UiText?>(null) } // second chance: hint for an almost correct answer
     if (ex.dictation) {
-        Tag("🎧 DYKTANDO")
-        Title("Napisz, co słyszysz")
+        Tag(stringResource(Res.string.tag_dictation))
+        Title(stringResource(Res.string.ex_dictation_title))
         ListenButtons(app, ex.w.en)
     } else {
-        Title("Napisz po angielsku")
+        Title(stringResource(Res.string.ex_type_title))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 22.dp)) {
             if (ex.w.emoji.isNotEmpty()) { Text(ex.w.emoji, fontSize = 54.sp); Spacer(Modifier.width(12.dp)) }
             Text(ex.w.pl, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text)
@@ -304,20 +308,20 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
         when {
             v in goods -> lc.submit(
                 true, speakOnOk = ex.w.en,
-                grade = if (retry) Grade.HARD else Grade.GOOD, note = if (retry) "Dobrze – za drugim razem." else null,
+                grade = if (retry) Grade.HARD else Grade.GOOD, note = if (retry) text(Res.string.feedback_second_try) else null,
             )
             goods.any { it.length > 3 && levenshtein(v, it) == 1 } ->
-                lc.submit(true, note = "Mała literówka – poprawnie: ${ex.w.en}", speakOnOk = ex.w.en, grade = Grade.HARD)
+                lc.submit(true, note = text(Res.string.feedback_typo, ex.w.en), speakOnOk = ex.w.en, grade = Grade.HARD)
             !retry && v.isNotEmpty() && goods.any { it.length >= 3 && levenshtein(v, it) <= 2 } ->
-                hint = "Prawie! Spróbuj jeszcze raz. Podpowiedź: ${maskHint(ex.w.en)}"
+                hint = text(Res.string.ex_type_hint, maskHint(ex.w.en))
             else -> lc.submit(false, answer = ans, yours = text.trim(), mnemonicWord = ex.w)
         }
     }
-    hint?.let { Text("💡 $it", color = Color(0xFFB67A00), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.padding(bottom = 10.dp)) }
+    hint?.let { Text("💡 ${it.resolve()}", color = Color(0xFFB67A00), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.padding(bottom = 10.dp)) }
     OutlinedTextField(
         value = text, onValueChange = { if (!locked) text = it },
         modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text("Wpisz po angielsku…") },
+        placeholder = { Text(stringResource(Res.string.ex_type_placeholder)) },
         singleLine = true,
         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold),
         shape = RoundedCornerShape(16.dp),
@@ -347,7 +351,7 @@ fun ListenButtons(app: AppController, text: String) {
 @Composable
 private fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, footer: FooterState, locked: Boolean) {
     var sel by remember { mutableStateOf(-1) }
-    Title("Uzupełnij lukę")
+    Title(stringResource(Res.string.ex_fill_title))
     FoxBubble(ex.s.pl)
     val punct = ex.s.en.lastOrNull()?.takeIf { it in ".!?" }?.toString() ?: ""
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
@@ -380,15 +384,15 @@ private fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, footer
 @Composable
 private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, footer: FooterState, locked: Boolean) {
     val chosen = remember { mutableStateListOf<Int>() }
-    var hint by remember { mutableStateOf<String?>(null) } // second chance: right words, wrong order
+    var hint by remember { mutableStateOf<UiText?>(null) } // second chance: right words, wrong order
     if (ex.listen) {
-        Title("Posłuchaj i ułóż zdanie")
+        Title(stringResource(Res.string.ex_build_listen_title))
         ListenButtons(app, ex.s.en)
     } else {
-        Title("Przetłumacz to zdanie")
+        Title(stringResource(Res.string.ex_build_translate_title))
         FoxBubble(ex.s.pl)
     }
-    hint?.let { Text("💡 $it", color = Color(0xFFB67A00), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp)) }
+    hint?.let { Text("💡 ${it.resolve()}", color = Color(0xFFB67A00), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp)) }
     // answer area
     FlowRow(
         Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(vertical = 6.dp),
@@ -421,9 +425,9 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
         when {
             ok -> lc.submit(
                 true, speakOnOk = ex.s.en,
-                grade = if (retry) Grade.HARD else Grade.GOOD, note = if (retry) "Dobrze – za drugim razem." else null,
+                grade = if (retry) Grade.HARD else Grade.GOOD, note = if (retry) text(Res.string.feedback_second_try) else null,
             )
-            !retry && sameWords -> hint = "Dobre słowa, ale kolejność nie ta. Spróbuj jeszcze raz!"
+            !retry && sameWords -> hint = text(Res.string.ex_build_hint)
             else -> lc.submit(false, answer = ex.s.en + if (ex.listen) " – " + ex.s.pl else "", yours = mine, speakOnOk = ex.s.en)
         }
     }
@@ -434,25 +438,26 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
 private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, footer: FooterState) {
     var stage by remember { mutableStateOf(if (app.micOn) "mic" else "self") } // mic | listening | self | revealed
     var heard by remember { mutableStateOf<String?>(null) }
+    val nothingHeard = stringResource(Res.string.ex_speak_heard_nothing)
     footer.hidden = true
-    Tag("🗣️ POWIEDZ NA GŁOS", C.Pink)
-    Title("Powiedz to zdanie po angielsku")
+    Tag(stringResource(Res.string.tag_speak), C.Pink)
+    Title(stringResource(Res.string.ex_speak_title))
     FoxBubble(ex.s.pl)
     when (stage) {
         "mic", "listening" -> {
-            Text(if (stage == "listening") "Słucham… mów teraz 🎙️" else "Naciśnij mikrofon i powiedz całe zdanie.", color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 12.dp))
-            heard?.let { Text("Usłyszałem: „$it” – spróbuj jeszcze raz", color = C.BadDark, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 10.dp)) }
+            Text(stringResource(if (stage == "listening") Res.string.ex_speak_listening else Res.string.ex_speak_press_mic), color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 12.dp))
+            heard?.let { Text(stringResource(Res.string.ex_speak_heard_retry, it), color = C.BadDark, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 10.dp)) }
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier.size(110.dp).clip(RoundedCornerShape(55.dp)).background(if (stage == "listening") C.Bad else C.Pink)
                         .clickable(enabled = stage == "mic") {
                             stage = "listening"
                             app.platform.stt.listen { results ->
-                                if (results.isNullOrEmpty()) { stage = "mic"; heard = "(nic nie usłyszałem)"; return@listen }
+                                if (results.isNullOrEmpty()) { stage = "mic"; heard = nothingHeard; return@listen }
                                 val best = results.maxBy { speechScore(ex.s.en, it) }
                                 val score = speechScore(ex.s.en, best)
                                 if (score >= 0.8) {
-                                    lc.submit(true, note = "Usłyszałem: „$best”", speakOnOk = null)
+                                    lc.submit(true, note = text(Res.string.feedback_heard, best), speakOnOk = null)
                                 } else if (heard != null) {
                                     // second failed attempt: show the model answer and record a mistake
                                     lc.submit(false, answer = ex.s.en, yours = best, soft = true)
@@ -464,14 +469,14 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
             }
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("🔊 Posłuchaj wzoru", color = C.Blue, fontWeight = FontWeight.Black, modifier = Modifier.clickable { app.platform.tts.speak(ex.s.en) })
+                Text(stringResource(Res.string.ex_speak_listen_model), color = C.Blue, fontWeight = FontWeight.Black, modifier = Modifier.clickable { app.platform.tts.speak(ex.s.en) })
                 Spacer(Modifier.weight(1f))
-                Text("Oceń sam", color = C.Muted, fontWeight = FontWeight.Black, modifier = Modifier.clickable { stage = "self" })
+                Text(stringResource(Res.string.ex_speak_self_assess), color = C.Muted, fontWeight = FontWeight.Black, modifier = Modifier.clickable { stage = "self" })
             }
         }
         "self" -> {
-            Text("Powiedz całe zdanie na głos – nawet cicho. Potem sprawdź i oceń się uczciwie.", color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 14.dp))
-            GhostBtn("👀 Pokaż odpowiedź", Modifier.fillMaxWidth()) { app.platform.tts.speak(ex.s.en); stage = "revealed" }
+            Text(stringResource(Res.string.ex_speak_self_text), color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 14.dp))
+            GhostBtn(stringResource(Res.string.ex_speak_show_answer), Modifier.fillMaxWidth()) { app.platform.tts.speak(ex.s.en); stage = "revealed" }
         }
         "revealed" -> {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFFE3FBEC)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -481,10 +486,10 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Btn3D("Pomyliłem się", Modifier.weight(1f), color = C.Bad, shadow = C.BadDark, upper = false) {
-                    footer.hidden = false; lc.submit(false, answer = ex.s.en, soft = true, why = "Powtórz zdanie jeszcze raz na głos – wróci w powtórce.")
+                Btn3D(stringResource(Res.string.ex_speak_wrong), Modifier.weight(1f), color = C.Bad, shadow = C.BadDark, upper = false) {
+                    footer.hidden = false; lc.submit(false, answer = ex.s.en, soft = true, why = text(Res.string.feedback_say_again))
                 }
-                Btn3D("Powiedziałem dobrze", Modifier.weight(1f), color = C.Ok, shadow = C.OkDark, upper = false) {
+                Btn3D(stringResource(Res.string.ex_speak_right), Modifier.weight(1f), color = C.Ok, shadow = C.OkDark, upper = false) {
                     footer.hidden = false; lc.submit(true)
                 }
             }
@@ -520,7 +525,7 @@ private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foot
             }
         }
     }
-    Title("Połącz pary")
+    Title(stringResource(Res.string.ex_match_title))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             left.forEach { w ->
@@ -544,14 +549,14 @@ private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foot
 @Composable
 private fun GqEx(app: AppController, lc: LessonController, ex: Ex.Gq, footer: FooterState, locked: Boolean) {
     var sel by remember { mutableStateOf(-1) }
-    if (ex.tag == null) Tag("✏️ SPRAWDŹ SIĘ")
+    if (ex.tag == null) Tag(stringResource(Res.string.tag_check_yourself))
     val shown = if (sel >= 0 && "___" in ex.q) ex.q.replace("___", "[ ${ex.opts[sel]} ]") else ex.q
     Title(shown)
     OptionList(ex.opts, sel, locked) { sel = it }
     footer.ready = sel >= 0
     val full = if ("___" in ex.q) ex.q.replace("___", ex.ans) else ex.ans
     val speakable = "___" in ex.q && !Regex("[ąćęłńóśźż:(]", RegexOption.IGNORE_CASE).containsMatchIn(ex.q)
-    footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = full, why = ex.why, speakOnOk = if (speakable) full else null) }
+    footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = full, why = raw(ex.why), speakOnOk = if (speakable) full else null) }
 }
 
 @Composable
@@ -584,11 +589,11 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean) {
 @Composable
 private fun StoryLineEx(app: AppController, ex: Ex.SLine, footer: FooterState) {
     val story = app.course!!.units[ex.ui].story
-    footer.cardLabel = "Dalej"
-    Tag("📖 HISTORYJKA · ${story.title.uppercase()}", Color(0xFF22B455))
+    footer.cardLabel = Res.string.common_next
+    Tag(stringResource(Res.string.tag_story, story.title.uppercase()), Color(0xFF22B455))
     Spacer(Modifier.height(10.dp))
     ChatBubbles(app, ex.ui, ex.n, dim = false)
-    Text("Dotknij dymka, aby zobaczyć tłumaczenie lub odsłuchać ponownie.", color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+    Text(stringResource(Res.string.ex_story_tap_hint), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 14.dp))
     LaunchedEffect(ex) {
         delay(250)
@@ -601,7 +606,7 @@ private fun StoryLineEx(app: AppController, ex: Ex.SLine, footer: FooterState) {
 @Composable
 private fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq, footer: FooterState, locked: Boolean) {
     var sel by remember { mutableStateOf(-1) }
-    Tag("📖 PYTANIE DO HISTORYJKI", Color(0xFF22B455))
+    Tag(stringResource(Res.string.tag_story_question), Color(0xFF22B455))
     Spacer(Modifier.height(10.dp))
     ChatBubbles(app, ex.ui, ex.n, dim = true)
     Spacer(Modifier.height(18.dp))
@@ -614,8 +619,8 @@ private fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq,
 @Composable
 private fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx, footer: FooterState, locked: Boolean) {
     var sel by remember { mutableStateOf(-1) }
-    Tag("👂 WYMOWA · ${ex.group.sound.uppercase()}", C.Blue)
-    Title("Które słowo słyszysz?")
+    Tag(stringResource(Res.string.tag_pronunciation, ex.group.sound.uppercase()), C.Blue)
+    Title(stringResource(Res.string.ex_pair_title))
     ListenButtons(app, ex.target)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         listOf(ex.pair.a to ex.pair.aPl, ex.pair.b to ex.pair.bPl).forEachIndexed { i, (en, pl) ->
@@ -630,7 +635,7 @@ private fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx, 
     footer.ready = sel >= 0
     footer.onCheck = {
         val ok = (sel == 0) == ex.targetIsA
-        lc.submit(ok, answer = "${ex.target} (${if (ex.targetIsA) ex.pair.aPl else ex.pair.bPl})", why = stripTags(ex.group.tip), markKey = false)
+        lc.submit(ok, answer = "${ex.target} (${if (ex.targetIsA) ex.pair.aPl else ex.pair.bPl})", why = raw(stripTags(ex.group.tip)), markKey = false)
     }
 }
 
@@ -641,17 +646,17 @@ fun DoneScreen(app: AppController, r: LessonResult) {
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Text("🦊", fontSize = 100.sp)
-        Text(r.title, fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.Orange, textAlign = TextAlign.Center)
-        Text(r.sub, color = C.Muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 20.dp))
+        Text(r.title.resolve(), fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.Orange, textAlign = TextAlign.Center)
+        Text(r.sub.resolve(), color = C.Muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             StatTile("XP", "+${r.xp}", C.Orange, Modifier.weight(1f))
-            StatTile("TRAFNOŚĆ", "${r.accuracy}%", C.Ok, Modifier.weight(1f))
-            StatTile("CZAS", "${r.seconds / 60}:${(r.seconds % 60).toString().padStart(2, '0')}", C.Blue, Modifier.weight(1f))
+            StatTile(stringResource(Res.string.done_stat_accuracy), "${r.accuracy}%", C.Ok, Modifier.weight(1f))
+            StatTile(stringResource(Res.string.done_stat_time), "${r.seconds / 60}:${(r.seconds % 60).toString().padStart(2, '0')}", C.Blue, Modifier.weight(1f))
         }
         if (r.cando.isNotEmpty()) {
             Spacer(Modifier.height(20.dp))
             SectionCard {
-                Text("Teraz potrafisz:", fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
+                Text(stringResource(Res.string.done_cando), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
                 r.cando.forEach { Text("✅ $it", fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.padding(vertical = 3.dp)) }
             }
         }
@@ -660,19 +665,23 @@ fun DoneScreen(app: AppController, r: LessonResult) {
         val p = remember { app.plan() }
         val c = app.course
         val nextLabel = when (p) {
-            is Plan.Review -> "Dalej: powtórka (${p.due})"
-            is Plan.Lesson -> "Dalej: ${c?.units?.getOrNull(p.unit)?.title ?: "lekcja"} · ${LESSON_NAMES[p.lesson]}"
+            is Plan.Review -> stringResource(Res.string.done_next_review_count, p.due)
+            is Plan.Lesson -> stringResource(
+                Res.string.done_next_lesson,
+                c?.units?.getOrNull(p.unit)?.title ?: stringResource(Res.string.done_next_lesson_fallback),
+                stringResource(LESSON_NAMES[p.lesson]),
+            )
             Plan.Rest -> null
-            Plan.LevelDone -> "Dalej: powtórka"
+            Plan.LevelDone -> stringResource(Res.string.done_next_review)
         }
         if (nextLabel != null) {
             Btn3D(nextLabel, Modifier.fillMaxWidth(), upper = false) { app.startPlan(p) }
             Spacer(Modifier.height(10.dp))
-            GhostBtn("Wróć do ścieżki", Modifier.fillMaxWidth()) { app.goHome() }
+            GhostBtn(stringResource(Res.string.done_back_to_path), Modifier.fillMaxWidth()) { app.goHome() }
         } else {
-            Text("🌱 Na dziś wystarczy nowego materiału – mózg utrwala go w czasie odpoczynku. Wróć jutro albo poćwicz słuchanie.",
+            Text(stringResource(Res.string.done_rest),
                 color = C.Muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 14.dp))
-            Btn3D("Dalej", Modifier.fillMaxWidth()) { app.goHome() }
+            Btn3D(stringResource(Res.string.common_next), Modifier.fillMaxWidth()) { app.goHome() }
         }
     }
 }
@@ -683,4 +692,16 @@ private fun StatTile(label: String, value: String, color: Color, modifier: Modif
         Text(label, Modifier.fillMaxWidth().background(color).padding(4.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
         Text(value, Modifier.padding(vertical = 10.dp), color = color, fontSize = 22.sp, fontWeight = FontWeight.Black)
     }
+}
+
+/** Resolved label for a task tag set by the exercise factory. */
+@Composable
+private fun ExTag.label(): String = when (this) {
+    ExTag.NewWord -> stringResource(Res.string.tag_new_word)
+    ExTag.WarmUp -> stringResource(Res.string.tag_warm_up)
+    is ExTag.GrammarFromUnit -> stringResource(Res.string.tag_grammar_from_unit, unitTitle.uppercase())
+    is ExTag.FromUnit -> stringResource(Res.string.tag_from_unit, unitTitle.uppercase())
+    ExTag.StorySentence -> stringResource(Res.string.tag_story_sentence)
+    is ExTag.GrammarTopic -> stringResource(Res.string.tag_grammar_topic, topic.uppercase())
+    is ExTag.Test -> stringResource(Res.string.tag_test, unitNumber)
 }

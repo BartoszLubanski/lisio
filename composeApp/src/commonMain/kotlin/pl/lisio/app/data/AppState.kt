@@ -101,8 +101,15 @@ data class AppState(
  */
 class Store(private val platform: PlatformServices) {
     private val loaded = StateStorage.load(platform.storage)
-    var state: AppState = loaded.state
-        private set
+    private var current: AppState = loaded.state
+
+    /**
+     * The app state. Reading it also reads [version], so every composable that uses the state
+     * recomposes after a change, even when its parameters did not change (strong skipping).
+     */
+    var state: AppState
+        get() = current.also { version }
+        private set(value) { current = value }
 
     /** Set when saved progress could not be read; the raw data was kept (see [StateStorage]). Reported once. */
     var loadProblem: LoadProblem? = loaded.problem

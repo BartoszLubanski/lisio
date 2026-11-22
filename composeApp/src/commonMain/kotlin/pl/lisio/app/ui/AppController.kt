@@ -77,6 +77,7 @@ class AppController(val platform: PlatformServices, val courseInfo: CourseInfo, 
     var toast by mutableStateOf<UiText?>(null)
 
     init {
+        applyCourseLanguage()
         store.rollDay()
         when (store.loadProblem) {
             LoadProblem.CORRUPTED -> toast = text(Res.string.toast_state_corrupted)
@@ -99,6 +100,12 @@ class AppController(val platform: PlatformServices, val courseInfo: CourseInfo, 
 
     /** Language-specific rules of the selected course (ADR-0012). */
     val lang: LanguageProfile get() = LanguageProfiles.of(courseInfo.id)
+
+    /** Sets the voice and speech recognition to the course language. */
+    fun applyCourseLanguage() {
+        platform.tts.setLanguage(lang.speechLocale)
+        platform.stt.setLanguage(lang.speechLocale)
+    }
 
     /** AI features are postponed (ADR-0006): visible only in debug builds, hidden in releases. */
     val aiEnabled get() = platform.debugBuild

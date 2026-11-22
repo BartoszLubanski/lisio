@@ -9,7 +9,7 @@ The only exception is `PlatformBackHandler`, done with `expect/actual` because i
 
 | Service | Interface | Used for |
 |---|---|---|
-| Text-to-speech | `Tts`: `available`, `speak(text, slow, pitch)`, `stop()` | reading words, sentences, stories (different voices via `pitch`) |
+| Text-to-speech | `Tts`: `available`, `setLanguage(tag)`, `speak(text, slow, pitch)`, `stop()` (language from the course `LanguageProfile`) | reading words, sentences, stories (different voices via `pitch`) |
 | Speech recognition | `SpeechInput`: `available`, `listen(onResult)`, `cancel()` | "Say it out loud" exercise, speaking practice |
 | Storage | `KeyValueStore`: `getString`, `putString` | saving `AppState` |
 | Reminders | `Reminders`: `available`, `schedule(hour, title, body)`, `cancel()` | daily notification |
@@ -25,8 +25,8 @@ Code: [`androidMain/`](../composeApp/src/androidMain/kotlin/pl/lisio/app/), mani
 
 | Service | Implementation | Notes |
 |---|---|---|
-| Text-to-speech | `TextToSpeech`, `Locale.US` (fallback `UK`), rate 0.95 / 0.55 | `available` is always `true`, even without voice data (to fix: depend on the `setLanguage` result) |
-| Speech | `SpeechRecognizer`, `en-US`, up to 5 results | asks for `RECORD_AUDIO` on first use via `MainActivity.requestPermission` |
+| Text-to-speech | `TextToSpeech`, locale of the course (`en-US` with fallback `UK`, `es-ES`), rate 0.95 / 0.55 | `available = false` when `setLanguage` reports missing voice data (#41) |
+| Speech | `SpeechRecognizer`, course locale (`EXTRA_LANGUAGE`), up to 5 results | asks for `RECORD_AUDIO` on first use via `MainActivity.requestPermission` |
 | Storage | `SharedPreferences("lisio")` | |
 | Reminders | `AlarmManager.setInexactRepeating` + `ReminderReceiver` → `NotificationCompat` (channel `reminders`) | asks for `POST_NOTIFICATIONS` (API 33+) |
 | Sound | `ToneGenerator` | |
@@ -58,7 +58,7 @@ Code: [`iosMain/`](../composeApp/src/iosMain/kotlin/pl/lisio/app/), Swift: [`ios
 
 | Service | Implementation | Notes |
 |---|---|---|
-| Text-to-speech | `AVSpeechSynthesizer`, voice `en-US`, rate 0.45 / 0.3 | |
+| Text-to-speech | `AVSpeechSynthesizer`, voice for the course locale, rate 0.45 / 0.3 | `available = false` without a voice for the language |
 | Speech | **none** (`available = false`) | speaking exercises use self-assessment |
 | Storage | `NSUserDefaults` | |
 | Reminders | `UNUserNotificationCenter`, `UNCalendarNotificationTrigger` (daily on the hour) | asks for permission when turned on |

@@ -49,19 +49,32 @@ class AndroidServices(private val activity: MainActivity) : PlatformServices {
 
 private class AndroidTts(ctx: Context) : Tts {
     @Volatile private var ready = false
+    @Volatile private var languageOk = true
+    @Volatile private var tag = "en-US"
     private lateinit var engine: TextToSpeech
 
     init {
         engine = TextToSpeech(ctx) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                val r = engine.setLanguage(Locale.US)
-                if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) engine.setLanguage(Locale.UK)
+                applyLanguage()
                 ready = true
             }
         }
     }
 
-    override val available: Boolean get() = true
+    /** setLanguage returns >= 0 when the language is available; English falls back to the UK voice. */
+    private fun applyLanguage() {
+        var ok = engine.setLanguage(Locale.forLanguageTag(tag)) >= 0
+        if (!ok && tag.startsWith("en")) ok = engine.setLanguage(Locale.UK) >= 0
+        languageOk = ok
+    }
+
+    override val available: Boolean get() = languageOk
+
+    override fun setLanguage(tag: String) {
+        this.tag = tag
+        if (ready) applyLanguage()
+    }
 
     override fun speak(text: String, slow: Boolean, pitch: Float) {
         if (!ready) return
@@ -75,6 +88,9 @@ private class AndroidTts(ctx: Context) : Tts {
 
 private class AndroidStt(private val activity: MainActivity) : SpeechInput {
     private var recognizer: SpeechRecognizer? = null
+    private var tag = "en-US"
+
+    override fun setLanguage(tag: String) { this.tag = tag }
 
     override val available: Boolean get() = SpeechRecognizer.isRecognitionAvailable(activity)
 
@@ -107,7 +123,7 @@ private class AndroidStt(private val activity: MainActivity) : SpeechInput {
             })
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
             }
             r.startListening(intent)

@@ -20,6 +20,9 @@ import org.jetbrains.compose.resources.StringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -143,7 +146,11 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
     Column(Modifier.fillMaxWidth().background(bg).padding(horizontal = 18.dp, vertical = 14.dp)) {
         if (fb != null) {
             val accent = when { fb.ok -> C.OkDark; learnNew -> C.PrimaryDark; else -> C.BadDark }
-            Text(fb.title.resolve(), fontSize = 20.sp, fontWeight = FontWeight.Black, color = accent)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LisIcon(when { fb.ok -> LisIcons.Check; learnNew -> LisIcons.Star; else -> LisIcons.Close }, accent, 22.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(fb.title.resolve(), fontSize = 20.sp, fontWeight = FontWeight.Black, color = accent)
+            }
             fb.answer?.let { Text(it, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (learnNew) C.PrimaryDark else C.BadDark) }
             fb.yours?.takeIf { it.isNotBlank() }?.let {
                 Text(stringResource(Res.string.feedback_yours, it), fontSize = 14.sp, color = C.Text, textDecoration = TextDecoration.LineThrough)
@@ -289,6 +296,7 @@ private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer
                         Box(Modifier.fillMaxWidth().padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
                             Text(w.emoji, fontSize = 56.sp)
                         }
+                        if (app.showKeyHints) KeyHint(i, sel == i, Modifier.align(Alignment.TopStart).padding(8.dp))
                     }
                 }
             }
@@ -310,26 +318,39 @@ private fun ChoiceEx(
         if (app.platform.tts.available) { SpeakerButton { app.platform.tts.speak(en) }; Spacer(Modifier.width(14.dp)) }
         Text(en, fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Text)
     }
-    OptionList(opts, sel, locked) { sel = it }
+    OptionList(opts, sel, locked, app.showKeyHints) { sel = it }
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in opts.indices) sel = i }
     footer.onCheck = { onResult(sel == right) }
 }
 
 @Composable
-fun OptionList(opts: List<String>, sel: Int, locked: Boolean, onSelect: (Int) -> kotlin.Unit) {
+fun OptionList(opts: List<String>, sel: Int, locked: Boolean, keyHints: Boolean = false, onSelect: (Int) -> kotlin.Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         opts.forEachIndexed { i, o ->
             OptionCard(Modifier.fillMaxWidth(), selected = sel == i, onClick = if (locked) null else ({ onSelect(i) })) {
-                Text(o, Modifier.padding(15.dp), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = if (sel == i) C.PrimaryDark else C.Text)
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (keyHints && i < 4) { KeyHint(i, sel == i); Spacer(Modifier.width(12.dp)) }
+                    Text(o, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = if (sel == i) C.PrimaryDark else C.Text)
+                }
             }
         }
     }
 }
 
+/** Small keyboard key label (1–4) on an option. */
+@Composable
+private fun KeyHint(index: Int, selected: Boolean, modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(24.dp).clip(RoundedCornerShape(7.dp)).border(1.dp, if (selected) C.Primary else C.Line, RoundedCornerShape(7.dp)),
+        contentAlignment = Alignment.Center,
+    ) { Text("${index + 1}", fontSize = 12.sp, fontWeight = FontWeight.Black, color = if (selected) C.PrimaryDark else C.Muted) }
+}
+
 @Composable
 private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer: FooterState, locked: Boolean) {
-    var text by remember { mutableStateOf("") }
+    var input by remember { mutableStateOf(TextFieldValue("")) }
+    val text = input.text
     var hint by remember { mutableStateOf<UiText?>(null) } // second chance: hint for an almost correct answer
     if (ex.dictation) {
         Tag(stringResource(Res.string.tag_dictation))
@@ -365,7 +386,7 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(100); runCatching { field.requestFocus() } } // type right away (after the lesson root took focus)
     OutlinedTextField(
-        value = text, onValueChange = { if (!locked) text = it },
+        value = input, onValueChange = { if (!locked) input = it },
         modifier = Modifier.fillMaxWidth().focusRequester(field),
         placeholder = { Text(stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id))) },
         singleLine = true,
@@ -375,8 +396,28 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank() && !locked) check() }),
     )
+    // typing bar for letters that are hard to type on a Polish keyboard (Spanish á é í ó ú ü ñ ¿ ¡)
+    val extras = app.lang.typingExtras
+    if (extras.isNotEmpty() && !locked) Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        extras.forEach { ch ->
+            Box(
+                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(12.dp))
+                    .clickable { input = insertAtCursor(input, ch) },
+                contentAlignment = Alignment.Center,
+            ) { Text("$ch", fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text) }
+        }
+    }
     footer.ready = text.isNotBlank()
     footer.onCheck = { check() }
+}
+
+/** Replaces the selection (or inserts at the cursor) with [ch] and puts the cursor after it. */
+private fun insertAtCursor(value: TextFieldValue, ch: Char): TextFieldValue {
+    val start = value.selection.min
+    val text = value.text.replaceRange(start, value.selection.max, ch.toString())
+    return TextFieldValue(text, TextRange(start + 1))
 }
 
 /** Hint: the first letter of each word, the rest as underscores ("t____ y__"). */
@@ -599,7 +640,7 @@ private fun GqEx(app: AppController, lc: LessonController, ex: Ex.Gq, footer: Fo
     if (ex.tag == null) Tag(stringResource(Res.string.tag_check_yourself))
     val shown = if (sel >= 0 && "___" in ex.q) ex.q.replace("___", "[ ${ex.opts[sel]} ]") else ex.q
     Title(shown)
-    OptionList(ex.opts, sel, locked) { sel = it }
+    OptionList(ex.opts, sel, locked, app.showKeyHints) { sel = it }
     footer.ready = sel >= 0
     val full = if ("___" in ex.q) ex.q.replace("___", ex.ans) else ex.ans
     val speakable = isSpeakableQuestion(ex.q, app.lang)
@@ -659,7 +700,7 @@ private fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq,
     ChatBubbles(app, ex.ui, ex.n, dim = true)
     Spacer(Modifier.height(18.dp))
     Title(ex.q)
-    OptionList(ex.opts, sel, locked) { sel = it }
+    OptionList(ex.opts, sel, locked, app.showKeyHints) { sel = it }
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
     footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = ex.ans, soft = true) }
@@ -707,7 +748,12 @@ fun DoneScreen(app: AppController, r: LessonResult) {
             Spacer(Modifier.height(20.dp))
             SectionCard {
                 Text(stringResource(Res.string.done_cando), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
-                r.cando.forEach { Text("✅ $it", fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.padding(vertical = 3.dp)) }
+                r.cando.forEach {
+                    Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                        LisIcon(LisIcons.Check, C.Ok, 20.dp); Spacer(Modifier.width(8.dp))
+                        Text(it, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    }
+                }
             }
         }
         Spacer(Modifier.height(24.dp))

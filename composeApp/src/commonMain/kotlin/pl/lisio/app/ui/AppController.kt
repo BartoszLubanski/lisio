@@ -104,6 +104,9 @@ class AppController(
     val audioOn get() = platform.tts.available && st.audio
     val micOn get() = platform.stt.available && st.useMic
 
+    /** Keyboard hints (1–4, Enter) are shown where a hardware keyboard is the norm. */
+    val showKeyHints: Boolean get() = platform.name == "Desktop"
+
     /** Language-specific rules of the selected course (ADR-0012). */
     val lang: LanguageProfile get() = LanguageProfiles.of(courseInfo.id)
 

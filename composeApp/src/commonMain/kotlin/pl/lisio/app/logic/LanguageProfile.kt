@@ -20,6 +20,8 @@ interface LanguageProfile {
     val pairedMarks: Map<Char, Char> get() = emptyMap()
     /** Opening marks that may come before the first letter of a sentence. */
     val openingMarks: String get() = pairedMarks.values.joinToString("")
+    /** Characters offered in the typing bar (hard to type on a Polish keyboard): Spanish á é í ó ú ü ñ ¿ ¡. */
+    val typingExtras: String get() = extraLetters + openingMarks
 
     /** Removes diacritics for a lenient comparison (Spanish "canción" → "cancion"); identity for English. */
     fun foldAccents(s: String): String = s

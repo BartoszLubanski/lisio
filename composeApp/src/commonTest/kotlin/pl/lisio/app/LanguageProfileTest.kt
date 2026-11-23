@@ -51,4 +51,9 @@ class LanguageProfileTest {
         assertFalse(matchesWithoutAccents("cafe", listOf("tea"), EnglishProfile))
         assertEquals("cafe", EnglishProfile.foldAccents("cafe"))
     }
+
+    @Test fun typingBarCharacters() {
+        assertEquals("áéíóúüñ¿¡", SpanishProfile.typingExtras)
+        assertEquals("", EnglishProfile.typingExtras)
+    }
 }

@@ -1,6 +1,8 @@
 package pl.lisio.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -392,20 +394,28 @@ private fun TrainTab(app: AppController) {
     }
     val due = app.dueCount()
     val mis = app.mistakeCount()
-    TrainCard("🔁", stringResource(Res.string.session_review), if (due > 0) stringResource(Res.string.train_review_due, due) else stringResource(Res.string.train_review_none), due) { app.startSession(SessionKind.REVIEW) }
-    TrainCard("❌", stringResource(Res.string.train_mistakes_title), if (mis > 0) stringResource(Res.string.train_mistakes_count, mis) else stringResource(Res.string.train_mistakes_none), mis) { app.startSession(SessionKind.MISTAKES) }
+    ReviewCard(stringResource(Res.string.session_review), if (due > 0) stringResource(Res.string.train_review_due, due) else stringResource(Res.string.train_review_none), due) { app.startSession(SessionKind.REVIEW) }
+    val tiles = buildList {
+        add(PracticeTile(LisIcons.Close, C.Bad, C.BadLight, stringResource(Res.string.train_mistakes_title), if (mis > 0) stringResource(Res.string.train_mistakes_count, mis) else stringResource(Res.string.train_mistakes_none)) { app.startSession(SessionKind.MISTAKES) })
+        if (app.audioOn) add(PracticeTile(LisIcons.Headphones, C.Blue, Color(0xFFE3ECFB), stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub)) { app.startSession(SessionKind.LISTEN) })
+        if (st.speak) add(PracticeTile(LisIcons.Mic, C.Ok, C.OkLight, stringResource(Res.string.session_speak), stringResource(if (app.micOn) Res.string.train_speak_mic else Res.string.train_speak_self)) { app.startSession(SessionKind.SPEAK) })
+        add(PracticeTile(LisIcons.Shuffle, C.GoldDark, Color(0xFFFFF3D6), stringResource(Res.string.session_grammar), stringResource(Res.string.train_grammar_sub)) { app.startSession(SessionKind.GRAMMAR) })
+    }
+    tiles.chunked(2).forEach { row ->
+        Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            row.forEach { t -> PracticeTileView(t, Modifier.weight(1f)) }
+            if (row.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
     // pronunciation pairs are optional per course (ADR-0012); examples come from the course content
     val pairExamples = course.pairs.flatMap { it.pairs }.take(2).joinToString(", ") { "${it.a}/${it.b}" }
-    if (app.audioOn && pairExamples.isNotEmpty()) TrainCard("👂", stringResource(Res.string.session_pairs), stringResource(Res.string.train_pairs_sub, pairExamples), 0) { app.startSession(SessionKind.PAIRS) }
-    if (app.audioOn) TrainCard("🎧", stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub), 0) { app.startSession(SessionKind.LISTEN) }
-    if (st.speak) TrainCard("🗣️", stringResource(Res.string.session_speak), stringResource(if (app.micOn) Res.string.train_speak_mic else Res.string.train_speak_self), 0) { app.startSession(SessionKind.SPEAK) }
-    TrainCard("🔀", stringResource(Res.string.session_grammar), stringResource(Res.string.train_grammar_sub), 0) { app.startSession(SessionKind.GRAMMAR) }
+    if (app.audioOn && pairExamples.isNotEmpty()) TrainCard(LisIcons.Eye, Color(0xFF6A4FD8), stringResource(Res.string.session_pairs), stringResource(Res.string.train_pairs_sub, pairExamples), 0) { app.startSession(SessionKind.PAIRS) }
     if (app.aiEnabled) {
         Spacer(Modifier.height(8.dp))
         Text(stringResource(Res.string.train_ai_header), fontWeight = FontWeight.Black, fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(bottom = 8.dp))
         val fo = app.firstOpen()?.first ?: 0
-        TrainCard("💬", stringResource(Res.string.train_chat_title), stringResource(Res.string.train_chat_sub, course.units[fo].role?.pl ?: course.units[fo].title), 0) { app.screen = Screen.Chat(fo) }
-        TrainCard("✍️", stringResource(Res.string.train_write_title), course.units[fo].write?.p ?: stringResource(Res.string.train_write_default), 0) { app.screen = Screen.Write(fo) }
+        TrainCard(LisIcons.Chat, C.Primary, stringResource(Res.string.train_chat_title), stringResource(Res.string.train_chat_sub, course.units[fo].role?.pl ?: course.units[fo].title), 0) { app.screen = Screen.Chat(fo) }
+        TrainCard(LisIcons.Pencil, C.Primary, stringResource(Res.string.train_write_title), course.units[fo].write?.p ?: stringResource(Res.string.train_write_default), 0) { app.screen = Screen.Write(fo) }
         if (!app.ai.configured) Text(stringResource(Res.string.train_ai_key_needed), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
     Spacer(Modifier.height(12.dp))
@@ -413,10 +423,10 @@ private fun TrainTab(app: AppController) {
 }
 
 @Composable
-private fun TrainCard(icon: String, title: String, sub: String, badge: Int, onClick: () -> kotlin.Unit) {
+private fun TrainCard(icon: ImageVector, tint: Color, title: String, sub: String, badge: Int, onClick: () -> kotlin.Unit) {
     SectionCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(icon, fontSize = 30.sp)
+            IconBox(icon, tint, tint.copy(alpha = 0.12f))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.Black, fontSize = 17.sp)
@@ -424,6 +434,42 @@ private fun TrainCard(icon: String, title: String, sub: String, badge: Int, onCl
             }
             if (badge > 0) Pill(if (badge > 99) "99+" else "$badge", C.Bad) else LisIcon(LisIcons.ChevronRight, C.Muted)
         }
+    }
+}
+
+private class PracticeTile(val icon: ImageVector, val tint: Color, val bg: Color, val title: String, val sub: String, val onClick: () -> kotlin.Unit)
+
+@Composable
+private fun IconBox(icon: ImageVector, tint: Color, bg: Color) {
+    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(bg), contentAlignment = Alignment.Center) { LisIcon(icon, tint, 22.dp) }
+}
+
+@Composable
+private fun PracticeTileView(t: PracticeTile, modifier: Modifier) {
+    Column(
+        modifier.clip(RoundedCornerShape(18.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(18.dp)).clickable(onClick = t.onClick).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        IconBox(t.icon, t.tint, t.bg)
+        Text(t.title, fontWeight = FontWeight.Black, fontSize = 15.sp)
+        Text(t.sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+    }
+}
+
+/** The main practice action: daily review in the primary colour. */
+@Composable
+private fun ReviewCard(title: String, sub: String, due: Int, onClick: () -> kotlin.Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp)).background(C.Primary).clickable(onClick = onClick).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconBox(LisIcons.Refresh, Color.White, Color.White.copy(alpha = 0.18f))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
+            Text(sub, color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
+        if (due > 0) Pill(if (due > 99) "99+" else "$due", Color.White, C.Primary)
     }
 }
 
@@ -457,22 +503,35 @@ private fun GrammarTab(app: AppController) {
     val course = app.course ?: run { Text(stringResource(Res.string.common_level_wip), color = C.Muted); return }
     Title(stringResource(Res.string.grammar_title, app.st.level))
     Text(stringResource(Res.string.grammar_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
+    var query by remember { mutableStateOf("") }
+    OutlinedTextField(
+        query, { query = it }, Modifier.fillMaxWidth().padding(bottom = 8.dp), singleLine = true,
+        placeholder = { Text(stringResource(Res.string.grammar_search)) },
+        leadingIcon = { LisIcon(LisIcons.Search, C.Muted, 20.dp) },
+        shape = RoundedCornerShape(14.dp),
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Line, focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
+    )
+    val q = query.trim().lowercase()
     course.units.forEachIndexed { ui, u ->
-        u.sec?.let { SectionDivider(it) }
+        val matches = q.isEmpty() || q in u.gram.topic.lowercase() || q in u.title.lowercase()
+        if (q.isEmpty()) u.sec?.let { SectionDivider(it) }
+        if (!matches) return@forEachIndexed
         val color = C.UnitColors[ui % C.UnitColors.size]
         Row(
-            Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp)).border(2.dp, C.Line, RoundedCornerShape(14.dp))
-                .clickable { app.screen = Screen.Reader(ui) },
+            Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(16.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(16.dp))
+                .clickable { app.screen = Screen.Reader(ui) }.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.width(6.dp).height(64.dp).background(color))
-            Text(u.icon, fontSize = 28.sp, modifier = Modifier.padding(horizontal = 12.dp))
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(color), contentAlignment = Alignment.Center) {
+                Text("${ui + 1}", color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp)
+            }
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(Res.string.grammar_unit_label, ui + 1, u.title), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                 Text(u.gram.topic, fontWeight = FontWeight.Black, fontSize = 17.sp)
             }
-            if (app.isDone(ui, 0)) LisIcon(LisIcons.Check, C.Ok, 22.dp, modifier = Modifier.padding(end = 12.dp))
-            else LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp, modifier = Modifier.padding(end = 12.dp))
+            if (app.isDone(ui, 0)) LisIcon(LisIcons.Check, C.Ok, 22.dp)
+            else LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp)
         }
     }
 }
@@ -484,20 +543,42 @@ private fun WordsTab(app: AppController) {
     val now = app.now()
     Title(stringResource(Res.string.words_title, st.level))
     Text(stringResource(Res.string.words_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
+    var filter by remember { mutableStateOf(0) } // 0 = all, 1 = fading (strength 1–2), 2 = new
+    Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(Res.string.words_filter_all, Res.string.words_filter_fading, Res.string.words_filter_new).forEachIndexed { i, label ->
+            val on = filter == i
+            Text(
+                stringResource(label),
+                Modifier.clip(RoundedCornerShape(99.dp)).background(if (on) C.Text else Color.White).border(1.dp, if (on) C.Text else C.Line, RoundedCornerShape(99.dp))
+                    .clickable { filter = i }.padding(horizontal = 14.dp, vertical = 8.dp),
+                color = if (on) Color.White else C.Text, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+            )
+        }
+    }
     course.units.forEachIndexed { ui, u ->
         var open by remember(ui) { mutableStateOf(false) }
         val known = u.words.indices.count { st.mem[Memory.keyWord(course, ui, it)] != null }
+        val shown = u.words.indices.filter { wi ->
+            val s = Memory.strength(st, Memory.keyWord(course, ui, wi), now)
+            when (filter) { 1 -> s in 1..2; 2 -> s == 0; else -> true }
+        }
+        if (shown.isEmpty()) return@forEachIndexed
+        val expanded = open || filter != 0
         SectionCard(onClick = { open = !open }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${u.icon} ${u.title}", fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                Box(Modifier.width(6.dp).height(28.dp).clip(RoundedCornerShape(3.dp)).background(C.UnitColors[ui % C.UnitColors.size]))
+                Spacer(Modifier.width(10.dp))
+                Text(u.title, fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.weight(1f))
                 Text("$known/${u.words.size}", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                 Spacer(Modifier.width(6.dp))
-                LisIcon(if (open) LisIcons.ChevronUp else LisIcons.ChevronDown, C.Muted, 18.dp)
+                LisIcon(if (expanded) LisIcons.ChevronUp else LisIcons.ChevronDown, C.Muted, 18.dp)
             }
-            if (open) u.words.forEachIndexed { wi, w ->
+            if (expanded) shown.forEach { wi ->
+                val w = u.words[wi]
                 val s = Memory.strength(st, Memory.keyWord(course, ui, wi), now)
-                Row(Modifier.fillMaxWidth().clickable { app.platform.tts.speak(w.en) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(w.emoji.ifEmpty { "📝" }, fontSize = 26.sp)
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (app.platform.tts.available) SpeakerButton(36.dp) { app.platform.tts.speak(w.en) }
+                    else Text(w.emoji.ifEmpty { "•" }, fontSize = 22.sp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(w.en, fontWeight = FontWeight.Black, fontSize = 17.sp)
@@ -524,18 +605,17 @@ private fun ProfileTab(app: AppController) {
         Title(stringResource(Res.string.profile_title))
     }
     val stats = listOf(
-        Triple("🔥", st.streak, Res.plurals.profile_stat_streak), Triple("💎", st.xp, Res.plurals.profile_stat_xp),
-        Triple("📚", st.lessons, Res.plurals.profile_stat_lessons), Triple("🔁", st.sessions, Res.plurals.profile_stat_sessions),
-        Triple("🧠", st.mem.keys.count { Memory.kindOf(it) == 'w' }, Res.plurals.profile_stat_words),
-        Triple("📘", st.done.count { it.endsWith("#0") }, Res.plurals.profile_stat_grammar),
+        Triple(C.Primary, st.streak, Res.plurals.profile_stat_streak), Triple(C.Blue, st.xp, Res.plurals.profile_stat_xp),
+        Triple(C.Text, st.lessons, Res.plurals.profile_stat_lessons), Triple(C.Text, st.sessions, Res.plurals.profile_stat_sessions),
+        Triple(C.Ok, st.mem.keys.count { Memory.kindOf(it) == 'w' }, Res.plurals.profile_stat_words),
+        Triple(C.Text, st.done.count { it.endsWith("#0") }, Res.plurals.profile_stat_grammar),
     )
-    stats.chunked(2).forEach { row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 10.dp)) {
-            row.forEach { (icon, value, label) ->
-                Row(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).border(2.dp, C.Line, RoundedCornerShape(16.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(icon, fontSize = 26.sp)
-                    Spacer(Modifier.width(10.dp))
-                    Column { Text("$value", fontWeight = FontWeight.Black, fontSize = 21.sp); Text(pluralStringResource(label, value), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+    stats.chunked(3).forEach { row ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+            row.forEach { (color, value, label) ->
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Text("$value", fontWeight = FontWeight.Black, fontSize = 20.sp, color = color)
+                    Text(pluralStringResource(label, value), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
         }

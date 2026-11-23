@@ -20,7 +20,7 @@
     <!-- course picker -->
     <string name="course_pick_title">Czego chcesz się uczyć?</string>
     <string name="course_pick_sub">Kurs zmienisz w każdej chwili w Profilu. Postęp każdego języka zostaje zapisany.</string>
-    <string name="profile_course">🌍 Kurs</string>
+    <string name="profile_course">Kurs</string>
     <string name="course_beta">beta</string>
 
     <!-- accessibility labels of icon-only buttons -->
@@ -168,7 +168,7 @@
     </plurals>
 
     <!-- Practice tab -->
-    <string name="train_title">🏋️ Trening</string>
+    <string name="train_title">Trening</string>
     <string name="train_memory">Twoja pamięć słówek</string>
     <plurals name="train_known">
         <item quantity="one">%1$d poznane</item>
@@ -208,12 +208,16 @@
     <string name="why_context_text">Historyjki i rozmowy uczą całych zwrotów, nie tylko pojedynczych słów.</string>
 
     <!-- Grammar and Words tabs -->
-    <string name="grammar_title">📘 Gramatyka %1$s</string>
+    <string name="grammar_title">Gramatyka %1$s</string>
     <string name="grammar_intro">Wszystkie tematy: objaśnienia, przykłady z wymową, częste błędy i ciekawostki.</string>
     <string name="grammar_unit_label">Część %1$d · %2$s</string>
     <string name="words_title">Słówka %1$s</string>
     <string name="words_intro">Paski pokazują, jak mocno pamiętasz słowo. Słabnące słówka trafiają do Powtórki dnia.</string>
     <string name="words_new">nowe</string>
+    <string name="words_filter_all">Wszystkie</string>
+    <string name="words_filter_fading">Słabnące</string>
+    <string name="words_filter_new">Nowe</string>
+    <string name="grammar_search">Szukaj tematu</string>
 
     <!-- Profile tab -->
     <string name="profile_title">Twój profil</string>
@@ -253,43 +257,43 @@
         <item quantity="many">tematów gramatyki</item>
         <item quantity="other">tematów gramatyki</item>
     </plurals>
-    <string name="profile_goal">🎯 Cel dnia (XP)</string>
-    <string name="profile_new_per_day">🌱 Nowe elementy dziennie</string>
+    <string name="profile_goal">Cel dnia (XP)</string>
+    <string name="profile_new_per_day">Nowe elementy dziennie</string>
     <string name="profile_new_per_day_sub">Ile nowych słów, zdań i pytań planer proponuje na dzień</string>
-    <string name="profile_hearts">❤️ Serca w lekcjach</string>
+    <string name="profile_hearts">Serca w lekcjach</string>
     <string name="profile_hearts_sub">Wyłącz, jeśli błędy mają nie przerywać lekcji</string>
-    <string name="profile_sounds">🔔 Dźwięki</string>
-    <string name="profile_audio">🎧 Ćwiczenia ze słuchu</string>
+    <string name="profile_sounds">Dźwięki</string>
+    <string name="profile_audio">Ćwiczenia ze słuchu</string>
     <string name="profile_audio_unavailable">Lektor niedostępny</string>
-    <string name="profile_speak">🗣️ Ćwiczenia mówienia</string>
+    <string name="profile_speak">Ćwiczenia mówienia</string>
     <string name="profile_speak_sub">Wyłącz, gdy nie możesz mówić na głos</string>
-    <string name="profile_mic">🎤 Sprawdzaj wymowę mikrofonem</string>
+    <string name="profile_mic">Sprawdzaj wymowę mikrofonem</string>
     <string name="profile_mic_sub">Rozpoznawanie mowy w ćwiczeniach mówienia</string>
     <string name="profile_mic_unavailable">Niedostępne na tym urządzeniu</string>
-    <string name="profile_reminder">⏰ Codzienne przypomnienie</string>
+    <string name="profile_reminder">Codzienne przypomnienie</string>
     <string name="profile_reminder_at">Codziennie o %1$d:00</string>
     <string name="profile_reminder_unavailable">Niedostępne</string>
-    <string name="profile_test_mode">🔓 Tryb testowy</string>
+    <string name="profile_test_mode">Tryb testowy</string>
     <string name="profile_test_mode_sub">Wszystkie lekcje odblokowane</string>
-    <string name="profile_api_key_title">🤖 Klucz API Claude (rozmowy z AI)</string>
+    <string name="profile_api_key_title">Klucz API Claude (rozmowy z AI)</string>
     <string name="profile_api_key_info">Klucz zostaje tylko na tym urządzeniu. Do publikacji w sklepie potrzebny będzie własny serwer.</string>
     <string name="profile_api_key_save">Zapisz klucz</string>
     <string name="profile_api_key_update">Zaktualizuj klucz</string>
-    <string name="profile_placement">🎯 Zrób test poziomujący</string>
+    <string name="profile_placement">Zrób test poziomujący</string>
     <string name="profile_reset">Zacznij od nowa</string>
     <string name="profile_reset_title">Zacząć od nowa? 🤔</string>
     <string name="profile_reset_text">Cały postęp, XP, seria i pamięć słówek zostaną usunięte.</string>
     <string name="profile_reset_confirm">Usuń postęp</string>
 
     <!-- learning statistics -->
-    <string name="stats_title">📈 Skuteczność nauki</string>
+    <string name="stats_title">Skuteczność nauki</string>
     <string name="stats_not_enough">Trafność w powtórkach pojawi się po kilku dniach nauki (potrzeba co najmniej 10 powtórek z ostatnich 7 dni).</string>
     <string name="stats_accuracy">Trafność w powtórkach (7 dni)</string>
     <string name="stats_too_hard">Powtórki są dla Ciebie trudne. Spróbuj mniejszego limitu nowych elementów – lepiej mniej, a trwale.</string>
     <string name="stats_too_easy">Świetnie pamiętasz! Jeśli chcesz szybciej, zwiększ limit nowych elementów.</string>
     <string name="stats_ideal">Idealny poziom trudności (cel %1$d–%2$d%): uczysz się najszybciej, gdy czasem się mylisz.</string>
-    <string name="stats_new_today">🌱 Nowe dziś: %1$d/%2$d</string>
-    <string name="stats_freezes">🧊 Ochrona serii: %1$d/%2$d</string>
+    <string name="stats_new_today">Nowe dziś: %1$d/%2$d</string>
+    <string name="stats_freezes">Ochrona serii: %1$d/%2$d</string>
     <string name="stats_freeze_info">Ochronę serii dostajesz co %1$d dni nauki z rzędu – ratuje serię, gdy opuścisz dzień.</string>
 
     <!-- lesson screen -->

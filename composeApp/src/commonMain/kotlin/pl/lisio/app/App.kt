@@ -56,7 +56,7 @@ fun App(platform: PlatformServices) {
         val c = course?.takeIf { it.language == info.id }
         if (c == null) {
             Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {
-                Text(if (loadError != null) "⚠️ $loadError" else "🦊", fontSize = if (loadError != null) 16.sp else 80.sp, textAlign = TextAlign.Center)
+                if (loadError != null) Text("⚠️ $loadError", fontSize = 16.sp, textAlign = TextAlign.Center) else Fox(96.dp, labelled = true)
             }
         } else {
             val app = remember(c) { AppController(platform, store, info, c) }

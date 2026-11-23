@@ -25,6 +25,7 @@
 
     <!-- accessibility labels of icon-only buttons -->
     <string name="cd_close">Zamknij</string>
+    <string name="cd_fox">Lisek Lisio</string>
     <string name="cd_listen">Odsłuchaj</string>
     <string name="cd_listen_slow">Odsłuchaj wolniej</string>
     <string name="cd_speak">Mów do mikrofonu</string>
@@ -211,7 +212,7 @@
     <string name="words_new">nowe</string>
 
     <!-- Profile tab -->
-    <string name="profile_title">🦊 Twój profil</string>
+    <string name="profile_title">Twój profil</string>
     <plurals name="profile_stat_streak">
         <item quantity="one">dzień z rzędu</item>
         <item quantity="few">dni z rzędu</item>

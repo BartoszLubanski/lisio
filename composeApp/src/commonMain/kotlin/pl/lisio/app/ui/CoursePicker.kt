@@ -21,7 +21,7 @@ fun CoursePickerScreen(app: AppController) {
         Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Text("🦊", fontSize = 80.sp)
+        Fox(96.dp)
         Title(stringResource(Res.string.course_pick_title))
         Text(stringResource(Res.string.course_pick_sub), color = C.Muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 20.dp))

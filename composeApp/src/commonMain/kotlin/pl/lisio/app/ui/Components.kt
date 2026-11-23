@@ -179,7 +179,7 @@ fun IconAction(icon: ImageVector, description: String, tint: Color = C.Muted, en
 @Composable
 fun FoxBubble(text: String) {
     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(bottom = 18.dp)) {
-        Text("🦊", fontSize = 52.sp)
+        Fox(52.dp)
         Spacer(Modifier.width(8.dp))
         Box(Modifier.clip(RoundedCornerShape(16.dp)).border(2.dp, C.Line, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
             Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = C.Text)

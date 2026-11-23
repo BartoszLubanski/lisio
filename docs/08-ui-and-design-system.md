@@ -10,20 +10,23 @@
 
 ## 2. Colors (`object C`, [`ui/Theme.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Theme.kt))
 
+Palette from the redesign (#67, mockups in the "Lisio – redesign ekranów" canvas). All text colors meet WCAG AA (4.5:1) on white.
+
 | Role | Token | Value | Used for |
 |---|---|---|---|
-| Primary | `Primary` / `PrimaryDark` / `PrimaryLight` | #7B61FF / #5A43D6 / #F0EDFF | buttons, accents, bold text in content |
-| Success | `Ok` / `OkDark` / `OkLight` | #2BB673 / #1E9358 / #D9FBE6 | correct answer, progress |
-| Error | `Bad` / `BadDark` / `BadLight` | #FF5A5F / #D63F44 / #FFE3E3 | wrong answer, hearts |
-| Text | `Text` / `Muted` | #33334A / #8A8AA3 | body text / secondary descriptions |
-| Lines | `Line` | #E6E6EE | borders, disabled |
-| Reward | `Gold` / `GoldDark` / `Orange` | #FFC63A / #E0A315 / #FFB020 | XP, streak |
+| Ground | `Ground` | #FBF8F4 | screen background (warm off-white); cards stay white |
+| Primary (fox orange) | `Primary` / `PrimaryDark` / `PrimaryLight` | #C4501A / #8F3A12 / #FCEBDD | buttons, accents, bold text in content |
+| Success | `Ok` / `OkDark` / `OkLight` | #0F7A6C / #0A564C / #DDF3EE | correct answer, progress |
+| Error | `Bad` / `BadDark` / `BadLight` | #C2364B / #8C2132 / #FBE3E7 | wrong answer, hearts |
+| Text | `Text` / `Muted` | #1F1B2D / #6B6680 | body text / secondary descriptions |
+| Lines | `Line` | #ECE6DE | borders, disabled |
+| Reward | `Gold` / `GoldDark` / `Orange` | #F2B43A / #B9851F / #FFB020 | XP, streak |
 | Fun fact | `FunBg` / `FunBorder` | #FFF6DB / #FFE08A | the "💡 Fun fact" box |
-| Extra | `Teal`, `Blue`, `Pink`, `Soft` | | exercise type tags, backgrounds |
+| Extra | `Teal`, `Blue` (#2F6FD6), `Pink`, `Soft` (#F7F3EE) | | exercise type tags, backgrounds |
 | Units | `UnitColors[8]` | cycle of 8 colors | unit card color on the path |
 
-> ⚠️ `Muted` (#8A8AA3) on white has a contrast of about 3.4:1, below WCAG AA (4.5:1) for regular text.
-> Use it only for bold text ≥ 18 sp, or darken it (e.g. #6E6E88).
+Typography: **Nunito** (variable font, `composeResources/font/nunito.ttf`, SIL OFL; license bundled in `files/licenses/nunito-ofl.txt`),
+set on every Material text style in `LisTheme`, so plain `Text` uses it.
 
 **Target:** move colors into `MaterialTheme.colorScheme` + a custom `LisColors` via `CompositionLocal`
 instead of referencing `C.Xxx` directly. This is a prerequisite for a dark theme.

@@ -102,7 +102,7 @@ stateDiagram-v2
 ```
 
 - **Hearts**: 5 per lesson. A hard mistake takes a heart and the task goes to the end of the queue.
-  - **Exception: the first encounter with a word** (not in memory). The mistake is a guess, so the heart stays. The task comes back and the feedback is neutral (purple, "✨ New! Remember:", button "Got it").
+  - **Exception: the first encounter with a word** (not in memory). The mistake is a guess, so the heart stays. The task comes back and the feedback is neutral (primary color, "✨ New! Remember:", button "Got it").
     This does not apply to sentences or grammar questions: they come after the words and the rule were introduced, so a mistake there is a real signal.
   - **No-hearts mode** (setting `hearts = false`): hearts never decrease and are not shown.
 - **Second chance**: when a typed answer is close (edit distance ≤ 2), a hint appears: "Almost! Hint: t _ _ _ e".

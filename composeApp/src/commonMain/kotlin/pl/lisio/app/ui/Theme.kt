@@ -1,6 +1,12 @@
 package pl.lisio.app.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import org.jetbrains.compose.resources.Font
+import pl.lisio.app.resources.Res
+import pl.lisio.app.resources.nunito
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -35,14 +41,39 @@ object C {
     )
 }
 
+/** Nunito (variable font, SIL OFL, license in files/licenses) in the weights the UI uses. */
+@Composable
+private fun nunito() = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold, FontWeight.Black)
+        .map { Font(Res.font.nunito, it) },
+)
+
+/** Material typography with every style set in Nunito, so plain `Text` uses it too. */
+@Composable
+private fun lisTypography(): Typography {
+    val family = nunito()
+    val base = Typography()
+    return Typography(
+        displayLarge = base.displayLarge.copy(fontFamily = family), displayMedium = base.displayMedium.copy(fontFamily = family),
+        displaySmall = base.displaySmall.copy(fontFamily = family), headlineLarge = base.headlineLarge.copy(fontFamily = family),
+        headlineMedium = base.headlineMedium.copy(fontFamily = family), headlineSmall = base.headlineSmall.copy(fontFamily = family),
+        titleLarge = base.titleLarge.copy(fontFamily = family), titleMedium = base.titleMedium.copy(fontFamily = family),
+        titleSmall = base.titleSmall.copy(fontFamily = family), bodyLarge = base.bodyLarge.copy(fontFamily = family),
+        bodyMedium = base.bodyMedium.copy(fontFamily = family), bodySmall = base.bodySmall.copy(fontFamily = family),
+        labelLarge = base.labelLarge.copy(fontFamily = family), labelMedium = base.labelMedium.copy(fontFamily = family),
+        labelSmall = base.labelSmall.copy(fontFamily = family),
+    )
+}
+
 @Composable
 fun LisTheme(content: @Composable () -> kotlin.Unit) {
     MaterialTheme(
+        typography = lisTypography(),
         colorScheme = lightColorScheme(
             primary = C.Primary,
             onPrimary = Color.White,
             secondary = C.Ok,
-            background = Color.White,
+            background = C.Ground,
             surface = Color.White,
             onBackground = C.Text,
             onSurface = C.Text,

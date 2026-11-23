@@ -41,7 +41,7 @@ private fun ScreenHeader(title: String, onClose: () -> kotlin.Unit) {
 fun ReaderScreen(app: AppController, ui: Int) {
     val u = app.course!!.units[ui]
     val g = u.gram
-    Column(Modifier.fillMaxSize().background(Color.White).safeDrawingPadding()) {
+    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         ScreenHeader("${u.icon} ${g.topic}") { app.platform.tts.stop(); app.screen = Screen.Home }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
             Tag(stringResource(Res.string.common_unit_tag, ui + 1, u.title.uppercase()))
@@ -133,7 +133,7 @@ fun ChatScreen(app: AppController, ui: Int) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Color.White).safeDrawingPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().imePadding()) {
         ScreenHeader("💬 ${u.role?.pl ?: u.title}") { app.platform.tts.stop(); app.platform.stt.cancel(); app.screen = Screen.Home }
         if (!app.ai.configured) {
             Column(Modifier.padding(24.dp)) {
@@ -209,7 +209,7 @@ fun WriteScreen(app: AppController, ui: Int) {
     var showExample by remember(unitIdx) { mutableStateOf(false) }
     var busy by remember(unitIdx) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxSize().background(Color.White).safeDrawingPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().imePadding()) {
         ScreenHeader(stringResource(Res.string.write_title)) { app.screen = Screen.Home }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

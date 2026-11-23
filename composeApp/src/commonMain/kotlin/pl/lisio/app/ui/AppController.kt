@@ -21,6 +21,7 @@ import pl.lisio.app.model.CourseInfo
 import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.resources.*
 import org.jetbrains.compose.resources.StringResource
+import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class Screen {
     data object Home : Screen()
@@ -31,9 +32,9 @@ sealed class Screen {
     data class Write(val unit: Int) : Screen()
 }
 
-enum class Tab(val icon: String, val label: StringResource) {
-    Learn("🏠", Res.string.tab_learn), Train("🏋️", Res.string.tab_train), Grammar("📘", Res.string.tab_grammar),
-    Words("📖", Res.string.tab_words), Profile("🦊", Res.string.tab_profile)
+enum class Tab(val icon: ImageVector, val label: StringResource) {
+    Learn(LisIcons.Home, Res.string.tab_learn), Train(LisIcons.Practice, Res.string.tab_train), Grammar(LisIcons.Grammar, Res.string.tab_grammar),
+    Words(LisIcons.Words, Res.string.tab_words), Profile(LisIcons.Profile, Res.string.tab_profile)
 }
 
 val LESSON_NAMES = listOf(

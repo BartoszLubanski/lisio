@@ -28,6 +28,9 @@ Palette from the redesign (#67, mockups in the "Lisio – redesign ekranów" can
 Typography: **Nunito** (variable font, `composeResources/font/nunito.ttf`, SIL OFL; license bundled in `files/licenses/nunito-ofl.txt`),
 set on every Material text style in `LisTheme`, so plain `Text` uses it.
 
+Icons: line icons in `ui/LisIcons.kt` (24 × 24 grid, 2 px round stroke, #68), drawn with `LisIcon`; icon-only buttons use
+`IconAction` / `SpeakerButton` with a Polish accessibility label (`cd_*` strings). Emoji stay only in course content.
+
 **Target:** move colors into `MaterialTheme.colorScheme` + a custom `LisColors` via `CompositionLocal`
 instead of referencing `C.Xxx` directly. This is a prerequisite for a dark theme.
 

@@ -29,7 +29,7 @@ import pl.lisio.app.resources.*
 @Composable
 private fun ScreenHeader(title: String, onClose: () -> kotlin.Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("✕", fontSize = 24.sp, color = C.Muted, modifier = Modifier.clickable(onClick = onClose).padding(4.dp))
+        IconAction(LisIcons.Close, stringResource(Res.string.cd_close), onClick = onClose)
         Spacer(Modifier.width(12.dp))
         Text(title, fontWeight = FontWeight.Black, fontSize = 17.sp, maxLines = 1)
     }
@@ -147,9 +147,9 @@ fun ChatScreen(app: AppController, ui: Int) {
         // scenario picker
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${stringResource(Res.string.chat_scenario)} ", color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            Text("‹", fontSize = 22.sp, color = C.Primary, modifier = Modifier.clickable(enabled = unitIdx > 0) { unitIdx-- }.padding(horizontal = 10.dp))
+            IconAction(LisIcons.ChevronLeft, stringResource(Res.string.cd_previous), C.Primary, enabled = unitIdx > 0) { unitIdx-- }
             Text("${unitIdx + 1}. ${u.title}", fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-            Text("›", fontSize = 22.sp, color = C.Primary, modifier = Modifier.clickable(enabled = unitIdx < course.units.size - 1) { unitIdx++ }.padding(horizontal = 10.dp))
+            IconAction(LisIcons.ChevronRight, stringResource(Res.string.cd_next), C.Primary, enabled = unitIdx < course.units.size - 1) { unitIdx++ }
         }
         LazyColumn(state = list, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(messages) { m -> ChatBubble(app, m) }
@@ -163,12 +163,12 @@ fun ChatScreen(app: AppController, ui: Int) {
                 OutlinedTextField(input, { input = it }, Modifier.weight(1f), placeholder = { Text(stringResource(Res.string.chat_placeholder, LanguageNames.adverb(app.courseInfo.id))) }, enabled = !busy && turns < maxTurns, maxLines = 3)
                 if (app.micOn) {
                     Spacer(Modifier.width(8.dp))
-                    SpeakerButton(52.dp, if (listening) "⏺️" else "🎤") {
+                    SpeakerButton(52.dp, if (listening) LisIcons.Stop else LisIcons.Mic, stringResource(Res.string.cd_speak)) {
                         if (!listening) { listening = true; app.platform.stt.listen { r -> listening = false; r?.firstOrNull()?.let { input = it } } }
                     }
                 }
                 Spacer(Modifier.width(8.dp))
-                SpeakerButton(52.dp, "➤") { send(input) }
+                SpeakerButton(52.dp, LisIcons.Send, stringResource(Res.string.cd_send)) { send(input) }
             }
             if (turns >= 3) Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                 Btn3D(stringResource(if (turns >= maxTurns) Res.string.chat_finish_and_rate else Res.string.chat_finish), Modifier.fillMaxWidth(), color = C.Ok, shadow = C.OkDark, upper = false, enabled = !busy) { finish() }
@@ -213,9 +213,9 @@ fun WriteScreen(app: AppController, ui: Int) {
         ScreenHeader(stringResource(Res.string.write_title)) { app.screen = Screen.Home }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("‹", fontSize = 24.sp, color = C.Primary, modifier = Modifier.clickable(enabled = unitIdx > 0) { unitIdx-- }.padding(end = 12.dp))
+                IconAction(LisIcons.ChevronLeft, stringResource(Res.string.cd_previous), C.Primary, enabled = unitIdx > 0) { unitIdx-- }
                 Box(Modifier.weight(1f)) { Tag(stringResource(Res.string.common_unit_tag, unitIdx + 1, u.title.uppercase())) }
-                Text("›", fontSize = 24.sp, color = C.Primary, modifier = Modifier.clickable(enabled = unitIdx < course.units.size - 1) { unitIdx++ }.padding(start = 12.dp))
+                IconAction(LisIcons.ChevronRight, stringResource(Res.string.cd_next), C.Primary, enabled = unitIdx < course.units.size - 1) { unitIdx++ }
             }
             Spacer(Modifier.height(6.dp))
             Title(task?.p ?: stringResource(Res.string.write_default_prompt, u.title))

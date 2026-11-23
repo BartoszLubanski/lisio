@@ -71,10 +71,12 @@ private fun TopBar(app: AppController) {
         Spacer(Modifier.width(6.dp))
         Pill(st.level, C.Primary)
         Spacer(Modifier.weight(1f))
-        Text("🔥 ${st.streak}", fontWeight = FontWeight.Black, fontSize = 17.sp, color = Color(0xFFFF8C1A))
-        if (st.freezes > 0) { Spacer(Modifier.width(8.dp)); Text("🧊${st.freezes}", fontWeight = FontWeight.Black, fontSize = 15.sp, color = C.Blue) }
-        Spacer(Modifier.width(18.dp))
-        Text("💎 ${st.xp}", fontWeight = FontWeight.Black, fontSize = 17.sp, color = C.Blue)
+        LisIcon(LisIcons.Flame, C.Primary, 20.dp); Spacer(Modifier.width(4.dp))
+        Text("${st.streak}", fontWeight = FontWeight.Black, fontSize = 17.sp, color = C.Primary)
+        if (st.freezes > 0) { Spacer(Modifier.width(10.dp)); LisIcon(LisIcons.Snow, C.Blue, 18.dp); Text("${st.freezes}", fontWeight = FontWeight.Black, fontSize = 15.sp, color = C.Blue) }
+        Spacer(Modifier.width(16.dp))
+        LisIcon(LisIcons.Gem, C.Blue, 20.dp); Spacer(Modifier.width(4.dp))
+        Text("${st.xp}", fontWeight = FontWeight.Black, fontSize = 17.sp, color = C.Blue)
     }
     Box(Modifier.fillMaxWidth().height(2.dp).background(C.Line))
 }
@@ -91,7 +93,7 @@ private fun BottomBar(app: AppController) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box {
-                    Text(t.icon, fontSize = 22.sp, modifier = Modifier.alpha(if (on) 1f else 0.45f))
+                    LisIcon(t.icon, if (on) C.Primary else C.Muted)
                     if (t == Tab.Train && due > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-4).dp)) {
                         Pill(if (due > 99) "99+" else "$due", C.Bad)
                     }
@@ -174,9 +176,9 @@ private fun PathTab(app: AppController) {
                         val cur = !trophy && fo == ui to l
                         val open = !trophy && app.available(ui, l)
                         val (bg, sh, icon) = when {
-                            done -> Triple(C.Gold, C.GoldDark, if (trophy) "🏆" else "✓")
-                            cur || open -> Triple(color, Color.Black.copy(alpha = 0.22f), LESSON_ICONS[l])
-                            else -> Triple(Color(0xFFE3E3EC), Color(0xFFCACAD8), if (trophy) "🏆" else "🔒")
+                            done -> Triple(if (trophy) C.Gold else C.Ok, if (trophy) C.GoldDark else C.OkDark, if (trophy) LisIcons.Star else LisIcons.Check)
+                            cur || open -> Triple(if (cur) C.Primary else color, Color.Black.copy(alpha = 0.22f), LisIcons.Play)
+                            else -> Triple(Color(0xFFE9E4DC), Color(0xFFD6CFC4), if (trophy) LisIcons.Star else LisIcons.Lock)
                         }
                         Box(Modifier.offset(x = (offsets[l] * side).dp), contentAlignment = Alignment.TopCenter) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -194,7 +196,7 @@ private fun PathTab(app: AppController) {
                                             }
                                         },
                                         contentAlignment = Alignment.Center,
-                                    ) { Text(icon, fontSize = 28.sp, color = Color.White, fontWeight = FontWeight.Black) }
+                                    ) { LisIcon(icon, if (done || cur || open) Color.White else Color(0xFF9C96AD), 28.dp) }
                                 }
                             }
                         }
@@ -296,7 +298,7 @@ private fun ActionCard(icon: String, title: String, sub: String, color: Color, o
             Text(title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
             Text(sub, color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
-        Text("›", color = Color.White, fontSize = 26.sp)
+        LisIcon(LisIcons.ChevronRight, Color.White)
     }
 }
 
@@ -384,7 +386,7 @@ private fun TrainCard(icon: String, title: String, sub: String, badge: Int, onCl
                 Text(title, fontWeight = FontWeight.Black, fontSize = 17.sp)
                 Text(sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
-            if (badge > 0) Pill(if (badge > 99) "99+" else "$badge", C.Bad) else Text("›", fontSize = 24.sp, color = C.Muted)
+            if (badge > 0) Pill(if (badge > 99) "99+" else "$badge", C.Bad) else LisIcon(LisIcons.ChevronRight, C.Muted)
         }
     }
 }
@@ -393,7 +395,10 @@ private fun TrainCard(icon: String, title: String, sub: String, badge: Int, onCl
 private fun WhyItWorks() {
     var open by remember { mutableStateOf(false) }
     SectionCard(onClick = { open = !open }) {
-        Text("${stringResource(Res.string.why_title)} ${if (open) "▲" else "▼"}", fontWeight = FontWeight.Black, fontSize = 16.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(Res.string.why_title), fontWeight = FontWeight.Black, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            LisIcon(if (open) LisIcons.ChevronUp else LisIcons.ChevronDown, C.Muted, 20.dp)
+        }
         if (open) {
             val items = listOf(
                 Res.string.why_spacing_title to Res.string.why_spacing_text,
@@ -430,7 +435,8 @@ private fun GrammarTab(app: AppController) {
                 Text(stringResource(Res.string.grammar_unit_label, ui + 1, u.title), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                 Text(u.gram.topic, fontWeight = FontWeight.Black, fontSize = 17.sp)
             }
-            Text(if (app.isDone(ui, 0)) "✅" else "›", fontSize = 20.sp, color = C.Muted, modifier = Modifier.padding(end = 12.dp))
+            if (app.isDone(ui, 0)) LisIcon(LisIcons.Check, C.Ok, 22.dp, modifier = Modifier.padding(end = 12.dp))
+            else LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp, modifier = Modifier.padding(end = 12.dp))
         }
     }
 }
@@ -446,9 +452,11 @@ private fun WordsTab(app: AppController) {
         var open by remember(ui) { mutableStateOf(false) }
         val known = u.words.indices.count { st.mem[Memory.keyWord(course, ui, it)] != null }
         SectionCard(onClick = { open = !open }) {
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("${u.icon} ${u.title}", fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                Text("$known/${u.words.size}  ${if (open) "▲" else "▼"}", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                Text("$known/${u.words.size}", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                Spacer(Modifier.width(6.dp))
+                LisIcon(if (open) LisIcons.ChevronUp else LisIcons.ChevronDown, C.Muted, 18.dp)
             }
             if (open) u.words.forEachIndexed { wi, w ->
                 val s = Memory.strength(st, Memory.keyWord(course, ui, wi), now)

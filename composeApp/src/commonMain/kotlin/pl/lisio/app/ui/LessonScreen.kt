@@ -75,11 +75,11 @@ fun LessonScreen(app: AppController, lc: LessonController) {
             .focusRequester(focus).focusable(),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("✕", fontSize = 24.sp, color = C.Muted, modifier = Modifier.clickable { confirmClose = true }.padding(4.dp))
+            IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { confirmClose = true }
             Spacer(Modifier.width(12.dp))
             ProgressBar(lc.progress, Modifier.weight(1f))
             Spacer(Modifier.width(12.dp))
-            if (lc.heartsOn) Text("❤️ ${lc.hearts}", fontWeight = FontWeight.Black, color = C.Bad, fontSize = 17.sp)
+            if (lc.heartsOn) { LisIcon(LisIcons.Heart, C.Bad, 22.dp); Spacer(Modifier.width(4.dp)); Text("${lc.hearts}", fontWeight = FontWeight.Black, color = C.Bad, fontSize = 17.sp) }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             key(lc.stepId) {
@@ -388,7 +388,7 @@ fun ListenButtons(app: AppController, text: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 0.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
         SpeakerButton(110.dp) { app.platform.tts.speak(text) }
         Spacer(Modifier.width(14.dp))
-        SpeakerButton(62.dp, "🐢") { app.platform.tts.speak(text, slow = true) }
+        SpeakerButton(62.dp, LisIcons.Slow, stringResource(Res.string.cd_listen_slow)) { app.platform.tts.speak(text, slow = true) }
     }
     Spacer(Modifier.height(16.dp))
 }

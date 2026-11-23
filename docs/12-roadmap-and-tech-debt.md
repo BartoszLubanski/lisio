@@ -88,6 +88,19 @@ Decision: [ADR-0012](adr/0012-multiple-target-languages.md). Milestone "Stage 1.
 | Course picker (#39), optional pronunciation pairs (#44) | M | ✅ |
 | Spanish A1: pilot units 1–3 (#45), units 4–22 (#46) | L | ✅ |
 
+## Stage 1.6: Visual redesign
+
+Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual redesign".
+
+| Task | Status |
+|---|---|
+| Palette, Nunito, warm ground (#67) | ✅ |
+| Line icons instead of emoji in the UI (#68), fox mascot (#69) | ✅ |
+| Learn tab (#70), Practice / Grammar / Words / Profile (#71) | ✅ |
+| Lesson screens with the Spanish typing bar (#72) | ✅ |
+| Course picker, grammar reader, story and AI screens (#73) | ✅ |
+| App icon with the new fox | ⬜ |
+
 ## Stage 2: Desktop
 
 [ADR-0010](adr/0010-target-platforms.md), [07 §4](07-platforms.md#4-desktop).

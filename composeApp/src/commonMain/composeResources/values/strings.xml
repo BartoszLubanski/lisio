@@ -22,6 +22,7 @@
     <string name="course_pick_sub">Kurs zmienisz w każdej chwili w Profilu. Postęp każdego języka zostaje zapisany.</string>
     <string name="profile_course">Kurs</string>
     <string name="course_beta">beta</string>
+    <string name="course_levels">Poziomy: %1$s</string>
 
     <!-- accessibility labels of icon-only buttons -->
     <string name="cd_close">Zamknij</string>
@@ -326,22 +327,22 @@
     <string name="feedback_say_again">Powtórz zdanie jeszcze raz na głos – wróci w powtórce.</string>
 
     <!-- exercise tags (labels above a task) -->
-    <string name="tag_new_word">✨ NOWE SŁOWO</string>
-    <string name="tag_warm_up">🔥 ROZGRZEWKA</string>
-    <string name="tag_grammar_from_unit">🔀 GRAMATYKA Z CZĘŚCI „%1$s”</string>
-    <string name="tag_from_unit">🔀 Z CZĘŚCI „%1$s”</string>
-    <string name="tag_grammar_topic">🔀 %1$s</string>
-    <string name="tag_story_sentence">📖 ZDANIE Z HISTORYJKI</string>
-    <string name="tag_test">🎯 TEST · CZĘŚĆ %1$d</string>
-    <string name="tag_word">✨ SŁÓWKO</string>
-    <string name="tag_dictation">🎧 DYKTANDO</string>
-    <string name="tag_common_mistake">⚠️ CZĘSTY BŁĄD</string>
-    <string name="tag_fun_fact">💡 CIEKAWOSTKA</string>
-    <string name="tag_speak">🗣️ POWIEDZ NA GŁOS</string>
-    <string name="tag_check_yourself">✏️ SPRAWDŹ SIĘ</string>
-    <string name="tag_story">📖 HISTORYJKA · %1$s</string>
-    <string name="tag_story_question">📖 PYTANIE DO HISTORYJKI</string>
-    <string name="tag_pronunciation">👂 WYMOWA · %1$s</string>
+    <string name="tag_new_word">NOWE SŁOWO</string>
+    <string name="tag_warm_up">ROZGRZEWKA</string>
+    <string name="tag_grammar_from_unit">GRAMATYKA Z CZĘŚCI „%1$s”</string>
+    <string name="tag_from_unit">Z CZĘŚCI „%1$s”</string>
+    <string name="tag_grammar_topic">%1$s</string>
+    <string name="tag_story_sentence">ZDANIE Z HISTORYJKI</string>
+    <string name="tag_test">TEST · CZĘŚĆ %1$d</string>
+    <string name="tag_word">SŁÓWKO</string>
+    <string name="tag_dictation">DYKTANDO</string>
+    <string name="tag_common_mistake">CZĘSTY BŁĄD</string>
+    <string name="tag_fun_fact">CIEKAWOSTKA</string>
+    <string name="tag_speak">POWIEDZ NA GŁOS</string>
+    <string name="tag_check_yourself">SPRAWDŹ SIĘ</string>
+    <string name="tag_story">HISTORYJKA · %1$s</string>
+    <string name="tag_story_question">PYTANIE DO HISTORYJKI</string>
+    <string name="tag_pronunciation">WYMOWA · %1$s</string>
 
     <!-- exercises -->
     <string name="ex_pick_title">Co to jest?</string>
@@ -407,18 +408,18 @@
     <string name="done_rest">🌱 Na dziś wystarczy nowego materiału – mózg utrwala go w czasie odpoczynku. Wróć jutro albo poćwicz słuchanie.</string>
 
     <!-- grammar reader -->
-    <string name="reader_mistake">⚠️ Częsty błąd</string>
-    <string name="reader_fun_fact">💡 Ciekawostka</string>
-    <string name="reader_cando">🎯 Po tej części potrafisz</string>
-    <string name="reader_practice">✏️ Ćwicz ten temat</string>
+    <string name="reader_mistake">Częsty błąd</string>
+    <string name="reader_fun_fact">Ciekawostka</string>
+    <string name="reader_cando">Po tej części potrafisz</string>
+    <string name="reader_practice">Ćwicz ten temat</string>
 
     <!-- AI conversation -->
     <string name="chat_key_title">Rozmowy z AI wymagają klucza API Claude.</string>
     <string name="chat_key_text">Dodaj go w zakładce Profil → Klucz API. Klucz zostaje tylko na Twoim urządzeniu.</string>
     <string name="chat_go_to_profile">Przejdź do Profilu</string>
     <string name="chat_scenario">Scenka:</string>
-    <string name="chat_summary">🦊 Podsumowanie</string>
-    <string name="chat_thinking">🦊 Myślę…</string>
+    <string name="chat_summary">Podsumowanie</string>
+    <string name="chat_thinking">Myślę…</string>
     <string name="chat_counter">Wiadomości: %1$d/%2$d · Pisz %3$s – AI poprawi błędy ✏️</string>
     <string name="chat_placeholder">Napisz %1$s…</string>
     <string name="chat_finish_and_rate">Zakończ i zobacz ocenę</string>
@@ -426,7 +427,7 @@
     <string name="chat_done">Gotowe (+15 XP)</string>
 
     <!-- Write about yourself -->
-    <string name="write_title">✍️ Napisz o sobie</string>
+    <string name="write_title">Napisz o sobie</string>
     <string name="write_default_prompt">Napisz kilka zdań na temat: %1$s</string>
     <string name="write_intro">O sobie zapamiętujemy najlepiej – pisz prawdę o swoim życiu! Użyj słówek z tej części.</string>
     <string name="write_placeholder">Write here…</string>

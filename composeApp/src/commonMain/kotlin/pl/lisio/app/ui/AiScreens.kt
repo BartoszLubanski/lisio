@@ -59,10 +59,15 @@ fun ReaderScreen(app: AppController, ui: Int) {
                 ExampleList(app, c.ex.map { it.en to it.pl })
                 Spacer(Modifier.height(26.dp))
             }
-            Text(stringResource(Res.string.reader_mistake), fontWeight = FontWeight.Black, fontSize = 19.sp, modifier = Modifier.padding(bottom = 10.dp))
-            Text("❌ ${g.mist.bad}", color = C.BadDark, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFECEC)).padding(12.dp))
-            Spacer(Modifier.height(8.dp))
-            Text("✅ ${g.mist.good}", color = C.OkDark, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFE3FBEC)).padding(12.dp))
+            // common mistake box: red header, wrong form struck through, correct form in green
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.dp, Color(0xFFF3C9D0), RoundedCornerShape(16.dp))) {
+                Text(stringResource(Res.string.reader_mistake).uppercase(), Modifier.fillMaxWidth().background(C.BadLight).padding(horizontal = 12.dp, vertical = 8.dp),
+                    color = C.BadDark, fontWeight = FontWeight.Black, fontSize = 13.sp, letterSpacing = 0.5.sp)
+                Column(Modifier.fillMaxWidth().background(Color.White).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(g.mist.bad, color = C.BadDark, fontWeight = FontWeight.ExtraBold, textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough)
+                    Text(g.mist.good, color = C.OkDark, fontWeight = FontWeight.ExtraBold)
+                }
+            }
             Spacer(Modifier.height(12.dp))
             RichText(g.mist.why)
             Spacer(Modifier.height(26.dp))
@@ -71,7 +76,12 @@ fun ReaderScreen(app: AppController, ui: Int) {
             if (u.cando.isNotEmpty()) {
                 Spacer(Modifier.height(26.dp))
                 Text(stringResource(Res.string.reader_cando), fontWeight = FontWeight.Black, fontSize = 19.sp, modifier = Modifier.padding(bottom = 6.dp))
-                u.cando.forEach { Text("• $it", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = 2.dp)) }
+                u.cando.forEach {
+                    Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                        LisIcon(LisIcons.Check, C.Ok, 18.dp); Spacer(Modifier.width(8.dp))
+                        Text(it, fontWeight = FontWeight.SemiBold)
+                    }
+                }
             }
         }
         Column(Modifier.padding(18.dp)) {
@@ -134,7 +144,7 @@ fun ChatScreen(app: AppController, ui: Int) {
     }
 
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().imePadding()) {
-        ScreenHeader("💬 ${u.role?.pl ?: u.title}") { app.platform.tts.stop(); app.platform.stt.cancel(); app.screen = Screen.Home }
+        ScreenHeader(u.role?.pl ?: u.title) { app.platform.tts.stop(); app.platform.stt.cancel(); app.screen = Screen.Home }
         if (!app.ai.configured) {
             Column(Modifier.padding(24.dp)) {
                 Text("🤖", fontSize = 56.sp)

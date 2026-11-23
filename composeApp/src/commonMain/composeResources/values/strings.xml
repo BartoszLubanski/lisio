@@ -23,6 +23,15 @@
     <string name="profile_course">🌍 Kurs</string>
     <string name="course_beta">beta</string>
 
+    <!-- accessibility labels of icon-only buttons -->
+    <string name="cd_close">Zamknij</string>
+    <string name="cd_listen">Odsłuchaj</string>
+    <string name="cd_listen_slow">Odsłuchaj wolniej</string>
+    <string name="cd_speak">Mów do mikrofonu</string>
+    <string name="cd_send">Wyślij</string>
+    <string name="cd_previous">Poprzednia</string>
+    <string name="cd_next">Następna</string>
+
     <!-- common -->
     <string name="common_cancel">Anuluj</string>
     <string name="common_back">Wróć</string>

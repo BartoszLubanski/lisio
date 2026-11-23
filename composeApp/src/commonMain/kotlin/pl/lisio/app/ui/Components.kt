@@ -26,6 +26,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.vector.ImageVector
+import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.resources.Res
+import pl.lisio.app.resources.cd_listen
 import pl.lisio.app.logic.RichBlock
 import pl.lisio.app.logic.Span
 import pl.lisio.app.logic.parseRich
@@ -156,11 +160,20 @@ fun RichText(html: String, fontSize: Int = 16, boldColor: Color = C.PrimaryDark)
 }
 
 @Composable
-fun SpeakerButton(size: Dp = 52.dp, emoji: String = "🔊", onClick: () -> kotlin.Unit) {
+fun SpeakerButton(size: Dp = 52.dp, icon: ImageVector = LisIcons.Speaker, description: String = stringResource(Res.string.cd_listen), onClick: () -> kotlin.Unit) {
     Box(
-        Modifier.size(size).clip(RoundedCornerShape(size / 4)).background(C.Blue).clickable(onClick = onClick),
+        Modifier.size(size).clip(RoundedCornerShape(size / 4)).background(C.Blue).clickable(onClickLabel = description, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(emoji, fontSize = (size.value * 0.45f).sp) }
+    ) { LisIcon(icon, Color.White, size * 0.5f, description) }
+}
+
+/** Icon-only button with an accessible label (close, previous / next). */
+@Composable
+fun IconAction(icon: ImageVector, description: String, tint: Color = C.Muted, enabled: Boolean = true, onClick: () -> kotlin.Unit) {
+    Box(
+        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, onClickLabel = description, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { LisIcon(icon, if (enabled) tint else C.Line, 24.dp, description) }
 }
 
 @Composable

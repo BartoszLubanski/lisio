@@ -263,7 +263,10 @@ fun ExampleList(app: AppController, items: List<Pair<String, String>>) {
         items.forEach { (en, pl) ->
             OptionCard(Modifier.fillMaxWidth(), onClick = { app.platform.tts.speak(en) }) {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (app.platform.tts.available) { Text("🔊", fontSize = 20.sp); Spacer(Modifier.width(12.dp)) }
+                    if (app.platform.tts.available) {
+                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFE3ECFB)), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Speaker, C.Blue, 18.dp) }
+                        Spacer(Modifier.width(12.dp))
+                    }
                     Column {
                         Text(en, fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
                         Text(pl, color = C.Muted, fontSize = 14.sp, fontWeight = FontWeight.Bold)

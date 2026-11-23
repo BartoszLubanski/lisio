@@ -2,6 +2,10 @@ package pl.lisio.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,6 +33,13 @@ fun CoursePickerScreen(app: AppController) {
     }
 }
 
+/** Badge colour per language (flag-inspired, white text passes contrast). */
+private fun badgeColor(id: String) = when (id) {
+    "en" -> Color(0xFF1F3A8A)
+    "es" -> Color(0xFFB4232F)
+    else -> C.Text
+}
+
 /** One card per available course; the current one is marked. Used by the first-run picker and Profile. */
 @Composable
 fun CourseChoices(app: AppController) {
@@ -37,10 +48,17 @@ fun CourseChoices(app: AppController) {
             val current = info.id == app.courseInfo.id
             OptionCard(Modifier.fillMaxWidth(), selected = current && app.st.courseChosen, onClick = { app.switchCourse(info.id) }) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(info.flag, fontSize = 30.sp)
-                    Spacer(Modifier.width(12.dp))
-                    Text(LanguageNames.name(info.id), fontWeight = FontWeight.Black, fontSize = 18.sp, modifier = Modifier.weight(1f))
-                    if (!info.visible) Pill(stringResource(Res.string.course_beta), C.PrimaryLight, C.Primary)
+                    Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(badgeColor(info.id)), contentAlignment = Alignment.Center) {
+                        Text(info.id.uppercase(), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(LanguageNames.name(info.id), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                        Text(stringResource(Res.string.course_levels, info.levels.joinToString(", ") { it.level }), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    if (!info.visible) { Pill(stringResource(Res.string.course_beta), C.PrimaryLight, C.Primary); Spacer(Modifier.width(8.dp)) }
+                    if (current && app.st.courseChosen) Box(Modifier.size(28.dp).clip(CircleShape).background(C.Primary), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Check, Color.White, 16.dp) }
+                    else Box(Modifier.size(28.dp).clip(CircleShape).border(2.dp, C.Line, CircleShape))
                 }
             }
         }

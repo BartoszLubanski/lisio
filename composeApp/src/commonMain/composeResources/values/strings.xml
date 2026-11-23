@@ -306,16 +306,16 @@
     <string name="lesson_retry">Spróbuj ponownie</string>
 
     <!-- answer feedback -->
-    <string name="feedback_praise_1">✓ Świetnie!</string>
-    <string name="feedback_praise_2">✓ Doskonale!</string>
-    <string name="feedback_praise_3">✓ Brawo!</string>
-    <string name="feedback_praise_4">✓ Super!</string>
-    <string name="feedback_praise_5">✓ Tak jest!</string>
-    <string name="feedback_praise_6">✓ Znakomicie!</string>
-    <string name="feedback_praise_7">✓ Pięknie!</string>
+    <string name="feedback_praise_1">Świetnie!</string>
+    <string name="feedback_praise_2">Doskonale!</string>
+    <string name="feedback_praise_3">Brawo!</string>
+    <string name="feedback_praise_4">Super!</string>
+    <string name="feedback_praise_5">Tak jest!</string>
+    <string name="feedback_praise_6">Znakomicie!</string>
+    <string name="feedback_praise_7">Pięknie!</string>
     <string name="feedback_soft">Poprawnie:</string>
-    <string name="feedback_new">✨ Nowe! Zapamiętaj:</string>
-    <string name="feedback_wrong">✗ Poprawna odpowiedź:</string>
+    <string name="feedback_new">Nowe! Zapamiętaj:</string>
+    <string name="feedback_wrong">Poprawna odpowiedź:</string>
     <string name="feedback_yours">Twoja odpowiedź: %1$s</string>
     <string name="feedback_mnemonic_loading">🦊 Wymyślam skojarzenie…</string>
     <string name="feedback_mnemonic_ask">💡 Pomóż mi zapamiętać „%1$s”</string>

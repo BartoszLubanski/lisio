@@ -133,28 +133,32 @@
     <string name="sheet_grammar">📘 Gramatyka</string>
 
     <!-- daily planner -->
-    <string name="plan_review_title">Ucz się: najpierw powtórka</string>
+    <string name="next_step_label">TWÓJ NASTĘPNY KROK</string>
+    <string name="next_step_learn">Ucz się</string>
+    <string name="next_step_practice">Trening</string>
+    <string name="next_step_review">Powtórka</string>
+    <string name="next_review_title">Najpierw powtórka</string>
+    <string name="next_lesson_title">%1$s · %2$s</string>
     <plurals name="plan_review_sub">
         <item quantity="one">%1$d element czeka – utrwal, zanim zapomnisz</item>
         <item quantity="few">%1$d elementy czekają – utrwal, zanim zapomnisz</item>
         <item quantity="many">%1$d elementów czeka – utrwal, zanim zapomnisz</item>
         <item quantity="other">%1$d elementów czeka – utrwal, zanim zapomnisz</item>
     </plurals>
-    <string name="plan_lesson_title">Ucz się: %1$s · %2$s</string>
     <plurals name="plan_lesson_warm_up">
         <item quantity="one">Na rozgrzewkę %1$d powtórka, potem nowa lekcja</item>
         <item quantity="few">Na rozgrzewkę %1$d powtórki, potem nowa lekcja</item>
         <item quantity="many">Na rozgrzewkę %1$d powtórek, potem nowa lekcja</item>
         <item quantity="other">Na rozgrzewkę %1$d powtórek, potem nowa lekcja</item>
     </plurals>
-    <string name="plan_rest_title">🌱 Na dziś wystarczy nowego materiału</string>
+    <string name="plan_rest_title">Na dziś wystarczy nowego materiału</string>
     <plurals name="plan_rest_text">
         <item quantity="one">Poznałeś dziś %1$d nowy element. Mózg utrwala go w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
         <item quantity="few">Poznałeś dziś %1$d nowe elementy. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
         <item quantity="many">Poznałeś dziś %1$d nowych elementów. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
         <item quantity="other">Poznałeś dziś %1$d nowych elementów. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
     </plurals>
-    <string name="plan_level_done_title">🎓 Poziom ukończony</string>
+    <string name="plan_level_done_title">Poziom ukończony</string>
     <string name="plan_level_done_text">Powtarzaj, żeby nie zapomnieć – system podpowie, kiedy.</string>
     <plurals name="plan_daily_review">
         <item quantity="one">🔁 Powtórka dnia: %1$d element</item>

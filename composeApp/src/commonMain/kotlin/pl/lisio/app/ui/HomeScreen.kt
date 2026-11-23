@@ -1,6 +1,9 @@
 package pl.lisio.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -67,18 +70,17 @@ private fun ScrollTab(content: @Composable ColumnScope.() -> kotlin.Unit) {
 private fun TopBar(app: AppController) {
     val st = app.st
     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(app.courseInfo.flag, fontSize = 26.sp)
-        Spacer(Modifier.width(6.dp))
-        Pill(st.level, C.Primary)
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(C.Text), contentAlignment = Alignment.Center) {
+            Text(app.courseInfo.id.uppercase(), color = Color.White, fontWeight = FontWeight.Black, fontSize = 13.sp)
+        }
+        Spacer(Modifier.width(8.dp))
+        Chip { Text(st.level, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp) }
         Spacer(Modifier.weight(1f))
-        LisIcon(LisIcons.Flame, C.Primary, 20.dp); Spacer(Modifier.width(4.dp))
-        Text("${st.streak}", fontWeight = FontWeight.Black, fontSize = 17.sp, color = C.Primary)
-        if (st.freezes > 0) { Spacer(Modifier.width(10.dp)); LisIcon(LisIcons.Snow, C.Blue, 18.dp); Text("${st.freezes}", fontWeight = FontWeight.Black, fontSize = 15.sp, color = C.Blue) }
-        Spacer(Modifier.width(16.dp))
-        LisIcon(LisIcons.Gem, C.Blue, 20.dp); Spacer(Modifier.width(4.dp))
-        Text("${st.xp}", fontWeight = FontWeight.Black, fontSize = 17.sp, color = C.Blue)
+        Chip { LisIcon(LisIcons.Flame, C.Primary, 18.dp); Text("${st.streak}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.Primary) }
+        if (st.freezes > 0) { Spacer(Modifier.width(6.dp)); Chip { LisIcon(LisIcons.Snow, C.Blue, 16.dp); Text("${st.freezes}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.Blue) } }
+        Spacer(Modifier.width(6.dp))
+        Chip { LisIcon(LisIcons.Gem, C.Blue, 18.dp); Text("${st.xp}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.Blue) }
     }
-    Box(Modifier.fillMaxWidth().height(2.dp).background(C.Line))
 }
 
 @Composable
@@ -185,10 +187,12 @@ private fun PathTab(app: AppController) {
                                 if (cur) Box(Modifier.offset(y = (-6).dp).clip(RoundedCornerShape(10.dp)).border(2.dp, C.Line, RoundedCornerShape(10.dp)).background(Color.White).padding(horizontal = 10.dp, vertical = 3.dp)) {
                                     Text(stringResource(Res.string.path_start), color = color, fontWeight = FontWeight.Black, fontSize = 13.sp)
                                 }
-                                Box(Modifier.size(width = 72.dp, height = 73.dp)) {
-                                    Box(Modifier.size(72.dp, 66.dp).offset(y = 7.dp).clip(CircleShape).background(sh))
+                                val node = if (cur) 80.dp else 68.dp
+                                Box(Modifier.size(width = node, height = node + 6.dp)) {
+                                    Box(Modifier.size(node).offset(y = 6.dp).clip(CircleShape).background(sh))
                                     Box(
-                                        Modifier.size(72.dp, 66.dp).clip(CircleShape).background(bg).clickable {
+                                        Modifier.size(node).clip(CircleShape).background(bg)
+                                            .then(if (cur) Modifier.border(5.dp, C.PrimaryLight, CircleShape) else Modifier).clickable {
                                             when {
                                                 trophy -> app.showToast(if (done) text(Res.string.path_unit_done) else text(Res.string.path_trophy_locked, LESSONS_PER_UNIT))
                                                 !open && !done -> app.showToast(text(Res.string.path_lesson_locked))
@@ -231,15 +235,6 @@ private fun PathHeader(app: AppController) {
     val st = app.st
     Column {
         LevelChips(app)
-        SectionCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("🎯", fontSize = 20.sp)
-                Spacer(Modifier.width(10.dp))
-                ProgressBar(st.dayXp.toFloat() / st.goal, Modifier.weight(1f), color = C.Orange, height = 14.dp)
-                Spacer(Modifier.width(10.dp))
-                Text("${st.dayXp}/${st.goal} XP", fontWeight = FontWeight.ExtraBold)
-            }
-        }
         if (!st.placementDone && st.done.none { it.startsWith("${app.courseInfo.id}.") }) {
             ActionCard("🎯", stringResource(Res.string.path_placement_title, LanguageNames.genitive(app.courseInfo.id)), stringResource(Res.string.path_placement_sub), C.Teal) { app.startSession(SessionKind.PLACEMENT) }
         }
@@ -262,27 +257,68 @@ private fun PlanCards(app: AppController) {
     val c = app.course ?: return
     Column {
         val due = app.dueCount()
-        when (val p = app.plan()) {
-            is Plan.Review -> ActionCard("🔁", stringResource(Res.string.plan_review_title), pluralStringResource(Res.plurals.plan_review_sub, p.due, p.due), C.Primary) { app.startPlan(p) }
-            is Plan.Lesson -> ActionCard(
-                "▶️", stringResource(Res.string.plan_lesson_title, c.units[p.unit].title, stringResource(LESSON_NAMES[p.lesson])),
+        val p = app.plan()
+        val (title, sub, button) = when (p) {
+            is Plan.Review -> Triple(stringResource(Res.string.next_review_title), pluralStringResource(Res.plurals.plan_review_sub, p.due, p.due), Res.string.next_step_learn)
+            is Plan.Lesson -> Triple(
+                stringResource(Res.string.next_lesson_title, c.units[p.unit].title, stringResource(LESSON_NAMES[p.lesson])),
                 if (p.warmUp > 0) pluralStringResource(Res.plurals.plan_lesson_warm_up, p.warmUp, p.warmUp) else stringResource(LESSON_DESC[p.lesson]),
-                C.Primary,
-            ) { app.startPlan(p) }
-            Plan.Rest -> SectionCard(onClick = { app.startPlan(p) }) {
-                Text(stringResource(Res.string.plan_rest_title), fontWeight = FontWeight.Black, fontSize = 17.sp)
-                Text(pluralStringResource(Res.plurals.plan_rest_text, app.newToday(), app.newToday()),
-                    color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            }
-            Plan.LevelDone -> SectionCard(onClick = { app.startPlan(p) }) {
-                Text(stringResource(Res.string.plan_level_done_title), fontWeight = FontWeight.Black, fontSize = 17.sp)
-                Text(stringResource(Res.string.plan_level_done_text), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            }
+                Res.string.next_step_learn,
+            )
+            Plan.Rest -> Triple(stringResource(Res.string.plan_rest_title), pluralStringResource(Res.plurals.plan_rest_text, app.newToday(), app.newToday()), Res.string.next_step_practice)
+            Plan.LevelDone -> Triple(stringResource(Res.string.plan_level_done_title), stringResource(Res.string.plan_level_done_text), Res.string.next_step_review)
         }
+        NextStepCard(title, sub, stringResource(button), app.st.dayXp, app.st.goal) { app.startPlan(p) }
         if (due in 1 until Planner.REVIEW_FIRST) SectionCard(onClick = { app.startSession(SessionKind.REVIEW) }) {
             Text(pluralStringResource(Res.plurals.plan_daily_review, due, due), fontWeight = FontWeight.Black, fontSize = 15.sp)
         }
     }
+}
+
+/** Dark "your next step" card with the daily goal ring (redesign #70). */
+@Composable
+private fun NextStepCard(title: String, sub: String, button: String, dayXp: Int, goal: Int, onClick: () -> kotlin.Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(bottom = 14.dp).clip(RoundedCornerShape(22.dp)).background(C.Text).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(Res.string.next_step_label), color = C.Gold, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, letterSpacing = 0.8.sp)
+                Text(title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                Text(sub, color = Color(0xFFCFCBDA), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            }
+            Spacer(Modifier.width(12.dp))
+            GoalRing(dayXp, goal)
+        }
+        Btn3D(button, Modifier.fillMaxWidth(), color = C.Gold, shadow = C.GoldDark, textColor = C.Text, onClick = onClick)
+    }
+}
+
+/** Daily XP goal as a ring: "13 / 20 XP". */
+@Composable
+private fun GoalRing(dayXp: Int, goal: Int) {
+    val fraction = (dayXp.toFloat() / maxOf(goal, 1)).coerceIn(0f, 1f)
+    Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = 6.dp.toPx()
+            drawArc(Color(0xFF3A3550), 0f, 360f, false, style = Stroke(w))
+            drawArc(C.Gold, -90f, 360f * fraction, false, style = Stroke(w, cap = StrokeCap.Round))
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("$dayXp", color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp, lineHeight = 14.sp)
+            Text("/$goal XP", color = Color(0xFFCFCBDA), fontWeight = FontWeight.Bold, fontSize = 9.sp, lineHeight = 10.sp)
+        }
+    }
+}
+
+/** Small white rounded chip of the top bar. */
+@Composable
+private fun Chip(content: @Composable RowScope.() -> kotlin.Unit) {
+    Row(
+        Modifier.clip(RoundedCornerShape(99.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(99.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), content = content,
+    )
 }
 
 @Composable

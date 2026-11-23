@@ -482,7 +482,11 @@ private fun ProfileTab(app: AppController) {
     var keyDraft by remember { mutableStateOf(st.apiKey) }
     val reminderTitle = stringResource(Res.string.reminder_title)
     val reminderBody = stringResource(Res.string.reminder_body)
-    Title(stringResource(Res.string.profile_title))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Fox(48.dp)
+        Spacer(Modifier.width(12.dp))
+        Title(stringResource(Res.string.profile_title))
+    }
     val stats = listOf(
         Triple("🔥", st.streak, Res.plurals.profile_stat_streak), Triple("💎", st.xp, Res.plurals.profile_stat_xp),
         Triple("📚", st.lessons, Res.plurals.profile_stat_lessons), Triple("🔁", st.sessions, Res.plurals.profile_stat_sessions),

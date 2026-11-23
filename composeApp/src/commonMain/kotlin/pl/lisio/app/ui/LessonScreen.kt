@@ -244,7 +244,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
 @Composable
 fun FunBox(html: String) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.FunBg).border(2.dp, C.FunBorder, RoundedCornerShape(18.dp)).padding(16.dp)) {
-        Text("🦊", fontSize = 40.sp)
+        Fox(40.dp)
         Spacer(Modifier.width(12.dp))
         RichText(html, boldColor = Color(0xFFB67A00))
     }
@@ -695,7 +695,7 @@ fun DoneScreen(app: AppController, r: LessonResult) {
         Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Text("🦊", fontSize = 100.sp)
+        Fox(120.dp, happy = true)
         Text(r.title.resolve(), fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.Orange, textAlign = TextAlign.Center)
         Text(r.sub.resolve(), color = C.Muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {

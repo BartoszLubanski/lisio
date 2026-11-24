@@ -157,6 +157,16 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
 
     val isPlacementTest: Boolean get() = isPlacement
 
+    /**
+     * "I can't listen / speak now": skips the current step and the remaining steps that need audio or the
+     * microphone, with no penalty and nothing saved to memory.
+     */
+    fun skipSteps(needs: (Ex) -> Boolean) {
+        if (feedback != null) return
+        total -= dropRemaining(queue, idx, needs)
+        advance()
+    }
+
     /** For the matching exercise: a mistake does not end the task. */
     fun matchMistake() { mistakes++; if (app.st.sound) app.platform.beep(false) }
 
@@ -242,4 +252,18 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         app.platform.beep(true)
         app.screen = Screen.Done(LessonResult(title, subtitle, xp, acc, secs, cando, placement))
     }
+}
+
+/** Steps that need listening (audio on) and speaking (microphone), for the skip options. */
+fun Ex.needsListening(): Boolean = (this is Ex.Type && dictation) || (this is Ex.Build && listen) || this is Ex.PairEx
+fun Ex.needsSpeaking(): Boolean = this is Ex.Speak
+
+/**
+ * Removes the steps after [from] that match [needs] and returns how many distinct unfinished steps
+ * (from [from] on, the current one included) were dropped, so the lesson total can shrink by that much.
+ */
+internal fun dropRemaining(queue: MutableList<Ex>, from: Int, needs: (Ex) -> Boolean): Int {
+    val dropped = queue.subList(from, queue.size).filter(needs).distinct().size
+    for (i in queue.lastIndex downTo from + 1) if (needs(queue[i])) queue.removeAt(i)
+    return dropped
 }

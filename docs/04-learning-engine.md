@@ -85,6 +85,11 @@ Unlocking: lessons unlock in order (`AppController.available`), unless **test mo
 
 A **"soft" mistake** (`soft = true`) costs no heart and the task does not come back. It is used where a mistake does not mean lack of knowledge (speech recognition, story comprehension).
 
+**"I can't listen / speak now"** under listening steps (dictation, listen-and-build, pronunciation pair) and the
+speaking step skips the current step and drops the remaining steps of that kind from the lesson queue
+(`LessonController.skipSteps`). Nothing is saved to memory, no heart is lost and the lesson total shrinks accordingly.
+Not offered in the placement test.
+
 ## 4. Lesson flow (`LessonController`)
 
 ```mermaid

@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import pl.lisio.app.ai.ClaudeClient
 import pl.lisio.app.data.LoadProblem
 import pl.lisio.app.data.Store
+import pl.lisio.app.logic.Achievements
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.LanguageProfile
@@ -32,6 +33,8 @@ sealed class Screen {
     data class Write(val unit: Int) : Screen()
     data class WordDetail(val unit: Int, val word: Int) : Screen()
     data object CourseMap : Screen()
+    data object Stats : Screen()
+    data object Achievements : Screen()
 }
 
 enum class Tab(val icon: ImageVector, val label: StringResource) {
@@ -96,6 +99,8 @@ class AppController(
             LoadProblem.NEWER_VERSION -> toast = text(Res.string.toast_state_newer)
             null -> {}
         }
+        // achievements reached before they existed are added silently; new ones are celebrated after a lesson
+        if (Achievements.check(store.state, now()).isNotEmpty()) store.save()
         val used = store.state.freezeUsed
         if (used > 0) {
             streakSaved = true

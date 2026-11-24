@@ -39,6 +39,8 @@ data class DayStat(
     var reviews: Int = 0,    // answers to due reviews
     var reviewsOk: Int = 0,
     var newItems: Int = 0,   // items encountered for the first time
+    var xp: Int = 0,         // XP earned that day (#85)
+    var seconds: Int = 0,    // time spent in lessons and sessions (#85)
 )
 
 /** Progress that belongs to one course (target language, ADR-0012). */
@@ -80,6 +82,9 @@ data class AppState(
     var hearts: Boolean = true,                              // false = no-hearts mode
     var freezes: Int = 0,                                    // streak freezes
     var freezeUsed: Int = 0,                                 // freezes used since the last notice
+    val achievements: MutableMap<String, Long> = mutableMapOf(), // achievement id -> unlock time (ms), see Achievements
+    var perfectLessons: Int = 0,                             // lessons finished without a mistake
+    var levelsDone: Int = 0,                                 // levels (all units of a course level) finished
     var schemaVersion: Int = StateMigrations.CURRENT,        // saved state format version (see StateMigrations)
 ) {
     // Item memory, done, log and writes are shared maps: their keys carry the language prefix (ADR-0004).

@@ -97,14 +97,18 @@ fun LessonScreen(app: AppController, lc: LessonController) {
             Spacer(Modifier.width(12.dp))
             if (lc.heartsOn) { LisIcon(LisIcons.Heart, C.Bad, 22.dp); Spacer(Modifier.width(4.dp)); Text("${lc.hearts}", fontWeight = FontWeight.Black, color = C.BadText, fontSize = 17.sp) }
         }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            key(lc.stepId) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp)) {
-                    lc.current.tag?.let { Tag(it.label(), Color(0xFFA05CE0)); Spacer(Modifier.height(4.dp)) }
-                    ExerciseView(app, lc, lc.current, footer, locked = lc.feedback != null)
-                    Spacer(Modifier.height(20.dp))
+        val wide = LocalWide.current
+        Row(Modifier.weight(1f).fillMaxWidth()) {
+            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                key(lc.stepId) {
+                    Column(Modifier.widthIn(max = 760.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = if (wide) 32.dp else 18.dp, vertical = 6.dp)) {
+                        lc.current.tag?.let { Tag(it.label(), Color(0xFFA05CE0)); Spacer(Modifier.height(4.dp)) }
+                        ExerciseView(app, lc, lc.current, footer, locked = lc.feedback != null)
+                        Spacer(Modifier.height(20.dp))
+                    }
                 }
             }
+            if (wide) LessonSidePanel(app, lc)
         }
         Footer(app, lc, footer)
     }
@@ -146,7 +150,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
     if (fb == null && footer.hidden) return
     Column(Modifier.fillMaxWidth().background(bg).padding(horizontal = 18.dp, vertical = 14.dp)) {
         if (fb != null) {
-            val accent = when { fb.ok -> C.OkDark; learnNew -> C.PrimaryDark; else -> C.BadDark }
+            val accent = when { fb.ok -> C.OkDeep; learnNew -> C.PrimaryDeep; else -> C.BadDeep }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LisIcon(when { fb.ok -> LisIcons.Check; learnNew -> LisIcons.Star; else -> LisIcons.Close }, accent, 22.dp)
                 Spacer(Modifier.width(8.dp))

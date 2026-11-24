@@ -640,4 +640,11 @@
     <string name="profile_theme_system">Jak w systemie</string>
     <string name="profile_theme_light">Jasny</string>
     <string name="profile_theme_dark">Ciemny</string>
+    <!-- Wide layout (#87) -->
+    <string name="wide_shortcuts">Klawiatura</string>
+    <string name="wide_key_options">wybierz odpowiedź</string>
+    <string name="wide_key_enter">sprawdź / dalej</string>
+    <string name="wide_this_lesson">Ta lekcja</string>
+    <string name="wide_task">Zadanie</string>
+    <string name="wide_hearts">Serca</string>
 </resources>

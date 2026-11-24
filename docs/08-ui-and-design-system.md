@@ -123,7 +123,7 @@ Applies to desktop and web ([ADR-0010](adr/0010-target-platforms.md)), and to ta
 
 | Rule | How |
 |---|---|
-| Content readable in a wide window | centered content column, max about 600 dp wide; background outside the column in `Soft` |
+| Content readable in a wide window | from 1000 dp (`WIDE_BREAKPOINT`, #87) Home and the lesson use two columns: `NavRail` on the left, content up to 760 dp, `LearnSidePanel` / `LessonSidePanel` on the right; other screens stay a centered column of max 640 dp |
 | Width-dependent layout | window size classes (compact < 600 dp, medium, expanded); on expanded the bottom tab bar can become a side rail |
 | Keyboard in lessons | Enter = "Check" / "Next", keys 1–4 = pick an option, Esc = close the lesson |
 | Mouse | hover state on option cards and buttons |

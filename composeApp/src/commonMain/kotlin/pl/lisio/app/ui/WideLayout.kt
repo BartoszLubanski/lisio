@@ -1,0 +1,134 @@
+package pl.lisio.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.resources.*
+
+// Two-column layout for wide windows (#87): navigation rail + content + side panel.
+
+/** Window width from which Home and the lesson switch to the two-column layout. */
+val WIDE_BREAKPOINT = 1000.dp
+
+/** True when the window is at least [WIDE_BREAKPOINT] wide (provided by App). */
+val LocalWide = staticCompositionLocalOf { false }
+
+/** Navigation on the left instead of the bottom bar. */
+@Composable
+fun NavRail(app: AppController) {
+    val due = app.dueCount()
+    Column(
+        Modifier.width(220.dp).fillMaxHeight().background(C.Surface).padding(horizontal = 14.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(Modifier.padding(start = 6.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Fox(36.dp)
+            Spacer(Modifier.width(10.dp))
+            Text("Lisio", fontWeight = FontWeight.Black, fontSize = 22.sp)
+        }
+        Tab.entries.forEach { t ->
+            val on = app.tab == t
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (on) C.PrimaryLight else C.Surface)
+                    .clickable { app.tab = t }.padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LisIcon(t.icon, if (on) C.PrimaryDeep else C.Muted, 22.dp)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(t.label), Modifier.weight(1f), fontWeight = FontWeight.Black, fontSize = 15.sp, color = if (on) C.PrimaryDeep else C.Text)
+                if (t == Tab.Train && due > 0) Pill(if (due > 99) "99+" else "$due", C.Bad)
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        if (app.showKeyHints) ShortcutsCard()
+    }
+    Box(Modifier.width(1.dp).fillMaxHeight().background(C.Line))
+}
+
+/** Keyboard shortcuts that work in lessons (desktop). */
+@Composable
+fun ShortcutsCard() {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.Soft).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.wide_shortcuts), fontWeight = FontWeight.Black, fontSize = 14.sp)
+        Shortcut("1–4", stringResource(Res.string.wide_key_options))
+        Shortcut("Enter", stringResource(Res.string.wide_key_enter))
+    }
+}
+
+@Composable
+private fun Shortcut(key: String, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(key, Modifier.clip(RoundedCornerShape(7.dp)).border(1.dp, C.Line, RoundedCornerShape(7.dp)).background(C.Surface).padding(horizontal = 7.dp, vertical = 2.dp),
+            fontWeight = FontWeight.Black, fontSize = 12.sp, color = C.Text)
+        Spacer(Modifier.width(8.dp))
+        Text(label, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    }
+}
+
+/** Right column of the Learn tab: next step with the daily goal, reviews, level progress. */
+@Composable
+fun LearnSidePanel(app: AppController) {
+    Column(Modifier.width(340.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 16.dp, end = 24.dp, bottom = 16.dp)) {
+        PlanCards(app)
+        val due = app.dueCount()
+        if (due > 0) SectionCard(onClick = { app.startSession(pl.lisio.app.logic.SessionKind.REVIEW) }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(C.BlueLight), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Refresh, C.Blue, 24.dp) }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(Res.string.session_review), fontWeight = FontWeight.Black, fontSize = 16.sp)
+                    Text(stringResource(Res.string.train_review_due, due), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+                LisIcon(LisIcons.ChevronRight, C.Muted)
+            }
+        }
+        app.course?.let { c ->
+            val total = c.units.size * LESSONS_PER_UNIT
+            val done = c.units.indices.sumOf { ui -> (0 until LESSONS_PER_UNIT).count { app.isDone(ui, it) } }
+            SectionCard(onClick = { app.screen = Screen.CourseMap }) {
+                Row {
+                    Text(stringResource(Res.string.path_progress, app.st.level), fontWeight = FontWeight.Black, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Text("$done/$total", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                }
+                ProgressBar(done.toFloat() / maxOf(1, total), Modifier.fillMaxWidth().padding(top = 10.dp), height = 10.dp)
+            }
+        }
+    }
+}
+
+/** Right column of a lesson: this lesson's numbers and the keyboard shortcuts. */
+@Composable
+fun LessonSidePanel(app: AppController, lc: LessonController) {
+    Column(Modifier.width(320.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 6.dp, end = 24.dp, bottom = 16.dp)) {
+        SectionCard {
+            Text(stringResource(Res.string.wide_this_lesson), fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.padding(bottom = 8.dp))
+            StatLine(stringResource(Res.string.wide_task), stringResource(Res.string.session_header_count, minOf(lc.correct + 1, lc.total), lc.total))
+            val answered = lc.correct + lc.mistakes
+            if (answered > 0) StatLine(stringResource(Res.string.done_stat_accuracy), "${lc.correct * 100 / answered}%", C.OkDeep)
+            if (lc.heartsOn) StatLine(stringResource(Res.string.wide_hearts), "${lc.hearts}", C.BadText)
+        }
+        if (app.showKeyHints) ShortcutsCard()
+    }
+}
+
+@Composable
+private fun StatLine(label: String, value: String, valueColor: androidx.compose.ui.graphics.Color = C.Text) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+        Text(label, color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Text(value, color = valueColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
+    }
+}

@@ -50,16 +50,21 @@ fun App(platform: PlatformServices) {
         }
     }
     LisTheme(store.state.theme) {
-        // wide windows (desktop, tablets): content centered with a phone-like maximum width
-        Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.fillMaxHeight().widthIn(max = MAX_CONTENT_WIDTH)) {
+        // wide windows (desktop, tablets, >= WIDE_BREAKPOINT): Home and the lesson use the two-column layout (#87);
+        // other screens stay centered with a phone-like maximum width
+        BoxWithConstraints(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.TopCenter) {
+        val wide = maxWidth >= WIDE_BREAKPOINT
         val c = course?.takeIf { it.language == info.id }
+        val app = c?.let { remember(it) { AppController(platform, store, info, it) } }
+        val fullWidth = wide && app != null && app.st.onboarded && !app.needsCoursePick && !app.streakSaved &&
+            (app.screen == Screen.Home || app.screen == Screen.Lesson)
+        CompositionLocalProvider(LocalWide provides wide) {
+        Box(Modifier.fillMaxHeight().widthIn(max = if (fullWidth) MAX_WIDE_WIDTH else MAX_CONTENT_WIDTH)) {
         if (c == null) {
             Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {
                 if (loadError != null) Text("⚠️ $loadError", fontSize = 16.sp, textAlign = TextAlign.Center) else HomeSkeleton()
             }
-        } else {
-            val app = remember(c) { AppController(platform, store, info, c) }
+        } else if (app != null) {
             when {
                 !app.st.onboarded -> OnboardingScreen(app)
                 app.needsCoursePick -> CoursePickerScreen(app)
@@ -69,10 +74,12 @@ fun App(platform: PlatformServices) {
         }
         }
         }
+        }
     }
 }
 
 private val MAX_CONTENT_WIDTH = 640.dp
+private val MAX_WIDE_WIDTH = 1600.dp
 
 @Composable
 private fun Root(app: AppController) {

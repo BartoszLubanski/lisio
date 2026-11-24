@@ -15,7 +15,7 @@ More importantly, **we have no answer history**, so we cannot measure learning e
 2. An **append-only answer log** (`review_log`) as the source of truth; `item_memory` is a view that can be rebuilt.
 3. Settings stay in the key-value store; secrets in Keystore/Keychain.
 4. Access only through repositories that expose `Flow`.
-5. The switch happens in a later migration (3→4 or later), after stable IDs are in place ([ADR-0004](0004-stable-content-ids.md)).
+5. The switch happens in a later migration (4→5 or later), after stable IDs are in place ([ADR-0004](0004-stable-content-ids.md)).
 6. When: roadmap stage 6. Earlier if measurements show a write performance problem.
 
 ## Consequences

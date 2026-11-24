@@ -146,4 +146,14 @@ class StateStorageTest {
         assertEquals("A2", reloaded.courses.getValue("es").level)
         assertTrue(reloaded.courses.getValue("en").placementDone)
     }
+
+    @Test
+    fun migrationV3ToV4MarksExistingUsersAsOnboarded() {
+        val v3 = """{"schemaVersion":3,"course":"en","courses":{"en":{"level":"A1"}},"xp":5}"""
+        val r = StateStorage.load(MapStorage(StateStorage.KEY to v3))
+        assertNull(r.problem)
+        assertTrue(r.state.onboarded)
+        assertEquals(5, r.state.xp)
+        assertFalse(StateStorage.load(MapStorage()).state.onboarded) // new install sees onboarding
+    }
 }

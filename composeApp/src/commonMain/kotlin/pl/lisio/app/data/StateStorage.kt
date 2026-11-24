@@ -17,11 +17,11 @@ typealias Migration = (JsonObject) -> JsonObject
  */
 object StateMigrations {
     /** Version written by this app. Raise it together with a new step in [steps]. */
-    const val CURRENT = 3
+    const val CURRENT = 4
     const val FIELD = "schemaVersion"
 
     /** Step n migrates version n to n + 1. Never change a released step; add a new one. */
-    val steps: Map<Int, Migration> = mapOf(1 to MigrationV2::migrate, 2 to MigrationV3::migrate)
+    val steps: Map<Int, Migration> = mapOf(1 to MigrationV2::migrate, 2 to MigrationV3::migrate, 3 to MigrationV4::migrate)
 
     /** A missing field means version 1 (state saved before versioning). */
     fun versionOf(obj: JsonObject): Int = obj[FIELD]?.jsonPrimitive?.intOrNull ?: 1

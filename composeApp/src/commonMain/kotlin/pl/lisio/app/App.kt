@@ -56,11 +56,15 @@ fun App(platform: PlatformServices) {
         val c = course?.takeIf { it.language == info.id }
         if (c == null) {
             Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {
-                if (loadError != null) Text("⚠️ $loadError", fontSize = 16.sp, textAlign = TextAlign.Center) else Fox(96.dp, labelled = true)
+                if (loadError != null) Text("⚠️ $loadError", fontSize = 16.sp, textAlign = TextAlign.Center) else Column(horizontalAlignment = Alignment.CenterHorizontally) { Fox(110.dp, labelled = true); Text("Lisio", fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.Primary) }
             }
         } else {
             val app = remember(c) { AppController(platform, store, info, c) }
-            if (app.needsCoursePick) CoursePickerScreen(app) else Root(app)
+            when {
+                !app.st.onboarded -> OnboardingScreen(app)
+                app.needsCoursePick -> CoursePickerScreen(app)
+                else -> Root(app)
+            }
         }
         }
         }

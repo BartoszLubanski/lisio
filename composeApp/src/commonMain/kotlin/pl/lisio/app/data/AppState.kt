@@ -52,6 +52,7 @@ data class CourseProgress(
 data class AppState(
     var course: String = "en",                               // selected course (language code, see CourseCatalog)
     val courses: MutableMap<String, CourseProgress> = mutableMapOf(),
+    var onboarded: Boolean = false,                          // first-run onboarding done (#81); set for existing users by migration 3→4
     var courseChosen: Boolean = false,                       // the learner picked a course (first-run picker shown)
     val done: MutableSet<String> = mutableSetOf(),          // "A1|unit|lesson"
     val mem: MutableMap<String, Mem> = mutableMapOf(),       // "w|A1|unit|i", "s|…", "g|…"

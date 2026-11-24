@@ -17,6 +17,31 @@
     <string name="lang_es_adverb">po hiszpańsku</string>
     <string name="lang_es_genitive">hiszpańskiego</string>
 
+    <!-- onboarding (#81) -->
+    <string name="onb_welcome_title">Cześć, jestem Lisio</string>
+    <string name="onb_welcome_text">Krótkie lekcje, powtórki w dobrym momencie i dużo mówienia na głos.</string>
+    <string name="onb_start">Zacznij</string>
+    <string name="onb_next">Dalej</string>
+    <string name="onb_step">%1$d/%2$d</string>
+    <string name="onb_goal_title">Ile czasu dziennie chcesz się uczyć?</string>
+    <string name="onb_goal_hint">Cel zmienisz w każdej chwili w Profilu.</string>
+    <string name="onb_goal_casual">Na luzie</string>
+    <string name="onb_goal_casual_sub">ok. 5 minut dziennie</string>
+    <string name="onb_goal_regular">Regularnie</string>
+    <string name="onb_goal_regular_sub">ok. 10 minut dziennie · polecane</string>
+    <string name="onb_goal_serious">Na serio</string>
+    <string name="onb_goal_serious_sub">ok. 15 minut dziennie</string>
+    <string name="onb_goal_intense">Intensywnie</string>
+    <string name="onb_goal_intense_sub">20 minut i więcej</string>
+    <string name="onb_reminder_title">Przypomnę Ci o nauce</string>
+    <string name="onb_reminder_text">Jedno powiadomienie dziennie o wybranej porze.</string>
+    <string name="onb_time_morning">rano</string>
+    <string name="onb_time_noon">w południe</string>
+    <string name="onb_time_after_work">po pracy</string>
+    <string name="onb_time_evening">wieczorem</string>
+    <string name="onb_reminder_on">Włącz przypomnienia</string>
+    <string name="onb_not_now">Nie teraz</string>
+
     <!-- course picker -->
     <string name="course_pick_title">Czego chcesz się uczyć?</string>
     <string name="course_pick_sub">Kurs zmienisz w każdej chwili w Profilu. Postęp każdego języka zostaje zapisany.</string>

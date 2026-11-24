@@ -558,4 +558,37 @@
         <item quantity="many">Słówka są teraz mocne. Kolejnych %1$d do powtórki pojawi się jutro.</item>
         <item quantity="other">Słówka są teraz mocne. Kolejne %1$d do powtórki pojawią się jutro.</item>
     </plurals>
+    <!-- Word detail and course map (#88) -->
+    <string name="word_listen">Posłuchaj</string>
+    <string name="word_memory">PAMIĘĆ</string>
+    <string name="word_memory_new">Tego słowa jeszcze nie ćwiczyłeś. Poznasz je w lekcji tej części.</string>
+    <string name="word_memory_line">Następna powtórka %1$s · %2$d poprawnych z %3$d</string>
+    <string name="word_next_today">dziś</string>
+    <string name="word_next_tomorrow">jutro</string>
+    <string name="word_examples">PRZYKŁADY</string>
+    <string name="word_same_unit">SŁOWA Z TEJ CZĘŚCI</string>
+    <string name="strength_new">Nowe</string>
+    <string name="strength_review">Do powtórki</string>
+    <string name="strength_fading">Słabnie</string>
+    <string name="strength_good">Dobre</string>
+    <string name="strength_strong">Mocne</string>
+    <string name="map_title">Mapa kursu</string>
+    <string name="map_open">Mapa</string>
+    <string name="map_unit_done">%1$d lekcji · ukończone</string>
+    <string name="map_unit_now">Lekcja %1$d z %2$d · teraz</string>
+    <string name="map_unit_lessons">%1$d lekcji</string>
+    <string name="map_cd_done">Ukończone</string>
+    <string name="map_cd_locked">Zablokowane</string>
+    <plurals name="word_next_days">
+        <item quantity="one">za %1$d dzień</item>
+        <item quantity="few">za %1$d dni</item>
+        <item quantity="many">za %1$d dni</item>
+        <item quantity="other">za %1$d dni</item>
+    </plurals>
+    <plurals name="map_sub">
+        <item quantity="one">%1$s %2$s · %3$d część</item>
+        <item quantity="few">%1$s %2$s · %3$d części</item>
+        <item quantity="many">%1$s %2$s · %3$d części</item>
+        <item quantity="other">%1$s %2$s · %3$d części</item>
+    </plurals>
 </resources>

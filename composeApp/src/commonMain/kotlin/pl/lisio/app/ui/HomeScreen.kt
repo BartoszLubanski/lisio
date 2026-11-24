@@ -144,7 +144,8 @@ private fun PathTab(app: AppController) {
     }
     val fo = app.firstOpen()
     // scroll to the current unit; at the very beginning stay at the top (placement test card)
-    LaunchedEffect(Unit) { fo?.takeIf { it.first > 0 }?.let { listState.scrollToItem(it.first + 1) } }
+    LaunchedEffect(Unit) { if (app.pathFocus == null) fo?.takeIf { it.first > 0 }?.let { listState.scrollToItem(it.first + 1) } }
+    LaunchedEffect(app.pathFocus) { app.pathFocus?.let { listState.scrollToItem(it + 1); app.pathFocus = null } }
     Column(Modifier.fillMaxSize()) {
     // planner card always visible above the path (the list scrolls to the current unit)
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) { PlanCards(app) }
@@ -249,6 +250,10 @@ private fun PathHeader(app: AppController) {
             ProgressBar(doneCount.toFloat() / total, Modifier.weight(1f), color = C.Primary, height = 8.dp)
             Spacer(Modifier.width(10.dp))
             Text("$doneCount/$total", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(Res.string.map_open), Modifier.clip(RoundedCornerShape(99.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(99.dp))
+                .clickable { app.screen = Screen.CourseMap }.padding(horizontal = 12.dp, vertical = 6.dp),
+                color = C.Primary, fontWeight = FontWeight.Black, fontSize = 13.sp)
         }
     }
 }
@@ -595,7 +600,8 @@ private fun WordsTab(app: AppController) {
             if (expanded) shown.forEach { wi ->
                 val w = u.words[wi]
                 val s = Memory.strength(st, Memory.keyWord(course, ui, wi), now)
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { app.screen = Screen.WordDetail(ui, wi) }.padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
                     if (app.platform.tts.available) SpeakerButton(36.dp) { app.platform.tts.speak(w.en) }
                     else Text(w.emoji.ifEmpty { "•" }, fontSize = 22.sp)
                     Spacer(Modifier.width(12.dp))

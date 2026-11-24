@@ -30,6 +30,8 @@ sealed class Screen {
     data class Reader(val unit: Int) : Screen()
     data class Chat(val unit: Int) : Screen()
     data class Write(val unit: Int) : Screen()
+    data class WordDetail(val unit: Int, val word: Int) : Screen()
+    data object CourseMap : Screen()
 }
 
 enum class Tab(val icon: ImageVector, val label: StringResource) {
@@ -83,6 +85,8 @@ class AppController(
     var toast by mutableStateOf<UiText?>(null)
     /** A streak freeze saved the streak since the last start: shown as a full-screen moment. */
     var streakSaved by mutableStateOf(false)
+    /** Unit the Learn path should scroll to (set by the course map, cleared after scrolling). */
+    var pathFocus by mutableStateOf<Int?>(null)
 
     init {
         applyCourseLanguage()

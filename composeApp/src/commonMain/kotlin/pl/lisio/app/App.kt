@@ -91,6 +91,8 @@ private fun Root(app: AppController) {
             is Screen.Reader -> ReaderScreen(app, s.unit)
             is Screen.Chat -> ChatScreen(app, s.unit)
             is Screen.Write -> WriteScreen(app, s.unit)
+            is Screen.WordDetail -> WordDetailScreen(app, s.unit, s.word)
+            Screen.CourseMap -> CourseMapScreen(app)
         }
         // toast message
         val msg = app.toast

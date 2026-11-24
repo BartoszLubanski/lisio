@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -180,7 +181,10 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
         } else if (footer.cardLabel != null) {
             Btn3D(stringResource(footer.cardLabel!!), Modifier.fillMaxWidth()) { lc.cardNext() }
         } else {
-            Btn3D(stringResource(Res.string.common_check), Modifier.fillMaxWidth(), enabled = footer.ready) { footer.onCheck?.invoke() }
+            if (lc.isPlacementTest) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                GhostBtn(stringResource(Res.string.placement_dont_know), Modifier.weight(1f)) { lc.dontKnow() }
+                Btn3D(stringResource(Res.string.common_check), Modifier.weight(1.6f), color = C.Blue, shadow = Color(0xFF1F4E9E), enabled = footer.ready) { footer.onCheck?.invoke() }
+            } else Btn3D(stringResource(Res.string.common_check), Modifier.fillMaxWidth(), enabled = footer.ready) { footer.onCheck?.invoke() }
         }
     }
 }
@@ -735,6 +739,7 @@ private fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx, 
 
 @Composable
 fun DoneScreen(app: AppController, r: LessonResult) {
+    r.placement?.let { (start, units) -> PlacementResultScreen(app, r, start, units); return }
     Column(
         Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
@@ -803,4 +808,44 @@ private fun ExTag.label(): String = when (this) {
     ExTag.StorySentence -> stringResource(Res.string.tag_story_sentence)
     is ExTag.GrammarTopic -> stringResource(Res.string.tag_grammar_topic, topic.uppercase())
     is ExTag.Test -> stringResource(Res.string.tag_test, unitNumber)
+}
+
+/** Placement test result (#82): where the learner starts and what happened to the skipped units. */
+@Composable
+private fun PlacementResultScreen(app: AppController, r: LessonResult, start: Int, units: Int) {
+    Column(
+        Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        // path illustration: up to three passed units, the start unit, the next one
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(C.PrimaryLight).padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                repeat(minOf(start, 3)) {
+                    Box(Modifier.size(36.dp).clip(CircleShape).background(C.Ok), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Check, Color.White, 18.dp) }
+                }
+                if (start < units) Box(Modifier.size(52.dp).clip(CircleShape).background(C.Primary).border(5.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                    Text("${start + 1}", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                }
+                Fox(64.dp, happy = true)
+            }
+        }
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(Res.string.placement_result_label), color = C.PrimaryDark, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.8.sp)
+            Text(r.title.resolve(), fontWeight = FontWeight.Black, fontSize = 28.sp, textAlign = TextAlign.Center)
+            Text(r.sub.resolve(), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center)
+        }
+        if (start > 0) SectionCard {
+            listOf(Res.string.placement_point_passed, Res.string.placement_point_reviews, Res.string.placement_point_back).forEach {
+                Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    LisIcon(LisIcons.Check, C.Ok, 20.dp); Spacer(Modifier.width(10.dp))
+                    Text(stringResource(it), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        if (start in 1 until units) {
+            Btn3D(stringResource(Res.string.placement_start_at, start + 1), Modifier.fillMaxWidth(), upper = false) { app.startLesson(start, 0) }
+            GhostBtn(stringResource(Res.string.placement_from_beginning), Modifier.fillMaxWidth()) { app.startLesson(0, 0) }
+        } else Btn3D(stringResource(Res.string.common_next), Modifier.fillMaxWidth()) { app.goHome() }
+    }
 }

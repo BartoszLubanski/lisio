@@ -398,6 +398,15 @@
     <string name="ex_story_tap_hint">Dotknij dymka, aby zobaczyć tłumaczenie lub odsłuchać ponownie.</string>
     <string name="ex_pair_title">Które słowo słyszysz?</string>
 
+    <!-- placement test (#82) -->
+    <string name="placement_dont_know">Nie wiem</string>
+    <string name="placement_result_label">TWÓJ WYNIK</string>
+    <string name="placement_point_passed">Wcześniejsze części są zaliczone</string>
+    <string name="placement_point_reviews">Słówka z nich trafiły do powtórek</string>
+    <string name="placement_point_back">Do pominiętych części wrócisz w każdej chwili</string>
+    <string name="placement_start_at">Zacznij od części %1$d</string>
+    <string name="placement_from_beginning">Wolę od początku</string>
+
     <!-- lesson result -->
     <string name="done_session_title">%1$s – gotowe!</string>
     <string name="done_due_left">Do powtórki zostało jeszcze: %1$d</string>

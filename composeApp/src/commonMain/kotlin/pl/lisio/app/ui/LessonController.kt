@@ -20,7 +20,11 @@ sealed class LessonMode {
     data class Placement(val test: PlacementTest) : LessonMode()
 }
 
-data class LessonResult(val title: UiText, val sub: UiText, val xp: Int, val accuracy: Int, val seconds: Int, val cando: List<String> = emptyList())
+data class LessonResult(
+    val title: UiText, val sub: UiText, val xp: Int, val accuracy: Int, val seconds: Int, val cando: List<String> = emptyList(),
+    /** Placement test only: the unit the learner starts from (0-based) and the number of units. */
+    val placement: Pair<Int, Int>? = null,
+)
 
 data class Feedback(
     val ok: Boolean,
@@ -144,6 +148,15 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         }
     }
 
+    /** Placement test: "I don't know" counts as a wrong answer and moves on without feedback. */
+    fun dontKnow() {
+        if (!isPlacement || feedback != null) return
+        submit(false, markKey = false)
+        next()
+    }
+
+    val isPlacementTest: Boolean get() = isPlacement
+
     /** For the matching exercise: a mistake does not end the task. */
     fun matchMistake() { mistakes++; if (app.st.sound) app.platform.beep(false) }
 
@@ -173,6 +186,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         val title: UiText
         var sub: UiText? = null
         var cando = emptyList<String>()
+        var placement: Pair<Int, Int>? = null
         val xp: Int
         when (val m = mode) {
             is LessonMode.Session -> {
@@ -190,6 +204,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
                 st.placementDone = true
                 title = text(Res.string.done_placement_title)
                 val n = app.course?.units?.size ?: 0
+                placement = startUnit to n
                 sub = when {
                     startUnit == 0 -> text(Res.string.done_placement_from_start)
                     startUnit >= n -> text(Res.string.done_placement_all_known, st.level)
@@ -225,6 +240,6 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         val secs = ((app.now() - start) / 1000).toInt()
         val acc = (total * 100) / maxOf(1, total + mistakes)
         app.platform.beep(true)
-        app.screen = Screen.Done(LessonResult(title, subtitle, xp, acc, secs, cando))
+        app.screen = Screen.Done(LessonResult(title, subtitle, xp, acc, secs, cando, placement))
     }
 }

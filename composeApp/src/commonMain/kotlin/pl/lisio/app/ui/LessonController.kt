@@ -20,10 +20,20 @@ sealed class LessonMode {
     data class Placement(val test: PlacementTest) : LessonMode()
 }
 
+/** Which result screen a finished lesson shows. */
+enum class ResultKind { LESSON, REVIEW, MISTAKES }
+
 data class LessonResult(
     val title: UiText, val sub: UiText, val xp: Int, val accuracy: Int, val seconds: Int, val cando: List<String> = emptyList(),
     /** Placement test only: the unit the learner starts from (0-based) and the number of units. */
     val placement: Pair<Int, Int>? = null,
+    val kind: ResultKind = ResultKind.LESSON,
+    /** Number of tasks and how many of them were right on the first try. */
+    val tasks: Int = 0,
+    val firstTry: Int = 0,
+    /** Moments shown before the result: the daily goal was just reached, the whole level was finished. */
+    val goalHit: Boolean = false,
+    val courseDone: Boolean = false,
 )
 
 data class Feedback(
@@ -65,6 +75,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
     var mistakes = 0
         private set
     private var combo = 0
+    private val failed = mutableSetOf<Ex>() // tasks answered wrong at least once
     private val start = app.now()
 
     private val placement: PlacementTest? get() = (mode as? LessonMode.Placement)?.test
@@ -122,6 +133,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
             feedback = Feedback(true, text(PRAISE.random()), note = note, why = why)
         } else {
             mistakes++; combo = 0
+            failed += ex
             when {
                 soft || isPlacement -> correct++
                 else -> {
@@ -170,6 +182,13 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
     /** For the matching exercise: a mistake does not end the task. */
     fun matchMistake() { mistakes++; if (app.st.sound) app.platform.beep(false) }
 
+    /** Out of hearts: turns hearts off (setting) and continues the lesson. */
+    fun continueWithoutHearts() {
+        app.store.update { hearts = false }
+        outOfHearts = false
+        advance()
+    }
+
     fun next() {
         feedback = null
         if (heartsOn && hearts <= 0) { outOfHearts = true; return }
@@ -197,12 +216,15 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         var sub: UiText? = null
         var cando = emptyList<String>()
         var placement: Pair<Int, Int>? = null
+        var kind = ResultKind.LESSON
+        var courseDone = false
         val xp: Int
         when (val m = mode) {
             is LessonMode.Session -> {
                 xp = 10 + if (perfect) 5 else 0
                 st.sessions++
                 title = text(Res.string.done_session_title, text(m.kind.title))
+                kind = when (m.kind) { SessionKind.REVIEW -> ResultKind.REVIEW; SessionKind.MISTAKES -> ResultKind.MISTAKES; else -> ResultKind.LESSON }
                 val due = app.dueCount()
                 sub = if (due > 0) text(Res.string.done_due_left, due) else text(Res.string.done_all_reviewed)
             }
@@ -233,6 +255,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
                     perfect -> text(Res.string.done_perfect)
                     else -> text(Res.string.done_lesson)
                 }
+                courseDone = justDone && c != null && c.units.indices.all { app.unitDone(it) }
                 if (justDone && c != null) {
                     cando = c.units[m.unit].cando
                     if (m.unit < c.units.size - 1) sub = text(Res.string.done_next_unit, c.units[m.unit + 1].title)
@@ -250,7 +273,13 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         val secs = ((app.now() - start) / 1000).toInt()
         val acc = (total * 100) / maxOf(1, total + mistakes)
         app.platform.beep(true)
-        app.screen = Screen.Done(LessonResult(title, subtitle, xp, acc, secs, cando, placement))
+        val tasks = total
+        app.screen = Screen.Done(
+            LessonResult(
+                title, subtitle, xp, acc, secs, cando, placement, kind,
+                tasks = tasks, firstTry = (tasks - failed.size).coerceAtLeast(0), goalHit = r.goalHit, courseDone = courseDone,
+            ),
+        )
     }
 }
 

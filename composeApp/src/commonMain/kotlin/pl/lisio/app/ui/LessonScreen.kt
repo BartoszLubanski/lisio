@@ -52,6 +52,7 @@ import kotlinx.coroutines.launch
 import pl.lisio.app.ai.ChatMsg
 import pl.lisio.app.ai.Prompts
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.levenshtein
@@ -76,7 +77,10 @@ class FooterState {
 
 @Composable
 fun LessonScreen(app: AppController, lc: LessonController) {
+    if (lc.outOfHearts) { OutOfHeartsScreen(app, lc); return }
     var confirmClose by remember { mutableStateOf(false) }
+    val session = (lc.mode as? LessonMode.Session)?.kind?.takeIf { it == SessionKind.REVIEW || it == SessionKind.MISTAKES }
+    Box(Modifier.fillMaxSize()) {
     val footer = remember(lc.stepId) { FooterState() }
     val focus = remember { FocusRequester() }
     LaunchedEffect(lc.stepId) { runCatching { focus.requestFocus() } }
@@ -85,7 +89,8 @@ fun LessonScreen(app: AppController, lc: LessonController) {
             .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && handleLessonKey(e.key, lc, footer) }
             .focusRequester(focus).focusable(),
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (session != null) SessionHeader(session, lc) { confirmClose = true }
+        else Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { confirmClose = true }
             Spacer(Modifier.width(12.dp))
             ProgressBar(lc.progress, Modifier.weight(1f))
@@ -103,20 +108,8 @@ fun LessonScreen(app: AppController, lc: LessonController) {
         }
         Footer(app, lc, footer)
     }
-    if (confirmClose) AlertDialog(
-        onDismissRequest = { confirmClose = false },
-        title = { Text(stringResource(Res.string.lesson_quit_title)) },
-        text = { Text(stringResource(Res.string.lesson_quit_text)) },
-        confirmButton = { TextButton({ confirmClose = false }) { Text(stringResource(Res.string.lesson_quit_continue)) } },
-        dismissButton = { TextButton({ confirmClose = false; app.goHome() }) { Text(stringResource(Res.string.lesson_quit_confirm), color = C.Muted) } },
-    )
-    if (lc.outOfHearts) AlertDialog(
-        onDismissRequest = {},
-        title = { Text(stringResource(Res.string.lesson_no_hearts_title)) },
-        text = { Text(stringResource(Res.string.lesson_no_hearts_text)) },
-        confirmButton = { TextButton({ lc.outOfHearts = false; lc.restart() }) { Text(stringResource(Res.string.lesson_retry)) } },
-        dismissButton = { TextButton({ app.goHome() }) { Text(stringResource(Res.string.common_back), color = C.Muted) } },
-    )
+    if (confirmClose) ExitSheet(lc.total - lc.correct, onStay = { confirmClose = false }, onQuit = { confirmClose = false; app.goHome() })
+    }
 }
 
 /**
@@ -833,6 +826,13 @@ private fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx, 
 @Composable
 fun DoneScreen(app: AppController, r: LessonResult) {
     r.placement?.let { (start, units) -> PlacementResultScreen(app, r, start, units); return }
+    // moments before the result: course complete, then the daily goal
+    var moments by remember { mutableStateOf(listOfNotNull("course".takeIf { r.courseDone }, "goal".takeIf { r.goalHit })) }
+    when (moments.firstOrNull()) {
+        "course" -> { CourseCompleteScreen(app) { moments = moments.drop(1) }; return }
+        "goal" -> { GoalReachedScreen(app) { moments = moments.drop(1) }; return }
+    }
+    if (r.kind != ResultKind.LESSON) { ReviewDoneScreen(app, r); return }
     Column(
         Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,

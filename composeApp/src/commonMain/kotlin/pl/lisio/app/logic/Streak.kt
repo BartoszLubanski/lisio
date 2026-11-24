@@ -15,6 +15,9 @@ object Streak {
     const val FREEZE_EVERY = 7
     const val MAX_FREEZES = 2
 
+    /** Day of the week for a local day index: 0 = Monday … 6 = Sunday (day 0, 1970-01-01, was a Thursday). */
+    fun weekday(day: Long): Int = (((day + 3) % 7 + 7) % 7).toInt()
+
     /** On app start: a new day resets daily XP; missed days use up freezes or reset the streak. */
     fun roll(st: AppState, today: Long) {
         if (st.lastDay >= 0 && st.lastDay < today - 1) {

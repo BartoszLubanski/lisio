@@ -81,6 +81,8 @@ class AppController(
     var tab by mutableStateOf(Tab.Learn)
     var lesson by mutableStateOf<LessonController?>(null)
     var toast by mutableStateOf<UiText?>(null)
+    /** A streak freeze saved the streak since the last start: shown as a full-screen moment. */
+    var streakSaved by mutableStateOf(false)
 
     init {
         applyCourseLanguage()
@@ -92,7 +94,7 @@ class AppController(
         }
         val used = store.state.freezeUsed
         if (used > 0) {
-            toast = plural(Res.plurals.toast_freeze_saved, store.state.streak)
+            streakSaved = true
             store.update { freezeUsed = 0 }
         }
     }
@@ -148,6 +150,8 @@ class AppController(
         return null
     }
     fun dueCount(): Int = course?.let { Memory.dueKeys(st, it, now()).size } ?: 0
+    /** Items of the current level due within the next 24 hours (for "next review tomorrow"). */
+    fun dueByTomorrow(): Int = course?.let { c -> Memory.levelKeys(st, c).count { st.mem.getValue(it).due <= now() + 86_400_000L } } ?: 0
     fun mistakeCount(): Int = course?.let { Memory.mistakeKeys(st, it).size } ?: 0
     fun learnedCount(): Int = course?.let { Memory.levelKeys(st, it).size } ?: 0
     fun newToday(): Int = Journal.newToday(st, store.today())

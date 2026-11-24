@@ -394,7 +394,20 @@ private fun TrainTab(app: AppController) {
     }
     val due = app.dueCount()
     val mis = app.mistakeCount()
-    ReviewCard(stringResource(Res.string.session_review), if (due > 0) stringResource(Res.string.train_review_due, due) else stringResource(Res.string.train_review_none), due) { app.startSession(SessionKind.REVIEW) }
+    when {
+        due > 0 -> ReviewCard(stringResource(Res.string.session_review), stringResource(Res.string.train_review_due, due), due) { app.startSession(SessionKind.REVIEW) }
+        wordKeys.isEmpty() -> {
+            EmptyState(stringResource(Res.string.empty_review_new_title), stringResource(Res.string.empty_review_new_text),
+                stringResource(Res.string.empty_start_first)) { app.startPlan(app.plan()) }
+            Spacer(Modifier.height(12.dp))
+        }
+        else -> {
+            val tomorrow = app.dueByTomorrow()
+            EmptyState(stringResource(Res.string.empty_review_title),
+                if (tomorrow > 0) pluralStringResource(Res.plurals.empty_review_tomorrow, tomorrow, tomorrow) else stringResource(Res.string.empty_review_text))
+            Spacer(Modifier.height(12.dp))
+        }
+    }
     val tiles = buildList {
         add(PracticeTile(LisIcons.Close, C.Bad, C.BadLight, stringResource(Res.string.train_mistakes_title), if (mis > 0) stringResource(Res.string.train_mistakes_count, mis) else stringResource(Res.string.train_mistakes_none)) { app.startSession(SessionKind.MISTAKES) })
         if (app.audioOn) add(PracticeTile(LisIcons.Headphones, C.Blue, Color(0xFFE3ECFB), stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub)) { app.startSession(SessionKind.LISTEN) })
@@ -543,6 +556,12 @@ private fun WordsTab(app: AppController) {
     val now = app.now()
     Title(stringResource(Res.string.words_title, st.level))
     Text(stringResource(Res.string.words_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
+    if (course.units.indices.none { ui -> course.units[ui].words.indices.any { st.mem[Memory.keyWord(course, ui, it)] != null } }) {
+        EmptyState(stringResource(Res.string.empty_words_title), stringResource(Res.string.empty_words_text), stringResource(Res.string.empty_start_first)) {
+            app.startPlan(app.plan())
+        }
+        Spacer(Modifier.height(12.dp))
+    }
     var filter by remember { mutableStateOf(0) } // 0 = all, 1 = fading (strength 1–2), 2 = new
     Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(Res.string.words_filter_all, Res.string.words_filter_fading, Res.string.words_filter_new).forEachIndexed { i, label ->
@@ -621,6 +640,13 @@ private fun ProfileTab(app: AppController) {
         }
     }
     Spacer(Modifier.height(10.dp))
+    if (st.lessons == 0 && st.streak == 0) {
+        SectionCard {
+            Text(stringResource(Res.string.empty_profile_week), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 10.dp))
+            WeekRow(app)
+            Text(stringResource(Res.string.empty_profile_text), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
+        }
+    }
     LearningStats(app)
     if (app.availableCourses.size > 1) SectionCard {
         Text(stringResource(Res.string.profile_course), fontWeight = FontWeight.Black, modifier = Modifier.padding(bottom = 8.dp))

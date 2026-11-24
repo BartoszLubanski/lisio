@@ -7,6 +7,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class LogicTest {
+    @Test fun weekdayOfLocalDayIndex() {
+        assertEquals(3, Streak.weekday(0))      // 1970-01-01 was a Thursday
+        assertEquals(0, Streak.weekday(4))      // 1970-01-05, Monday
+        assertEquals(6, Streak.weekday(20415))  // 2025-11-23, Sunday
+    }
     @Test fun normalizesAnswers() {
         assertEquals("apple", normAnswer("  An Apple! "))
         assertEquals("thank you", normAnswer("Thank   you."))

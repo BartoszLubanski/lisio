@@ -111,12 +111,6 @@
     <string name="session_placement">Test poziomujący</string>
 
     <!-- toasts -->
-    <plurals name="toast_freeze_saved">
-        <item quantity="one">🧊 Ochrona serii uratowała Twoją serię (%1$d dzień)!</item>
-        <item quantity="few">🧊 Ochrona serii uratowała Twoją serię (%1$d dni)!</item>
-        <item quantity="many">🧊 Ochrona serii uratowała Twoją serię (%1$d dni)!</item>
-        <item quantity="other">🧊 Ochrona serii uratowała Twoją serię (%1$d dni)!</item>
-    </plurals>
     <string name="toast_no_mistakes">Nie masz błędów do poprawy 🎉</string>
     <string name="toast_no_reviews">Najpierw ukończ kilka lekcji – słówka trafią do powtórek</string>
     <string name="toast_combo">🔥 %1$d poprawnych z rzędu!</string>
@@ -324,13 +318,13 @@
     <string name="stats_freeze_info">Ochronę serii dostajesz co %1$d dni nauki z rzędu – ratuje serię, gdy opuścisz dzień.</string>
 
     <!-- lesson screen -->
-    <string name="lesson_quit_title">Chcesz przerwać? 😢</string>
+    <string name="lesson_quit_title">Na pewno przerwać?</string>
     <string name="lesson_quit_text">Postęp tej lekcji przepadnie, ale zapamiętane słówka zostają w powtórkach.</string>
     <string name="lesson_quit_continue">Ucz się dalej</string>
-    <string name="lesson_quit_confirm">Przerwij</string>
-    <string name="lesson_no_hearts_title">💔 Skończyły się serca</string>
-    <string name="lesson_no_hearts_text">Nic nie szkodzi – każdy błąd to nauka. Trudne słówka trafiły do „Popraw błędy”.</string>
-    <string name="lesson_retry">Spróbuj ponownie</string>
+    <string name="lesson_quit_confirm">Zakończ lekcję</string>
+    <string name="lesson_no_hearts_title">Skończyły się serca</string>
+    <string name="lesson_no_hearts_text">To nic złego, błędy to część nauki. Trudne słówka trafiły do „Popraw błędy”. Wybierz, jak chcesz kontynuować.</string>
+    <string name="lesson_retry">Spróbuj jeszcze raz</string>
 
     <!-- answer feedback -->
     <string name="feedback_praise_1">Świetnie!</string>
@@ -481,4 +475,87 @@
     <string name="write_ai_hint">Z kluczem API (Profil) AI poprawi Twój tekst i wyjaśni błędy.</string>
     <string name="write_example">Przykładowa odpowiedź</string>
     <string name="write_self_check">Sprawdź sam: czy masz podobną budowę zdań? Czy przed zawodem jest a/an, a po he/she – końcówka -s?</string>
+    <!-- Moments, review result, empty states (#84) -->
+    <string name="days_short">Pn Wt Śr Cz Pt So Nd</string>
+    <string name="moment_goal_done">Cel dnia zrobiony: %1$d/%2$d XP</string>
+    <string name="moment_keep_learning">Ucz się dalej</string>
+    <string name="moment_enough_today">Na dziś wystarczy</string>
+    <string name="moment_freezes_have">Masz %1$d z %2$d ochron serii. Ochrona ratuje serię, gdy opuścisz dzień.</string>
+    <string name="moment_streak_saved_title">Seria uratowana</string>
+    <string name="moment_do_today">Zrób dzisiejszą lekcję</string>
+    <string name="moment_course_tag">%1$s %2$s UKOŃCZONY</string>
+    <string name="moment_course_title">Brawo!</string>
+    <string name="moment_course_text">Wszystkie części (%1$d) za Tobą. Teraz powtórki pomogą Ci tego nie zapomnieć.</string>
+    <string name="moment_course_next">Zacznij %1$s</string>
+    <string name="moment_course_review">Powtarzaj %1$s, żeby nie zapomnieć</string>
+    <string name="hearts_next_lesson">W następnej lekcji znów masz 5 serc.</string>
+    <string name="hearts_retry_sub">Zacznij tę lekcję od początku</string>
+    <string name="hearts_turn_off">Wyłącz serca i kontynuuj</string>
+    <string name="hearts_turn_off_sub">Błędy nie będą przerywać lekcji. Zmienisz to w profilu.</string>
+    <string name="session_header_review">POWTÓRKA DNIA</string>
+    <string name="session_header_mistakes">POPRAW BŁĘDY</string>
+    <string name="session_header_count">%1$d z %2$d</string>
+    <string name="session_header_no_hearts">bez serc</string>
+    <string name="review_done_title">Powtórka zrobiona</string>
+    <string name="review_done_mistakes">Błędy poprawione</string>
+    <string name="review_done_tomorrow_none">Na jutro nic nie czeka. Możesz poznać nowe słowa.</string>
+    <string name="review_done_button">Gotowe</string>
+    <string name="empty_review_title">Wszystko powtórzone</string>
+    <string name="empty_review_text">Słówka są teraz mocne. Kolejne powtórki pojawią się, gdy zaczną słabnąć.</string>
+    <string name="empty_review_new_title">Jeszcze nic do powtórki</string>
+    <string name="empty_review_new_text">Po pierwszej lekcji pojawią się tu słowa do powtórki, dokładnie wtedy, gdy zaczną słabnąć.</string>
+    <string name="empty_start_first">Zacznij pierwszą lekcję</string>
+    <string name="empty_words_title">Jeszcze pusto</string>
+    <string name="empty_words_text">Po pierwszej lekcji znajdziesz tu swoje słowa. Paski pokażą, jak dobrze je pamiętasz.</string>
+    <string name="empty_profile_week">Pierwszy tydzień</string>
+    <string name="empty_profile_text">Zrób dziś jedną lekcję, a zacznie się Twoja seria.</string>
+    <string name="loading_progress">Wczytuję postęp…</string>
+    <plurals name="moment_streak_days">
+        <item quantity="one">%1$d dzień z rzędu</item>
+        <item quantity="few">%1$d dni z rzędu</item>
+        <item quantity="many">%1$d dni z rzędu</item>
+        <item quantity="other">%1$d dni z rzędu</item>
+    </plurals>
+    <plurals name="moment_streak_saved_text">
+        <item quantity="one">Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dzień z rzędu.</item>
+        <item quantity="few">Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dni z rzędu.</item>
+        <item quantity="many">Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dni z rzędu.</item>
+        <item quantity="other">Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dni z rzędu.</item>
+    </plurals>
+    <plurals name="moment_freezes_left">
+        <item quantity="one">Zostało %1$d z %2$d ochron. Kolejną zdobędziesz za %3$d dzień nauki.</item>
+        <item quantity="few">Zostało %1$d z %2$d ochron. Kolejną zdobędziesz za %3$d dni nauki z rzędu.</item>
+        <item quantity="many">Zostało %1$d z %2$d ochron. Kolejną zdobędziesz za %3$d dni nauki z rzędu.</item>
+        <item quantity="other">Zostało %1$d z %2$d ochron. Kolejną zdobędziesz za %3$d dni nauki z rzędu.</item>
+    </plurals>
+    <plurals name="moment_stat_words">
+        <item quantity="one">poznane słowo</item>
+        <item quantity="few">poznane słowa</item>
+        <item quantity="many">poznanych słów</item>
+        <item quantity="other">poznane słowa</item>
+    </plurals>
+    <plurals name="lesson_quit_left">
+        <item quantity="one">Zostało tylko %1$d zadanie, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
+        <item quantity="few">Zostały tylko %1$d zadania, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
+        <item quantity="many">Zostało tylko %1$d zadań, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
+        <item quantity="other">Zostały tylko %1$d zadania, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
+    </plurals>
+    <plurals name="review_done_sub">
+        <item quantity="one">%1$d zadanie · %2$d dobrze od razu</item>
+        <item quantity="few">%1$d zadania · %2$d dobrze od razu</item>
+        <item quantity="many">%1$d zadań · %2$d dobrze od razu</item>
+        <item quantity="other">%1$d zadania · %2$d dobrze od razu</item>
+    </plurals>
+    <plurals name="review_done_tomorrow">
+        <item quantity="one">Następna powtórka jutro: %1$d słowo</item>
+        <item quantity="few">Następna powtórka jutro: %1$d słowa</item>
+        <item quantity="many">Następna powtórka jutro: %1$d słów</item>
+        <item quantity="other">Następna powtórka jutro: %1$d słowa</item>
+    </plurals>
+    <plurals name="empty_review_tomorrow">
+        <item quantity="one">Słówka są teraz mocne. Kolejne %1$d do powtórki pojawi się jutro.</item>
+        <item quantity="few">Słówka są teraz mocne. Kolejne %1$d do powtórki pojawią się jutro.</item>
+        <item quantity="many">Słówka są teraz mocne. Kolejnych %1$d do powtórki pojawi się jutro.</item>
+        <item quantity="other">Słówka są teraz mocne. Kolejne %1$d do powtórki pojawią się jutro.</item>
+    </plurals>
 </resources>

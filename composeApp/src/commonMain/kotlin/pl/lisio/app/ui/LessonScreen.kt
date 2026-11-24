@@ -1,6 +1,13 @@
 package pl.lisio.app.ui
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
+import pl.lisio.app.model.Word
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -360,7 +367,7 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
     val text = input.text
     var hint by remember { mutableStateOf<UiText?>(null) } // second chance: hint for an almost correct answer
     if (ex.dictation) {
-        Tag(stringResource(Res.string.tag_dictation))
+        Tag(stringResource(Res.string.tag_listening), C.Blue)
         Title(stringResource(Res.string.ex_dictation_title))
         ListenButtons(app, ex.w.en)
     } else {
@@ -389,13 +396,16 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
             else -> lc.submit(false, answer = ans, yours = text.trim(), mnemonicWord = ex.w)
         }
     }
-    hint?.let { Text("💡 ${it.resolve()}", color = Color(0xFFB67A00), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.padding(bottom = 10.dp)) }
+    hint?.let { HintLine(it.resolve(), Modifier.padding(bottom = 10.dp)) }
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(100); runCatching { field.requestFocus() } } // type right away (after the lesson root took focus)
     OutlinedTextField(
         value = input, onValueChange = { if (!locked) input = it },
         modifier = Modifier.fillMaxWidth().focusRequester(field),
-        placeholder = { Text(stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id))) },
+        placeholder = {
+            Text(if (ex.dictation) stringResource(Res.string.ex_answer_placeholder)
+                 else stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id)))
+        },
         singleLine = true,
         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold),
         shape = RoundedCornerShape(16.dp),
@@ -416,8 +426,32 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
             ) { Text("$ch", fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text) }
         }
     }
+    if (ex.dictation) CantListen(lc, locked)
     footer.ready = text.isNotBlank()
     footer.onCheck = { check() }
+}
+
+/** Tip shown under an exercise (second chance, how to use it). */
+@Composable
+private fun HintLine(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text, modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF4D6)).padding(horizontal = 14.dp, vertical = 10.dp),
+        color = Color(0xFF7A5200), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
+    )
+}
+
+/** "I can't listen / speak now" under an exercise: skips this and the remaining steps of that kind. */
+@Composable
+private fun SkipLink(label: StringResource, onClick: () -> kotlin.Unit) {
+    Text(
+        stringResource(label), Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(12.dp),
+        color = C.Muted, fontWeight = FontWeight.Black, fontSize = 14.sp, textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+private fun CantListen(lc: LessonController, locked: Boolean) {
+    if (!locked && !lc.isPlacementTest) SkipLink(Res.string.ex_cant_listen) { lc.skipSteps { it.needsListening() } }
 }
 
 /** Replaces the selection (or inserts at the cursor) with [ch] and puts the cursor after it. */
@@ -481,13 +515,14 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
     val chosen = remember { mutableStateListOf<Int>() }
     var hint by remember { mutableStateOf<UiText?>(null) } // second chance: right words, wrong order
     if (ex.listen) {
+        Tag(stringResource(Res.string.tag_listening), C.Blue)
         Title(stringResource(Res.string.ex_build_listen_title))
         ListenButtons(app, ex.s.en)
     } else {
         Title(stringResource(Res.string.ex_build_translate_title))
         FoxBubble(ex.s.pl)
     }
-    hint?.let { Text("💡 ${it.resolve()}", color = Color(0xFFB67A00), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp)) }
+    hint?.let { HintLine(it.resolve(), Modifier.padding(top = 4.dp)) }
     // answer area
     FlowRow(
         Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(vertical = 6.dp),
@@ -511,6 +546,7 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
             }
         }
     }
+    if (ex.listen) CantListen(lc, locked)
     footer.ready = chosen.isNotEmpty()
     footer.onCheck = {
         val mine = chosen.joinToString(" ") { ex.tiles[it] }
@@ -528,45 +564,64 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
     }
 }
 
-/** "Say it out loud": with speech recognition (if available) or self-assessment. */
+/**
+ * "Say it out loud": with speech recognition (if available) or self-assessment.
+ * Stages: mic → listening → (retry with what was heard | nothing heard) → self → revealed.
+ */
 @Composable
 private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, footer: FooterState) {
-    var stage by remember { mutableStateOf(if (app.micOn) "mic" else "self") } // mic | listening | self | revealed
+    var stage by remember { mutableStateOf(if (app.micOn) "mic" else "self") } // mic | listening | nothing | self | revealed
     var heard by remember { mutableStateOf<String?>(null) }
-    val nothingHeard = stringResource(Res.string.ex_speak_heard_nothing)
+    val alive = remember { booleanArrayOf(true) } // a late recognition result must not answer the next step
+    DisposableEffect(Unit) { onDispose { alive[0] = false; app.platform.stt.cancel() } }
     footer.hidden = true
     Tag(stringResource(Res.string.tag_speak), C.Pink)
     Title(stringResource(Res.string.ex_speak_title, LanguageNames.adverb(app.courseInfo.id)))
     FoxBubble(ex.s.pl)
+    fun listen() {
+        stage = "listening"
+        app.platform.stt.listen { results ->
+            if (!alive[0]) return@listen
+            if (results.isNullOrEmpty()) { stage = "nothing"; return@listen }
+            val best = results.maxBy { speechScore(ex.s.en, it, app.lang) }
+            when {
+                speechScore(ex.s.en, best, app.lang) >= 0.8 -> lc.submit(true, note = text(Res.string.feedback_heard, best), speakOnOk = null)
+                // second failed attempt: show the model answer and record a mistake
+                heard != null -> lc.submit(false, answer = ex.s.en, yours = best, soft = true)
+                else -> { heard = best; stage = "mic" }
+            }
+        }
+    }
     when (stage) {
         "mic", "listening" -> {
-            Text(stringResource(if (stage == "listening") Res.string.ex_speak_listening else Res.string.ex_speak_press_mic), color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 12.dp))
-            heard?.let { Text(stringResource(Res.string.ex_speak_heard_retry, it), color = C.BadDark, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 10.dp)) }
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier.size(110.dp).clip(RoundedCornerShape(55.dp)).background(if (stage == "listening") C.Bad else C.Pink)
-                        .clickable(enabled = stage == "mic") {
-                            stage = "listening"
-                            app.platform.stt.listen { results ->
-                                if (results.isNullOrEmpty()) { stage = "mic"; heard = nothingHeard; return@listen }
-                                val best = results.maxBy { speechScore(ex.s.en, it, app.lang) }
-                                val score = speechScore(ex.s.en, best, app.lang)
-                                if (score >= 0.8) {
-                                    lc.submit(true, note = text(Res.string.feedback_heard, best), speakOnOk = null)
-                                } else if (heard != null) {
-                                    // second failed attempt: show the model answer and record a mistake
-                                    lc.submit(false, answer = ex.s.en, yours = best, soft = true)
-                                } else { heard = best; stage = "mic" }
-                            }
-                        },
-                    contentAlignment = Alignment.Center,
-                ) { Text("🎤", fontSize = 48.sp) }
-            }
-            Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.ex_speak_listen_model), color = C.Blue, fontWeight = FontWeight.Black, modifier = Modifier.clickable { app.platform.tts.speak(ex.s.en) })
+            val listening = stage == "listening"
+            Text(stringResource(if (listening) Res.string.ex_speak_listening else Res.string.ex_speak_press_mic),
+                color = if (listening) C.Pink else C.Muted, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            MicButton(listening) { listen() }
+            heard?.let { HintLine(stringResource(Res.string.ex_speak_heard_retry, it), Modifier.padding(bottom = 12.dp)) }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable { app.platform.tts.speak(ex.s.en) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    LisIcon(LisIcons.Speaker, C.Blue, 20.dp, null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(Res.string.ex_speak_listen_model), color = C.Blue, fontWeight = FontWeight.Black)
+                }
                 Spacer(Modifier.weight(1f))
-                Text(stringResource(Res.string.ex_speak_self_assess), color = C.Muted, fontWeight = FontWeight.Black, modifier = Modifier.clickable { stage = "self" })
+                Text(stringResource(Res.string.ex_speak_self_assess), Modifier.clip(RoundedCornerShape(12.dp)).clickable { app.platform.stt.cancel(); stage = "self" }.padding(8.dp),
+                    color = C.Muted, fontWeight = FontWeight.Black)
+            }
+        }
+        "nothing" -> SectionCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(44.dp).clip(CircleShape).background(C.Pink.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                    LisIcon(LisIcons.Mic, C.Pink, 24.dp, null)
+                }
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(Res.string.ex_speak_nothing_title), fontWeight = FontWeight.Black, fontSize = 18.sp)
+            }
+            Text(stringResource(Res.string.ex_speak_nothing_text), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(vertical = 12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                GhostBtn(stringResource(Res.string.ex_speak_self_assess), Modifier.weight(1f)) { stage = "self" }
+                Btn3D(stringResource(Res.string.ex_speak_retry), Modifier.weight(1f), upper = false) { listen() }
             }
         }
         "self" -> {
@@ -590,7 +645,30 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
             }
         }
     }
+    if (lc.feedback == null && stage != "revealed" && !lc.isPlacementTest) SkipLink(Res.string.ex_cant_speak) {
+        app.platform.stt.cancel(); lc.skipSteps { it.needsSpeaking() }
+    }
     if (lc.feedback != null) footer.hidden = false
+}
+
+/** Large microphone button; pulses while listening. */
+@Composable
+private fun MicButton(listening: Boolean, onClick: () -> kotlin.Unit) {
+    val description = stringResource(Res.string.cd_mic)
+    Box(Modifier.fillMaxWidth().height(170.dp), contentAlignment = Alignment.Center) {
+        if (listening) PulseRing()
+        Box(
+            Modifier.size(112.dp).clip(CircleShape).background(if (listening) C.Bad else C.Pink)
+                .clickable(enabled = !listening, onClickLabel = description, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) { LisIcon(if (listening) LisIcons.Stop else LisIcons.Mic, Color.White, 52.dp, description) }
+    }
+}
+
+@Composable
+private fun PulseRing() {
+    val scale by rememberInfiniteTransition().animateFloat(1f, 1.35f, infiniteRepeatable(tween(800), RepeatMode.Reverse))
+    Box(Modifier.size(112.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape).background(C.Bad.copy(alpha = 0.18f)))
 }
 
 @Composable
@@ -602,6 +680,7 @@ private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foot
     val gone = remember { mutableStateListOf<String>() }
     val missed = remember { mutableStateListOf<String>() }
     var wrong by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var lastWrong by remember { mutableStateOf<Pair<Word, Word>?>(null) } // explained until the next correct pair
     footer.hidden = true
     val unit = app.course!!.units[ex.ui]
     fun keyOf(en: String) = unit.words.first { it.en == en }.id
@@ -610,15 +689,21 @@ private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foot
         if (l != null && r != null) {
             if (l == r) {
                 if (l !in missed) lc.markMatch(keyOf(l), true)
-                gone += l; selL = null; selR = null
+                gone += l; selL = null; selR = null; lastWrong = null
                 if (gone.size == ex.pairs.size) { delay(350); footer.hidden = false; lc.submit(true, markKey = false) }
             } else {
                 if (l !in missed) { missed += l; lc.markMatch(keyOf(l), false) }
                 lc.matchMistake()
                 wrong = l to r; selL = null; selR = null
+                lastWrong = ex.pairs.first { it.en == l } to ex.pairs.first { it.en == r }
                 delay(500); wrong = null
             }
         }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Tag(stringResource(Res.string.tag_match), C.Ok)
+        Spacer(Modifier.weight(1f))
+        Text(stringResource(Res.string.ex_match_progress, gone.size, ex.pairs.size), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
     }
     Title(stringResource(Res.string.ex_match_title))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -639,6 +724,13 @@ private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foot
             }
         }
     }
+    Spacer(Modifier.height(16.dp))
+    val explained = lastWrong
+    if (explained != null) {
+        val (l, r) = explained
+        HintLine(stringResource(Res.string.ex_match_wrong, l.en, l.pl, r.pl, r.en))
+    } else Text(stringResource(Res.string.ex_match_hint), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 }
 
 @Composable
@@ -729,6 +821,7 @@ private fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx, 
             }
         }
     }
+    CantListen(lc, locked)
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in 0..1) sel = i }
     footer.onCheck = {

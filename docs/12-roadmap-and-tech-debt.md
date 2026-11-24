@@ -99,7 +99,7 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Learn tab (#70), Practice / Grammar / Words / Profile (#71) | ✅ |
 | Lesson screens with the Spanish typing bar (#72) | ✅ |
 | Course picker, grammar reader, story and AI screens (#73) | ✅ |
-| App icon with the new fox | ⬜ |
+| App icon with the new fox (#89) | ✅ |
 
 ## Stage 2: Desktop
 

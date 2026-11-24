@@ -827,10 +827,14 @@ private fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx, 
 fun DoneScreen(app: AppController, r: LessonResult) {
     r.placement?.let { (start, units) -> PlacementResultScreen(app, r, start, units); return }
     // moments before the result: course complete, then the daily goal
-    var moments by remember { mutableStateOf(listOfNotNull("course".takeIf { r.courseDone }, "goal".takeIf { r.goalHit })) }
-    when (moments.firstOrNull()) {
-        "course" -> { CourseCompleteScreen(app) { moments = moments.drop(1) }; return }
-        "goal" -> { GoalReachedScreen(app) { moments = moments.drop(1) }; return }
+    var moments by remember {
+        mutableStateOf(listOfNotNull("course".takeIf { r.courseDone }, "goal".takeIf { r.goalHit }) + r.achievements.map { "badge:$it" })
+    }
+    val moment = moments.firstOrNull()
+    when {
+        moment == "course" -> { CourseCompleteScreen(app) { moments = moments.drop(1) }; return }
+        moment == "goal" -> { GoalReachedScreen(app) { moments = moments.drop(1) }; return }
+        moment != null && moment.startsWith("badge:") -> { AchievementUnlockedScreen(app, moment.removePrefix("badge:")) { moments = moments.drop(1) }; return }
     }
     if (r.kind != ResultKind.LESSON) { ReviewDoneScreen(app, r); return }
     Column(

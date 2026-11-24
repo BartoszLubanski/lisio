@@ -19,12 +19,13 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 | Statistics | `xp`, `streak`, `lastDay`, `dayXp`, `dayIdx`, `lessons`, `sessions` | days computed as `(nowMillis + tzOffset) / 86,400,000` |
 | Settings | `goal`, `audio`, `sound`, `speak`, `useMic`, `unlockAll`, `reminder`, `reminderHour`, `newPerDay` (new item limit, 30 by default), `hearts` (false = no-hearts mode) | |
 | Habit | `freezes` (streak freezes, max 2), `freezeUsed` (for a one-time notice) | engine v2 |
+| Achievements (#85) | `achievements: Map<id, unlock time>`, `perfectLessons`, `levelsDone` (see `logic/Achievements.kt`) | stage 1.7 |
 | Answer log (engine v2) | `log: List<Ans>` (last 1,000 answers), `days: Map<day, DayStat>` (90 days) | about 70 KB with a full log |
 | Secrets | `apiKey` | ⚠️ plain text, included in Android backups (`allowBackup="true"`) |
 
 Since v2, `Mem` (item memory) has an `f` field: the time of the first encounter. Items saved earlier have `f = 0`.
 `Ans` (log entry): `k` key, `x` exercise code, `g` grade 0/1/2 (AGAIN/HARD/GOOD), `r` due review, `b` box before, `t` time.
-`DayStat`: `answers`, `good`, `reviews`, `reviewsOk`, `newItems`. Meaning of the metrics: [04 §6](04-learning-engine.md#6-answer-log-and-metrics-journal).
+`DayStat`: `answers`, `good`, `reviews`, `reviewsOk`, `newItems`, `xp` and `seconds` (for the statistics screen, #85). Meaning of the metrics: [04 §6](04-learning-engine.md#6-answer-log-and-metrics-journal).
 
 All v2 fields have default values, so state saved before v2 loads without a migration.
 

@@ -4,6 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import pl.lisio.app.data.DayStat
+import pl.lisio.app.logic.Achievements
 import pl.lisio.app.logic.Effort
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Grade
@@ -34,6 +36,8 @@ data class LessonResult(
     /** Moments shown before the result: the daily goal was just reached, the whole level was finished. */
     val goalHit: Boolean = false,
     val courseDone: Boolean = false,
+    /** Achievements unlocked by this lesson (ids), shown one by one after the moments. */
+    val achievements: List<String> = emptyList(),
 )
 
 data class Feedback(
@@ -248,6 +252,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
                 val wasDone = app.unitDone(m.unit)
                 app.course?.let { c -> st.done += Memory.lessonKey(c, m.unit, m.lesson) }
                 st.lessons++
+                if (perfect) st.perfectLessons++
                 val justDone = !wasDone && app.unitDone(m.unit)
                 val c = app.course
                 title = when {
@@ -269,15 +274,18 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         if (r.goalHit) sub = text(Res.string.done_goal_hit)
         if (r.freezeEarned) app.showToast(text(Res.string.toast_freeze_earned))
         val subtitle = sub ?: plural(Res.plurals.done_streak, st.streak)
-        app.store.save()
         val secs = ((app.now() - start) / 1000).toInt()
+        st.days.getOrPut(app.store.today()) { DayStat() }.seconds += secs
+        if (courseDone) st.levelsDone++
+        val unlocked = Achievements.check(st, app.now()).map { it.id }
+        app.store.save()
         val acc = (total * 100) / maxOf(1, total + mistakes)
         app.platform.beep(true)
         val tasks = total
         app.screen = Screen.Done(
             LessonResult(
                 title, subtitle, xp, acc, secs, cando, placement, kind,
-                tasks = tasks, firstTry = (tasks - failed.size).coerceAtLeast(0), goalHit = r.goalHit, courseDone = courseDone,
+                tasks = tasks, firstTry = (tasks - failed.size).coerceAtLeast(0), goalHit = r.goalHit, courseDone = courseDone, achievements = unlocked,
             ),
         )
     }

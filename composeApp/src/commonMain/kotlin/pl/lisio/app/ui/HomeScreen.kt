@@ -653,6 +653,7 @@ private fun ProfileTab(app: AppController) {
             Text(stringResource(Res.string.empty_profile_text), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
         }
     }
+    ProfileLinks(app)
     LearningStats(app)
     if (app.availableCourses.size > 1) SectionCard {
         Text(stringResource(Res.string.profile_course), fontWeight = FontWeight.Black, modifier = Modifier.padding(bottom = 8.dp))

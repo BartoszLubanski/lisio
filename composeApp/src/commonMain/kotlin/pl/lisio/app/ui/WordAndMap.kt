@@ -70,12 +70,12 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                 Column(Modifier.weight(1f)) {
                     Text(w.en, fontWeight = FontWeight.Black, fontSize = 30.sp, lineHeight = 34.sp)
                     if (w.alts.isNotEmpty()) Text(w.alts.joinToString(" · "), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(w.pl, color = C.PrimaryDark, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, modifier = Modifier.padding(top = 4.dp))
+                    Text(w.pl, color = C.PrimaryDeep, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, modifier = Modifier.padding(top = 4.dp))
                 }
             }
             if (tts) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Btn3D(stringResource(Res.string.word_listen), Modifier.weight(1f), color = C.Blue, shadow = Color(0xFF1F4E9E), upper = false) { app.platform.tts.speak(w.en) }
-                Btn3D("0,5×", Modifier.width(96.dp), color = Color(0xFFF3F7FD), shadow = Color(0xFFD3E0F6), textColor = Color(0xFF1F4E9E), upper = false) {
+                Btn3D(stringResource(Res.string.word_listen), Modifier.weight(1f), color = C.Blue, shadow = C.BlueDark, upper = false) { app.platform.tts.speak(w.en) }
+                Btn3D("0,5×", Modifier.width(96.dp), color = C.BlueLight, shadow = C.BlueLine, textColor = C.BlueDeep, upper = false) {
                     app.platform.tts.speak(w.en, slow = true)
                 }
             }
@@ -83,10 +83,10 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Label(stringResource(Res.string.word_memory))
                     Spacer(Modifier.weight(1f))
-                    Text(stringResource(STRENGTH_NAMES[strength]), color = STRENGTH_COLORS[strength], fontWeight = FontWeight.Black, fontSize = 13.sp)
+                    Text(stringResource(STRENGTH_NAMES[strength]), color = strengthColor(strength), fontWeight = FontWeight.Black, fontSize = 13.sp)
                 }
                 Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    repeat(4) { i -> Box(Modifier.weight(1f).height(10.dp).clip(CircleShape).background(if (i < strength) STRENGTH_COLORS[strength] else C.Line)) }
+                    repeat(4) { i -> Box(Modifier.weight(1f).height(10.dp).clip(CircleShape).background(if (i < strength) strengthColor(strength) else C.Line)) }
                 }
                 Text(
                     if (mem == null) stringResource(Res.string.word_memory_new)
@@ -123,7 +123,7 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { oi ->
                             val o = unit.words[oi]
-                            Text("${o.en} · ${o.pl}", Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(12.dp))
+                            Text("${o.en} · ${o.pl}", Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(12.dp))
                                 .clickable { app.screen = Screen.WordDetail(ui, oi) }.padding(horizontal = 12.dp, vertical = 9.dp),
                                 fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1)
                         }
@@ -137,15 +137,20 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
 }
 
 private val STRENGTH_NAMES = listOf(Res.string.strength_new, Res.string.strength_review, Res.string.strength_fading, Res.string.strength_good, Res.string.strength_strong)
-private val STRENGTH_COLORS = listOf(C.Muted, C.Bad, C.Orange, C.Blue, C.Ok)
+@Composable
+private fun strengthColor(s: Int) = when (s) { 1 -> C.BadText; 2 -> C.GoldDeep; 3 -> C.BlueText; 4 -> C.OkText; else -> C.Muted }
 
 /** The sentence with the word in bold. */
-private fun highlight(sentence: String, word: String) = buildAnnotatedString {
+@Composable
+private fun highlight(sentence: String, word: String): androidx.compose.ui.text.AnnotatedString {
+    val deep = C.PrimaryDeep
+    return buildAnnotatedString {
     val r = WordInfo.findWord(sentence, word.trim().lowercase())
     if (r == null) { append(sentence); return@buildAnnotatedString }
     append(sentence.substring(0, r.first))
-    withStyle(SpanStyle(color = C.PrimaryDark, fontWeight = FontWeight.Black)) { append(sentence.substring(r)) }
+    withStyle(SpanStyle(color = deep, fontWeight = FontWeight.Black)) { append(sentence.substring(r)) }
     append(sentence.substring(r.last + 1))
+    }
 }
 
 /** Course map (#88): all sections and units with progress; a tap jumps to the unit on the path. */
@@ -180,7 +185,7 @@ fun CourseMapScreen(app: AppController) {
                 val lessonsDone = (0 until LESSONS_PER_UNIT).count { app.isDone(ui, it) }
                 val accent = C.UnitColors[ui % C.UnitColors.size]
                 Row(
-                    Modifier.fillMaxWidth().alpha(if (locked) 0.55f else 1f).clip(RoundedCornerShape(18.dp)).background(Color.White)
+                    Modifier.fillMaxWidth().alpha(if (locked) 0.55f else 1f).clip(RoundedCornerShape(18.dp)).background(C.Surface)
                         .border(if (current) 2.dp else 1.dp, if (current) accent else C.Line, RoundedCornerShape(18.dp))
                         .clickable(enabled = !locked) { app.pathFocus = ui; app.tab = Tab.Learn; app.screen = Screen.Home }
                         .padding(horizontal = 12.dp, vertical = 10.dp),

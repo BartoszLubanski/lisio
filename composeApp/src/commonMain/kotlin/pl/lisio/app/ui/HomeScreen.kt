@@ -72,16 +72,16 @@ private fun ScrollTab(content: @Composable ColumnScope.() -> kotlin.Unit) {
 private fun TopBar(app: AppController) {
     val st = app.st
     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(C.Text), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(C.Ink), contentAlignment = Alignment.Center) {
             Text(app.courseInfo.id.uppercase(), color = Color.White, fontWeight = FontWeight.Black, fontSize = 13.sp)
         }
         Spacer(Modifier.width(8.dp))
         Chip { Text(st.level, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp) }
         Spacer(Modifier.weight(1f))
-        Chip { LisIcon(LisIcons.Flame, C.Primary, 18.dp); Text("${st.streak}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.Primary) }
-        if (st.freezes > 0) { Spacer(Modifier.width(6.dp)); Chip { LisIcon(LisIcons.Snow, C.Blue, 16.dp); Text("${st.freezes}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.Blue) } }
+        Chip { LisIcon(LisIcons.Flame, C.Primary, 18.dp); Text("${st.streak}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.PrimaryText) }
+        if (st.freezes > 0) { Spacer(Modifier.width(6.dp)); Chip { LisIcon(LisIcons.Snow, C.Blue, 16.dp); Text("${st.freezes}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.BlueText) } }
         Spacer(Modifier.width(6.dp))
-        Chip { LisIcon(LisIcons.Gem, C.Blue, 18.dp); Text("${st.xp}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.Blue) }
+        Chip { LisIcon(LisIcons.Gem, C.Blue, 18.dp); Text("${st.xp}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.BlueText) }
     }
 }
 
@@ -89,7 +89,7 @@ private fun TopBar(app: AppController) {
 private fun BottomBar(app: AppController) {
     val due = app.dueCount()
     Box(Modifier.fillMaxWidth().height(2.dp).background(C.Line))
-    Row(Modifier.fillMaxWidth().background(Color.White)) {
+    Row(Modifier.fillMaxWidth().background(C.Surface)) {
         Tab.entries.forEach { t ->
             val on = app.tab == t
             Column(
@@ -102,7 +102,7 @@ private fun BottomBar(app: AppController) {
                         Pill(if (due > 99) "99+" else "$due", C.Bad)
                     }
                 }
-                Text(stringResource(t.label), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = if (on) C.Primary else C.Muted)
+                Text(stringResource(t.label), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = if (on) C.PrimaryText else C.Muted)
             }
         }
     }
@@ -114,13 +114,13 @@ private fun LevelChips(app: AppController) {
         LEVELS.forEach { l ->
             val on = l.id == app.st.level
             Column(
-                Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) C.PrimaryLight else Color.White)
+                Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) C.PrimaryLight else C.Surface)
                     .border(2.dp, if (on) C.Primary else C.Line, RoundedCornerShape(14.dp))
                     .clickable { app.store.update { level = l.id } }
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(l.id, fontWeight = FontWeight.Black, fontSize = 17.sp, color = if (on) C.Primary else if (l.ready) C.Text else C.Muted)
+                Text(l.id, fontWeight = FontWeight.Black, fontSize = 17.sp, color = if (on) C.PrimaryText else if (l.ready) C.Text else C.Muted)
                 Text(stringResource(if (l.ready) l.name else Res.string.level_soon), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = C.Muted)
             }
         }
@@ -157,7 +157,7 @@ private fun PathTab(app: AppController) {
                 u.sec?.let { SectionDivider(it) }
                 val locked = !app.available(ui, 0)
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (locked) Color(0xFFC9C9D6) else color).padding(14.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (locked) (if (C.IsDark) Color(0xFF3A3550) else Color(0xFF8E89A0)) else color).padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -183,11 +183,11 @@ private fun PathTab(app: AppController) {
                         val (bg, sh, icon) = when {
                             done -> Triple(if (trophy) C.Gold else C.Ok, if (trophy) C.GoldDark else C.OkDark, if (trophy) LisIcons.Star else LisIcons.Check)
                             cur || open -> Triple(if (cur) C.Primary else color, Color.Black.copy(alpha = 0.22f), LisIcons.Play)
-                            else -> Triple(Color(0xFFE9E4DC), Color(0xFFD6CFC4), if (trophy) LisIcons.Star else LisIcons.Lock)
+                            else -> Triple(C.Line, if (C.IsDark) Color(0xFF26222F) else Color(0xFFD6CFC4), if (trophy) LisIcons.Star else LisIcons.Lock)
                         }
                         Box(Modifier.offset(x = (offsets[l] * side).dp), contentAlignment = Alignment.TopCenter) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                if (cur) Box(Modifier.offset(y = (-6).dp).clip(RoundedCornerShape(10.dp)).border(2.dp, C.Line, RoundedCornerShape(10.dp)).background(Color.White).padding(horizontal = 10.dp, vertical = 3.dp)) {
+                                if (cur) Box(Modifier.offset(y = (-6).dp).clip(RoundedCornerShape(10.dp)).border(2.dp, C.Line, RoundedCornerShape(10.dp)).background(C.Surface).padding(horizontal = 10.dp, vertical = 3.dp)) {
                                     Text(stringResource(Res.string.path_start), color = color, fontWeight = FontWeight.Black, fontSize = 13.sp)
                                 }
                                 val node = if (cur) 80.dp else 68.dp
@@ -203,7 +203,7 @@ private fun PathTab(app: AppController) {
                                             }
                                         },
                                         contentAlignment = Alignment.Center,
-                                    ) { LisIcon(icon, if (done || cur || open) Color.White else Color(0xFF9C96AD), 28.dp) }
+                                    ) { LisIcon(icon, if (done || cur || open) Color.White else C.Muted, 28.dp) }
                                 }
                             }
                         }
@@ -251,9 +251,9 @@ private fun PathHeader(app: AppController) {
             Spacer(Modifier.width(10.dp))
             Text("$doneCount/$total", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(Res.string.map_open), Modifier.clip(RoundedCornerShape(99.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(99.dp))
+            Text(stringResource(Res.string.map_open), Modifier.clip(RoundedCornerShape(99.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(99.dp))
                 .clickable { app.screen = Screen.CourseMap }.padding(horizontal = 12.dp, vertical = 6.dp),
-                color = C.Primary, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                color = C.PrimaryText, fontWeight = FontWeight.Black, fontSize = 13.sp)
         }
     }
 }
@@ -286,7 +286,7 @@ private fun PlanCards(app: AppController) {
 @Composable
 private fun NextStepCard(title: String, sub: String, button: String, dayXp: Int, goal: Int, onClick: () -> kotlin.Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(bottom = 14.dp).clip(RoundedCornerShape(22.dp)).background(C.Text).padding(18.dp),
+        Modifier.fillMaxWidth().padding(bottom = 14.dp).clip(RoundedCornerShape(22.dp)).background(C.Ink).border(1.dp, if (C.IsDark) C.Line else Color.Transparent, RoundedCornerShape(22.dp)).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -298,7 +298,7 @@ private fun NextStepCard(title: String, sub: String, button: String, dayXp: Int,
             Spacer(Modifier.width(12.dp))
             GoalRing(dayXp, goal)
         }
-        Btn3D(button, Modifier.fillMaxWidth(), color = C.Gold, shadow = C.GoldDark, textColor = C.Text, onClick = onClick)
+        Btn3D(button, Modifier.fillMaxWidth(), color = C.Gold, shadow = C.GoldDark, textColor = C.Ink, onClick = onClick)
     }
 }
 
@@ -307,10 +307,11 @@ private fun NextStepCard(title: String, sub: String, button: String, dayXp: Int,
 private fun GoalRing(dayXp: Int, goal: Int) {
     val fraction = (dayXp.toFloat() / maxOf(goal, 1)).coerceIn(0f, 1f)
     Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+        val gold = C.Gold
         Canvas(Modifier.fillMaxSize()) {
             val w = 6.dp.toPx()
             drawArc(Color(0xFF3A3550), 0f, 360f, false, style = Stroke(w))
-            drawArc(C.Gold, -90f, 360f * fraction, false, style = Stroke(w, cap = StrokeCap.Round))
+            drawArc(gold, -90f, 360f * fraction, false, style = Stroke(w, cap = StrokeCap.Round))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("$dayXp", color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp, lineHeight = 14.sp)
@@ -323,7 +324,7 @@ private fun GoalRing(dayXp: Int, goal: Int) {
 @Composable
 private fun Chip(content: @Composable RowScope.() -> kotlin.Unit) {
     Row(
-        Modifier.clip(RoundedCornerShape(99.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(99.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+        Modifier.clip(RoundedCornerShape(99.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(99.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), content = content,
     )
 }
@@ -415,9 +416,9 @@ private fun TrainTab(app: AppController) {
     }
     val tiles = buildList {
         add(PracticeTile(LisIcons.Close, C.Bad, C.BadLight, stringResource(Res.string.train_mistakes_title), if (mis > 0) stringResource(Res.string.train_mistakes_count, mis) else stringResource(Res.string.train_mistakes_none)) { app.startSession(SessionKind.MISTAKES) })
-        if (app.audioOn) add(PracticeTile(LisIcons.Headphones, C.Blue, Color(0xFFE3ECFB), stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub)) { app.startSession(SessionKind.LISTEN) })
+        if (app.audioOn) add(PracticeTile(LisIcons.Headphones, C.Blue, C.BlueLight, stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub)) { app.startSession(SessionKind.LISTEN) })
         if (st.speak) add(PracticeTile(LisIcons.Mic, C.Ok, C.OkLight, stringResource(Res.string.session_speak), stringResource(if (app.micOn) Res.string.train_speak_mic else Res.string.train_speak_self)) { app.startSession(SessionKind.SPEAK) })
-        add(PracticeTile(LisIcons.Shuffle, C.GoldDark, Color(0xFFFFF3D6), stringResource(Res.string.session_grammar), stringResource(Res.string.train_grammar_sub)) { app.startSession(SessionKind.GRAMMAR) })
+        add(PracticeTile(LisIcons.Shuffle, C.GoldDark, C.GoldLight, stringResource(Res.string.session_grammar), stringResource(Res.string.train_grammar_sub)) { app.startSession(SessionKind.GRAMMAR) })
     }
     tiles.chunked(2).forEach { row ->
         Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -465,7 +466,7 @@ private fun IconBox(icon: ImageVector, tint: Color, bg: Color) {
 @Composable
 private fun PracticeTileView(t: PracticeTile, modifier: Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(18.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(18.dp)).clickable(onClick = t.onClick).padding(14.dp),
+        modifier.clip(RoundedCornerShape(18.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(18.dp)).clickable(onClick = t.onClick).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         IconBox(t.icon, t.tint, t.bg)
@@ -527,7 +528,7 @@ private fun GrammarTab(app: AppController) {
         placeholder = { Text(stringResource(Res.string.grammar_search)) },
         leadingIcon = { LisIcon(LisIcons.Search, C.Muted, 20.dp) },
         shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Line, focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Line, focusedContainerColor = C.Surface, unfocusedContainerColor = C.Surface),
     )
     val q = query.trim().lowercase()
     course.units.forEachIndexed { ui, u ->
@@ -536,7 +537,7 @@ private fun GrammarTab(app: AppController) {
         if (!matches) return@forEachIndexed
         val color = C.UnitColors[ui % C.UnitColors.size]
         Row(
-            Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(16.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(16.dp))
+            Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(16.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(16.dp))
                 .clickable { app.screen = Screen.Reader(ui) }.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -573,7 +574,7 @@ private fun WordsTab(app: AppController) {
             val on = filter == i
             Text(
                 stringResource(label),
-                Modifier.clip(RoundedCornerShape(99.dp)).background(if (on) C.Text else Color.White).border(1.dp, if (on) C.Text else C.Line, RoundedCornerShape(99.dp))
+                Modifier.clip(RoundedCornerShape(99.dp)).background(if (on) C.Ink else C.Surface).border(1.dp, if (on) C.Ink else C.Line, RoundedCornerShape(99.dp))
                     .clickable { filter = i }.padding(horizontal = 14.dp, vertical = 8.dp),
                 color = if (on) Color.White else C.Text, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
             )
@@ -638,7 +639,7 @@ private fun ProfileTab(app: AppController) {
     stats.chunked(3).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
             row.forEach { (color, value, label) ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
                     Text("$value", fontWeight = FontWeight.Black, fontSize = 20.sp, color = color)
                     Text(pluralStringResource(label, value), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
@@ -665,6 +666,7 @@ private fun ProfileTab(app: AppController) {
             app.store.update { newPerDay = n }
         }
         SettingRow(stringResource(Res.string.profile_hearts), stringResource(Res.string.profile_hearts_sub), st.hearts) { v -> app.store.update { hearts = v } }
+        ThemeRow(st.theme) { t -> app.store.update { theme = t } }
         SettingRow(stringResource(Res.string.profile_sounds), null, st.sound) { v -> app.store.update { sound = v } }
         SettingRow(stringResource(Res.string.profile_audio), if (app.platform.tts.available) null else stringResource(Res.string.profile_audio_unavailable), st.audio && app.platform.tts.available) { v -> app.store.update { audio = v } }
         SettingRow(stringResource(Res.string.profile_speak), stringResource(Res.string.profile_speak_sub), st.speak) { v -> app.store.update { speak = v } }
@@ -677,7 +679,7 @@ private fun ProfileTab(app: AppController) {
                 val on = st.reminderHour == h
                 Text("$h:00", Modifier.clip(RoundedCornerShape(10.dp)).border(2.dp, if (on) C.Primary else C.Line, RoundedCornerShape(10.dp))
                     .clickable { app.store.update { reminderHour = h }; app.applyReminder(reminderTitle, reminderBody) }.padding(horizontal = 10.dp, vertical = 6.dp),
-                    fontWeight = FontWeight.ExtraBold, color = if (on) C.Primary else C.Text)
+                    fontWeight = FontWeight.ExtraBold, color = if (on) C.PrimaryText else C.Text)
             }
         }
         SettingRow(stringResource(Res.string.profile_test_mode), stringResource(Res.string.profile_test_mode_sub), st.unlockAll) { v -> app.store.update { unlockAll = v } }
@@ -698,7 +700,7 @@ private fun ProfileTab(app: AppController) {
         onDismissRequest = { confirmReset = false },
         title = { Text(stringResource(Res.string.profile_reset_title)) },
         text = { Text(stringResource(Res.string.profile_reset_text)) },
-        confirmButton = { TextButton({ confirmReset = false; app.store.reset() }) { Text(stringResource(Res.string.profile_reset_confirm), color = C.Bad) } },
+        confirmButton = { TextButton({ confirmReset = false; app.store.reset() }) { Text(stringResource(Res.string.profile_reset_confirm), color = C.BadText) } },
         dismissButton = { TextButton({ confirmReset = false }) { Text(stringResource(Res.string.common_cancel)) } },
     )
 }
@@ -720,7 +722,7 @@ private fun LearningStats(app: AppController) {
             val hi = (Journal.TARGET_REVIEW_ACCURACY.endInclusive * 100).toInt()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.stats_accuracy), fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                Text("$pct%", fontWeight = FontWeight.Black, fontSize = 20.sp, color = if (pct in lo..hi) C.OkDark else C.Orange)
+                Text("$pct%", fontWeight = FontWeight.Black, fontSize = 20.sp, color = if (pct in lo..hi) C.OkDeep else C.GoldDeep)
             }
             Text(
                 when {
@@ -750,8 +752,25 @@ private fun ChoiceRow(title: String, sub: String?, options: List<Int>, value: In
         options.forEach { o ->
             val on = value == o
             Text("$o", Modifier.padding(start = 6.dp).clip(RoundedCornerShape(10.dp)).border(2.dp, if (on) C.Primary else C.Line, RoundedCornerShape(10.dp))
-                .background(if (on) C.PrimaryLight else Color.White).clickable { onPick(o) }.padding(horizontal = 10.dp, vertical = 6.dp),
-                fontWeight = FontWeight.ExtraBold, color = if (on) C.Primary else C.Text)
+                .background(if (on) C.PrimaryLight else C.Surface).clickable { onPick(o) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                fontWeight = FontWeight.ExtraBold, color = if (on) C.PrimaryText else C.Text)
+        }
+    }
+}
+
+/** Theme: follow the system, or always light / dark (#86). */
+@Composable
+private fun ThemeRow(value: String, onPick: (String) -> kotlin.Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Text(stringResource(Res.string.profile_theme), fontWeight = FontWeight.ExtraBold)
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(ThemeMode.SYSTEM to Res.string.profile_theme_system, ThemeMode.LIGHT to Res.string.profile_theme_light, ThemeMode.DARK to Res.string.profile_theme_dark)
+                .forEach { (mode, label) ->
+                    val on = value == mode
+                    Text(stringResource(label), Modifier.clip(RoundedCornerShape(10.dp)).border(2.dp, if (on) C.Primary else C.Line, RoundedCornerShape(10.dp))
+                        .background(if (on) C.PrimaryLight else C.Surface).clickable { onPick(mode) }.padding(horizontal = 12.dp, vertical = 6.dp),
+                        fontWeight = FontWeight.ExtraBold, color = if (on) C.PrimaryDeep else C.Text)
+                }
         }
     }
 }

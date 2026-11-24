@@ -34,10 +34,11 @@ fun CoursePickerScreen(app: AppController) {
 }
 
 /** Badge colour per language (flag-inspired, white text passes contrast). */
+@Composable
 private fun badgeColor(id: String) = when (id) {
     "en" -> Color(0xFF1F3A8A)
     "es" -> Color(0xFFB4232F)
-    else -> C.Text
+    else -> C.Ink
 }
 
 /** One card per available course; the current one is marked. Used by the first-run picker and Profile. */

@@ -79,7 +79,7 @@ fun OnboardingScreen(app: AppController) {
                             Text(stringResource(title), fontWeight = FontWeight.Black, fontSize = 17.sp)
                             Text(stringResource(sub), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
-                        Text("$xp XP", color = if (goal == xp) C.PrimaryDark else C.Muted, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                        Text("$xp XP", color = if (goal == xp) C.PrimaryDeep else C.Muted, fontWeight = FontWeight.Black, fontSize = 13.sp)
                     }
                 }
             }
@@ -89,12 +89,12 @@ fun OnboardingScreen(app: AppController) {
                     listOf(8 to Res.string.onb_time_morning, 12 to Res.string.onb_time_noon, 18 to Res.string.onb_time_after_work, 21 to Res.string.onb_time_evening).forEach { (h, label) ->
                         val on = hour == h
                         Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (on) C.PrimaryLight else Color.White)
+                            Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (on) C.PrimaryLight else C.Surface)
                                 .border(2.dp, if (on) C.Primary else C.Line, RoundedCornerShape(14.dp)).clickable { hour = h }.padding(vertical = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text("$h:00", fontWeight = FontWeight.Black, fontSize = 16.sp, color = if (on) C.PrimaryDark else C.Text)
-                            Text(stringResource(label), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, color = if (on) C.PrimaryDark else C.Muted)
+                            Text("$h:00", fontWeight = FontWeight.Black, fontSize = 16.sp, color = if (on) C.PrimaryDeep else C.Text)
+                            Text(stringResource(label), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, color = if (on) C.PrimaryDeep else C.Muted)
                         }
                     }
                 }
@@ -130,7 +130,7 @@ private fun ColumnScope.StepPage(
     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(bottom = 20.dp)) {
         Fox(64.dp)
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.clip(RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp)).padding(12.dp)) {
+        Column(Modifier.clip(RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp)).padding(12.dp)) {
             Text(title, fontWeight = FontWeight.Black, fontSize = 17.sp)
             Text(sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
@@ -144,7 +144,7 @@ private fun ColumnScope.StepPage(
 @Composable
 private fun Choice(selected: Boolean, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (selected) Color(0xFFFFF7F1) else Color.White)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (selected) C.PrimaryLight else C.Surface)
             .border(2.dp, if (selected) C.Primary else C.Line, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically, content = content,
     )

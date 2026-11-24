@@ -95,7 +95,7 @@ fun LessonScreen(app: AppController, lc: LessonController) {
             Spacer(Modifier.width(12.dp))
             ProgressBar(lc.progress, Modifier.weight(1f))
             Spacer(Modifier.width(12.dp))
-            if (lc.heartsOn) { LisIcon(LisIcons.Heart, C.Bad, 22.dp); Spacer(Modifier.width(4.dp)); Text("${lc.hearts}", fontWeight = FontWeight.Black, color = C.Bad, fontSize = 17.sp) }
+            if (lc.heartsOn) { LisIcon(LisIcons.Heart, C.Bad, 22.dp); Spacer(Modifier.width(4.dp)); Text("${lc.hearts}", fontWeight = FontWeight.Black, color = C.BadText, fontSize = 17.sp) }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             key(lc.stepId) {
@@ -139,7 +139,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
     val fb = lc.feedback
     // first encounter with an item: a mistake is a guess, so the feedback is neutral (not red)
     val learnNew = fb != null && !fb.ok && fb.firstTime
-    val bg by animateColorAsState(when { fb == null -> Color.White; fb.ok -> C.OkLight; learnNew -> C.PrimaryLight; else -> C.BadLight })
+    val bg by animateColorAsState(when { fb == null -> C.Surface; fb.ok -> C.OkLight; learnNew -> C.PrimaryLight; else -> C.BadLight })
     val scope = rememberCoroutineScope()
     var mnemonic by remember(lc.stepId, fb) { mutableStateOf<String?>(null) }
     var loading by remember(lc.stepId, fb) { mutableStateOf(false) }
@@ -152,7 +152,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
                 Spacer(Modifier.width(8.dp))
                 Text(fb.title.resolve(), fontSize = 20.sp, fontWeight = FontWeight.Black, color = accent)
             }
-            fb.answer?.let { Text(it, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (learnNew) C.PrimaryDark else C.BadDark) }
+            fb.answer?.let { Text(it, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = if (learnNew) C.PrimaryDeep else C.BadDeep) }
             fb.yours?.takeIf { it.isNotBlank() }?.let {
                 Text(stringResource(Res.string.feedback_yours, it), fontSize = 14.sp, color = C.Text, textDecoration = TextDecoration.LineThrough)
             }
@@ -162,7 +162,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
             if (w != null && app.aiEnabled && app.ai.configured) {
                 if (mnemonic == null) Text(
                     if (loading) stringResource(Res.string.feedback_mnemonic_loading) else stringResource(Res.string.feedback_mnemonic_ask, w.en),
-                    color = C.Primary, fontWeight = FontWeight.Black, fontSize = 15.sp,
+                    color = C.PrimaryText, fontWeight = FontWeight.Black, fontSize = 15.sp,
                     modifier = Modifier.padding(top = 8.dp).clickable(enabled = !loading) {
                         loading = true
                         scope.launch {
@@ -175,7 +175,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
             Spacer(Modifier.height(12.dp))
             Btn3D(
                 stringResource(when { fb.ok -> Res.string.common_next; learnNew -> Res.string.common_remember; else -> Res.string.common_understood }), Modifier.fillMaxWidth(),
-                color = when { fb.ok -> C.Ok; learnNew -> C.Primary; else -> C.Bad },
+                color = when { fb.ok -> C.OkText; learnNew -> C.PrimaryText; else -> C.BadText },
                 shadow = when { fb.ok -> C.OkDark; learnNew -> C.PrimaryDark; else -> C.BadDark },
             ) { lc.next() }
         } else if (footer.cardLabel != null) {
@@ -183,7 +183,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
         } else {
             if (lc.isPlacementTest) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GhostBtn(stringResource(Res.string.placement_dont_know), Modifier.weight(1f)) { lc.dontKnow() }
-                Btn3D(stringResource(Res.string.common_check), Modifier.weight(1.6f), color = C.Blue, shadow = Color(0xFF1F4E9E), enabled = footer.ready) { footer.onCheck?.invoke() }
+                Btn3D(stringResource(Res.string.common_check), Modifier.weight(1.6f), color = C.Blue, shadow = C.BlueDark, enabled = footer.ready) { footer.onCheck?.invoke() }
             } else Btn3D(stringResource(Res.string.common_check), Modifier.fillMaxWidth(), enabled = footer.ready) { footer.onCheck?.invoke() }
         }
     }
@@ -216,12 +216,12 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             footer.cardLabel = Res.string.common_remember
             Tag(stringResource(Res.string.tag_common_mistake), C.BadDark)
             Title(stringResource(Res.string.ex_mistake_title))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFECEC)).padding(12.dp)) {
-                Text("❌ ${ex.m.bad}", color = C.BadDark, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, textDecoration = TextDecoration.LineThrough)
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.BadLight).padding(12.dp)) {
+                Text("❌ ${ex.m.bad}", color = C.BadDeep, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, textDecoration = TextDecoration.LineThrough)
             }
             Spacer(Modifier.height(8.dp))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFE3FBEC)).padding(12.dp)) {
-                Text("✅ ${ex.m.good}", color = C.OkDark, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.OkLight).padding(12.dp)) {
+                Text("✅ ${ex.m.good}", color = C.OkDeep, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             }
             Spacer(Modifier.height(14.dp))
             RichText(ex.m.why)
@@ -257,7 +257,7 @@ fun FunBox(html: String) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.FunBg).border(2.dp, C.FunBorder, RoundedCornerShape(18.dp)).padding(16.dp)) {
         Fox(40.dp)
         Spacer(Modifier.width(12.dp))
-        RichText(html, boldColor = Color(0xFFB67A00))
+        RichText(html, boldColor = C.GoldDeep)
     }
 }
 
@@ -268,7 +268,7 @@ fun ExampleList(app: AppController, items: List<Pair<String, String>>) {
             OptionCard(Modifier.fillMaxWidth(), onClick = { app.platform.tts.speak(en) }) {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (app.platform.tts.available) {
-                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFE3ECFB)), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Speaker, C.Blue, 18.dp) }
+                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(C.BlueLight), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Speaker, C.Blue, 18.dp) }
                         Spacer(Modifier.width(12.dp))
                     }
                     Column {
@@ -338,7 +338,7 @@ fun OptionList(opts: List<String>, sel: Int, locked: Boolean, keyHints: Boolean 
             OptionCard(Modifier.fillMaxWidth(), selected = sel == i, onClick = if (locked) null else ({ onSelect(i) })) {
                 Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (keyHints && i < 4) { KeyHint(i, sel == i); Spacer(Modifier.width(12.dp)) }
-                    Text(o, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = if (sel == i) C.PrimaryDark else C.Text)
+                    Text(o, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = if (sel == i) C.PrimaryDeep else C.Text)
                 }
             }
         }
@@ -351,7 +351,7 @@ private fun KeyHint(index: Int, selected: Boolean, modifier: Modifier = Modifier
     Box(
         modifier.size(24.dp).clip(RoundedCornerShape(7.dp)).border(1.dp, if (selected) C.Primary else C.Line, RoundedCornerShape(7.dp)),
         contentAlignment = Alignment.Center,
-    ) { Text("${index + 1}", fontSize = 12.sp, fontWeight = FontWeight.Black, color = if (selected) C.PrimaryDark else C.Muted) }
+    ) { Text("${index + 1}", fontSize = 12.sp, fontWeight = FontWeight.Black, color = if (selected) C.PrimaryDeep else C.Muted) }
 }
 
 @Composable
@@ -413,7 +413,7 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
     ) {
         extras.forEach { ch ->
             Box(
-                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(12.dp))
+                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(12.dp))
                     .clickable { input = insertAtCursor(input, ch) },
                 contentAlignment = Alignment.Center,
             ) { Text("$ch", fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text) }
@@ -428,8 +428,8 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
 @Composable
 private fun HintLine(text: String, modifier: Modifier = Modifier) {
     Text(
-        text, modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF4D6)).padding(horizontal = 14.dp, vertical = 10.dp),
-        color = Color(0xFF7A5200), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
+        text, modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.GoldLight).padding(horizontal = 14.dp, vertical = 10.dp),
+        color = C.GoldDeep, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
     )
 }
 
@@ -481,7 +481,7 @@ private fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, footer
             if (i == ex.blank) {
                 Box(Modifier.widthIn(min = 84.dp).border(width = 0.dp, color = Color.Transparent).padding(bottom = 2.dp)) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(if (sel >= 0) ex.opts[sel] else " ", fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = C.Primary)
+                        Text(if (sel >= 0) ex.opts[sel] else " ", fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = C.PrimaryText)
                         Box(Modifier.width(84.dp).height(3.dp).background(C.Primary))
                     }
                 }
@@ -589,14 +589,14 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
         "mic", "listening" -> {
             val listening = stage == "listening"
             Text(stringResource(if (listening) Res.string.ex_speak_listening else Res.string.ex_speak_press_mic),
-                color = if (listening) C.Pink else C.Muted, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                color = if (listening) C.readable(C.Pink) else C.Muted, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             MicButton(listening) { listen() }
             heard?.let { HintLine(stringResource(Res.string.ex_speak_heard_retry, it), Modifier.padding(bottom = 12.dp)) }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable { app.platform.tts.speak(ex.s.en) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     LisIcon(LisIcons.Speaker, C.Blue, 20.dp, null)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(Res.string.ex_speak_listen_model), color = C.Blue, fontWeight = FontWeight.Black)
+                    Text(stringResource(Res.string.ex_speak_listen_model), color = C.BlueText, fontWeight = FontWeight.Black)
                 }
                 Spacer(Modifier.weight(1f))
                 Text(stringResource(Res.string.ex_speak_self_assess), Modifier.clip(RoundedCornerShape(12.dp)).clickable { app.platform.stt.cancel(); stage = "self" }.padding(8.dp),
@@ -622,7 +622,7 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
             GhostBtn(stringResource(Res.string.ex_speak_show_answer), Modifier.fillMaxWidth()) { app.platform.tts.speak(ex.s.en); stage = "revealed" }
         }
         "revealed" -> {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFFE3FBEC)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.OkLight).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 SpeakerButton { app.platform.tts.speak(ex.s.en) }
                 Spacer(Modifier.width(12.dp))
                 Text(ex.s.en, fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text)
@@ -752,8 +752,8 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = if (right) Arrangement.End else Arrangement.Start, verticalAlignment = Alignment.Bottom) {
                 if (!right) { Text(sp.emoji, fontSize = 32.sp); Spacer(Modifier.width(8.dp)) }
                 Column(
-                    Modifier.widthIn(max = 270.dp).clip(RoundedCornerShape(16.dp)).background(if (right) C.PrimaryLight else Color.White)
-                        .border(2.dp, if (right) Color(0xFFDCD5FF) else C.Line, RoundedCornerShape(16.dp))
+                    Modifier.widthIn(max = 270.dp).clip(RoundedCornerShape(16.dp)).background(if (right) C.PrimaryLight else C.Surface)
+                        .border(2.dp, if (right) C.Line else C.Line, RoundedCornerShape(16.dp))
                         .clickable { tr = !tr; app.platform.tts.speak(ln.en, pitch = sp.pitch) }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
@@ -842,7 +842,7 @@ fun DoneScreen(app: AppController, r: LessonResult) {
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Fox(120.dp, happy = true)
-        Text(r.title.resolve(), fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.Orange, textAlign = TextAlign.Center)
+        Text(r.title.resolve(), fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.GoldDeep, textAlign = TextAlign.Center)
         Text(r.sub.resolve(), color = C.Muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             StatTile("XP", "+${r.xp}", C.Orange, Modifier.weight(1f))
@@ -920,14 +920,14 @@ private fun PlacementResultScreen(app: AppController, r: LessonResult, start: In
                 repeat(minOf(start, 3)) {
                     Box(Modifier.size(36.dp).clip(CircleShape).background(C.Ok), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Check, Color.White, 18.dp) }
                 }
-                if (start < units) Box(Modifier.size(52.dp).clip(CircleShape).background(C.Primary).border(5.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                if (start < units) Box(Modifier.size(52.dp).clip(CircleShape).background(C.Primary).border(5.dp, C.Surface, CircleShape), contentAlignment = Alignment.Center) {
                     Text("${start + 1}", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
                 }
                 Fox(64.dp, happy = true)
             }
         }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(Res.string.placement_result_label), color = C.PrimaryDark, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.8.sp)
+            Text(stringResource(Res.string.placement_result_label), color = C.PrimaryDeep, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.8.sp)
             Text(r.title.resolve(), fontWeight = FontWeight.Black, fontSize = 28.sp, textAlign = TextAlign.Center)
             Text(r.sub.resolve(), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center)
         }

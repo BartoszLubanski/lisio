@@ -49,7 +49,7 @@ fun App(platform: PlatformServices) {
             loadError = e.message ?: loadErrorFallback
         }
     }
-    LisTheme {
+    LisTheme(store.state.theme) {
         // wide windows (desktop, tablets): content centered with a phone-like maximum width
         Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.TopCenter) {
         Box(Modifier.fillMaxHeight().widthIn(max = MAX_CONTENT_WIDTH)) {

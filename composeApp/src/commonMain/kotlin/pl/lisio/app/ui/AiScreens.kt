@@ -60,12 +60,12 @@ fun ReaderScreen(app: AppController, ui: Int) {
                 Spacer(Modifier.height(26.dp))
             }
             // common mistake box: red header, wrong form struck through, correct form in green
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.dp, Color(0xFFF3C9D0), RoundedCornerShape(16.dp))) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.dp, C.BadLight, RoundedCornerShape(16.dp))) {
                 Text(stringResource(Res.string.reader_mistake).uppercase(), Modifier.fillMaxWidth().background(C.BadLight).padding(horizontal = 12.dp, vertical = 8.dp),
-                    color = C.BadDark, fontWeight = FontWeight.Black, fontSize = 13.sp, letterSpacing = 0.5.sp)
-                Column(Modifier.fillMaxWidth().background(Color.White).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(g.mist.bad, color = C.BadDark, fontWeight = FontWeight.ExtraBold, textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough)
-                    Text(g.mist.good, color = C.OkDark, fontWeight = FontWeight.ExtraBold)
+                    color = C.BadDeep, fontWeight = FontWeight.Black, fontSize = 13.sp, letterSpacing = 0.5.sp)
+                Column(Modifier.fillMaxWidth().background(C.Surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(g.mist.bad, color = C.BadDeep, fontWeight = FontWeight.ExtraBold, textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough)
+                    Text(g.mist.good, color = C.OkDeep, fontWeight = FontWeight.ExtraBold)
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -165,7 +165,7 @@ fun ChatScreen(app: AppController, ui: Int) {
             items(messages) { m -> ChatBubble(app, m) }
             summary?.let { s -> item { Text("${stringResource(Res.string.chat_summary)}\n\n$s", Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.FunBg).border(2.dp, C.FunBorder, RoundedCornerShape(16.dp)).padding(14.dp), fontWeight = FontWeight.SemiBold) } }
         }
-        error?.let { Text("⚠️ $it", color = C.BadDark, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp)) }
+        error?.let { Text("⚠️ $it", color = C.BadDeep, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp)) }
         if (busy) Text(stringResource(Res.string.chat_thinking), color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         if (summary == null) {
             Text(stringResource(Res.string.chat_counter, turns, maxTurns, LanguageNames.adverb(app.courseInfo.id)), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
@@ -197,8 +197,8 @@ private fun ChatBubble(app: AppController, m: ChatMsg) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start, verticalAlignment = Alignment.Bottom) {
         if (!mine) { Text("🧑", fontSize = 30.sp); Spacer(Modifier.width(8.dp)) }
         Column(Modifier.widthIn(max = 280.dp)) {
-            Text(main, Modifier.clip(RoundedCornerShape(16.dp)).background(if (mine) C.PrimaryLight else Color.White)
-                .border(2.dp, if (mine) Color(0xFFDCD5FF) else C.Line, RoundedCornerShape(16.dp))
+            Text(main, Modifier.clip(RoundedCornerShape(16.dp)).background(if (mine) C.PrimaryLight else C.Surface)
+                .border(2.dp, if (mine) C.Line else C.Line, RoundedCornerShape(16.dp))
                 .clickable(enabled = !mine) { app.platform.tts.speak(main) }.padding(horizontal = 12.dp, vertical = 9.dp),
                 fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
             if (fix.isNotBlank()) Text(fix, Modifier.padding(top = 4.dp).clip(RoundedCornerShape(12.dp)).background(C.FunBg).padding(10.dp), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -258,7 +258,7 @@ fun WriteScreen(app: AppController, ui: Int) {
                 Spacer(Modifier.height(16.dp))
                 SectionCard {
                     Text(stringResource(Res.string.write_example), fontWeight = FontWeight.Black)
-                    Text(task.ex, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = C.OkDark, modifier = Modifier.padding(vertical = 8.dp).clickable { app.platform.tts.speak(task.ex) })
+                    Text(task.ex, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = C.OkDeep, modifier = Modifier.padding(vertical = 8.dp).clickable { app.platform.tts.speak(task.ex) })
                     Text(stringResource(Res.string.write_self_check), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }

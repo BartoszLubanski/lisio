@@ -211,7 +211,6 @@ Current state and plan: [06](06-ai.md).
 
 ## Later / to decide
 
-- Dark theme.
 - Product analytics (after the age group and privacy decisions).
 - Parent / teacher dashboard (needs the backend from stage 5).
 

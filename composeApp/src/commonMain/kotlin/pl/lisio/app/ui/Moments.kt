@@ -88,7 +88,7 @@ fun WeekRow(app: AppController) {
     val today = app.store.today()
     val names = stringResource(Res.string.days_short).split(" ")
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(20.dp)).padding(14.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(20.dp)).padding(14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         for (d in today - 6..today) {
@@ -101,7 +101,7 @@ fun WeekRow(app: AppController) {
                 ) {
                     if (done) LisIcon(if (isToday) LisIcons.Flame else LisIcons.Check, Color.White, 18.dp)
                 }
-                Text(names.getOrElse(Streak.weekday(d)) { "" }, fontSize = 12.sp, fontWeight = FontWeight.Black, color = if (isToday) C.Primary else C.Muted)
+                Text(names.getOrElse(Streak.weekday(d)) { "" }, fontSize = 12.sp, fontWeight = FontWeight.Black, color = if (isToday) C.PrimaryText else C.Muted)
             }
         }
     }
@@ -121,7 +121,7 @@ fun GoalReachedScreen(app: AppController, onContinue: () -> kotlin.Unit) {
         },
     ) {
         WeekRow(app)
-        InfoCard(Color(0xFFE8EFFB), Color(0xFF1F3A6E), LisIcons.Snow, stringResource(Res.string.moment_freezes_have, st.freezes, Streak.MAX_FREEZES))
+        InfoCard(C.BlueLight, C.BlueDeep, LisIcons.Snow, stringResource(Res.string.moment_freezes_have, st.freezes, Streak.MAX_FREEZES))
     }
 }
 
@@ -133,8 +133,8 @@ fun StreakSavedScreen(app: AppController) {
     MomentLayout(
         title = stringResource(Res.string.moment_streak_saved_title),
         text = pluralStringResource(Res.plurals.moment_streak_saved_text, st.streak, st.streak),
-        titleColor = Color(0xFF1F4E9E),
-        illustration = { Badge(Color(0xFFE8EFFB), C.Blue, LisIcons.Snow) },
+        titleColor = C.BlueDark,
+        illustration = { Badge(C.BlueLight, C.Blue, LisIcons.Snow) },
         buttons = { Btn3D(stringResource(Res.string.moment_do_today), Modifier.fillMaxWidth()) { app.streakSaved = false } },
     ) {
         WeekRow(app)
@@ -165,8 +165,8 @@ fun CourseCompleteScreen(app: AppController, onContinue: () -> kotlin.Unit) {
         titleColor = C.Primary,
         illustration = {
             Text(stringResource(Res.string.moment_course_tag, LanguageNames.name(app.courseInfo.id).uppercase(), st.level),
-                color = C.Ok, fontWeight = FontWeight.Black, fontSize = 13.sp, letterSpacing = 0.6.sp)
-            Badge(Color(0xFFFFF4D6), C.GoldDark, LisIcons.Star)
+                color = C.OkText, fontWeight = FontWeight.Black, fontSize = 13.sp, letterSpacing = 0.6.sp)
+            Badge(C.GoldLight, C.GoldDark, LisIcons.Star)
         },
         buttons = {
             if (next != null) Btn3D(stringResource(Res.string.moment_course_next, next), Modifier.fillMaxWidth()) {
@@ -186,7 +186,7 @@ fun CourseCompleteScreen(app: AppController, onContinue: () -> kotlin.Unit) {
 @Composable
 private fun BigStat(value: String, label: String, color: Color, modifier: Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(16.dp)).padding(vertical = 12.dp),
+        modifier.clip(RoundedCornerShape(16.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(16.dp)).padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(value, fontWeight = FontWeight.Black, fontSize = 24.sp, color = color)
@@ -202,7 +202,7 @@ fun OutOfHeartsScreen(app: AppController, lc: LessonController) {
         illustration = { Badge(C.BadLight, C.Bad, LisIcons.Heart, happy = false) },
         buttons = { GhostBtn(stringResource(Res.string.lesson_quit_confirm), Modifier.fillMaxWidth()) { app.goHome() } },
     ) {
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).border(1.dp, C.Line, RoundedCornerShape(20.dp)).padding(14.dp),
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(20.dp)).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically) {
             repeat(5) { LisIcon(LisIcons.Heart, C.Line, 22.dp) }
             Spacer(Modifier.width(10.dp))
@@ -218,7 +218,7 @@ fun OutOfHeartsScreen(app: AppController, lc: LessonController) {
 @Composable
 private fun HeartOption(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, title: String, sub: String, highlighted: Boolean = false, onClick: () -> kotlin.Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.Surface)
             .border(2.dp, if (highlighted) C.Ok else C.Line, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -237,7 +237,7 @@ fun ExitSheet(remaining: Int, onStay: () -> kotlin.Unit, onQuit: () -> kotlin.Un
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(Color(0x8C1F1B2D)).clickable(MutableInteractionSource(), null, onClick = onStay))
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color.White)
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(C.Surface)
                 .clickable(MutableInteractionSource(), null) {}.safeDrawingPadding().padding(horizontal = 24.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -251,7 +251,7 @@ fun ExitSheet(remaining: Int, onStay: () -> kotlin.Unit, onQuit: () -> kotlin.Un
             )
             Btn3D(stringResource(Res.string.lesson_quit_continue), Modifier.fillMaxWidth(), onClick = onStay)
             Text(stringResource(Res.string.lesson_quit_confirm), Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onQuit).padding(12.dp),
-                color = C.BadDark, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                color = C.BadDeep, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
         }
     }
 }
@@ -261,7 +261,7 @@ fun ExitSheet(remaining: Int, onStay: () -> kotlin.Unit, onQuit: () -> kotlin.Un
 fun SessionHeader(kind: SessionKind, lc: LessonController, onClose: () -> kotlin.Unit) {
     val (bg, sub, label) = when (kind) {
         SessionKind.MISTAKES -> Triple(C.Bad, Color(0xFFF8D3DA), Res.string.session_header_mistakes)
-        else -> Triple(C.Blue, Color(0xFFD3E0F6), Res.string.session_header_review)
+        else -> Triple(C.Blue, C.BlueLine, Res.string.session_header_review)
     }
     Column(Modifier.fillMaxWidth().background(bg).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -278,7 +278,7 @@ fun SessionHeader(kind: SessionKind, lc: LessonController, onClose: () -> kotlin
                 color = Color.White, fontWeight = FontWeight.Black, fontSize = 13.sp)
         }
         Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f))) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(lc.progress.coerceIn(0f, 1f)).clip(CircleShape).background(Color.White))
+            Box(Modifier.fillMaxHeight().fillMaxWidth(lc.progress.coerceIn(0f, 1f)).clip(CircleShape).background(C.Surface))
         }
     }
 }
@@ -291,8 +291,8 @@ fun ReviewDoneScreen(app: AppController, r: LessonResult) {
     MomentLayout(
         title = stringResource(if (mistakes) Res.string.review_done_mistakes else Res.string.review_done_title),
         text = pluralStringResource(Res.plurals.review_done_sub, r.tasks, r.tasks, r.firstTry),
-        titleColor = if (mistakes) C.BadDark else Color(0xFF1F4E9E),
-        illustration = { Badge(if (mistakes) C.BadLight else Color(0xFFE8EFFB), if (mistakes) C.Bad else C.Blue, LisIcons.Check) },
+        titleColor = if (mistakes) C.BadDark else C.BlueDark,
+        illustration = { Badge(if (mistakes) C.BadLight else C.BlueLight, if (mistakes) C.Bad else C.Blue, LisIcons.Check) },
         buttons = { Btn3D(stringResource(Res.string.review_done_button), Modifier.fillMaxWidth()) { app.goHome(); app.tab = Tab.Train } },
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -300,7 +300,7 @@ fun ReviewDoneScreen(app: AppController, r: LessonResult) {
             BigStat("${r.accuracy}%", stringResource(Res.string.done_stat_accuracy), C.Ok, Modifier.weight(1f))
         }
         InfoCard(
-            Color(0xFFE8EFFB), Color(0xFF1F3A6E), LisIcons.Refresh,
+            C.BlueLight, C.BlueDeep, LisIcons.Refresh,
             if (tomorrow > 0) pluralStringResource(Res.plurals.review_done_tomorrow, tomorrow, tomorrow) else stringResource(Res.string.review_done_tomorrow_none),
         )
     }

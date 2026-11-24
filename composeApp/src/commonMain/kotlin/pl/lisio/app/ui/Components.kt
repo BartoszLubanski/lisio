@@ -48,9 +48,9 @@ fun Btn3D(
 ) {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
-    val bg = if (enabled) color else C.Line
-    val sh = if (enabled) shadow else Color(0xFFCFCFDC)
-    val tc = if (enabled) textColor else Color(0xFFAFAFC2)
+    val bg = if (enabled) color else C.Soft
+    val sh = if (enabled) shadow else C.Line
+    val tc = if (enabled) textColor else C.Muted
     val drop = if (pressed && enabled) 1.dp else 4.dp
     Box(modifier.padding(top = 4.dp - drop)) {
         Box(Modifier.matchParentSize().padding(top = drop).clip(RoundedCornerShape(16.dp)).background(sh))
@@ -67,7 +67,7 @@ fun Btn3D(
 
 @Composable
 fun GhostBtn(text: String, modifier: Modifier = Modifier, onClick: () -> kotlin.Unit) =
-    Btn3D(text, modifier, color = Color.White, shadow = C.Line, textColor = C.Muted, onClick = onClick)
+    Btn3D(text, modifier, color = C.Surface, shadow = C.Line, textColor = C.Muted, onClick = onClick)
 
 /** Bordered card button (answer options, tiles). */
 @Composable
@@ -82,9 +82,9 @@ fun OptionCard(
     val (border, bg) = when {
         state == OptState.Right -> C.Ok to C.OkLight
         state == OptState.Wrong -> C.Bad to C.BadLight
-        state == OptState.Gone -> C.Line to Color(0xFFF5F5F8)
+        state == OptState.Gone -> C.Line to C.Soft
         selected -> C.Primary to C.PrimaryLight
-        else -> C.Line to Color.White
+        else -> C.Line to C.Surface
     }
     val shape = RoundedCornerShape(radius)
     Box(
@@ -118,8 +118,8 @@ fun StrengthBars(level: Int) {
 }
 
 @Composable
-fun Tag(text: String, color: Color = C.Primary) {
-    Text(text, color = color, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.5.sp)
+fun Tag(text: String, color: Color = C.PrimaryText) {
+    Text(text, color = C.readable(color), fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.5.sp)
 }
 
 @Composable
@@ -127,7 +127,7 @@ fun Title(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier = modifier.padding(top = 4.dp, bottom = 16.dp), fontSize = 22.sp, fontWeight = FontWeight.Black, color = C.Text, lineHeight = 28.sp)
 }
 
-fun spansToAnnotated(spans: List<Span>, boldColor: Color = C.PrimaryDark): AnnotatedString = buildAnnotatedString {
+fun spansToAnnotated(spans: List<Span>, boldColor: Color): AnnotatedString = buildAnnotatedString {
     spans.forEach { s ->
         val style = SpanStyle(
             fontWeight = if (s.bold) FontWeight.Black else null,
@@ -140,14 +140,14 @@ fun spansToAnnotated(spans: List<Span>, boldColor: Color = C.PrimaryDark): Annot
 
 /** Renders grammar content written in simple HTML (bold text, tables). */
 @Composable
-fun RichText(html: String, fontSize: Int = 16, boldColor: Color = C.PrimaryDark) {
+fun RichText(html: String, fontSize: Int = 16, boldColor: Color = C.PrimaryDeep) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         parseRich(html).forEach { b ->
             when (b) {
                 is RichBlock.Text -> Text(spansToAnnotated(b.spans, boldColor), fontSize = fontSize.sp, lineHeight = (fontSize * 1.55).sp, color = C.Text, fontWeight = FontWeight.SemiBold)
                 is RichBlock.Table -> Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(2.dp, C.Line, RoundedCornerShape(12.dp))) {
                     b.rows.forEachIndexed { ri, row ->
-                        Row(Modifier.fillMaxWidth().background(if (ri % 2 == 0) C.Soft else Color.White).padding(horizontal = 8.dp, vertical = 7.dp)) {
+                        Row(Modifier.fillMaxWidth().background(if (ri % 2 == 0) C.Soft else C.Surface).padding(horizontal = 8.dp, vertical = 7.dp)) {
                             row.forEach { cell ->
                                 Text(spansToAnnotated(cell, boldColor), Modifier.weight(1f), fontSize = (fontSize - 1).sp, color = C.Text, fontWeight = FontWeight.SemiBold)
                             }
@@ -198,7 +198,7 @@ fun Pill(text: String, bg: Color, fg: Color = Color.White) {
 fun SectionCard(modifier: Modifier = Modifier, onClick: (() -> kotlin.Unit)? = null, content: @Composable ColumnScope.() -> kotlin.Unit) {
     val shape = RoundedCornerShape(20.dp)
     Column(
-        modifier.fillMaxWidth().padding(bottom = 12.dp).clip(shape).background(Color.White).border(1.dp, C.Line, shape)
+        modifier.fillMaxWidth().padding(bottom = 12.dp).clip(shape).background(C.Surface).border(1.dp, C.Line, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(14.dp),
         content = content,

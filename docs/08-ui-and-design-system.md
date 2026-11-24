@@ -6,11 +6,21 @@
 - **"3D" buttons** with a shadow underneath that "press down" when tapped.
 - **Mascot**: the fox 🦊 (loading screen, the `FoxBubble` speech bubble with prompts).
 - **Typography**: system fonts (no custom fonts), strong weights (`Black`, `ExtraBold`) in headings and buttons.
-- **Light theme only** (`lightColorScheme`). Dark theme is a deliberate decision for later: it requires reviewing every card background color.
+- **Light and dark theme** (#86): follows the system by default; Profile → "Motyw" can force light or dark (`AppState.theme`).
 
 ## 2. Colors (`object C`, [`ui/Theme.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Theme.kt))
 
-Palette from the redesign (#67, mockups in the "Lisio – redesign ekranów" canvas). All text colors meet WCAG AA (4.5:1) on white.
+Palette from the redesign (#67, mockups in the "Lisio – redesign ekranów" canvas). The tokens live in `LisColors`
+(`LightColors`, `DarkColors`), provided by `LisTheme` through `LocalLisColors`; `C.Xxx` reads the current theme, so it can only be
+used inside composables. The values below are the light theme.
+
+Rules (dark theme, #86):
+- Cards and panels use `Surface` (white in light), never `Color.White`. White stays only for text and icons on fills.
+- Fills (`Primary`, `Ok`, `Bad`, `Blue`) carry white text in both themes. Text in an accent color uses `PrimaryText` / `OkText` /
+  `BadText` / `BlueText` on the ground or a surface, and `PrimaryDeep` / `OkDeep` / `BadDeep` / `BlueDeep` / `GoldDeep` on the
+  matching light tint. `Ink` is an always-dark background for white text.
+- `Tag` passes its color through `C.readable()`, which lightens it in the dark theme.
+- `ThemeContrastTest` checks 4.5:1 for the text/background pairs in both themes.
 
 | Role | Token | Value | Used for |
 |---|---|---|---|
@@ -34,8 +44,7 @@ Icons: line icons in `ui/LisIcons.kt` (24 × 24 grid, 2 px round stroke, #68), d
 Mascot: `Fox(size, happy)` in `ui/LisFox.kt` (#69), a vector fox head with a normal and a happy (closed eyes) variant;
 used on the loading screen, course picker, profile, speech bubbles and the lesson result screen.
 
-**Target:** move colors into `MaterialTheme.colorScheme` + a custom `LisColors` via `CompositionLocal`
-instead of referencing `C.Xxx` directly. This is a prerequisite for a dark theme.
+Android status and navigation bar icons follow the app theme (`PlatformSystemBars`); `values-night/themes.xml` avoids a white flash on start.
 
 ## 3. Components ([`ui/Components.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Components.kt))
 

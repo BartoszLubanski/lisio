@@ -635,4 +635,9 @@
     <string name="ach_second_course_desc">Zacznij drugi język.</string>
     <string name="ach_level_done">Cały poziom</string>
     <string name="ach_level_done_desc">Ukończ wszystkie części poziomu.</string>
+    <!-- Theme (#86) -->
+    <string name="profile_theme">Motyw</string>
+    <string name="profile_theme_system">Jak w systemie</string>
+    <string name="profile_theme_light">Jasny</string>
+    <string name="profile_theme_dark">Ciemny</string>
 </resources>

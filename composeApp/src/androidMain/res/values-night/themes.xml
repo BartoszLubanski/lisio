@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark system theme (#86): no white flash before Compose draws the dark ground. -->
+    <style name="Theme.Lis" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/lis_ground_dark</item>
+        <item name="android:statusBarColor">@color/lis_ground_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <color name="lis_ground_dark">#15121C</color>
+</resources>

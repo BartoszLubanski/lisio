@@ -48,6 +48,7 @@ import pl.lisio.app.resources.*
 @Composable
 fun HomeScreen(app: AppController) {
     app.store.version // subscribe to state changes
+    if (LocalWide.current) { WideHome(app); return }
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         TopBar(app)
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -60,6 +61,29 @@ fun HomeScreen(app: AppController) {
             }
         }
         BottomBar(app)
+    }
+}
+
+/** Wide windows (#87): navigation rail, the tab content in the middle and, on the Learn tab, a side panel. */
+@Composable
+private fun WideHome(app: AppController) {
+    Row(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
+        NavRail(app)
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            TopBar(app)
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.widthIn(max = 760.dp).fillMaxHeight()) {
+                    when (app.tab) {
+                        Tab.Learn -> PathTab(app, showPlan = false)
+                        Tab.Train -> ScrollTab { TrainTab(app) }
+                        Tab.Grammar -> ScrollTab { GrammarTab(app) }
+                        Tab.Words -> ScrollTab { WordsTab(app) }
+                        Tab.Profile -> ScrollTab { ProfileTab(app) }
+                    }
+                }
+            }
+        }
+        if (app.tab == Tab.Learn) LearnSidePanel(app)
     }
 }
 
@@ -129,7 +153,7 @@ private fun LevelChips(app: AppController) {
 
 // ============================ PATH ============================
 @Composable
-private fun PathTab(app: AppController) {
+private fun PathTab(app: AppController, showPlan: Boolean = true) {
     val course = app.course
     var sheet by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val listState = rememberLazyListState()
@@ -148,7 +172,7 @@ private fun PathTab(app: AppController) {
     LaunchedEffect(app.pathFocus) { app.pathFocus?.let { listState.scrollToItem(it + 1); app.pathFocus = null } }
     Column(Modifier.fillMaxSize()) {
     // planner card always visible above the path (the list scrolls to the current unit)
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) { PlanCards(app) }
+    if (showPlan) Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) { PlanCards(app) }
     LazyColumn(state = listState, contentPadding = PaddingValues(16.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
         item { PathHeader(app) }
         itemsIndexed(course.units) { ui, u ->
@@ -260,7 +284,7 @@ private fun PathHeader(app: AppController) {
 
 /** Daily planner: a single "Learn" button plus a small review card when items are due below the threshold. */
 @Composable
-private fun PlanCards(app: AppController) {
+internal fun PlanCards(app: AppController) {
     val c = app.course ?: return
     Column {
         val due = app.dueCount()

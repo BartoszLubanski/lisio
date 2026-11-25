@@ -77,6 +77,9 @@ class ClaudeClient(private val apiKey: () -> String) {
 
 /** Ready-made prompts for the AI features. */
 object Prompts {
+    /** Marks the correction line in role-play replies; the app shows it with a pencil icon, without the mark. */
+    const val FIX_MARK = "✏️"
+
     /** System prompt for one-off teacher requests (e.g. mnemonics). */
     const val TEACHER = "Jesteś pomocnym nauczycielem angielskiego."
 
@@ -90,7 +93,7 @@ object Prompts {
             - Stay in character. Use VERY simple English for level $level: short sentences, max 2 sentences per reply.
             - Use these words when natural: $words.
             - Always end your reply with a simple question to keep the conversation going.
-            - If the learner's last message has a mistake, add ONE extra line at the end starting with "✏️ " with a short, kind correction written in Polish (show the corrected English sentence).
+            - If the learner's last message has a mistake, add ONE extra line at the end starting with "$FIX_MARK " with a short, kind correction written in Polish (show the corrected English sentence).
             - If the learner writes in Polish, gently help them say it in English.
             - Never use markdown.
         """.trimIndent()
@@ -99,7 +102,7 @@ object Prompts {
     fun roleplaySummary(level: String): String = """
         You are a kind English teacher. Below is a role-play conversation between a Polish learner (level $level) and an AI partner.
         Write a short summary IN POLISH (max 6 lines, no markdown):
-        1) Gwiazdki: ocena od 1 do 5 jako emoji ⭐.
+        1) Ocena: liczba od 1 do 5 w formacie "Ocena: 4/5".
         2) Co poszło dobrze (1 zdanie).
         3) Do poprawy: maks. 3 błędy ucznia w formacie: "błąd → poprawnie".
         4) Jedna wskazówka na następny raz.
@@ -109,7 +112,7 @@ object Prompts {
         You are a kind English teacher for a Polish learner at CEFR level $level.
         Task given to the learner (in Polish): "$task"
         Check the learner's text. Reply IN POLISH, no markdown, max 8 lines:
-        1) Ocena: ✅ (bez błędów) albo ✏️ (są błędy).
+        1) Ocena: "Bez błędów" albo "Są błędy".
         2) Poprawiona wersja tekstu po angielsku.
         3) Wyjaśnienie maks. 3 najważniejszych błędów, każdy w jednej linii.
         4) Jedna pochwała.

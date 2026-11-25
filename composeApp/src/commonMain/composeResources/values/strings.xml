@@ -68,7 +68,7 @@
     <string name="common_remember">Zapamiętam</string>
     <string name="common_understood">Rozumiem</string>
     <string name="common_super">Super!</string>
-    <string name="common_level_wip">🚧 Ten poziom jest w przygotowaniu</string>
+<string name="common_level_wip">Ten poziom jest w przygotowaniu</string>
     <string name="common_unit_tag">CZĘŚĆ %1$d · %2$s</string>
 
     <!-- tabs -->
@@ -111,16 +111,16 @@
     <string name="session_placement">Test poziomujący</string>
 
     <!-- toasts -->
-    <string name="toast_no_mistakes">Nie masz błędów do poprawy 🎉</string>
+<string name="toast_no_mistakes">Nie masz błędów do poprawy</string>
     <string name="toast_no_reviews">Najpierw ukończ kilka lekcji – słówka trafią do powtórek</string>
-    <string name="toast_combo">🔥 %1$d poprawnych z rzędu!</string>
-    <string name="toast_freeze_earned">🧊 Zdobywasz ochronę serii – jeden opuszczony dzień nie przerwie serii</string>
-    <string name="toast_saved">Zapisano ✅</string>
-    <string name="toast_state_corrupted">⚠️ Nie udało się wczytać postępu. Kopia danych została zachowana.</string>
-    <string name="toast_state_newer">⚠️ Postęp zapisała nowsza wersja Lisio. Zaktualizuj aplikację – kopia danych została zachowana.</string>
+<string name="toast_combo">%1$d poprawnych z rzędu!</string>
+<string name="toast_freeze_earned">Zdobywasz ochronę serii – jeden opuszczony dzień nie przerwie serii</string>
+<string name="toast_saved">Zapisano</string>
+<string name="toast_state_corrupted">Nie udało się wczytać postępu. Kopia danych została zachowana.</string>
+<string name="toast_state_newer">Postęp zapisała nowsza wersja Lisio. Zaktualizuj aplikację – kopia danych została zachowana.</string>
 
     <!-- reminder notification -->
-    <string name="reminder_title">Czas na naukę z Lisio! 🦊</string>
+<string name="reminder_title">Czas na naukę z Lisio!</string>
     <string name="reminder_body">Twoje słówka czekają na powtórkę – wystarczy 5 minut.</string>
 
     <!-- path (Learn tab) -->
@@ -128,11 +128,11 @@
     <string name="path_level_wip">Ten poziom jest w przygotowaniu. Na razie ćwicz A1!</string>
     <string name="path_back_to_a1">Wróć do A1</string>
     <string name="path_unit_label">CZĘŚĆ %1$d</string>
-    <string name="path_chat_chip">💬 Rozmowa</string>
+<string name="path_chat_chip">Rozmowa</string>
     <string name="path_start">START</string>
-    <string name="path_unit_done">Część ukończona! 🏆</string>
+<string name="path_unit_done">Część ukończona!</string>
     <string name="path_trophy_locked">Ukończ wszystkie %1$d lekcji, aby zdobyć puchar</string>
-    <string name="path_lesson_locked">Najpierw ukończ wcześniejsze lekcje 🔒</string>
+<string name="path_lesson_locked">Najpierw ukończ wcześniejsze lekcje</string>
     <string name="path_level_end_title">Koniec poziomu A1</string>
     <string name="path_level_end_text">Następny poziom: A2 – wkrótce!</string>
     <string name="path_placement_title">Znasz już trochę %1$s?</string>
@@ -144,14 +144,14 @@
     <string name="sheet_xp_replay">Powtórka: +5 XP</string>
     <string name="sheet_xp_new">+10 XP (+5 za brak błędów)</string>
     <plurals name="sheet_new_limit">
-        <item quantity="one">🌱 Dziś poznałeś już %1$d nowy element (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
-        <item quantity="few">🌱 Dziś poznałeś już %1$d nowe elementy (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
-        <item quantity="many">🌱 Dziś poznałeś już %1$d nowych elementów (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
-        <item quantity="other">🌱 Dziś poznałeś już %1$d nowych elementów (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+<item quantity="one">Dziś poznałeś już %1$d nowy element (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+<item quantity="few">Dziś poznałeś już %1$d nowe elementy (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+<item quantity="many">Dziś poznałeś już %1$d nowych elementów (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+<item quantity="other">Dziś poznałeś już %1$d nowych elementów (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
     </plurals>
     <string name="sheet_repeat">Powtórz</string>
     <string name="sheet_start">Zacznij</string>
-    <string name="sheet_grammar">📘 Gramatyka</string>
+<string name="sheet_grammar">Gramatyka</string>
 
     <!-- daily planner -->
     <string name="next_step_label">TWÓJ NASTĘPNY KROK</string>
@@ -182,10 +182,10 @@
     <string name="plan_level_done_title">Poziom ukończony</string>
     <string name="plan_level_done_text">Powtarzaj, żeby nie zapomnieć – system podpowie, kiedy.</string>
     <plurals name="plan_daily_review">
-        <item quantity="one">🔁 Powtórka dnia: %1$d element</item>
-        <item quantity="few">🔁 Powtórka dnia: %1$d elementy</item>
-        <item quantity="many">🔁 Powtórka dnia: %1$d elementów</item>
-        <item quantity="other">🔁 Powtórka dnia: %1$d elementów</item>
+<item quantity="one">Powtórka dnia: %1$d element</item>
+<item quantity="few">Powtórka dnia: %1$d elementy</item>
+<item quantity="many">Powtórka dnia: %1$d elementów</item>
+<item quantity="other">Powtórka dnia: %1$d elementów</item>
     </plurals>
 
     <!-- Practice tab -->
@@ -197,12 +197,12 @@
         <item quantity="many">%1$d poznanych</item>
         <item quantity="other">%1$d poznanych</item>
     </plurals>
-    <string name="train_strength_legend">🟩 Mocne %1$d   🟦 Dobre %2$d   🟧 Słabną %3$d   🟥 Do powtórki %4$d</string>
+    <string name="train_strength_legend">Mocne %1$d · Dobre %2$d · Słabną %3$d · Do powtórki %4$d</string>
     <string name="train_review_due">%1$d do powtórki – system wie, co zaraz zapomnisz</string>
     <string name="train_review_none">Nic nie czeka – poćwicz najsłabsze elementy</string>
     <string name="train_mistakes_title">Popraw błędy</string>
     <string name="train_mistakes_count">%1$d do poprawienia</string>
-    <string name="train_mistakes_none">Brak błędów do poprawy 🎉</string>
+<string name="train_mistakes_none">Brak błędów do poprawy</string>
     <string name="train_pairs_sub">Pary słów trudne dla Polaków: %1$s…</string>
     <string name="train_listen_sub">Rozumienie ze słuchu i dyktando</string>
     <string name="train_speak_mic">Mów do mikrofonu – aplikacja sprawdzi wymowę</string>
@@ -216,7 +216,7 @@
     <string name="train_ai_key_needed">Rozmowy i poprawianie tekstów wymagają klucza API – dodasz go w Profilu.</string>
 
     <!-- "Why it works" -->
-    <string name="why_title">🧠 Dlaczego to działa?</string>
+    <string name="why_title">Dlaczego to działa?</string>
     <string name="why_spacing_title">Rozłożone powtórki</string>
     <string name="why_spacing_text">Aplikacja śledzi każde słowo i podsuwa je tuż przed zapomnieniem – za każdym razem z dłuższą przerwą (1, 2, 4, 7, 15, 30 dni…).</string>
     <string name="why_retrieval_title">Przypominanie zamiast czytania</string>
@@ -302,7 +302,7 @@
     <string name="profile_api_key_update">Zaktualizuj klucz</string>
     <string name="profile_placement">Zrób test poziomujący</string>
     <string name="profile_reset">Zacznij od nowa</string>
-    <string name="profile_reset_title">Zacząć od nowa? 🤔</string>
+    <string name="profile_reset_title">Zacząć od nowa?</string>
     <string name="profile_reset_text">Cały postęp, XP, seria i pamięć słówek zostaną usunięte.</string>
     <string name="profile_reset_confirm">Usuń postęp</string>
 
@@ -338,8 +338,8 @@
     <string name="feedback_new">Nowe! Zapamiętaj:</string>
     <string name="feedback_wrong">Poprawna odpowiedź:</string>
     <string name="feedback_yours">Twoja odpowiedź: %1$s</string>
-    <string name="feedback_mnemonic_loading">🦊 Wymyślam skojarzenie…</string>
-    <string name="feedback_mnemonic_ask">💡 Pomóż mi zapamiętać „%1$s”</string>
+<string name="feedback_mnemonic_loading">Wymyślam skojarzenie…</string>
+<string name="feedback_mnemonic_ask">Pomóż mi zapamiętać „%1$s”</string>
     <string name="feedback_second_try">Dobrze – za drugim razem.</string>
     <string name="feedback_accent">Dobrze! Pamiętaj o akcentach: %1$s</string>
     <string name="feedback_typo">Mała literówka – poprawnie: %1$s</string>
@@ -414,26 +414,26 @@
     <!-- lesson result -->
     <string name="done_session_title">%1$s – gotowe!</string>
     <string name="done_due_left">Do powtórki zostało jeszcze: %1$d</string>
-    <string name="done_all_reviewed">Wszystko powtórzone na dziś 🧠</string>
+<string name="done_all_reviewed">Wszystko powtórzone na dziś</string>
     <string name="done_placement_title">Wynik testu</string>
-    <string name="done_placement_from_start">Zaczynasz od początku – to najlepsza droga! 🌱</string>
-    <string name="done_placement_all_known">Znasz cały poziom %1$s! Słówka trafiły do powtórek – sprawdzimy, czy na pewno. 🎓</string>
+<string name="done_placement_from_start">Zaczynasz od początku – to najlepsza droga!</string>
+<string name="done_placement_all_known">Znasz cały poziom %1$s! Słówka trafiły do powtórek – sprawdzimy, czy na pewno.</string>
     <string name="done_placement_from_unit">Zaczynasz od części %1$d: %2$s. Słówka z wcześniejszych części trafiły do powtórek – w najbliższych dniach sprawdzimy, czy je znasz.</string>
     <string name="done_perfect">Bezbłędnie!</string>
     <string name="done_lesson">Lekcja ukończona!</string>
     <string name="done_next_unit">Następna część: %1$s</string>
     <plurals name="done_due_waiting">
-        <item quantity="one">🔁 %1$d element czeka na powtórkę</item>
-        <item quantity="few">🔁 %1$d elementy czekają na powtórkę</item>
-        <item quantity="many">🔁 %1$d elementów czeka na powtórkę</item>
-        <item quantity="other">🔁 %1$d elementów czeka na powtórkę</item>
+<item quantity="one">%1$d element czeka na powtórkę</item>
+<item quantity="few">%1$d elementy czekają na powtórkę</item>
+<item quantity="many">%1$d elementów czeka na powtórkę</item>
+<item quantity="other">%1$d elementów czeka na powtórkę</item>
     </plurals>
-    <string name="done_goal_hit">🎯 Cel dnia osiągnięty!</string>
+<string name="done_goal_hit">Cel dnia osiągnięty!</string>
     <plurals name="done_streak">
-        <item quantity="one">🔥 Seria: %1$d dzień</item>
-        <item quantity="few">🔥 Seria: %1$d dni</item>
-        <item quantity="many">🔥 Seria: %1$d dni</item>
-        <item quantity="other">🔥 Seria: %1$d dni</item>
+<item quantity="one">Seria: %1$d dzień</item>
+<item quantity="few">Seria: %1$d dni</item>
+<item quantity="many">Seria: %1$d dni</item>
+<item quantity="other">Seria: %1$d dni</item>
     </plurals>
     <string name="done_stat_accuracy">TRAFNOŚĆ</string>
     <string name="done_stat_time">CZAS</string>
@@ -443,7 +443,7 @@
     <string name="done_next_lesson">Dalej: %1$s · %2$s</string>
     <string name="done_next_lesson_fallback">lekcja</string>
     <string name="done_back_to_path">Wróć do ścieżki</string>
-    <string name="done_rest">🌱 Na dziś wystarczy nowego materiału – mózg utrwala go w czasie odpoczynku. Wróć jutro albo poćwicz słuchanie.</string>
+<string name="done_rest">Na dziś wystarczy nowego materiału – mózg utrwala go w czasie odpoczynku. Wróć jutro albo poćwicz słuchanie.</string>
 
     <!-- grammar reader -->
     <string name="reader_mistake">Częsty błąd</string>
@@ -458,7 +458,7 @@
     <string name="chat_scenario">Scenka:</string>
     <string name="chat_summary">Podsumowanie</string>
     <string name="chat_thinking">Myślę…</string>
-    <string name="chat_counter">Wiadomości: %1$d/%2$d · Pisz %3$s – AI poprawi błędy ✏️</string>
+<string name="chat_counter">Wiadomości: %1$d/%2$d · Pisz %3$s – AI poprawi błędy</string>
     <string name="chat_placeholder">Napisz %1$s…</string>
     <string name="chat_finish_and_rate">Zakończ i zobacz ocenę</string>
     <string name="chat_finish">Zakończ rozmowę</string>

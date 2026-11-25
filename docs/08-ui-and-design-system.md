@@ -2,7 +2,7 @@
 
 ## 1. Visual style
 
-- **Friendly and light**: lots of white, rounded cards (14–16 dp), vivid unit colors, emoji as icons.
+- **Friendly and light**: lots of white, rounded cards (14–16 dp), vivid unit colors, line icons and flat illustrations (no emoji, #101).
 - **"3D" buttons** with a shadow underneath that "press down" when tapped.
 - **Mascot**: the fox 🦊 (loading screen, the `FoxBubble` speech bubble with prompts).
 - **Typography**: system fonts (no custom fonts), strong weights (`Black`, `ExtraBold`) in headings and buttons.
@@ -39,7 +39,7 @@ Typography: **Nunito** (variable font, `composeResources/font/nunito.ttf`, SIL O
 set on every Material text style in `LisTheme`, so plain `Text` uses it.
 
 Icons: line icons in `ui/LisIcons.kt` (24 × 24 grid, 2 px round stroke, #68), drawn with `LisIcon`; icon-only buttons use
-`IconAction` / `SpeakerButton` with a Polish accessibility label (`cd_*` strings). Emoji stay only in course content.
+`IconAction` / `SpeakerButton` with a Polish accessibility label (`cd_*` strings). No emoji in the UI: unit icons (`UnitIcons`) and story avatars (`Avatars`) are drawn in `ui/ContentArt.kt`; word pictures move from emoji to illustrations in #102. `NoEmojiTest` checks strings and UI code.
 
 Mascot: `Fox(size, happy)` in `ui/LisFox.kt` (#69), a vector fox head with a normal and a happy (closed eyes) variant;
 used on the loading screen, course picker, profile, speech bubbles and the lesson result screen.
@@ -88,7 +88,7 @@ App
 1. **A screen composable takes state and events**, not a controller: `XxxScreen(state, onEvent)`. This makes `@Preview` work (target, see [02](02-architecture.md#presentation-pattern-unidirectional-data-flow-udf)).
 2. **A new visual element used in ≥ 2 places** goes to the components instead of being copied.
 3. **Spacing** on a 2/4/8/12/16/18/26 dp grid, as in the current code. No new values without a reason.
-4. **Emoji as icons** are fine, but always with text next to them or an accessibility description.
+4. **No emoji as icons**: use `LisIcons` / `ContentArt`, with text next to them or an accessibility description.
 5. **Animations** are short (150–300 ms) and never block answering.
 6. **Sound** can always be turned off (settings `sound`, `audio`).
 7. **Every new screen works in a wide window and with a keyboard** (desktop and web, [§8](#8-large-screens-keyboard-and-web)).

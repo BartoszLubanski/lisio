@@ -23,7 +23,7 @@ Course
 ├─ level: "A1"
 ├─ units: [CourseUnit]                 order = order on the path
 │  ├─ sec?: "A1.1 · Pierwsze kroki"    section header, only in the first unit of a section
-│  ├─ title, desc, icon (emoji)
+│  ├─ title, desc, icon (key from `ArtKeys.UNIT_ICONS`, e.g. "wave")
 │  ├─ words: [Word]                    EXACTLY 10 (lessons split them 5 + 5)
 │  │  └─ en, pl, emoji?, alts?         alts = accepted answer variants (hi ↔ hello)
 │  ├─ sent: [Sentence]                 10 sentences (lessons take ranges 0–3, 3–6, 5–9)
@@ -35,7 +35,7 @@ Course
 │  │  ├─ fun (HTML)                    fun fact; in Kotlin the field is `funFact` (fun is a keyword)
 │  │  └─ quiz: [Quiz]                  6–7 questions: q, o[0] = CORRECT, o[1..] = distractors, why (plain text)
 │  ├─ story: Story
-│  │  ├─ title, who: [{id, name, emoji, pitch}]   pitch = text-to-speech voice pitch
+│  │  ├─ title, who: [{id, name, avatar, pitch}]  avatar = key from `ArtKeys.AVATARS`; pitch = text-to-speech voice pitch
 │  │  ├─ lines: [{who, en, pl}]        6–8 lines
 │  │  └─ q: [{at, q, o}]               at = line number (from 1) after which the question appears; o[0] correct
 │  ├─ cando: [String]                  2 "I can…" statements, shown after completing the unit
@@ -51,6 +51,7 @@ Course
 |---|---|---|
 | `o[0]` is the correct answer (quiz, story questions) | The code shuffles options and compares with `o[0]` | A wrong answer is accepted as correct |
 | 10 words per unit | `wordLesson` takes `take(5)` / `drop(5)` | Uneven lessons, empty exercises |
+| Unit `icon` and speaker `avatar` are keys from `model/ArtKeys.kt` (drawn in `ui/ContentArt.kt`, #101); no emoji | The validator reports unknown keys | — |
 | ≥ 4 words with `emoji` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
 | `sent` has ≥ 7 items | Lesson II takes `subList(3, 7)` | Fewer sentences in the lesson |
 | `story.q[].at` is within `1..lines.size` | The question appears after line `at` | The question never shows |

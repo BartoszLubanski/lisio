@@ -1,0 +1,30 @@
+package pl.lisio.app
+
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+/**
+ * No emoji in the UI (#101): Polish strings, Kotlin UI code and content fields other than word pictures
+ * (word pictures are replaced in #102). Emoji in the AI prompts are part of the protocol with the model and allowed.
+ */
+class NoEmojiTest {
+    private val emoji = Regex("""[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B50}\x{1F000}-\x{1F2FF}]""")
+
+    private fun file(path: String) = listOf("src/$path", "composeApp/src/$path").map(::File).first { it.exists() }
+
+    @Test
+    fun stringsHaveNoEmoji() {
+        val bad = file("commonMain/composeResources/values/strings.xml").readLines().filter { emoji.containsMatchIn(it) }
+        assertTrue(bad.isEmpty(), "emoji in strings.xml:\n${bad.joinToString("\n")}")
+    }
+
+    @Test
+    fun uiCodeHasNoEmoji() {
+        val dirs = listOf("commonMain/kotlin/pl/lisio/app/ui", "commonMain/kotlin/pl/lisio/app/model")
+        val bad = dirs.flatMap { d -> file(d).walk().filter { it.extension == "kt" }.flatMap { f ->
+            f.readLines().mapIndexedNotNull { i, l -> if (emoji.containsMatchIn(l)) "${f.name}:${i + 1}: ${l.trim()}" else null }
+        }.toList() }
+        assertTrue(bad.isEmpty(), "emoji in UI code:\n${bad.joinToString("\n")}")
+    }
+}

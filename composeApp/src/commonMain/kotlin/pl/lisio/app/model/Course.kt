@@ -63,7 +63,8 @@ data class Story(
 )
 
 @Serializable
-data class Speaker(val id: String, val name: String, val emoji: String, val pitch: Float = 1f)
+/** [avatar] is a key from [ArtKeys.AVATARS] (drawn by `ui/ContentArt.kt`). */
+data class Speaker(val id: String, val name: String, val avatar: String, val pitch: Float = 1f)
 
 @Serializable
 data class StoryLine(val who: String, val en: String, val pl: String)

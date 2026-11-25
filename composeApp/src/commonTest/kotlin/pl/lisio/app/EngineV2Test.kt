@@ -261,14 +261,14 @@ class EngineV2Test {
             units = List(units) { ui ->
                 CourseUnit(
                     id = "en.u${nn(ui + 1)}.unit$ui",
-                    title = "Unit $ui", desc = "", icon = "⭐",
+                    title = "Unit $ui", desc = "", icon = "wave",
                     words = List(10) { i -> Word("word$ui$i", "słowo$ui$i", EMOJI[i], id = "en.w.word$ui$i") },
                     sent = List(10) { i -> Sentence("I see word$ui$i today.", "Widzę słowo$ui$i dziś.", "en.s.u${nn(ui + 1)}.${nn(i + 1)}") },
                     gram = Grammar(
                         topic = "Topic $ui", cards = listOf(GramCard("h", "body")), mist = Mistake("bad", "good", "why"), funFact = "fun",
                         quiz = List(6) { i -> Quiz("Q$ui$i ___", listOf("a$i", "b$i", "c$i"), id = "en.g.u${nn(ui + 1)}.${nn(i + 1)}") },
                     ),
-                    story = Story("S", listOf(Speaker("A", "Tom", "👦")), listOf(StoryLine("A", "Hello there my friend.", "Cześć.")), emptyList()),
+                    story = Story("S", listOf(Speaker("A", "Tom", "boy")), listOf(StoryLine("A", "Hello there my friend.", "Cześć.")), emptyList()),
                 )
             },
         )

@@ -62,7 +62,7 @@ fun App(platform: PlatformServices) {
         Box(Modifier.fillMaxHeight().widthIn(max = if (fullWidth) MAX_WIDE_WIDTH else MAX_CONTENT_WIDTH)) {
         if (c == null) {
             Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {
-                if (loadError != null) Text("⚠️ $loadError", fontSize = 16.sp, textAlign = TextAlign.Center) else HomeSkeleton()
+                if (loadError != null) Text(loadError ?: "", fontSize = 16.sp, textAlign = TextAlign.Center) else HomeSkeleton()
             }
         } else if (app != null) {
             when {

@@ -46,7 +46,6 @@ val LESSON_NAMES = listOf(
     Res.string.lesson_name_grammar, Res.string.lesson_name_words1, Res.string.lesson_name_words2,
     Res.string.lesson_name_sentences, Res.string.lesson_name_review, Res.string.lesson_name_story,
 )
-val LESSON_ICONS = listOf("📘", "🌱", "🌿", "💬", "🔁", "📖")
 val LESSON_DESC = listOf(
     Res.string.lesson_desc_grammar, Res.string.lesson_desc_words1, Res.string.lesson_desc_words2,
     Res.string.lesson_desc_sentences, Res.string.lesson_desc_review, Res.string.lesson_desc_story,

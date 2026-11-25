@@ -37,6 +37,8 @@ object ContentValidator {
         course.units.forEachIndexed { ui, u ->
             val at = "unit ${ui + 1} (${u.title})"
 
+            if (u.icon !in ArtKeys.UNIT_ICONS) p += "$at: unknown icon '${u.icon}' (see ArtKeys)"
+            u.story.who.forEach { s -> if (s.avatar !in ArtKeys.AVATARS) p += "$at: speaker ${s.name} has unknown avatar '${s.avatar}' (see ArtKeys)" }
             if (u.words.size != WORDS_PER_UNIT) p += "$at: ${u.words.size} words, expected $WORDS_PER_UNIT"
             if (u.sent.size < MIN_SENTENCES) p += "$at: ${u.sent.size} sentences, expected at least $MIN_SENTENCES"
 

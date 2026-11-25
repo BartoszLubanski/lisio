@@ -64,7 +64,7 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(88.dp).clip(RoundedCornerShape(24.dp)).background(C.PrimaryLight), contentAlignment = Alignment.Center) {
-                    Text(w.emoji.ifEmpty { unit.icon }, fontSize = 44.sp)
+                    if (w.emoji.isNotEmpty()) Text(w.emoji, fontSize = 44.sp) else UnitIcon(unit.icon, C.PrimaryText, 44.dp)
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
@@ -192,7 +192,7 @@ fun CourseMapScreen(app: AppController) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(if (current) accent else if (done) C.OkLight else C.Soft), contentAlignment = Alignment.Center) {
-                        Text(u.icon, fontSize = 22.sp)
+                        UnitIcon(u.icon, if (current) Color.White else C.Text, 24.dp)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {

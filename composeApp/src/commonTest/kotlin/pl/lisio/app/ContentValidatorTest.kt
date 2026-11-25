@@ -41,6 +41,16 @@ class ContentValidatorTest {
         assertReported("more than one gap", withQuiz(Quiz("I ___ a ___.", listOf("a", "b"))))
     }
 
+    @Test fun artKeys() {
+        assertReported("unknown icon 'rocket'") { it.copy(icon = "rocket") }
+        assertReported("unknown avatar 'alien'") { u -> u.copy(story = u.story.copy(who = u.story.who.map { it.copy(avatar = "alien") })) }
+    }
+
+    @Test fun everyArtKeyHasADrawing() {
+        assertEquals(pl.lisio.app.model.ArtKeys.UNIT_ICONS, pl.lisio.app.ui.UnitIcons.keys)
+        assertEquals(pl.lisio.app.model.ArtKeys.AVATARS, pl.lisio.app.ui.Avatars.keys)
+    }
+
     @Test fun storyRules() {
         assertReported("unknown speaker 'X'") { u ->
             u.copy(story = u.story.copy(lines = u.story.lines + StoryLine("X", "Bye now.", "Pa.")))

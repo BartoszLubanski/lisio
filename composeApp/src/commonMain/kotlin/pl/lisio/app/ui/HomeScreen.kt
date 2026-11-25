@@ -160,7 +160,7 @@ private fun PathTab(app: AppController, showPlan: Boolean = true) {
     if (course == null) {
         ScrollTab {
             LevelChips(app)
-            SoonBox("🚧", stringResource(Res.string.path_level_title, app.st.level), stringResource(Res.string.path_level_wip)) {
+            SoonBox(LisIcons.Lock, stringResource(Res.string.path_level_title, app.st.level), stringResource(Res.string.path_level_wip)) {
                 Btn3D(stringResource(Res.string.path_back_to_a1), Modifier.fillMaxWidth()) { app.store.update { level = "A1" } }
             }
         }
@@ -190,11 +190,11 @@ private fun PathTab(app: AppController, showPlan: Boolean = true) {
                         Text(u.desc, color = Color.White, fontSize = 14.sp)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            MiniChip("📘 ${u.gram.topic}") { app.screen = Screen.Reader(ui) }
+                            MiniChip(u.gram.topic) { app.screen = Screen.Reader(ui) }
                             if (app.aiEnabled && u.role != null) MiniChip(stringResource(Res.string.path_chat_chip)) { app.screen = Screen.Chat(ui) }
                         }
                     }
-                    Text(u.icon, fontSize = 38.sp)
+                    UnitIcon(u.icon, Color.White, 40.dp)
                 }
                 val side = if (ui % 2 == 0) 1 else -1
                 val offsets = listOf(0, 44, 70, 70, 44, 0, -30)
@@ -235,7 +235,7 @@ private fun PathTab(app: AppController, showPlan: Boolean = true) {
                 }
             }
         }
-        item { SoonBox("🎓", stringResource(Res.string.path_level_end_title), stringResource(Res.string.path_level_end_text)) {} }
+        item { SoonBox(LisIcons.Star, stringResource(Res.string.path_level_end_title), stringResource(Res.string.path_level_end_text)) {} }
     }
     }
     sheet?.let { (ui, l) ->
@@ -249,7 +249,7 @@ private fun PathTab(app: AppController, showPlan: Boolean = true) {
         val xpInfo = stringResource(if (done) Res.string.sheet_xp_replay else Res.string.sheet_xp_new)
         AlertDialog(
             onDismissRequest = { sheet = null },
-            title = { Text("${LESSON_ICONS[l]} ${u.title} · ${stringResource(LESSON_NAMES[l])}", fontWeight = FontWeight.Black) },
+            title = { Text("${u.title} · ${stringResource(LESSON_NAMES[l])}", fontWeight = FontWeight.Black) },
             text = { Text("$body\n\n$xpInfo$limitNote") },
             confirmButton = { TextButton({ sheet = null; app.startLesson(ui, l) }) { Text(stringResource(if (done) Res.string.sheet_repeat else Res.string.sheet_start), fontWeight = FontWeight.Black) } },
             dismissButton = { if (l != 0) TextButton({ sheet = null; app.screen = Screen.Reader(ui) }) { Text(stringResource(Res.string.sheet_grammar)) } },
@@ -263,7 +263,7 @@ private fun PathHeader(app: AppController) {
     Column {
         LevelChips(app)
         if (!st.placementDone && st.done.none { it.startsWith("${app.courseInfo.id}.") }) {
-            ActionCard("🎯", stringResource(Res.string.path_placement_title, LanguageNames.genitive(app.courseInfo.id)), stringResource(Res.string.path_placement_sub), C.Teal) { app.startSession(SessionKind.PLACEMENT) }
+            ActionCard(LisIcons.Star, stringResource(Res.string.path_placement_title, LanguageNames.genitive(app.courseInfo.id)), stringResource(Res.string.path_placement_sub), C.Teal) { app.startSession(SessionKind.PLACEMENT) }
         }
         val c = app.course!!
         val total = c.units.size * LESSONS_PER_UNIT
@@ -354,13 +354,13 @@ private fun Chip(content: @Composable RowScope.() -> kotlin.Unit) {
 }
 
 @Composable
-private fun ActionCard(icon: String, title: String, sub: String, color: Color, onClick: () -> kotlin.Unit) {
+private fun ActionCard(icon: ImageVector, title: String, sub: String, color: Color, onClick: () -> kotlin.Unit) {
     Row(
         Modifier.fillMaxWidth().padding(bottom = 14.dp).clip(RoundedCornerShape(16.dp))
             .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.8f)))).clickable(onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(icon, fontSize = 30.sp)
+        LisIcon(icon, Color.White, 30.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
@@ -386,12 +386,12 @@ fun SectionDivider(text: String) {
 }
 
 @Composable
-private fun SoonBox(icon: String, title: String, text: String, extra: @Composable () -> kotlin.Unit) {
+private fun SoonBox(icon: ImageVector, title: String, text: String, extra: @Composable () -> kotlin.Unit) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 10.dp).clip(RoundedCornerShape(18.dp)).border(2.dp, C.Line, RoundedCornerShape(18.dp)).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(icon, fontSize = 48.sp)
+        LisIcon(icon, C.Muted, 48.dp)
         Text(title, fontWeight = FontWeight.Black, fontSize = 20.sp, textAlign = TextAlign.Center)
         Text(text, color = C.Muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
         extra()

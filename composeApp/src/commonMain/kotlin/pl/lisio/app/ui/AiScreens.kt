@@ -42,7 +42,7 @@ fun ReaderScreen(app: AppController, ui: Int) {
     val u = app.course!!.units[ui]
     val g = u.gram
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
-        ScreenHeader("${u.icon} ${g.topic}") { app.platform.tts.stop(); app.screen = Screen.Home }
+        ScreenHeader(g.topic) { app.platform.tts.stop(); app.screen = Screen.Home }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
             Tag(stringResource(Res.string.common_unit_tag, ui + 1, u.title.uppercase()))
             Title(g.topic)
@@ -122,7 +122,7 @@ fun ChatScreen(app: AppController, ui: Int) {
                 val history = listOf(ChatMsg("user", "(start the role-play)")) + messages
                 val reply = app.ai.send(Prompts.roleplay(u, app.st.level), history, 300)
                 messages += ChatMsg("assistant", reply)
-                val spoken = reply.lines().filterNot { it.startsWith("✏️") }.joinToString(" ")
+                val spoken = reply.lines().filterNot { it.startsWith(Prompts.FIX_MARK) }.joinToString(" ")
                 if (app.audioOn) app.platform.tts.speak(spoken)
             } catch (e: Exception) { error = e.message }
             busy = false
@@ -147,7 +147,7 @@ fun ChatScreen(app: AppController, ui: Int) {
         ScreenHeader(u.role?.pl ?: u.title) { app.platform.tts.stop(); app.platform.stt.cancel(); app.screen = Screen.Home }
         if (!app.ai.configured) {
             Column(Modifier.padding(24.dp)) {
-                Text("🤖", fontSize = 56.sp)
+                Fox(72.dp)
                 Text(stringResource(Res.string.chat_key_title), fontWeight = FontWeight.Black, fontSize = 18.sp)
                 Text(stringResource(Res.string.chat_key_text), color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
                 Btn3D(stringResource(Res.string.chat_go_to_profile), Modifier.fillMaxWidth()) { app.tab = Tab.Profile; app.screen = Screen.Home }
@@ -165,7 +165,7 @@ fun ChatScreen(app: AppController, ui: Int) {
             items(messages) { m -> ChatBubble(app, m) }
             summary?.let { s -> item { Text("${stringResource(Res.string.chat_summary)}\n\n$s", Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.FunBg).border(2.dp, C.FunBorder, RoundedCornerShape(16.dp)).padding(14.dp), fontWeight = FontWeight.SemiBold) } }
         }
-        error?.let { Text("⚠️ $it", color = C.BadDeep, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp)) }
+        error?.let { Text(it, color = C.BadDeep, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp)) }
         if (busy) Text(stringResource(Res.string.chat_thinking), color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         if (summary == null) {
             Text(stringResource(Res.string.chat_counter, turns, maxTurns, LanguageNames.adverb(app.courseInfo.id)), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
@@ -192,16 +192,20 @@ fun ChatScreen(app: AppController, ui: Int) {
 @Composable
 private fun ChatBubble(app: AppController, m: ChatMsg) {
     val mine = m.role == "user"
-    val main = m.text.lines().filterNot { it.startsWith("✏️") }.joinToString("\n").trim()
-    val fix = m.text.lines().filter { it.startsWith("✏️") }.joinToString("\n")
+    val main = m.text.lines().filterNot { it.startsWith(Prompts.FIX_MARK) }.joinToString("\n").trim()
+    val fix = m.text.lines().filter { it.startsWith(Prompts.FIX_MARK) }.joinToString("\n") { it.removePrefix(Prompts.FIX_MARK).trim() }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start, verticalAlignment = Alignment.Bottom) {
-        if (!mine) { Text("🧑", fontSize = 30.sp); Spacer(Modifier.width(8.dp)) }
+        if (!mine) { Avatar("redhead", 34.dp); Spacer(Modifier.width(8.dp)) }
         Column(Modifier.widthIn(max = 280.dp)) {
             Text(main, Modifier.clip(RoundedCornerShape(16.dp)).background(if (mine) C.PrimaryLight else C.Surface)
                 .border(2.dp, if (mine) C.Line else C.Line, RoundedCornerShape(16.dp))
                 .clickable(enabled = !mine) { app.platform.tts.speak(main) }.padding(horizontal = 12.dp, vertical = 9.dp),
                 fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-            if (fix.isNotBlank()) Text(fix, Modifier.padding(top = 4.dp).clip(RoundedCornerShape(12.dp)).background(C.FunBg).padding(10.dp), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            if (fix.isNotBlank()) Row(Modifier.padding(top = 4.dp).clip(RoundedCornerShape(12.dp)).background(C.FunBg).padding(10.dp)) {
+                LisIcon(LisIcons.Pencil, C.GoldDeep, 18.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(fix, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }
@@ -237,10 +241,9 @@ fun WriteScreen(app: AppController, ui: Int) {
                     busy = true
                     app.store.update { writes[wkey] = text }
                     scope.launch {
-                        feedback = try {
-                            app.ai.send(Prompts.writingFeedback(app.st.level, task?.p ?: u.title), listOf(ChatMsg("user", text)), 500)
-                        } catch (e: Exception) { "⚠️ ${e.message}" }
-                        if (feedback?.startsWith("⚠️") == false) { app.store.addXp(10); app.st.sessions++; app.store.save() }
+                        val result = runCatching { app.ai.send(Prompts.writingFeedback(app.st.level, task?.p ?: u.title), listOf(ChatMsg("user", text)), 500) }
+                        feedback = result.getOrElse { it.message ?: "" }
+                        if (result.isSuccess) { app.store.addXp(10); app.st.sessions++; app.store.save() }
                         busy = false
                     }
                 }

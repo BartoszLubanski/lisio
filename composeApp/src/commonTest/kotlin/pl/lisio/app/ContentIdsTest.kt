@@ -7,7 +7,7 @@ class ContentIdsTest {
     private fun nn(n: Int) = n.toString().padStart(2, '0')
 
     private fun unit(n: Int, words: List<Word>, id: String = "en.u${nn(n)}.unit") = CourseUnit(
-        id = id, title = "U$n", desc = "", icon = "",
+        id = id, title = "U$n", desc = "", icon = "wave",
         words = words,
         sent = listOf(Sentence("I am.", "Jestem.", "en.s.u${nn(n)}.01")),
         gram = Grammar("t", emptyList(), Mistake("", "", ""), "", listOf(Quiz("q", listOf("a", "b"), id = "en.g.u${nn(n)}.01"))),

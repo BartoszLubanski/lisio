@@ -161,7 +161,13 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
                 Text(stringResource(Res.string.feedback_yours, it), fontSize = 14.sp, color = C.Text, textDecoration = TextDecoration.LineThrough)
             }
             fb.note?.let { Text(it.resolve(), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Text) }
-            fb.why?.resolve()?.takeIf { it.isNotBlank() }?.let { Text("💡 $it", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Text, modifier = Modifier.padding(top = 4.dp)) }
+            fb.why?.resolve()?.takeIf { it.isNotBlank() }?.let {
+                Row(Modifier.padding(top = 4.dp)) {
+                    LisIcon(LisIcons.Eye, C.Muted, 18.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text(it, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Text)
+                }
+            }
             val w = fb.mnemonicWord
             if (w != null && app.aiEnabled && app.ai.configured) {
                 if (mnemonic == null) Text(
@@ -170,11 +176,15 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
                     modifier = Modifier.padding(top = 8.dp).clickable(enabled = !loading) {
                         loading = true
                         scope.launch {
-                            mnemonic = try { app.ai.send(Prompts.TEACHER, listOf(ChatMsg("user", Prompts.mnemonic(w.en, w.pl))), 200) } catch (e: Exception) { "⚠️ ${e.message}" }
+                            mnemonic = try { app.ai.send(Prompts.TEACHER, listOf(ChatMsg("user", Prompts.mnemonic(w.en, w.pl))), 200) } catch (e: Exception) { e.message ?: "" }
                             loading = false
                         }
                     },
-                ) else Text("🧠 $mnemonic", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Text, modifier = Modifier.padding(top = 8.dp))
+                ) else Row(Modifier.padding(top = 8.dp)) {
+                    LisIcon(LisIcons.Star, C.GoldDeep, 18.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text(mnemonic ?: "", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
+                }
             }
             Spacer(Modifier.height(12.dp))
             Btn3D(
@@ -210,7 +220,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
         is Ex.Gq -> GqEx(app, lc, ex, footer, locked)
         is Ex.GCard -> {
             footer.cardLabel = Res.string.common_next
-            Tag("📘 ${ex.topic.uppercase()} · ${ex.n}/${ex.of}")
+            Tag("${ex.topic.uppercase()} · ${ex.n}/${ex.of}")
             Title(stripTags(ex.card.h))
             RichText(ex.card.body)
             Spacer(Modifier.height(14.dp))
@@ -220,12 +230,14 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             footer.cardLabel = Res.string.common_remember
             Tag(stringResource(Res.string.tag_common_mistake), C.BadDark)
             Title(stringResource(Res.string.ex_mistake_title))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.BadLight).padding(12.dp)) {
-                Text("❌ ${ex.m.bad}", color = C.BadDeep, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, textDecoration = TextDecoration.LineThrough)
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.BadLight).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                LisIcon(LisIcons.Close, C.BadDeep, 20.dp); Spacer(Modifier.width(8.dp))
+                Text(ex.m.bad, color = C.BadDeep, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, textDecoration = TextDecoration.LineThrough)
             }
             Spacer(Modifier.height(8.dp))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.OkLight).padding(12.dp)) {
-                Text("✅ ${ex.m.good}", color = C.OkDeep, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.OkLight).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                LisIcon(LisIcons.Check, C.OkDeep, 20.dp); Spacer(Modifier.width(8.dp))
+                Text(ex.m.good, color = C.OkDeep, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             }
             Spacer(Modifier.height(14.dp))
             RichText(ex.m.why)
@@ -754,7 +766,7 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean) {
             val right = ids.indexOf(ln.who) % 2 == 1
             var tr by remember(i) { mutableStateOf(false) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = if (right) Arrangement.End else Arrangement.Start, verticalAlignment = Alignment.Bottom) {
-                if (!right) { Text(sp.emoji, fontSize = 32.sp); Spacer(Modifier.width(8.dp)) }
+                if (!right) { Avatar(sp.avatar, 38.dp); Spacer(Modifier.width(8.dp)) }
                 Column(
                     Modifier.widthIn(max = 270.dp).clip(RoundedCornerShape(16.dp)).background(if (right) C.PrimaryLight else C.Surface)
                         .border(2.dp, if (right) C.Line else C.Line, RoundedCornerShape(16.dp))
@@ -765,7 +777,7 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean) {
                     Text(ln.en, fontSize = 16.5.sp, fontWeight = FontWeight.ExtraBold, color = if (dim) C.Muted else C.Text)
                     if (tr) Text(ln.pl, fontSize = 13.5.sp, color = C.Muted, fontWeight = FontWeight.Bold)
                 }
-                if (right) { Spacer(Modifier.width(8.dp)); Text(sp.emoji, fontSize = 32.sp) }
+                if (right) { Spacer(Modifier.width(8.dp)); Avatar(sp.avatar, 38.dp) }
             }
         }
     }

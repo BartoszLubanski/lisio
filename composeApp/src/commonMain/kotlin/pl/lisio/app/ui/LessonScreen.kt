@@ -52,6 +52,7 @@ import kotlinx.coroutines.launch
 import pl.lisio.app.ai.ChatMsg
 import pl.lisio.app.ai.Prompts
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.MatchRound
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Plan
@@ -684,51 +685,63 @@ private fun PulseRing() {
 private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, footer: FooterState) {
     val left = remember { ex.pairs.shuffled() }
     val right = remember { ex.pairs.shuffled() }
-    var selL by remember { mutableStateOf<String?>(null) }
-    var selR by remember { mutableStateOf<String?>(null) }
-    val gone = remember { mutableStateListOf<String>() }
-    val missed = remember { mutableStateListOf<String>() }
+    val round = remember { MatchRound(ex.pairs.map { it.en }) }
+    var version by remember { mutableStateOf(0) } // bumps after every pick, so the round's state is re-read
     var wrong by remember { mutableStateOf<Pair<String, String>?>(null) }
     var lastWrong by remember { mutableStateOf<Pair<Word, Word>?>(null) } // explained until the next correct pair
-    footer.hidden = true
+    footer.hidden = lc.feedback == null
     val unit = app.course!!.units[ex.ui]
     fun keyOf(en: String) = unit.words.first { it.en == en }.id
-    LaunchedEffect(selL, selR) {
-        val l = selL; val r = selR
-        if (l != null && r != null) {
-            if (l == r) {
-                if (l !in missed) lc.markMatch(keyOf(l), true)
-                gone += l; selL = null; selR = null; lastWrong = null
-                if (gone.size == ex.pairs.size) { delay(350); footer.hidden = false; lc.submit(true, markKey = false) }
-            } else {
-                if (l !in missed) { missed += l; lc.markMatch(keyOf(l), false) }
+    /** [missedBefore]: the left item had a wrong attempt before this pick (only its first attempt is recorded in memory). */
+    fun after(l: String?, r: String?, missedBefore: Boolean, outcome: MatchRound.Outcome) {
+        version++
+        when (outcome) {
+            MatchRound.Outcome.MATCH -> { if (!missedBefore) lc.markMatch(keyOf(l!!), true); lastWrong = null }
+            MatchRound.Outcome.MISS -> {
+                val wl = l!!; val wr = r!!
+                if (!missedBefore) lc.markMatch(keyOf(wl), false)
                 lc.matchMistake()
-                wrong = l to r; selL = null; selR = null
+                wrong = wl to wr
                 lastWrong = ex.pairs.first { it.en == l } to ex.pairs.first { it.en == r }
-                delay(500); wrong = null
             }
+            MatchRound.Outcome.NONE -> {}
         }
     }
+    // timing lives in effects keyed on what they wait for, so a new pick never cancels them (#105)
+    LaunchedEffect(round.done) { if (round.done && lc.feedback == null) { delay(350); lc.submit(true, markKey = false) } }
+    LaunchedEffect(wrong) { if (wrong != null) { delay(600); wrong = null } }
+    version // read so the cards recompose after a pick
     Row(verticalAlignment = Alignment.CenterVertically) {
         Tag(stringResource(Res.string.tag_match), C.Ok)
         Spacer(Modifier.weight(1f))
-        Text(stringResource(Res.string.ex_match_progress, gone.size, ex.pairs.size), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+        Text(stringResource(Res.string.ex_match_progress, round.matchedCount, ex.pairs.size), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
     }
     Title(stringResource(Res.string.ex_match_title))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             left.forEach { w ->
-                val st = when { w.en in gone -> OptState.Gone; wrong?.first == w.en -> OptState.Wrong; else -> OptState.Normal }
-                OptionCard(Modifier.fillMaxWidth().heightIn(min = 56.dp), selected = selL == w.en, state = st, onClick = { selL = w.en; app.platform.tts.speak(w.en) }) {
-                    Text(w.en, Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                val st = when { round.isMatched(w.en) -> OptState.Gone; wrong?.first == w.en -> OptState.Wrong; else -> OptState.Normal }
+                OptionCard(Modifier.fillMaxWidth().heightIn(min = 56.dp), selected = round.left == w.en, state = st, onClick = {
+                    app.platform.tts.speak(w.en)
+                    val r = round.right
+                    val before = round.wasMissed(w.en)
+                    after(w.en, r, before, round.pickLeft(w.en))
+                }) {
+                    Text(w.en, Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp,
+                        color = if (st == OptState.Gone) C.Muted.copy(alpha = 0.6f) else C.Text)
                 }
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             right.forEach { w ->
-                val st = when { w.en in gone -> OptState.Gone; wrong?.second == w.en -> OptState.Wrong; else -> OptState.Normal }
-                OptionCard(Modifier.fillMaxWidth().heightIn(min = 56.dp), selected = selR == w.en, state = st, onClick = { selR = w.en }) {
-                    Text(w.pl, Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                val st = when { round.isMatched(w.en) -> OptState.Gone; wrong?.second == w.en -> OptState.Wrong; else -> OptState.Normal }
+                OptionCard(Modifier.fillMaxWidth().heightIn(min = 56.dp), selected = round.right == w.en, state = st, onClick = {
+                    val l = round.left
+                    val before = l != null && round.wasMissed(l)
+                    after(l, w.en, before, round.pickRight(w.en))
+                }) {
+                    Text(w.pl, Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp,
+                        color = if (st == OptState.Gone) C.Muted.copy(alpha = 0.6f) else C.Text)
                 }
             }
         }

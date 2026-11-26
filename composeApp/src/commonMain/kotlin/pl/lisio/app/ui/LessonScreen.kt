@@ -189,7 +189,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
             Spacer(Modifier.height(12.dp))
             Btn3D(
                 stringResource(when { fb.ok -> Res.string.common_next; learnNew -> Res.string.common_remember; else -> Res.string.common_understood }), Modifier.fillMaxWidth(),
-                color = when { fb.ok -> C.OkText; learnNew -> C.PrimaryText; else -> C.BadText },
+                color = when { fb.ok -> C.Ok; learnNew -> C.Primary; else -> C.Bad },
                 shadow = when { fb.ok -> C.OkDark; learnNew -> C.PrimaryDark; else -> C.BadDark },
             ) { lc.next() }
         } else if (footer.cardLabel != null) {
@@ -861,7 +861,7 @@ fun DoneScreen(app: AppController, r: LessonResult) {
         Text(r.title.resolve(), fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.GoldDeep, textAlign = TextAlign.Center)
         Text(r.sub.resolve(), color = C.Muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            StatTile("XP", "+${r.xp}", C.Orange, Modifier.weight(1f))
+            StatTile("XP", "+${r.xp}", C.Primary, Modifier.weight(1f))
             StatTile(stringResource(Res.string.done_stat_accuracy), "${r.accuracy}%", C.Ok, Modifier.weight(1f))
             StatTile(stringResource(Res.string.done_stat_time), "${r.seconds / 60}:${(r.seconds % 60).toString().padStart(2, '0')}", C.Blue, Modifier.weight(1f))
         }

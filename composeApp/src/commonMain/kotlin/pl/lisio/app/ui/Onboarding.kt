@@ -109,7 +109,7 @@ private fun ColumnScope.Welcome(onStart: () -> Unit) {
         Box(Modifier.size(260.dp).clip(CircleShape).background(C.PrimaryLight), contentAlignment = Alignment.Center) { Fox(150.dp) }
         Bubble("Hello", C.Blue, Color.White, Modifier.align(Alignment.TopStart).padding(top = 40.dp))
         Bubble("¡Hola!", C.Ok, Color.White, Modifier.align(Alignment.TopEnd).padding(top = 70.dp))
-        Bubble("Cześć", C.Gold, C.Text, Modifier.align(Alignment.BottomEnd).padding(bottom = 60.dp))
+        Bubble("Cześć", C.Gold, C.Ink, Modifier.align(Alignment.BottomEnd).padding(bottom = 60.dp))
     }
     Text(stringResource(Res.string.onb_welcome_title), fontWeight = FontWeight.Black, fontSize = 30.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     Text(stringResource(Res.string.onb_welcome_text), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center,

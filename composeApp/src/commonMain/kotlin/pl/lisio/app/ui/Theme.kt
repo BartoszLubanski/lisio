@@ -174,7 +174,8 @@ fun LisTheme(mode: String = ThemeMode.SYSTEM, content: @Composable () -> kotlin.
         )
     }
     pl.lisio.app.platform.PlatformSystemBars(dark)
-    CompositionLocalProvider(LocalLisColors provides colors) {
+    // LocalContentColor: Text and Icon without an explicit colour follow the theme (#104)
+    CompositionLocalProvider(LocalLisColors provides colors, androidx.compose.material3.LocalContentColor provides colors.text) {
         MaterialTheme(typography = lisTypography(), colorScheme = scheme, content = content)
     }
 }

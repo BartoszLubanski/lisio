@@ -73,6 +73,7 @@ Unlocking: lessons unlock in order (`AppController.available`), unless **test mo
 | `Fill` | Fill the gap | sentence with a gap | recognition | sentence | the gap prefers a word from the unit |
 | `Build` (`listen=false`) | Translate this sentence | PL → EN (tiles) | recall | sentence | **second chance** when the words are right but the order is wrong |
 | `Build` (`listen=true`) | Listen and build | listening → EN | recall | sentence | without text-to-speech it becomes `Build` |
+| `Write` | Write the whole sentence | PL → target (keyboard) | recall | sentence | tiles (`Build`) until the sentence was answered correctly once; see [typed sentences](#typed-sentences) |
 | `Speak` | Say it out loud | PL → spoken EN | recall | sentence | score ≥ 0.8 passes, 2 attempts; without a microphone self-assessment; a mistake is "soft" |
 | `Match` | Match the pairs | EN ↔ PL | recognition | each word separately | a mistake costs no heart; the first attempt per word is what gets recorded |
 | `Gq` | Grammar quiz | — | recognition | question | with a `why` explanation |
@@ -82,6 +83,20 @@ Unlocking: lessons unlock in order (`AppController.available`), unless **test mo
 | `PairEx` | Which word do you hear? | listening → choice | recognition | — | pronunciation practice, not saved to memory |
 
 `Ex.effort` (recognition / recall) and `Ex.code` (answer log code) are defined in `Exercises.kt`.
+
+### Typed sentences
+
+`SentenceChecker` (#112) must never call a correct sentence wrong. It brings the answer and every accepted translation to a common form:
+contractions = full forms, `have got` = `have`, `have to` = `must`, time or place first = last, British = American words, digits = words,
+Spanish subject pronouns are optional. What the rules cannot know is listed in `Sentence.alts`.
+
+| Answer | Result |
+|---|---|
+| the course sentence | good |
+| another correct translation | good, with the course version shown |
+| one slip of the keyboard, missing accent, `a` instead of `the` | hard, with a note. Another word of the course (*want* for *went*) or another form (*work* for *works*) is never a typo |
+| one word wrong, missing or extra, or wrong order | a hint and a second chance |
+| anything else | a soft mistake: the correct version, no heart lost, because no list of translations is complete |
 
 A **"soft" mistake** (`soft = true`) costs no heart and the task does not come back. It is used where a mistake does not mean lack of knowledge (speech recognition, story comprehension).
 
@@ -178,8 +193,8 @@ If the last answer was wrong, `recall = 0.05`. Based on this:
 | Box | Word | Sentence |
 |---|---|---|
 | 0–1 | picture / choice | build (2/3) / sentence choice |
-| 2–3 | type / dictation | listen and build / gap fill |
-| 4+ | type (2/3) / dictation | speak / listen and build |
+| 2–3 | type / dictation | listen and build / gap fill / write |
+| 4+ | type (2/3) / dictation | speak / listen and build / write |
 
 Grammar questions are always quizzes.
 

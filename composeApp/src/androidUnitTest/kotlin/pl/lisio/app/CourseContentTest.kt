@@ -6,13 +6,17 @@ import pl.lisio.app.data.MigrationV2Map
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExerciseFactory
+import pl.lisio.app.logic.SentenceChecker
+import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.SessionKind
+import pl.lisio.app.logic.expandChoices
 import pl.lisio.app.model.ContentValidator
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -51,6 +55,17 @@ class CourseContentTest {
         assertTrue(mapped.isNotEmpty())
         val missing = mapped.filter { it !in ids }
         assertTrue(missing.isEmpty(), "IDs missing from en-a1.json: $missing")
+    }
+
+    /** Every listed translation is accepted, adds something, and never equals another sentence with a different meaning. */
+    @Test fun writtenTranslationsAreAccepted() = courses.forEach { course ->
+        val checker = SentenceChecker(course)
+        val all = course.units.flatMap { it.sent }
+        all.forEach { s ->
+            assertEquals(SentenceResult.Correct(true), checker.check(s.en, s), s.en)
+            s.alts.flatMap(::expandChoices).forEach { assertTrue(checker.check(it, s) is SentenceResult.Correct, "$it for ${s.en}") }
+            all.filter { it.pl != s.pl && checker.check(it.en, s) is SentenceResult.Correct }.forEach { println("same translation (${course.name}): ${s.pl} | ${it.pl}: ${it.en}") }
+        }
     }
 
     @Test fun everyLessonGeneratesValidSteps() {

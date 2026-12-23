@@ -1,0 +1,215 @@
+package pl.lisio.app.logic
+
+import pl.lisio.app.model.Course
+import pl.lisio.app.model.Sentence
+
+/** Result of checking a typed sentence (#112). */
+sealed interface SentenceResult {
+    /** Right. [same] = false: another correct translation than the one the course teaches. */
+    data class Correct(val same: Boolean) : SentenceResult
+    /** Accepted with a note: the meaning is right, a detail is not. */
+    data class Almost(val detail: Detail) : SentenceResult
+    /** Close enough for a hint and a second chance. [word] = the learner's word that does not fit. */
+    data class Close(val problem: Problem, val word: String? = null) : SentenceResult
+    data object Wrong : SentenceResult
+
+    enum class Detail { TYPO, ACCENT, ARTICLE }
+    enum class Problem { ORDER, MISSING, EXTRA, WORD }
+}
+
+/**
+ * Checks typed sentences. The rule of the exercise: never call a correct sentence wrong.
+ * Both sides are brought to a common form ([SentenceRules]): full forms instead of contractions, "I've got" = "I have",
+ * "Yesterday I…" = "I… yesterday", British = American words. Translations that differ more are listed in [Sentence.alts].
+ */
+class SentenceChecker(course: Course) {
+    private val rules = SentenceRules.of(course.language)
+    private val lang = LanguageProfiles.of(course.language)
+
+    /** Every word form used in the course: such a word is a different word, not a typo. */
+    private val known: Set<String> by lazy {
+        val texts = course.units.flatMap { u ->
+            u.words.flatMap { listOf(it.en) + it.alts } + u.sent.flatMap { s -> listOf(s.en) + s.alts.flatMap(::expandChoices) } + u.story.lines.map { it.en }
+        }
+        texts.flatMapTo(HashSet()) { rules.canonical(it) }
+    }
+
+    fun check(answer: String, s: Sentence): SentenceResult {
+        val a = rules.canonical(answer)
+        if (a.isEmpty()) return SentenceResult.Wrong
+        val model = rules.canonical(s.en)
+        if (a == model) return SentenceResult.Correct(same = true)
+        val goods = listOf(model) + s.alts.flatMap(::expandChoices).map(rules::canonical)
+        if (a in goods) return SentenceResult.Correct(same = false)
+
+        val folded = a.map(lang::foldAccents)
+        if (goods.any { g -> g.map(lang::foldAccents) == folded }) return SentenceResult.Almost(SentenceResult.Detail.ACCENT)
+
+        val differences = goods.filter { it.size == a.size }.map { g -> a.indices.filter { a[it] != g[it] }.map { a[it] to g[it] } }
+        if (differences.any { d -> d.size == 1 && rules.sameArticle(d[0].first, d[0].second) }) return SentenceResult.Almost(SentenceResult.Detail.ARTICLE)
+        if (differences.any { d -> d.size == 1 && isTypo(d[0].first, d[0].second) }) return SentenceResult.Almost(SentenceResult.Detail.TYPO)
+
+        return closest(a, goods, answer)
+    }
+
+    private fun isTypo(mine: String, good: String): Boolean =
+        good.length >= 4 && oneSlip(mine, good) && mine !in known && !rules.isOtherForm(mine, good)
+
+    /** One letter too many, missing, different, or two neighbours swapped. */
+    private fun oneSlip(a: String, b: String): Boolean {
+        if (levenshtein(a, b) == 1) return true
+        if (a.length != b.length) return false
+        val d = a.indices.filter { a[it] != b[it] }
+        return d.size == 2 && d[1] == d[0] + 1 && a[d[0]] == b[d[1]] && a[d[1]] == b[d[0]]
+    }
+
+    private fun closest(a: List<String>, goods: List<List<String>>, answer: String): SentenceResult {
+        if (a.size < 2) return SentenceResult.Wrong
+        val sorted = a.sorted()
+        if (goods.any { it.sorted() == sorted }) return SentenceResult.Close(SentenceResult.Problem.ORDER)
+        goods.forEach { g ->
+            when (g.size - a.size) {
+                0 -> a.indices.singleOrNull { a[it] != g[it] }?.let { i ->
+                    // the common form may contain words the learner did not type; show only their own
+                    val word = answer.split(' ').map { w -> w.trim { !it.isLetterOrDigit() } }.firstOrNull { it.equals(a[i], ignoreCase = true) }
+                    return SentenceResult.Close(SentenceResult.Problem.WORD, word)
+                }
+                1 -> if (g.size > 2 && g.indices.any { i -> g.filterIndexed { j, _ -> j != i } == a }) return SentenceResult.Close(SentenceResult.Problem.MISSING)
+                -1 -> if (a.indices.any { i -> a.filterIndexed { j, _ -> j != i } == g }) return SentenceResult.Close(SentenceResult.Problem.EXTRA)
+            }
+        }
+        return SentenceResult.Wrong
+    }
+}
+
+private val CHOICE = Regex("""\(([^()]*\|[^()]*)\)""")
+
+/** "(I'm|I am) (fine|well)" → every combination. An empty option means the words may be left out. */
+fun expandChoices(pattern: String): List<String> {
+    val m = CHOICE.find(pattern) ?: return listOf(pattern.replace(Regex(" {2,}"), " ").trim())
+    return m.groupValues[1].split('|').flatMap { expandChoices(pattern.replaceRange(m.range, it)) }
+}
+
+/** Common form of a sentence: two sentences with the same common form say the same in the same way. */
+abstract class SentenceRules {
+    abstract fun canonical(s: String): List<String>
+    /** Both are articles that differ only in "a" / "the": Polish has no articles, so often both fit. */
+    abstract fun sameArticle(a: String, b: String): Boolean
+    /** A different grammatical form of the same word ("work" / "works") is a mistake, not a typo. */
+    abstract fun isOtherForm(a: String, b: String): Boolean
+
+    protected fun words(s: String, letters: String): String = s.lowercase()
+        .replace('’', '\'').replace('`', '\'').replace('´', '\'')
+        .replace(Regex("[^a-z0-9$letters' ]"), " ").replace(Regex("\\s+"), " ").trim()
+
+    companion object {
+        fun of(language: String): SentenceRules = if (language == "es") SpanishSentenceRules else EnglishSentenceRules
+    }
+}
+
+object EnglishSentenceRules : SentenceRules() {
+    private val NUMBERS = mapOf(
+        "0" to "zero", "1" to "one", "2" to "two", "3" to "three", "4" to "four", "5" to "five", "6" to "six", "7" to "seven", "8" to "eight",
+        "9" to "nine", "10" to "ten", "11" to "eleven", "12" to "twelve", "13" to "thirteen", "14" to "fourteen", "15" to "fifteen",
+        "16" to "sixteen", "17" to "seventeen", "18" to "eighteen", "19" to "nineteen", "20" to "twenty", "30" to "thirty", "40" to "forty",
+        "50" to "fifty", "60" to "sixty", "70" to "seventy", "80" to "eighty", "90" to "ninety", "200" to "two hundred", "5000" to "five thousand",
+        "1st" to "first", "3rd" to "third",
+    )
+
+    /** Different spelling or an equally good word; whole words, applied to both sides. */
+    private val WORDS = NUMBERS + mapOf(
+        "hi" to "hello", "bye" to "goodbye", "goodnight" to "good night", "thanks" to "thank you", "ok" to "okay",
+        "mum" to "mother", "mom" to "mother", "mam" to "mother", "dad" to "father", "grandma" to "grandmother", "grandpa" to "grandfather",
+        "television" to "tv", "telephone" to "phone", "movie" to "film", "movies" to "films", "sick" to "ill", "vacation" to "holiday",
+        "picture" to "photo", "pictures" to "photos", "gift" to "present", "gifts" to "presents", "couch" to "sofa",
+        "bicycle" to "bike", "bicycles" to "bikes", "elevator" to "lift", "trash" to "rubbish", "garbage" to "rubbish",
+        "pants" to "trousers", "cab" to "taxi", "soccer" to "football", "supper" to "dinner", "baggage" to "luggage", "apartment" to "flat",
+        "shut" to "close", "begins" to "starts", "begin" to "start", "each" to "every", "pupil" to "student", "pupils" to "students",
+        "color" to "colour", "favorite" to "favourite", "neighbor" to "neighbour", "neighbors" to "neighbours", "gray" to "grey",
+        "theater" to "theatre", "center" to "centre", "traveling" to "travelling", "tshirt" to "t shirt", "tshirts" to "t shirts",
+        "email" to "e mail", "cannot" to "can not", "refrigerator" to "fridge", "beside" to "next to",
+        "mondays" to "monday", "tuesdays" to "tuesday", "wednesdays" to "wednesday", "thursdays" to "thursday", "fridays" to "friday",
+        "saturdays" to "saturday", "sundays" to "sunday", "mornings" to "morning", "evenings" to "evening", "afternoons" to "afternoon",
+    )
+
+    private const val HOUR = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
+    private const val IS = "i|he|she|it|that|this|there|here|what|where|who|when|how|name"
+    private val PHRASES: List<Pair<Regex, String>> = listOf(
+        "\\bwon't\\b" to "will not", "\\bcan't\\b" to "can not", "n't\\b" to " not",
+        "\\blet's\\b" to "let us", "\\b(he|she|it|who)'s (not )?got\\b" to "$1 has $2got", "\\b($IS)'s\\b" to "$1 is",
+        "'m\\b" to " am", "'re\\b" to " are", "'ve\\b" to " have", "'ll\\b" to " will", "'d\\b" to " would", "' ?" to "'",
+        "\\b($HOUR) o'clock\\b" to "$1", "\\b(\\w+) years old\\b" to "$1",
+        // have got = have
+        "\\b(have|has) not got\\b" to "$1 not_got", "\\bhave not_got\\b" to "do not have", "\\bhas not_got\\b" to "does not have",
+        "^((?:where|what|how many [a-z]+) )?have (\\w+(?: \\w+)?) got\\b" to "$1do $2 have", "^((?:where|what) )?has (\\w+(?: \\w+)?) got\\b" to "$1does $2 have",
+        "\\b(have|has) (only |also )?got\\b" to "$1 $2", " {2,}" to " ",
+        "\\b(?<!not )(?<!do you )(have|has) to\\b" to "must",
+        "\\b(having) (breakfast|lunch|dinner)\\b" to "eating $2", "\\bhave (breakfast|lunch|dinner)\\b" to "eat $1", "\\bhas (breakfast|lunch|dinner)\\b" to "eats $1",
+        "\\bthis evening\\b" to "tonight", "\\bright now\\b" to "now", "\\blots of\\b" to "a lot of", "\\bclose to\\b" to "near",
+        "\\bin (?:the )?(winter|spring|summer|autumn)\\b" to "in $1", "\\bin (?:the )?fall\\b" to "in autumn", "\\bat the weekends?\\b" to "at weekend",
+    ).map { (a, b) -> Regex(a) to b }
+
+    private const val DAY = "monday|tuesday|wednesday|thursday|friday|saturday|sunday"
+    private const val MONTH = "january|february|march|april|may|june|july|august|september|october|november|december"
+    private const val TIME = "yesterday|today|tomorrow|now|tonight|last (?:week|summer|year|month)|two days ago|every (?:day|morning|evening|night|week|summer|year|$DAY)|" +
+        "on (?:$DAY)(?: and (?:on )?(?:$DAY))?|in (?:the morning|the afternoon|the evening|winter|spring|summer|autumn|$MONTH)|at night|after school|" +
+        "at (?:$HOUR)"
+    /** "Yesterday I was…" → "I was … yesterday"; only before a subject, so "Today is Monday" and questions stay as they are. */
+    private val TIME_FIRST = Regex("^($TIME) ((?:i|you|he|she|it|we|they|the|my|your|his|her|our|their|there|a|flowers|leaves|school|christmas) .+)$")
+    private val PLACE_FIRST = Regex("^((?:in|on|at) .+?) (there (?:is|are) .+)$")
+    private val PLEASE_FIRST = Regex("^please (.+)$")
+    private val PLEASE_INSIDE = Regex("^((?:can|could|may|will|would) (?:i|you|we)) please (.+)$")
+
+    override fun canonical(s: String): List<String> {
+        var t = words(s, "").split(' ').joinToString(" ") { WORDS[it] ?: it }
+        PHRASES.forEach { (from, to) -> t = from.replace(t, to) }
+        t = t.replace(TIME_FIRST, "$2 $1").replace(PLACE_FIRST, "$2 $1").replace(PLEASE_FIRST, "$1 please").replace(PLEASE_INSIDE, "$1 $2 please")
+        return t.split(' ').filter { it.isNotEmpty() }
+    }
+
+    private val ARTICLES = setOf("a", "an", "the")
+    override fun sameArticle(a: String, b: String) = a in ARTICLES && b in ARTICLES
+
+    private val ENDINGS = setOf("s", "es", "d", "ed", "r", "er", "n", "y", "'s")
+    override fun isOtherForm(a: String, b: String): Boolean {
+        val (short, long) = if (a.length < b.length) a to b else b to a
+        // "coffe" for "coffee" ends the same way as no other form of the word
+        return long.startsWith(short) && long.removePrefix(short) in ENDINGS
+    }
+}
+
+object SpanishSentenceRules : SentenceRules() {
+    private val WORDS = mapOf(
+        "mamá" to "madre", "papá" to "padre", "carro" to "coche", "auto" to "coche", "jugo" to "zumo", "apartamento" to "piso", "televisión" to "tele",
+        "bicicleta" to "bici", "boleto" to "billete", "cabello" to "pelo", "banana" to "plátano", "sandwich" to "sándwich",
+        "1" to "uno", "2" to "dos", "3" to "tres", "4" to "cuatro", "5" to "cinco", "6" to "seis", "7" to "siete", "8" to "ocho", "9" to "nueve", "10" to "diez",
+        "12" to "doce", "20" to "veinte", "50" to "cincuenta", "70" to "setenta",
+    )
+    private const val DAY = "lunes|martes|miércoles|jueves|viernes|sábado|domingo|sábados|domingos"
+    private const val TIME = "hoy|mañana|(?:el|los) (?:$DAY)|(?:el|los) fin(?:es)? de semana|en (?:verano|invierno|otoño|primavera|agosto|mayo|octubre)|por la (?:mañana|tarde|noche)"
+    private val TIME_FIRST = Regex("^($TIME) (?!es |son )(\\S+ .+)$")
+    private val PLACE_FIRST = Regex("^((?:en|enfrente) .+?) ((?:no )?hay .+)$")
+    private val PLEASE = Regex("^(?:(.+) )?por favor (.+)$")
+    private val SUBJECTS = setOf("yo", "tú", "nosotros", "nosotras", "vosotros", "vosotras", "él", "ella", "ellos", "ellas")
+    private val BEFORE_OBJECT = setOf("a", "de", "con", "para", "por", "sin", "en", "y", "como", "que", "o", "es", "sobre")
+
+    override fun canonical(s: String): List<String> {
+        var t = words(s, "áéíóúüñ").replace("'", "").split(' ').joinToString(" ") { WORDS[it] ?: it }
+        t = t.replace("a la escuela", "al colegio").replace("la escuela", "el colegio")
+        val w = t.split(' ').filter { it.isNotEmpty() }
+        // the verb ending already says who: "Yo tengo" = "Tengo"; after a preposition the pronoun is needed
+        t = w.filterIndexed { i, x -> !(x in SUBJECTS && i < w.lastIndex && (i == 0 || w[i - 1] !in BEFORE_OBJECT)) }.joinToString(" ")
+        t = t.replace(TIME_FIRST, "$2 $1").replace(PLACE_FIRST, "$2 $1")
+        PLEASE.find(t)?.let { m -> t = (m.groupValues[1] + " " + m.groupValues[2] + " por favor").trim() }
+        return t.split(' ').filter { it.isNotEmpty() }
+    }
+
+    private val ARTICLES = listOf(setOf("el", "un"), setOf("la", "una"), setOf("los", "unos"), setOf("las", "unas"))
+    override fun sameArticle(a: String, b: String) = ARTICLES.any { a in it && b in it }
+
+    /** Endings carry gender, number and person: "médico" / "médica", "come" / "comen". */
+    override fun isOtherForm(a: String, b: String): Boolean {
+        val common = a.commonPrefixWith(b).length
+        return maxOf(a.length, b.length) - common <= 1
+    }
+}

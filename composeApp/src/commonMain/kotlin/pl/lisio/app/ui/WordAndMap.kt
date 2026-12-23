@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Memory
+import pl.lisio.app.logic.Skill
 import pl.lisio.app.logic.WordInfo
 import pl.lisio.app.resources.*
 
@@ -44,6 +45,20 @@ private fun BackHeader(title: String, sub: String? = null, onBack: () -> kotlin.
 @Composable
 private fun Label(text: String) {
     Text(text, color = C.Muted, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.6.sp)
+}
+
+/** One skill of the word: name, strength in words and as a short bar (#118). */
+@Composable
+private fun SkillRow(label: String, strength: Int) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text(stringResource(if (strength == 0) Res.string.word_skill_none else STRENGTH_NAMES[strength]),
+            color = strengthColor(strength), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+        Spacer(Modifier.width(10.dp))
+        Row(Modifier.width(72.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            repeat(4) { i -> Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(if (i < strength) strengthColor(strength) else C.Line)) }
+        }
+    }
 }
 
 /** Word detail (#88): the word with audio, memory strength and next review, examples from the course, words from the same unit. */
@@ -99,6 +114,10 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                     },
                     color = C.Text, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                 )
+                if (mem != null) Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(Skill.RECOGNISE to Res.string.word_skill_recognise, Skill.WRITE to Res.string.word_skill_write, Skill.HEAR to Res.string.word_skill_hear)
+                        .forEach { (skill, label) -> SkillRow(stringResource(label), Memory.strength(app.st, key, skill, now)) }
+                }
             }
             if (examples.isNotEmpty()) SectionCard {
                 Label(stringResource(Res.string.word_examples))

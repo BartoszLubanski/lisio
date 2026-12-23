@@ -26,6 +26,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 | Secrets | `apiKey` | ⚠️ plain text, included in Android backups (`allowBackup="true"`) |
 
 Since v2, `Mem` (item memory) has an `f` field: the time of the first encounter. Items saved earlier have `f = 0`.
+Since schema 5, `s` keeps a box per skill (`r` recognise, `w` write, `h` hear, `s` say): `SkillMem(b, last, ok)`, [ADR-0013](adr/0013-memory-per-skill.md).
 `Ans` (log entry): `k` key, `x` exercise code, `g` grade 0/1/2 (AGAIN/HARD/GOOD), `r` due review, `b` box before, `t` time, `m` recognised mistake type (#115, null in older entries).
 `DayStat`: `answers`, `good`, `reviews`, `reviewsOk`, `newItems`, `xp` and `seconds` (for the statistics screen, #85). Meaning of the metrics: [04 §6](04-learning-engine.md#6-answer-log-and-metrics-journal).
 
@@ -142,7 +143,8 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
 | 1 → 2 ✅ (#18) | keys `w\|A1\|u\|i`, `s\|…`, `g\|…` (memory and log) → stable IDs following the order in `a1.json` on 2026-11-22 (frozen map `MigrationV2Map`); `done` → `<unit id>#<lesson>`; `writes` → unit IDs; unknown keys kept. `apiKey` removal postponed to a later migration |
 | 2 → 3 ✅ (#38) | `level` and `placementDone` move into `courses["en"]`, `course = "en"` |
 | 3 → 4 ✅ (#81) | `onboarded = true` for existing saved states (new installs see the onboarding) |
-| 4 → 5 | move from KV to SQLDelight (`item_memory`, `lesson_completion`, `writing`, log `log` → `review_log`, `days` → `daily_stats`); settings stay in KV |
+| 4 → 5 ✅ (#118) | `mem[…].s` (box per skill) filled from the item box and the answer log; item boxes and dates unchanged |
+| 5 → 6 | move from KV to SQLDelight (`item_memory`, `lesson_completion`, `writing`, log `log` → `review_log`, `days` → `daily_stats`); settings stay in KV |
 
 ## 5. Local data privacy
 

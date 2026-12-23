@@ -18,6 +18,15 @@ data class Mem(
     var bad: Int = 0,        // number of mistakes
     var lastOk: Boolean? = null,
     var f: Long = 0,         // first encounter (ms); 0 = saved before learning engine v2
+    val s: MutableMap<String, SkillMem> = mutableMapOf(), // strength per skill, key = Skill.code (#118)
+)
+
+/** Strength of one skill of an item; the item itself decides when to review (ADR-0013). */
+@Serializable
+data class SkillMem(
+    var b: Int = 0,          // box 0–7
+    var last: Long = 0,      // last answer with this skill (ms)
+    var ok: Boolean = true,  // was it correct
 )
 
 /** Answer log entry (the last [pl.lisio.app.logic.Journal.LOG_MAX] answers are kept). */

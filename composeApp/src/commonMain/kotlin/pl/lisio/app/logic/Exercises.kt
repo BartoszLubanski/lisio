@@ -177,25 +177,39 @@ class ExerciseFactory(
         return Ex.Gw(ui, typed, typed.why.ifEmpty { q.why }, q.id, tag)
     }
 
-    /** Exercise matched to memory strength: weak items → recognition, strong items → recall and speaking. */
+    /**
+     * The skill to train now: recognition for a weak item, then always the weakest skill.
+     * Without sound or a microphone the next one is trained and the skipped one is postponed.
+     */
+    private fun skillToTrain(key: String): Skill {
+        val m = st.mem[key]
+        if (m == null || m.b <= 1 && (m.s[Skill.RECOGNISE.code]?.b ?: 0) <= 1) return Skill.RECOGNISE
+        val byNeed = Memory.skillsByNeed(st, key)
+        val off = mapOf(Skill.HEAR to !audioOn, Skill.SAY to !st.speak)
+        if (off[byNeed.first()] == true) replaced += (if (byNeed.first() == Skill.HEAR) QuietSkill.LISTEN else QuietSkill.SPEAK) to key
+        return byNeed.first { off[it] != true }
+    }
+
+    /** Exercise for a review: weak items → recognition, others → the weakest skill (#118). */
     fun adaptive(key: String, tag: ExTag? = null): Ex? {
         val r = Memory.parse(key, course) ?: return null
-        val b = st.mem[key]?.b ?: 0
+        val weak = (st.mem[key]?.b ?: 0) <= 1
         val unit = u(r.unit)
         return when (r.type) {
             'w' -> {
-                val t = when {
-                    b <= 1 -> if (rnd.nextBoolean()) "pick" else "mc"
-                    b <= 3 -> if (rnd.nextBoolean()) "type" else "dict"
-                    else -> if (rnd.nextInt(3) > 0) "type" else "dict"
+                val t = when (skillToTrain(key)) {
+                    Skill.HEAR -> "dict"
+                    Skill.RECOGNISE -> if (rnd.nextBoolean()) "pick" else "mc"
+                    else -> "type"
                 }
                 word(t, r.unit, unit.words[r.index], tag)
             }
             's' -> {
-                val t = when {
-                    b <= 1 -> if (rnd.nextInt(3) > 0) "build" else "mcs"
-                    b <= 3 -> listOf("listen", "fill", "write").pick()
-                    else -> listOf("speak", "listen", "write").pick()
+                val t = when (skillToTrain(key)) {
+                    Skill.HEAR -> "listen"
+                    Skill.SAY -> "speak"
+                    Skill.WRITE -> "write"
+                    Skill.RECOGNISE -> if (weak) (if (rnd.nextInt(3) > 0) "build" else "mcs") else listOf("fill", "mcs").pick()
                 }
                 sentence(t, r.unit, unit.sent[r.index], tag)
             }

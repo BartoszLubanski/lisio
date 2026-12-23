@@ -669,6 +669,10 @@
     <!-- Word detail and course map (#88) -->
     <string name="word_listen">Posłuchaj</string>
     <string name="word_memory">PAMIĘĆ</string>
+    <string name="word_skill_recognise">Rozpoznawanie</string>
+    <string name="word_skill_write">Pisanie</string>
+    <string name="word_skill_hear">Rozumienie ze słuchu</string>
+    <string name="word_skill_none">jeszcze bez ćwiczeń</string>
     <string name="word_memory_new">Tego słowa jeszcze nie ćwiczyłeś. Poznasz je w lekcji tej części.</string>
     <string name="word_memory_line">Następna powtórka %1$s · %2$d poprawnych z %3$d</string>
     <string name="word_next_today">dziś</string>

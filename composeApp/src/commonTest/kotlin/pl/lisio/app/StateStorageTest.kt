@@ -6,6 +6,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import pl.lisio.app.data.AppState
 import pl.lisio.app.data.LoadProblem
+import pl.lisio.app.data.SkillMem
 import pl.lisio.app.data.StateMigrations
 import pl.lisio.app.data.StateStorage
 import pl.lisio.app.platform.KeyValueStore
@@ -145,6 +146,30 @@ class StateStorageTest {
         val reloaded = StateStorage.load(MapStorage(StateStorage.KEY to StateStorage.encode(st))).state
         assertEquals("A2", reloaded.courses.getValue("es").level)
         assertTrue(reloaded.courses.getValue("en").placementDone)
+    }
+
+    @Test
+    fun migrationV4ToV5FillsSkillsWithoutLosingProgress() {
+        val v4 = """
+            {"schemaVersion":4,"xp":9,"mem":{
+              "en.w.cat":{"b":4,"due":900,"last":500,"n":6,"bad":1,"lastOk":true,"f":1},
+              "en.w.dog":{"b":2,"due":800,"last":400,"n":2,"bad":0,"lastOk":true,"f":1},
+              "en.w.old":{"b":5,"due":700,"last":300,"n":9,"bad":0,"lastOk":true,"f":0}},
+             "log":[{"k":"en.w.cat","x":"dict","g":2,"r":false,"b":3,"t":450},{"k":"en.w.cat","x":"type","g":2,"r":false,"b":3,"t":460},
+                    {"k":"en.w.cat","x":"dict","g":0,"r":false,"b":3,"t":500},{"k":"en.w.dog","x":"mc","g":2,"r":false,"b":1,"t":400}]}
+        """.trimIndent()
+        val storage = MapStorage(StateStorage.KEY to v4)
+        val r = StateStorage.load(storage)
+        assertNull(r.problem)
+        assertEquals(v4, storage.map[StateStorage.backupKey(4)])
+        assertEquals(9, r.state.xp)
+        assertEquals(4, r.state.log.size)
+        val cat = r.state.mem.getValue("en.w.cat")
+        assertEquals(listOf(4, 6, 1), listOf(cat.b, cat.n, cat.bad))
+        assertEquals(900L, cat.due)
+        assertEquals(mapOf("r" to SkillMem(4, 500), "h" to SkillMem(2, 500, ok = false), "w" to SkillMem(4, 460)), cat.s.toMap())
+        assertEquals(mapOf("r" to SkillMem(2, 400)), r.state.mem.getValue("en.w.dog").s.toMap())
+        assertEquals(setOf("r", "w"), r.state.mem.getValue("en.w.old").s.keys) // box 5 needed a produced answer
     }
 
     @Test

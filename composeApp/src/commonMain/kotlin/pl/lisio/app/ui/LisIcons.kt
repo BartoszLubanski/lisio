@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Line icons of the redesign (#68), drawn on a 24 × 24 grid with a 2 px round stroke, like the mockups.
- * They replace emoji in the UI chrome; emoji stay only in course content (word pictures).
+ * They replace emoji in the UI chrome; words have pictures, see [WordPicture].
  */
 object LisIcons {
     private fun stroke(name: String, vararg paths: String, width: Float = 2f) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {

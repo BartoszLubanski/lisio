@@ -245,14 +245,13 @@ class EngineV2Test {
     }
 
     @Test fun exerciseEffortClassification() {
-        val wd = Word("cat", "kot", "🐱")
+        val wd = Word("cat", "kot", img = "cat")
         assertEquals(Effort.RECOGNITION, Ex.Pick(0, wd, listOf(wd), null).effort)
         assertEquals(Effort.RECALL, Ex.Type(0, wd, dictation = true, key = null).effort)
         assertEquals("dict", Ex.Type(0, wd, dictation = true, key = null).code)
     }
 
     companion object {
-        private val EMOJI = listOf("🐱", "🐶", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮")
 
         private fun nn(n: Int) = n.toString().padStart(2, '0')
 
@@ -262,7 +261,7 @@ class EngineV2Test {
                 CourseUnit(
                     id = "en.u${nn(ui + 1)}.unit$ui",
                     title = "Unit $ui", desc = "", icon = "wave",
-                    words = List(10) { i -> Word("word$ui$i", "słowo$ui$i", EMOJI[i], id = "en.w.word$ui$i") },
+                    words = List(10) { i -> Word("word$ui$i", "słowo$ui$i", id = "en.w.word$ui$i", img = "pic$i") },
                     sent = List(10) { i -> Sentence("I see word$ui$i today.", "Widzę słowo$ui$i dziś.", "en.s.u${nn(ui + 1)}.${nn(i + 1)}") },
                     gram = Grammar(
                         topic = "Topic $ui", cards = listOf(GramCard("h", "body")), mist = Mistake("bad", "good", "why"), funFact = "fun",

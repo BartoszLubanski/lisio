@@ -63,9 +63,7 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
         BackHeader(unit.title, onBack = back)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(88.dp).clip(RoundedCornerShape(24.dp)).background(C.PrimaryLight), contentAlignment = Alignment.Center) {
-                    if (w.emoji.isNotEmpty()) Text(w.emoji, fontSize = 44.sp) else UnitIcon(unit.icon, C.PrimaryText, 44.dp)
-                }
+                WordPicture(w.img, Modifier.size(132.dp), corner = 24.dp, debug = app.platform.debugBuild)
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(w.en, fontWeight = FontWeight.Black, fontSize = 30.sp, lineHeight = 34.sp)

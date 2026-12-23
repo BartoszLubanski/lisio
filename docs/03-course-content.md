@@ -25,7 +25,7 @@ Course
 │  ├─ sec?: "A1.1 · Pierwsze kroki"    section header, only in the first unit of a section
 │  ├─ title, desc, icon (key from `ArtKeys.UNIT_ICONS`, e.g. "wave")
 │  ├─ words: [Word]                    10 or 12 (two lessons take half each)
-│  │  └─ en, pl, emoji?, alts?, ex?    alts = accepted answer variants (hi ↔ hello); ex = {en, pl} example for words that need context (because)
+│  │  └─ en, pl, img, alts?, ex?       alts = accepted answer variants (hi ↔ hello); ex = {en, pl} example for words that need context (because)
 │  ├─ sent: [Sentence]                 10 sentences (lessons take ranges 0–3, 3–6, 5–9)
 │  │  └─ en, pl
 │  ├─ gram: Grammar
@@ -55,7 +55,7 @@ Course
 | 10 or 12 words per unit | `wordLesson` gives half to each vocabulary lesson | Uneven lessons, empty exercises |
 | The unit number in IDs is not its position | New units can be inserted anywhere; `assign_content_ids.py` gives them the next free number | Reused IDs would mix up saved progress |
 | Unit `icon` and speaker `avatar` are keys from `model/ArtKeys.kt` (drawn in `ui/ContentArt.kt`, #101); no emoji | The validator reports unknown keys | — |
-| ≥ 4 words with `emoji` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
+| ≥ 4 words with a picture and no `ex` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
 | `sent` has ≥ 7 items | Lesson II takes `subList(3, 7)` | Fewer sentences in the lesson |
 | `story.q[].at` is within `1..lines.size` | The question appears after line `at` | The question never shows |
 | `story.lines[].who` exists in `who[].id` | Speech bubble and voice | No speaker |
@@ -98,7 +98,7 @@ so that future courses can share it. Story questions use `en.q.u04.01`. Progress
 
 ```json
 { "id": "en.u04.family", "title": "Rodzina", ...,
-  "words": [ { "id": "en.w.mother", "en": "mother", "pl": "mama", "emoji": "👩" } ],
+  "words": [ { "id": "en.w.mother", "en": "mother", "pl": "mama", "img": "mother" } ],
   "sent":  [ { "id": "en.s.u04.01", "en": "This is my mother.", "pl": "To jest moja mama." } ],
   "gram": { "quiz": [ { "id": "en.g.u04.01", "q": "...", "o": ["..."] } ] } }
 ```
@@ -147,7 +147,7 @@ Errors fail the test; warnings are printed. It checks:
 - HTML uses only allowed tags, with closed `<b>` and `<s>`,
 - no double spaces and no spaces before punctuation,
 - sentences have tokens that can form a "build the sentence" exercise (≥ 2 words),
-- warnings (not errors): fewer than 4 words with emoji (the picture exercise falls back to a plain choice; today unit 13).
+- warnings (not errors): fewer than 4 words with a picture of their own (the picture exercise falls back to a plain choice).
 - planned warnings: a word in a sentence outside the vocabulary of this and earlier units, sentences longer than 10 words at A1.
 
 ### 4.5 More levels and app size
@@ -156,9 +156,19 @@ Errors fail the test; warnings are printed. It checks:
 - A2+ can be bundled (simpler) or **downloaded as packages** (smaller app, content updates without a release). A downloaded package has a SHA-256 checksum and is cached locally.
 - The decision is made with A2. Up to about 1 MB of content per level, bundling is perfectly acceptable.
 
-### 4.6 Images and recordings
+### 4.6 Word pictures
 
-Content refers to an image by a stable ID (e.g. `"img": "en.w.cat"`), not by URL; emoji stay as a fallback. A1 images ship with the app (WebP or vector, about 2–5 MB). Later levels are packages (JSON + images + recordings) with a version and checksum, downloaded from the backend's file storage through a CDN ([ADR-0011](adr/0011-backend-accounts-and-sync.md)). Lookup order: app → downloaded package → emoji. Never in a database and never as base64 in JSON.
+- `Word.img` is a picture key; the file is `composeResources/files/pics/<key>.webp` (512 px, about 7 KB each). Everything ships with the app, so lessons work offline.
+- Keys are shared: English `cat` and Spanish `el gato` both use `cat`. A new course reuses the pictures it needs.
+- `art/pictures.tsv` is the catalog of generated pictures: key, kind, English description, surroundings. `art/picked.tsv` holds the accepted variant.
+- Numbers, flags, languages, calendars and clocks must be exact, so `art/gen/cards.py` draws them. Flags stand for countries, flags in a speech bubble for languages.
+- A word with an example (`ex`) has a picture **of that sentence**, e.g. "I'm at home because I'm ill". It appears in feedback and in the word details, but never as an option in the picture exercise.
+- Pictures that could be taken for each other ("birthday" and "party") are listed in `logic/SimilarPictures.kt` and are never options of the same exercise. Add a new picture there when it resembles another one of its unit.
+- A missing file shows a dashed placeholder, in debug builds with the key. `PicturesTest` fails when a used picture is missing or a file is unused.
+
+New picture: describe it in `pictures.tsv`, run `python art/gen/batch.py --n 4 --only <key>`, check it against the list in [`art/STYLE.md`](../art/STYLE.md), add the seed to `picked.tsv` and run `art/gen/export.py`.
+
+There are no voice recordings: text-to-speech reads everything. Later levels may be packages with a version and checksum, downloaded on demand ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
 
 ## 5. English A1 statistics (as of 2026-12-23)
 

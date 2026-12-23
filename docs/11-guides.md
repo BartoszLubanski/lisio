@@ -9,7 +9,7 @@ Step-by-step instructions for the most common changes. They describe the **curre
 1. Open [`en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json) and add an object to `units` in the right place.
    Progress is keyed by stable IDs ([ADR-0004](adr/0004-stable-content-ids.md)), so inserting a unit in the middle is safe.
    Unit IDs contain the position at creation time (`en.u23.…`); that is only a name, it does not have to match the order.
-2. Fill in all fields according to the schema in [03](03-course-content.md#2-schema-current-state): 12 words (10 in the oldest units), 10 sentences, 3–4 cards, a mistake, a fun fact, 6–7 questions (`o[0]` correct), a story, 2 can-do statements, a role-play and a writing task.
+2. Give every word a picture key (`img`, [03 §4.6](03-course-content.md#46-word-pictures)) and fill in all fields according to the schema in [03](03-course-content.md#2-schema-current-state): 12 words (10 in the oldest units), 10 sentences, 3–4 cards, a mistake, a fun fact, 6–7 questions (`o[0]` correct), a story, 2 can-do statements, a role-play and a writing task.
 3. If the unit starts a new section, set `sec`.
    Then run `python scripts/assign_content_ids.py` to give the new items stable IDs (existing IDs are never changed).
 4. Check the editorial rules ([03 §3](03-course-content.md#3-editorial-rules)).
@@ -50,7 +50,7 @@ Example: "Pick what is missing in the picture".
 1. **Model**: add a class to `sealed class Ex` in [`logic/Exercises.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Exercises.kt). If the exercise checks knowledge of an item, override `key` (memory key) and `tag`.
    Add a branch to `Ex.code` (answer log code) and, if it is a recall exercise, to `Ex.effort` (default is recognition, i.e. capped at box 2, [04 §5](04-learning-engine.md#5-item-memory-memory)).
 2. **Generation**: in `ExerciseFactory` add a branch that creates the exercise (e.g. a new code in `word()`/`sentence()`) and use it in a lesson plan (`plans`) or in `adaptive()`.
-   Remember a fallback variant when data or a service is missing (like `pick` → `mc` without emoji).
+   Remember a fallback variant when data or a service is missing (like `pick` → `mc` without pictures).
 3. **View**: in [`ui/LessonScreen.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonScreen.kt) add a branch in `ExerciseView` (`when (ex)`) and a composable `XxxEx(app, lc, ex, footer, locked)`.
    - Set `footer.onCheck` and call `lc.submit(ok, answer = …, why = …)`.
    - Correct but with effort (typo, second attempt) → `grade = Grade.HARD`.

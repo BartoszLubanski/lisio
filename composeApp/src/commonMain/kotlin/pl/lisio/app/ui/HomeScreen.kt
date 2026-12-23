@@ -631,14 +631,14 @@ private fun WordsTab(app: AppController) {
                 val s = Memory.strength(st, Memory.keyWord(course, ui, wi), now)
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { app.screen = Screen.WordDetail(ui, wi) }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    if (app.platform.tts.available) SpeakerButton(36.dp) { app.platform.tts.speak(w.en) }
-                    else Text(w.emoji.ifEmpty { "•" }, fontSize = 22.sp)
+                    WordPicture(w.img, Modifier.size(48.dp), corner = 12.dp, debug = app.platform.debugBuild)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(w.en, fontWeight = FontWeight.Black, fontSize = 17.sp)
                         Text(w.pl, color = C.Muted, fontSize = 14.sp)
                     }
                     if (s > 0) StrengthBars(s) else Pill(stringResource(Res.string.words_new), C.PrimaryLight, C.Primary)
+                    if (app.platform.tts.available) { Spacer(Modifier.width(10.dp)); SpeakerButton(36.dp) { app.platform.tts.speak(w.en) } }
                 }
             }
         }

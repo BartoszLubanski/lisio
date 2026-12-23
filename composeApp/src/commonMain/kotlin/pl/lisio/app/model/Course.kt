@@ -50,10 +50,15 @@ data class CourseUnit(
 
 @Serializable
 data class Word(
-    val en: String, val pl: String, val emoji: String = "", val alts: List<String> = emptyList(), val id: String = "",
+    val en: String, val pl: String, val alts: List<String> = emptyList(), val id: String = "",
+    /** Picture key: `files/pics/<img>.webp`, described in `art/pictures.tsv`. Courses share pictures. */
+    val img: String = "",
     /** Example sentence for words that need context ("because"). */
     val ex: Sentence? = null,
-)
+) {
+    /** The picture shows the word itself. With [ex] it shows the example sentence, so it cannot be guessed from the picture alone. */
+    val pictured: Boolean get() = img.isNotEmpty() && ex == null
+}
 
 @Serializable
 data class Sentence(val en: String, val pl: String, val id: String = "")

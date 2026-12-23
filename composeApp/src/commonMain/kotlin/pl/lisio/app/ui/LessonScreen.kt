@@ -59,6 +59,8 @@ import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.isTypo
+import pl.lisio.app.logic.needsListening
+import pl.lisio.app.logic.needsSpeaking
 import pl.lisio.app.logic.levenshtein
 import pl.lisio.app.logic.normAnswer
 import pl.lisio.app.logic.speechScore
@@ -973,6 +975,7 @@ fun DoneScreen(app: AppController, r: LessonResult) {
                 stringResource(LESSON_NAMES[p.lesson]),
             )
             Plan.Rest -> null
+            is Plan.CatchUp -> stringResource(Res.string.catch_up_title)
             Plan.Exam -> stringResource(Res.string.exam_final_title, app.st.level)
             Plan.LevelDone -> stringResource(Res.string.done_next_review)
         }

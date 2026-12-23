@@ -14,6 +14,8 @@ import pl.lisio.app.data.Mem
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.Memory
+import pl.lisio.app.logic.QuietSkill
+import pl.lisio.app.logic.quietSkill
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.platform.*
@@ -147,6 +149,40 @@ class ScreensTest {
         val s = assertNotNull(a.exam)
         while (s.score == null) s.answer(s.questions[s.idx].answer)
         assertTrue(!a.examPending() && a.st.levelsDone == 1)
+    }
+
+    /** Skipping sound and voice in lessons locks the exam until every put-off task is done; nobody gets stuck. */
+    @Test fun postponedTasksLockTheExam() {
+        val a = app()
+        val b = app(ThemeMode.DARK)
+        for (l in 0 until LESSONS_PER_UNIT) {
+            a.startLesson(3, l)
+            val lc = assertNotNull(a.lesson)
+            while (a.screen == Screen.Lesson) if (lc.current.quietSkill != null) lc.skipSteps { it.quietSkill == lc.current.quietSkill } else answer(lc, true)
+            assertTrue(a.isDone(3, l), "a lesson with skipped tasks counts as done")
+        }
+        val left = a.postponedCount()
+        assertTrue(a.postponed(QuietSkill.LISTEN) > 0 && a.postponed(QuietSkill.SPEAK) > 0)
+        course.units.indices.forEach { ui -> repeat(LESSONS_PER_UNIT) { a.st.done += Memory.lessonKey(course, ui, it) } }
+        a.startExam(null)
+        assertTrue(a.exam == null && a.finalExamLocked())
+        b.st.done += a.st.done
+        b.st.postponed += a.st.postponed
+        for (x in listOf(a, b)) {
+            x.tab = Tab.Learn; x.pathFocus = course.units.lastIndex
+            shot("postponed-path-${x.st.theme}", x.st.theme, height = 1500) { HomeScreen(x) }
+            x.tab = Tab.Train
+            shot("postponed-practice-${x.st.theme}", x.st.theme) { HomeScreen(x) }
+        }
+        var sessions = 0
+        while (a.postponedCount() > 0) {
+            assertTrue(sessions++ < left, "catching up does not end")
+            a.startCatchUp()
+            val lc = assertNotNull(a.lesson)
+            while (a.screen == Screen.Lesson) answer(lc, true)
+        }
+        a.startExam(null)
+        assertNotNull(a.exam)
     }
 
     /** One picture of every kind of step on a small phone, before and after a wrong answer. */

@@ -19,6 +19,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 | Statistics | `xp`, `streak`, `lastDay`, `dayXp`, `dayIdx`, `lessons`, `sessions` | days computed as `(nowMillis + tzOffset) / 86,400,000` |
 | Settings | `goal`, `audio`, `sound`, `speak`, `useMic`, `unlockAll`, `reminder`, `reminderHour`, `newPerDay` (new item limit, 30 by default), `hearts` (false = no-hearts mode) | |
 | Habit | `freezes` (streak freezes, max 2), `freezeUsed` (for a one-time notice) | engine v2 |
+| Postponed tasks (#113) | `postponed: Set<"listen\|<item id>" or "speak\|<item id>">` ([04 §3](04-learning-engine.md)) | shared set, item ids carry the language |
 | Exam results (#110) | `exams: Map<"A1" or "A1#<section>", {best, passed, tries}>` per course | stage 8 |
 | Achievements (#85) | `achievements: Map<id, unlock time>`, `perfectLessons`, `levelsDone` (see `logic/Achievements.kt`) | stage 1.7 |
 | Answer log (engine v2) | `log: List<Ans>` (last 1,000 answers), `days: Map<day, DayStat>` (90 days) | about 70 KB with a full log |

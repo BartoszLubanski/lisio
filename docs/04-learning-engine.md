@@ -105,6 +105,17 @@ speaking step skips the current step and drops the remaining steps of that kind 
 (`LessonController.skipSteps`). Nothing is saved to memory, no heart is lost and the lesson total shrinks accordingly.
 Not offered in the placement test.
 
+**Postponed tasks (`Postponed`, #113).** Skipped is not forgotten: in a new lesson or a daily review a skipped task is stored in
+`AppState.postponed` as skill + item, once. When listening or speaking is off in the settings, the tasks replaced by quiet
+ones are stored when the lesson is finished. The lesson counts as done and nothing is lost, but:
+
+- Practice shows "Do nadrobienia" with separate listening and speaking sessions; a correct answer to such a task anywhere removes it,
+- the path and the section tests remind about them, and the planner suggests them once all lessons are done,
+- the **final exam opens only when the list is empty**. A course without an exam is completed by the last catch-up session.
+
+Levels finished before stay finished: they neither lock again nor collect new tasks. Without speech recognition, speaking uses
+self-assessment, so the list can always be emptied; listening needs a voice on the device.
+
 ## 4. Lesson flow (`LessonController`)
 
 ```mermaid
@@ -221,9 +232,12 @@ The home screen has a single **"Learn"** card and the result screen a **"Next"**
 | Condition (in order) | Suggestion |
 |---|---|
 | due reviews ≥ 12 (`REVIEW_FIRST`) | **Review** |
-| new items today ≥ limit (`newPerDay`, 30 by default; 15/30/50 in the profile) | review if anything is due; otherwise **rest** (we suggest listening practice) |
+| there is a next lesson, but new items today ≥ limit (`newPerDay`, 30 by default; 15/30/50 in the profile) | review if anything is due; otherwise **rest** (we suggest listening practice) |
 | there is a next lesson on the path | **Lesson** (showing how many reviews go into the warm-up) |
-| level finished | review or "level finished" |
+| all lessons done, reviews due | **Review** |
+| listening or speaking tasks postponed | **Catch up** |
+| final exam not passed | **Exam** |
+| level finished | "level finished" |
 
 The limit is **soft**: any lesson can still be opened on the path. The vocabulary lesson dialog then shows a note about the limit.
 A smaller "Daily review" card appears when items are due but fewer than the threshold.
@@ -238,6 +252,7 @@ A smaller "Daily review" card appears when items are due but fewer than the thre
 | Speaking practice | 8 sentences to say, from learned ones (≥ 5) or from started units |
 | Mixed grammar | 10 questions from units with a completed grammar lesson (interleaving) |
 | Pronunciation practice | 12 random minimal pairs |
+| Catch up: listening / speaking | up to 10 postponed tasks, oldest first, in the skipped form |
 | Placement test | see below |
 
 ### Section tests and the final exam (`Exam`, `ui/ExamScreen.kt`)
@@ -253,7 +268,7 @@ A smaller "Daily review" card appears when items are due but fewer than the thre
 - Dialogues are read line by line by text-to-speech, up to 3 times, and their text stays hidden. The texts never appear in lessons.
 - Answers about items already in memory are recorded like any other answer, so mistakes come back in reviews. Items the learner has not met yet are left out.
 - XP = number of correct answers. The first pass of the final exam completes the level (`levelsDone`); a course without an exam is completed by its last unit.
-- Tests never lock anything: they can be taken at any time and repeated. Speaking and free writing are not assessed, and the result screen says so.
+- Tests never lock anything and can be repeated. The final exam waits only for postponed tasks (see §3). Speaking and free writing are not assessed, and the result screen says so.
 
 ### Typos
 

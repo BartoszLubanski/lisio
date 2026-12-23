@@ -1,11 +1,11 @@
 package pl.lisio.app
 
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.needsListening
+import pl.lisio.app.logic.needsSpeaking
 import pl.lisio.app.model.Sentence
 import pl.lisio.app.model.Word
 import pl.lisio.app.ui.dropRemaining
-import pl.lisio.app.ui.needsListening
-import pl.lisio.app.ui.needsSpeaking
 import kotlin.test.*
 
 class SkipStepsTest {

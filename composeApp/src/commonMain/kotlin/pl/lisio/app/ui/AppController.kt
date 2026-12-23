@@ -17,6 +17,8 @@ import pl.lisio.app.logic.PlacementTest
 import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
+import pl.lisio.app.logic.Postponed
+import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.model.CourseInfo
@@ -70,6 +72,8 @@ val SessionKind.title: StringResource get() = when (this) {
     SessionKind.GRAMMAR -> Res.string.session_grammar
     SessionKind.PAIRS -> Res.string.session_pairs
     SessionKind.PLACEMENT -> Res.string.session_placement
+    SessionKind.CATCH_UP_LISTEN -> Res.string.session_catch_up_listen
+    SessionKind.CATCH_UP_SPEAK -> Res.string.session_catch_up_speak
 }
 
 /**
@@ -170,7 +174,22 @@ class AppController(
     fun overNewLimit(): Boolean = Planner.overNewLimit(newToday(), st.newPerDay)
 
     /** Daily planner recommendation (the "Learn" button). */
-    fun plan(): Plan = Planner.recommend(dueCount(), newToday(), st.newPerDay, firstOpen(), examPending())
+    fun plan(): Plan = Planner.recommend(dueCount(), newToday(), st.newPerDay, firstOpen(), examPending(), postponedCount())
+
+    /** Listening / speaking tasks put off in this level. */
+    fun postponed(skill: QuietSkill): Int = course?.let { Postponed.keys(st, it, skill).size } ?: 0
+    fun postponedCount(): Int = course?.let { Postponed.count(st, it) } ?: 0
+
+    /** The exam is passed, or (without an exam) every lesson is done and nothing is put off. */
+    fun levelFinished(): Boolean {
+        val c = course ?: return false
+        return if (c.exam != null) !examPending() else c.units.indices.all { unitDone(it) } && postponedCount() == 0
+    }
+
+    /** The final exam opens only when nothing is put off; an exam passed before stays open for another try. */
+    fun finalExamLocked(): Boolean = examPending() && postponedCount() > 0
+
+    fun startCatchUp() = startSession(if (postponed(QuietSkill.LISTEN) > 0) SessionKind.CATCH_UP_LISTEN else SessionKind.CATCH_UP_SPEAK)
 
     /** The level has a final exam and the learner has not passed it. */
     fun examPending(): Boolean = course?.let { it.exam != null && !Exam.passed(st, Exam.key(it, null)) } == true
@@ -180,6 +199,7 @@ class AppController(
             is Plan.Review -> startSession(SessionKind.REVIEW)
             is Plan.Lesson -> startLesson(p.unit, p.lesson)
             Plan.Rest -> startSession(if (audioOn) SessionKind.LISTEN else SessionKind.GRAMMAR)
+            is Plan.CatchUp -> startCatchUp()
             Plan.Exam -> startExam(null)
             Plan.LevelDone -> startSession(SessionKind.REVIEW)
         }
@@ -192,15 +212,17 @@ class AppController(
         val c = course ?: return
         val f = factory(c)
         var steps = f.lesson(ui, l)
+        val replaced = f.replaced.toList() // before the warm-up adds its own
         // warm-up before vocabulary lessons: 3 due items from other units
         if (l in 1..4) steps = f.warmUp(ui) + steps
-        lesson = LessonController(this, steps, LessonMode.Lesson(ui, l, replay = isDone(ui, l)))
+        lesson = LessonController(this, steps, LessonMode.Lesson(ui, l, replay = isDone(ui, l)), replaced)
         screen = Screen.Lesson
     }
 
     /** Opens a section test ([section] = index) or the final exam of the level (null). */
     fun startExam(section: Int?) {
         val c = course ?: return
+        if (section == null && finalExamLocked()) { showToast(text(Res.string.toast_exam_locked, postponedCount())); return }
         val questions = if (section == null) Exam.final(c) else Exam.section(c, section, audioOn)
         exam = ExamSession(this, section, questions)
         screen = Screen.Exam
@@ -208,7 +230,9 @@ class AppController(
 
     fun startSession(kind: SessionKind) {
         val c = course ?: return
-        val f = factory(c)
+        if (kind == SessionKind.CATCH_UP_LISTEN && !platform.tts.available) { showToast(text(Res.string.exam_needs_voice)); return }
+        // listening is the point of this session, even when it is switched off for lessons
+        val f = if (kind == SessionKind.CATCH_UP_LISTEN) ExerciseFactory(c, st, audioOn = true, now = now()) else factory(c)
         if (kind == SessionKind.PLACEMENT) {
             val test = PlacementTest(c.units.size)
             val first = f.placementQuestion(test.currentUnit, test.step)

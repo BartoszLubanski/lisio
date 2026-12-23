@@ -134,6 +134,27 @@
     <string name="session_speak">Trening mówienia</string>
     <string name="session_grammar">Gramatyka mieszana</string>
     <string name="session_pairs">Trening wymowy</string>
+    <string name="session_catch_up_listen">Nadrabianie słuchania</string>
+    <string name="session_catch_up_speak">Nadrabianie mówienia</string>
+    <string name="catch_up_title">Do nadrobienia</string>
+    <string name="catch_up_text">Odłożone zadania. Trzeba je zrobić, żeby ukończyć poziom %1$s.</string>
+    <string name="catch_up_listen">Słuchanie</string>
+    <string name="catch_up_speak">Mówienie</string>
+    <string name="catch_up_start">Nadrabiam</string>
+    <plurals name="catch_up_left">
+        <item quantity="one">Do nadrobienia: %1$d zadanie ze słuchania lub mówienia</item>
+        <item quantity="few">Do nadrobienia: %1$d zadania ze słuchania lub mówienia</item>
+        <item quantity="many">Do nadrobienia: %1$d zadań ze słuchania lub mówienia</item>
+        <item quantity="other">Do nadrobienia: %1$d zadań ze słuchania lub mówienia</item>
+    </plurals>
+    <plurals name="exam_card_locked">
+        <item quantity="one">Najpierw nadrób %1$d odłożone zadanie</item>
+        <item quantity="few">Najpierw nadrób %1$d odłożone zadania</item>
+        <item quantity="many">Najpierw nadrób %1$d odłożonych zadań</item>
+        <item quantity="other">Najpierw nadrób %1$d odłożonych zadań</item>
+    </plurals>
+    <string name="toast_postponed">Odłożone. Zadania czekają w Treningu, zrób je przed końcem poziomu.</string>
+    <string name="toast_exam_locked">Egzamin otworzy się po nadrobieniu odłożonych zadań: %1$d</string>
     <string name="session_placement">Test poziomujący</string>
 
     <!-- toasts -->
@@ -313,7 +334,8 @@
     <string name="profile_audio">Ćwiczenia ze słuchu</string>
     <string name="profile_audio_unavailable">Lektor niedostępny</string>
     <string name="profile_speak">Ćwiczenia mówienia</string>
-    <string name="profile_speak_sub">Wyłącz, gdy nie możesz mówić na głos</string>
+    <string name="profile_speak_sub">Po wyłączeniu zadania czekają w Treningu</string>
+    <string name="profile_audio_sub">Po wyłączeniu zadania czekają w Treningu</string>
     <string name="profile_mic">Sprawdzaj wymowę mikrofonem</string>
     <string name="profile_mic_sub">Rozpoznawanie mowy w ćwiczeniach mówienia</string>
     <string name="profile_mic_unavailable">Niedostępne na tym urządzeniu</string>

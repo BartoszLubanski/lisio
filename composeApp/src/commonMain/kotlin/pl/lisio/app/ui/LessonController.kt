@@ -5,6 +5,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pl.lisio.app.data.DayStat
+import pl.lisio.app.logic.Postponed
+import pl.lisio.app.logic.QuietSkill
+import pl.lisio.app.logic.quietSkill
 import pl.lisio.app.logic.Achievements
 import pl.lisio.app.logic.Effort
 import pl.lisio.app.logic.Ex
@@ -61,7 +64,12 @@ private val PRAISE = listOf(
  * Lesson engine: step queue, hearts, repeating failed tasks at the end, saving to memory and the answer log.
  * Grading rules: see the learning engine chapter of the wiki (engine v2, ADR-0009).
  */
-class LessonController(private val app: AppController, steps: List<Ex>, val mode: LessonMode) {
+class LessonController(
+    private val app: AppController, steps: List<Ex>, val mode: LessonMode,
+    /** Listening / speaking tasks replaced by quiet ones; postponed when the lesson is finished (#113). */
+    private val replaced: List<Pair<QuietSkill, String>> = emptyList(),
+) {
+    private val postponedBefore = app.postponedCount()
     val queue = steps.toMutableList()
     var total = steps.size
         private set
@@ -84,6 +92,10 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
 
     private val placement: PlacementTest? get() = (mode as? LessonMode.Placement)?.test
     private val isPlacement get() = placement != null
+
+    /** New lessons and reviews postpone skipped tasks; voluntary training, replays and finished levels do not. */
+    private val postpones = !app.levelFinished() &&
+        ((mode as? LessonMode.Lesson)?.replay == false || (mode as? LessonMode.Session)?.kind == SessionKind.REVIEW)
 
     /** Whether hearts apply in this lesson (the no-hearts setting turns them off). */
     val heartsOn: Boolean get() = app.st.hearts && !isPlacement
@@ -129,6 +141,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         // Sentences and grammar questions come after the words / rule were introduced, so mistakes there are a real signal.
         val firstTime = ex.key?.let { Memory.kindOf(it) == 'w' && it !in app.st.mem } == true
         if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.code)
+        if (ok) Postponed.settle(app.st, ex)
         if (app.st.sound) app.platform.beep(ok)
         if (ok) {
             correct++; combo++
@@ -175,11 +188,22 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
 
     /**
      * "I can't listen / speak now": skips the current step and the remaining steps that need audio or the
-     * microphone, with no penalty and nothing saved to memory.
+     * microphone, with no penalty and nothing saved to memory. In a new lesson or a review they are postponed: they wait in
+     * Practice and have to be done before the level is finished (#113).
      */
     fun skipSteps(needs: (Ex) -> Boolean) {
         if (feedback != null) return
+        if (postpones) {
+            queue.drop(idx).filter { needs(it) }.forEach { ex ->
+                val skill = ex.quietSkill
+                val key = ex.key
+                if (skill != null && key != null) Postponed.add(app.st, skill, key)
+            }
+            app.store.save()
+            app.showToast(text(Res.string.toast_postponed))
+        }
         total -= dropRemaining(queue, idx, needs)
+        if (total <= 0) { app.goHome(); return } // nothing was done, so there is nothing to reward
         advance()
     }
 
@@ -213,6 +237,9 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         }
     }
 
+    /** The level ends here only without a final exam; otherwise passing the exam completes it. */
+    private fun levelComplete() = app.course?.exam == null && app.levelFinished()
+
     private fun finish() {
         val st = app.st
         val perfect = mistakes == 0
@@ -228,6 +255,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
                 xp = 10 + if (perfect) 5 else 0
                 st.sessions++
                 title = text(Res.string.done_session_title, text(m.kind.title))
+                courseDone = postponedBefore > 0 && levelComplete()
                 kind = when (m.kind) { SessionKind.REVIEW -> ResultKind.REVIEW; SessionKind.MISTAKES -> ResultKind.MISTAKES; else -> ResultKind.LESSON }
                 val due = app.dueCount()
                 sub = if (due > 0) text(Res.string.done_due_left, due) else text(Res.string.done_all_reviewed)
@@ -252,6 +280,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
                 val wasDone = app.unitDone(m.unit)
                 app.course?.let { c -> st.done += Memory.lessonKey(c, m.unit, m.lesson) }
                 st.lessons++
+                if (postpones) replaced.forEach { (skill, key) -> Postponed.add(st, skill, key) }
                 if (perfect) st.perfectLessons++
                 val justDone = !wasDone && app.unitDone(m.unit)
                 val c = app.course
@@ -260,8 +289,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
                     perfect -> text(Res.string.done_perfect)
                     else -> text(Res.string.done_lesson)
                 }
-                courseDone = justDone && c != null && c.exam == null && // with a final exam the level ends there
-                     c.units.indices.all { app.unitDone(it) }
+                courseDone = justDone && levelComplete()
                 if (justDone && c != null) {
                     cando = c.units[m.unit].cando
                     if (m.unit < c.units.size - 1) sub = text(Res.string.done_next_unit, c.units[m.unit + 1].title)
@@ -291,10 +319,6 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
         )
     }
 }
-
-/** Steps that need listening (audio on) and speaking (microphone), for the skip options. */
-fun Ex.needsListening(): Boolean = (this is Ex.Type && dictation) || (this is Ex.Build && listen) || this is Ex.PairEx
-fun Ex.needsSpeaking(): Boolean = this is Ex.Speak
 
 /**
  * Removes the steps after [from] that match [needs] and returns how many distinct unfinished steps

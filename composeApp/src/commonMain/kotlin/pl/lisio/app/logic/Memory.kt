@@ -145,6 +145,7 @@ object Memory {
                 u.words.forEachIndexed { i, w -> map.getOrPut(w.id) { Ref('w', ui, i) } }
                 u.sent.forEachIndexed { i, s -> map.getOrPut(s.id) { Ref('s', ui, i) } }
                 u.gram.quiz.forEachIndexed { i, q -> map.getOrPut(q.id) { Ref('g', ui, i) } }
+                u.story.q.forEachIndexed { i, q -> map.getOrPut(q.id) { Ref('q', ui, i) } } // never in memory, only postponed
             }
             map.remove("")
             itemIndex = map

@@ -35,6 +35,8 @@ import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.model.ExamTask
+import pl.lisio.app.model.Speaker
+import pl.lisio.app.platform.Tts
 import pl.lisio.app.resources.*
 
 /** A given answer with its result. */
@@ -200,6 +202,17 @@ private fun ReadingText(t: ExamTask) {
 private const val MAX_PLAYS = 3
 
 /** Reads a dialogue line by line (at most [MAX_PLAYS] times) and shows who is speaking; the text stays hidden. */
+/** Reads the lines (speaker id to text) one after another in the voices of their speakers; [onLine] gets the index of the line being read. */
+internal suspend fun playLines(tts: Tts, lines: List<Pair<String, String>>, who: List<Speaker>, onLine: (Int) -> kotlin.Unit = {}) {
+    lines.forEachIndexed { i, (speaker, text) ->
+        onLine(i)
+        tts.speak(text, pitch = who.firstOrNull { it.id == speaker }?.pitch ?: 1f)
+        delay(500) // the engine needs a moment before it reports that it speaks
+        while (tts.speaking) delay(100)
+        delay(350)
+    }
+}
+
 @Composable
 private fun DialoguePlayer(app: AppController, s: ExamSession, t: ExamTask) {
     val tts = app.platform.tts
@@ -207,13 +220,7 @@ private fun DialoguePlayer(app: AppController, s: ExamSession, t: ExamTask) {
     var line by remember(t.id) { mutableIntStateOf(-1) }
     LaunchedEffect(t.id, played) {
         if (played == 0) return@LaunchedEffect
-        t.lines.forEachIndexed { i, l ->
-            line = i
-            tts.speak(l.en, pitch = t.who.firstOrNull { it.id == l.who }?.pitch ?: 1f)
-            delay(500) // the engine needs a moment before it reports that it speaks
-            while (tts.speaking) delay(100)
-            delay(350)
-        }
+        playLines(tts, t.lines.map { it.who to it.en }, t.who) { line = it }
         line = -1
     }
     DisposableEffect(t.id) { onDispose { tts.stop() } }

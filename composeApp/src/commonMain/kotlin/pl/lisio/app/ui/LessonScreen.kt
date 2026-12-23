@@ -265,7 +265,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             Title(stringResource(Res.string.ex_fun_title))
             FunBox(ex.text)
         }
-        is Ex.SLine -> StoryLineEx(app, ex, footer)
+        is Ex.SLine -> StoryLineEx(app, lc, ex, footer)
         is Ex.Sq -> StoryQuestionEx(app, lc, ex, footer, locked)
         is Ex.PairEx -> PairExView(app, lc, ex, footer, locked)
     }
@@ -842,8 +842,9 @@ private fun GqEx(app: AppController, lc: LessonController, ex: Ex.Gq, footer: Fo
     footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = full, why = raw(ex.why), speakOnOk = if (speakable) full else null) }
 }
 
+/** The first [n] lines of the story; lines after [shown] can only be heard. */
 @Composable
-private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean) {
+private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean, shown: Int = n) {
     val story = app.course!!.units[ui].story
     val ids = story.who.map { it.id }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -856,12 +857,17 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean) {
                 Column(
                     Modifier.widthIn(max = 270.dp).clip(RoundedCornerShape(16.dp)).background(if (right) C.PrimaryLight else C.Surface)
                         .border(2.dp, if (right) C.Line else C.Line, RoundedCornerShape(16.dp))
-                        .clickable { tr = !tr; app.platform.tts.speak(ln.en, pitch = sp.pitch) }
+                        .clickable { if (i < shown) tr = !tr; app.platform.tts.speak(ln.en, pitch = sp.pitch) }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Text(sp.name, fontSize = 11.sp, color = C.Muted, fontWeight = FontWeight.Black)
-                    Text(ln.en, fontSize = 16.5.sp, fontWeight = FontWeight.ExtraBold, color = if (dim) C.Muted else C.Text)
-                    if (tr) Text(ln.pl, fontSize = 13.5.sp, color = C.Muted, fontWeight = FontWeight.Bold)
+                    if (i < shown) Text(ln.en, fontSize = 16.5.sp, fontWeight = FontWeight.ExtraBold, color = if (dim) C.Muted else C.Text)
+                    else Row(verticalAlignment = Alignment.CenterVertically) {
+                        LisIcon(LisIcons.Speaker, C.Blue, 20.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(Res.string.ex_story_hidden), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = C.Muted)
+                    }
+                    if (tr && i < shown) Text(ln.pl, fontSize = 13.5.sp, color = C.Muted, fontWeight = FontWeight.Bold)
                 }
                 if (right) { Spacer(Modifier.width(8.dp)); Avatar(sp.avatar, 38.dp) }
             }
@@ -870,14 +876,16 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean) {
 }
 
 @Composable
-private fun StoryLineEx(app: AppController, ex: Ex.SLine, footer: FooterState) {
+private fun StoryLineEx(app: AppController, lc: LessonController, ex: Ex.SLine, footer: FooterState) {
     val story = app.course!!.units[ex.ui].story
     footer.cardLabel = Res.string.common_next
     Tag(stringResource(Res.string.tag_story, story.title.uppercase()), Color(0xFF22B455))
     Spacer(Modifier.height(10.dp))
-    ChatBubbles(app, ex.ui, ex.n, dim = false)
-    Text(stringResource(Res.string.ex_story_tap_hint), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+    val shown = if (lc.storyText) ex.n else ex.shown
+    ChatBubbles(app, ex.ui, ex.n, dim = false, shown = shown)
+    Text(stringResource(if (shown < ex.n) Res.string.ex_story_listen_hint else Res.string.ex_story_tap_hint), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 14.dp))
+    if (shown < ex.n) SkipLink(Res.string.ex_story_show_text) { lc.showStoryText() }
     LaunchedEffect(ex) {
         delay(250)
         val ln = story.lines[ex.n - 1]
@@ -891,7 +899,17 @@ private fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq,
     var sel by remember { mutableStateOf(-1) }
     Tag(stringResource(Res.string.tag_story_question), Color(0xFF22B455))
     Spacer(Modifier.height(10.dp))
-    ChatBubbles(app, ex.ui, ex.n, dim = true)
+    val shown = if (lc.storyText || (locked && ex.reveal)) ex.n else ex.shown
+    ChatBubbles(app, ex.ui, ex.n, dim = true, shown = shown)
+    if (ex.byEar && !lc.storyText) {
+        val story = app.course!!.units[ex.ui].story
+        // on its own (catching up) the question has not been preceded by the lines, so they play at once
+        var plays by remember(ex) { mutableStateOf(if (lc.mode is LessonMode.Session) 1 else 0) }
+        LaunchedEffect(ex, plays) { if (plays > 0) playLines(app.platform.tts, story.lines.subList(ex.shown, ex.n).map { it.who to it.en }, story.who) }
+        Spacer(Modifier.height(12.dp))
+        GhostBtn(stringResource(Res.string.ex_story_play), Modifier.fillMaxWidth()) { plays++ }
+        if (lc.mode is LessonMode.Session) CantListen(lc, locked) else if (!locked) SkipLink(Res.string.ex_story_show_text) { lc.showStoryText() }
+    }
     Spacer(Modifier.height(18.dp))
     Title(ex.q)
     OptionList(ex.opts, sel, locked, app.showKeyHints) { sel = it }

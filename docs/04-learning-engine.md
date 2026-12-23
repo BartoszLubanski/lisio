@@ -51,7 +51,7 @@ Level (A1) → Section (A1.1…A1.4) → Unit (22) → Lesson (6 per unit) → S
 | 2 | 🌿 New words II | words 6–10, sentences 4–7 | `plans[1]`: 10 steps |
 | 3 | 💬 Sentences | all words, sentences 6–10, quiz, listening, speaking | `plans[2]`: 11 steps |
 | 4 | 🔁 Review | harder tasks + words (`prev`) and **grammar (`pgq`) from earlier units** | `plans[3]`: 15 steps |
-| 5 | 📖 Story | dialogue line by line, comprehension questions, finally "build a sentence from the story" | `storyLesson` |
+| 5 | 📖 Story | dialogue line by line **by ear**, comprehension question, then the text (#116), finally "build a sentence from the story" | `storyLesson` |
 
 Lessons 1–4 start with a **warm-up**: up to 3 due items from *other* units (weakest first).
 
@@ -79,7 +79,7 @@ Unlocking: lessons unlock in order (`AppController.available`), unless **test mo
 | `Gq` | Grammar quiz | — | recognition | question | with a `why` explanation |
 | `GCard`, `GMist`, `GFun` | Card / common mistake / fun fact | — | — | — | read-only |
 | `SLine` | Story line | — | — | — | read-only, with speech |
-| `Sq` | Story question | — | recognition | — | "soft" mistake |
+| `Sq` | Story question; the lines since the previous question can only be heard (`byEar`) until it is answered | — | recognition | — | "soft" mistake |
 | `PairEx` | Which word do you hear? | listening → choice | recognition | — | pronunciation practice, not saved to memory |
 
 `Ex.effort` (recognition / recall) and `Ex.code` (answer log code) are defined in `Exercises.kt`.
@@ -104,6 +104,10 @@ A **"soft" mistake** (`soft = true`) costs no heart and the task does not come b
 speaking step skips the current step and drops the remaining steps of that kind from the lesson queue
 (`LessonController.skipSteps`). Nothing is saved to memory, no heart is lost and the lesson total shrinks accordingly.
 Not offered in the placement test.
+
+**Stories are heard first.** Lines without a question ahead of them show their text at once. "Nie mogę teraz słuchać, pokaż tekst"
+turns the rest of the story into reading and postpones its questions (stored under the question ID); they return in the
+listening catch-up with the same hidden lines. When listening is off, the story is read as before and all its questions are postponed.
 
 **Postponed tasks (`Postponed`, #113).** Skipped is not forgotten: in a new lesson or a daily review a skipped task is stored in
 `AppState.postponed` as skill + item, once. When listening or speaking is off in the settings, the tasks replaced by quiet
@@ -303,7 +307,7 @@ Next, in order of value ([12](12-roadmap-and-tech-debt.md#stage-8-better-learnin
 
 1. **Grammar production**: marking grammar elements in sentences (content), grammar gap fills, "find the mistake", transformations. Then the recognition cap will cover grammar questions too.
 2. **"Common mistake" as a recurring exercise** ("Which sentence is correct?"), not a one-off card.
-3. **Stories listening-first**, text revealed afterwards.
+3. ~~**Stories listening-first**, text revealed afterwards.~~ Done (#116).
 4. Unit mastery (an item strength threshold) before "Now you can…" appears.
 5. **Separate memory per skill** (recognition, recall, listening, speaking), after moving to a database.
 6. **Register of mistakes typical for Poles** (articles, -s, tenses, false friends) and targeted exercises.

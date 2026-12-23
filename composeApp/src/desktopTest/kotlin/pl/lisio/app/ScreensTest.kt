@@ -185,6 +185,33 @@ class ScreensTest {
         assertNotNull(a.exam)
     }
 
+    /** A story is heard before it is read; asking for the text puts its listening off, and catching up brings it back. */
+    @Test fun storyIsHeardBeforeItIsRead() {
+        val a = app()
+        a.startLesson(3, 5)
+        val lc = assertNotNull(a.lesson)
+        shot("story-line-hidden", height = 720, width = 360) { LessonScreen(a, lc) }
+        while (lc.current !is Ex.Sq) lc.cardNext()
+        shot("story-question-hidden", height = 720, width = 360) { LessonScreen(a, lc) }
+        lc.submit(true, soft = true)
+        shot("story-question-answered", height = 720, width = 360) { LessonScreen(a, lc) }
+        assertEquals(0, a.postponedCount())
+        lc.next()
+        while (lc.current !is Ex.Sq) lc.cardNext()
+        lc.showStoryText()
+        val put = a.postponedCount()
+        assertTrue(put > 0)
+        shot("story-question-text", ThemeMode.DARK, height = 720, width = 360) { LessonScreen(a, lc) }
+        while (a.screen == Screen.Lesson) answer(lc, true)
+        assertEquals(put, a.postponedCount(), "reading the text does not count as listening")
+        a.startCatchUp()
+        val again = assertNotNull(a.lesson)
+        assertTrue((again.current as Ex.Sq).byEar)
+        shot("story-question-catch-up", ThemeMode.DARK, height = 720, width = 360) { LessonScreen(a, again) }
+        while (a.screen == Screen.Lesson) answer(again, true)
+        assertEquals(0, a.postponedCount())
+    }
+
     /** One picture of every kind of step on a small phone, before and after a wrong answer. */
     @Test fun lessonSteps() {
         val seen = mutableSetOf<String>()

@@ -56,6 +56,8 @@ import pl.lisio.app.logic.MatchRound
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Plan
+import pl.lisio.app.logic.SentenceChecker
+import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.isTypo
 import pl.lisio.app.logic.levenshtein
 import pl.lisio.app.logic.normAnswer
@@ -227,6 +229,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
         is Ex.Type -> TypeEx(app, lc, ex, footer, locked)
         is Ex.Fill -> FillEx(app, lc, ex, footer, locked)
         is Ex.Build -> BuildEx(app, lc, ex, footer, locked)
+        is Ex.Write -> WriteEx(app, lc, ex, footer, locked)
         is Ex.Speak -> SpeakEx(app, lc, ex, footer)
         is Ex.Match -> MatchEx(app, lc, ex, footer)
         is Ex.Gq -> GqEx(app, lc, ex, footer, locked)
@@ -416,23 +419,38 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
         }
     }
     hint?.let { HintLine(it.resolve(), Modifier.padding(bottom = 10.dp)) }
+    AnswerField(
+        app, input, { input = it }, locked, onDone = check,
+        placeholder = if (ex.dictation) stringResource(Res.string.ex_answer_placeholder)
+        else stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id)),
+    )
+    if (ex.dictation) CantListen(lc, locked)
+    footer.ready = text.isNotBlank()
+    footer.onCheck = { check() }
+}
+
+/** Text field for a typed answer, with the typing bar for letters missing on a Polish keyboard (Spanish á é í ó ú ü ñ ¿ ¡). */
+@Composable
+private fun AnswerField(
+    app: AppController, input: TextFieldValue, onChange: (TextFieldValue) -> kotlin.Unit, locked: Boolean, onDone: () -> kotlin.Unit,
+    placeholder: String, singleLine: Boolean = true,
+) {
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(100); runCatching { field.requestFocus() } } // type right away (after the lesson root took focus)
     OutlinedTextField(
-        value = input, onValueChange = { if (!locked) input = it },
+        value = input, onValueChange = { if (!locked) onChange(it.copy(text = it.text.replace("\n", ""))) },
         modifier = Modifier.fillMaxWidth().focusRequester(field),
-        placeholder = {
-            Text(if (ex.dictation) stringResource(Res.string.ex_answer_placeholder)
-                 else stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id)))
-        },
-        singleLine = true,
+        placeholder = { Text(placeholder) },
+        singleLine = singleLine, minLines = if (singleLine) 1 else 2, maxLines = if (singleLine) 1 else 4,
         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold),
         shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Line),
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank() && !locked) check() }),
+        keyboardOptions = KeyboardOptions(
+            capitalization = if (singleLine) KeyboardCapitalization.None else KeyboardCapitalization.Sentences,
+            autoCorrectEnabled = false, imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = { if (input.text.isNotBlank() && !locked) onDone() }),
     )
-    // typing bar for letters that are hard to type on a Polish keyboard (Spanish á é í ó ú ü ñ ¿ ¡)
     val extras = app.lang.typingExtras
     if (extras.isNotEmpty() && !locked) Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -440,13 +458,57 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
         extras.forEach { ch ->
             Box(
                 Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(12.dp))
-                    .clickable { input = insertAtCursor(input, ch) },
+                    .clickable { onChange(insertAtCursor(input, ch)) },
                 contentAlignment = Alignment.Center,
             ) { Text("$ch", fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text) }
         }
     }
-    if (ex.dictation) CantListen(lc, locked)
-    footer.ready = text.isNotBlank()
+}
+
+/**
+ * Type the whole sentence. Other correct translations count as correct, and a mistake costs no heart:
+ * no list of translations is complete, so the feedback compares instead of punishing.
+ */
+@Composable
+private fun WriteEx(app: AppController, lc: LessonController, ex: Ex.Write, footer: FooterState, locked: Boolean) {
+    var input by remember { mutableStateOf(TextFieldValue("")) }
+    var hint by remember { mutableStateOf<UiText?>(null) }
+    val checker = remember(app.course) { SentenceChecker(app.course!!) }
+    Title(stringResource(Res.string.ex_write_title, LanguageNames.adverb(app.courseInfo.id)))
+    FoxBubble(ex.s.pl)
+    val check: () -> kotlin.Unit = {
+        val retry = hint != null
+        when (val r = checker.check(input.text, ex.s)) {
+            is SentenceResult.Correct -> lc.submit(
+                true, speakOnOk = ex.s.en, grade = if (retry) Grade.HARD else Grade.GOOD,
+                note = when { !r.same -> text(Res.string.feedback_other_version, ex.s.en); retry -> text(Res.string.feedback_second_try); else -> null },
+            )
+            is SentenceResult.Almost -> lc.submit(
+                true, speakOnOk = ex.s.en, grade = Grade.HARD,
+                note = text(
+                    when (r.detail) {
+                        SentenceResult.Detail.TYPO -> Res.string.feedback_typo
+                        SentenceResult.Detail.ACCENT -> Res.string.feedback_accent
+                        SentenceResult.Detail.ARTICLE -> Res.string.feedback_article
+                    }, ex.s.en,
+                ),
+            )
+            is SentenceResult.Close if !retry -> hint = when (r.problem) {
+                SentenceResult.Problem.ORDER -> text(Res.string.ex_build_hint)
+                SentenceResult.Problem.MISSING -> text(Res.string.ex_write_hint_missing)
+                SentenceResult.Problem.EXTRA -> text(Res.string.ex_write_hint_extra)
+                SentenceResult.Problem.WORD -> r.word?.let { text(Res.string.ex_write_hint_word, it) } ?: text(Res.string.ex_write_hint_one)
+            }
+            else -> lc.submit(false, answer = ex.s.en, yours = input.text.trim(), soft = true)
+        }
+    }
+    hint?.let { HintLine(it.resolve(), Modifier.padding(bottom = 10.dp)) }
+    Spacer(Modifier.height(10.dp))
+    AnswerField(
+        app, input, { input = it }, locked, onDone = check,
+        placeholder = stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id)), singleLine = false,
+    )
+    footer.ready = input.text.isNotBlank()
     footer.onCheck = { check() }
 }
 

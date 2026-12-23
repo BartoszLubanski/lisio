@@ -369,6 +369,8 @@
     <string name="feedback_second_try">Dobrze – za drugim razem.</string>
     <string name="feedback_accent">Dobrze! Pamiętaj o akcentach: %1$s</string>
     <string name="feedback_typo">Mała literówka – poprawnie: %1$s</string>
+    <string name="feedback_other_version">Też dobrze! W kursie: %1$s</string>
+    <string name="feedback_article">Prawie idealnie. Zwróć uwagę na rodzajnik: %1$s</string>
     <string name="feedback_heard">Usłyszałem: „%1$s”</string>
     <string name="feedback_say_again">Powtórz zdanie jeszcze raz na głos – wróci w powtórce.</string>
 
@@ -404,6 +406,11 @@
     <string name="ex_fill_title">Uzupełnij lukę</string>
     <string name="ex_build_listen_title">Posłuchaj i ułóż zdanie</string>
     <string name="ex_build_translate_title">Przetłumacz to zdanie</string>
+    <string name="ex_write_title">Napisz całe zdanie %1$s</string>
+    <string name="ex_write_hint_missing">Prawie! Brakuje jednego słowa.</string>
+    <string name="ex_write_hint_extra">Prawie! Jedno słowo jest niepotrzebne.</string>
+    <string name="ex_write_hint_word">Prawie! Sprawdź słowo „%1$s”.</string>
+    <string name="ex_write_hint_one">Prawie! Jedno słowo się nie zgadza.</string>
     <string name="ex_build_hint">Dobre słowa, ale kolejność nie ta. Spróbuj jeszcze raz!</string>
     <string name="ex_speak_title">Powiedz to zdanie %1$s</string>
     <string name="ex_speak_listening">Słucham… mów teraz</string>

@@ -15,6 +15,8 @@ sealed class Ex {
     data class Mcs(val ui: Int, val s: Sentence, val opts: List<Sentence>, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class Fill(val ui: Int, val s: Sentence, val toks: List<String>, val blank: Int, val ans: String, val opts: List<String>, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class Build(val ui: Int, val s: Sentence, val toks: List<String>, val tiles: List<String>, val listen: Boolean, override val key: String?, override val tag: ExTag? = null) : Ex()
+    /** Type the whole sentence, without tiles (#112). */
+    data class Write(val ui: Int, val s: Sentence, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class Speak(val ui: Int, val s: Sentence, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class Match(val ui: Int, val pairs: List<Word>) : Ex()
     data class Gq(val ui: Int, val q: String, val ans: String, val opts: List<String>, val why: String, override val key: String?, override val tag: ExTag? = null) : Ex()
@@ -38,6 +40,7 @@ sealed class Ex {
         is Mcs -> "mcs"
         is Fill -> "fill"
         is Build -> if (listen) "listen" else "build"
+        is Write -> "write"
         is Speak -> "speak"
         is Match -> "match"
         is Gq -> "gq"
@@ -48,7 +51,7 @@ sealed class Ex {
 
     /** Picking from options (recognition) or producing the answer (recall). */
     val effort: Effort get() = when (this) {
-        is Type, is Build, is Speak -> Effort.RECALL
+        is Type, is Build, is Write, is Speak -> Effort.RECALL
         else -> Effort.RECOGNITION
     }
 }
@@ -117,9 +120,12 @@ class ExerciseFactory(
         var t = type
         if (t == "listen" && !audioOn) t = "build"
         if (t == "speak" && !speakOn) t = "build"
+        // tiles until the sentence has been answered correctly at least once
+        if (t == "write" && (st.mem[key]?.b ?: 0) < 1) t = "build"
         return when (t) {
             "mcs" -> Ex.Mcs(ui, s, (listOf(s) + unit.sent.filter { it != s }.sample(2)).shuffled(rnd), key, tag)
             "fill" -> fill(ui, s, key, tag)
+            "write" -> Ex.Write(ui, s, key, tag)
             "speak" -> Ex.Speak(ui, s, key, tag)
             else -> {
                 val tk = tokens(s.en, lang)
@@ -167,8 +173,8 @@ class ExerciseFactory(
             's' -> {
                 val t = when {
                     b <= 1 -> if (rnd.nextInt(3) > 0) "build" else "mcs"
-                    b <= 3 -> if (rnd.nextBoolean()) "listen" else "fill"
-                    else -> if (rnd.nextBoolean()) "speak" else "listen"
+                    b <= 3 -> listOf("listen", "fill", "write").pick()
+                    else -> listOf("speak", "listen", "write").pick()
                 }
                 sentence(t, r.unit, unit.sent[r.index], tag)
             }
@@ -178,10 +184,10 @@ class ExerciseFactory(
 
     // ---------- lessons ----------
     private val plans = listOf(
-        listOf("pick", "pick", "mc", "pick", "match", "mc", "type", "pick", "build", "fill"),
+        listOf("pick", "pick", "mc", "pick", "match", "build", "type", "pick", "mc", "fill"),
         listOf("pick", "mc", "match", "pick", "build", "type", "dict", "mc", "fill", "build"),
         listOf("build", "fill", "mcs", "gq", "listen", "speak", "build", "match", "type", "listen", "fill"),
-        listOf("type", "build", "gq", "fill", "dict", "mcs", "speak", "build", "pgq", "prev", "type", "fill", "listen", "prev", "build"),
+        listOf("type", "build", "gq", "fill", "dict", "mcs", "speak", "write", "pgq", "prev", "type", "fill", "listen", "prev", "write"),
     )
 
     /** Label for the first encounter with a new word. */

@@ -61,7 +61,11 @@ data class Word(
 }
 
 @Serializable
-data class Sentence(val en: String, val pl: String, val id: String = "")
+data class Sentence(
+    val en: String, val pl: String, val id: String = "",
+    /** Other correct translations of [pl]; "(a|b)" lists choices, an empty choice may be left out (see `SentenceChecker`). */
+    val alts: List<String> = emptyList(),
+)
 
 @Serializable
 data class Grammar(

@@ -2,6 +2,7 @@ package pl.lisio.app.model
 
 import pl.lisio.app.logic.LanguageProfile
 import pl.lisio.app.logic.LanguageProfiles
+import pl.lisio.app.logic.expandChoices
 
 /**
  * Checks the content conventions the code relies on (wiki: 03, "Conventions the code relies on" and §4.4).
@@ -56,6 +57,7 @@ object ContentValidator {
                 if (s.en.trimStart(*lang.openingMarks.toCharArray()).firstOrNull()?.isUpperCase() != true) p += "$what: does not start with a capital letter"
                 pairedMarks(p, what, s.en, lang)
                 if (SENTENCE_FORBIDDEN.containsMatchIn(s.en)) p += "$what: punctuation other than . , ! ?"
+                s.alts.forEach { a -> if (a.count { it == '(' } != a.count { it == ')' } || '|' in expandChoices(a).first()) p += "$what: broken choices in '$a'" }
                 if (s.en.split(' ').count { it.any(Char::isLetterOrDigit) } < 2) p += "$what: fewer than 2 words"
             }
 

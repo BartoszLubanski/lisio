@@ -1,5 +1,6 @@
 package pl.lisio.app
 
+import pl.lisio.app.data.Mem
 import pl.lisio.app.data.AppState
 import pl.lisio.app.logic.*
 import pl.lisio.app.model.*
@@ -242,6 +243,16 @@ class EngineV2Test {
                 .any { it is Ex.Gq && it.ui < 2 }
         }
         assertTrue(found)
+    }
+
+    /** Tiles while a sentence is new, typing once it was answered correctly (#112). */
+    @Test fun knownSentencesAreTyped() {
+        val course = testCourse(1)
+        fun review(st: AppState) = (0 until 20).flatMap { ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(it)).lesson(0, 4) }
+        assertTrue(review(AppState()).none { it is Ex.Write })
+        val st = AppState().apply { course.units[0].sent.forEach { mem[it.id] = Mem(b = 1) } }
+        val typed = review(st).filterIsInstance<Ex.Write>()
+        assertTrue(typed.isNotEmpty() && typed.all { it.effort == Effort.RECALL && it.code == "write" && it.key != null })
     }
 
     @Test fun exerciseEffortClassification() {

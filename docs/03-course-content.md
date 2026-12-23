@@ -26,7 +26,7 @@ Course
 │  ├─ title, desc, icon (key from `ArtKeys.UNIT_ICONS`, e.g. "wave")
 │  ├─ words: [Word]                    10 or 12 (two lessons take half each)
 │  │  └─ en, pl, img, alts?, ex?       alts = accepted answer variants (hi ↔ hello); ex = {en, pl} example for words that need context (because)
-│  ├─ sent: [Sentence]                 10 sentences (lessons take ranges 0–3, 3–6, 5–9)
+│  ├─ sent: [Sentence]                 10 sentences (lessons take ranges 0–3, 3–6, 5–9); alts? = other correct translations
 │  │  └─ en, pl
 │  ├─ gram: Grammar
 │  │  ├─ topic
@@ -56,6 +56,7 @@ Course
 | The unit number in IDs is not its position | New units can be inserted anywhere; `assign_content_ids.py` gives them the next free number | Reused IDs would mix up saved progress |
 | Unit `icon` and speaker `avatar` are keys from `model/ArtKeys.kt` (drawn in `ui/ContentArt.kt`, #101); no emoji | The validator reports unknown keys | — |
 | ≥ 4 words with a picture and no `ex` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
+| `sent.alts` lists every other natural translation of `pl`; `(a\|b)` = choice, `(a \|)` = may be left out | Typed sentences ([04](04-learning-engine.md#typed-sentences)) accept them | A correct answer is called wrong |
 | `sent` has ≥ 7 items | Lesson II takes `subList(3, 7)` | Fewer sentences in the lesson |
 | `story.q[].at` is within `1..lines.size` | The question appears after line `at` | The question never shows |
 | `story.lines[].who` exists in `who[].id` | Speech bubble and voice | No speaker |

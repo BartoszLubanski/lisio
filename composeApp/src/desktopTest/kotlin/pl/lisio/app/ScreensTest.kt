@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.Density
 import kotlinx.serialization.json.Json
 import org.jetbrains.skia.EncodedImageFormat
 import pl.lisio.app.data.Store
+import pl.lisio.app.data.Mem
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.Memory
@@ -153,6 +154,7 @@ class ScreensTest {
         val seen = mutableSetOf<String>()
         for (ui in listOf(3, 35, 13)) for (l in 0 until LESSONS_PER_UNIT) {
             val a = app(if (ui == 13) ThemeMode.DARK else ThemeMode.LIGHT)
+            course.units[ui].sent.forEach { a.st.mem[it.id] = Mem(b = 1) } // known sentences are typed
             a.startLesson(ui, l)
             val lc = assertNotNull(a.lesson)
             while (a.screen == Screen.Lesson) {
@@ -161,6 +163,7 @@ class ScreensTest {
                 val fresh = seen.add(name)
                 if (fresh) shot(name, a.st.theme, 360, 720) { LessonScreen(a, lc) }
                 val word = (ex as? Ex.Pick)?.w ?: (ex as? Ex.Mc)?.w ?: (ex as? Ex.Type)?.w
+                if (fresh && ex is Ex.Write) shot("$name-dark", ThemeMode.DARK, 360, 720) { LessonScreen(a, lc) }
                 if (fresh && word != null) {
                     lc.submit(false, answer = "${word.en} – ${word.pl}", mnemonicWord = word)
                     shot("$name-wrong", a.st.theme, 360, 720) { LessonScreen(a, lc) }

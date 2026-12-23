@@ -8,7 +8,7 @@ object Stats {
     enum class Category(val codes: Set<String>) {
         CHOICE(setOf("pick", "mc", "mcs", "fill", "gq", "sq", "match")),
         LISTENING(setOf("dict", "listen", "pair")),
-        TYPING(setOf("type", "build")),
+        TYPING(setOf("type", "build", "write")),
         SPEAKING(setOf("speak")),
     }
 

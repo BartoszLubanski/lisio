@@ -56,6 +56,7 @@ import pl.lisio.app.logic.MatchRound
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Plan
+import pl.lisio.app.logic.isTypo
 import pl.lisio.app.logic.levenshtein
 import pl.lisio.app.logic.normAnswer
 import pl.lisio.app.logic.speechScore
@@ -170,7 +171,12 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
                 }
             }
             val w = fb.mnemonicWord
-            if (w != null && app.aiEnabled && app.ai.configured) {
+            // a word that needs context is shown in a sentence
+            w?.ex?.let { ex ->
+                Text(ex.en, Modifier.padding(top = 6.dp), fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
+                Text(ex.pl, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = C.Text)
+            }
+            if (w != null && !fb.ok && app.aiEnabled && app.ai.configured) {
                 if (mnemonic == null) Text(
                     if (loading) stringResource(Res.string.feedback_mnemonic_loading) else stringResource(Res.string.feedback_mnemonic_ask, w.en),
                     color = C.PrimaryText, fontWeight = FontWeight.Black, fontSize = 15.sp,
@@ -394,12 +400,12 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
         val retry = hint != null
         when {
             v in goods -> lc.submit(
-                true, speakOnOk = ex.w.en,
+                true, speakOnOk = ex.w.en, mnemonicWord = ex.w,
                 grade = if (retry) Grade.HARD else Grade.GOOD, note = if (retry) text(Res.string.feedback_second_try) else null,
             )
             matchesWithoutAccents(v, goods, app.lang) ->
                 lc.submit(true, note = text(Res.string.feedback_accent, ex.w.en), speakOnOk = ex.w.en, grade = Grade.HARD)
-            goods.any { it.length > 3 && levenshtein(v, it) == 1 } ->
+            isTypo(v, goods, app.course!!, app.lang) ->
                 lc.submit(true, note = text(Res.string.feedback_typo, ex.w.en), speakOnOk = ex.w.en, grade = Grade.HARD)
             !retry && v.isNotEmpty() && goods.any { it.length >= 3 && levenshtein(v, it) <= 2 } ->
                 hint = text(Res.string.ex_type_hint, maskHint(ex.w.en))
@@ -902,6 +908,7 @@ fun DoneScreen(app: AppController, r: LessonResult) {
                 stringResource(LESSON_NAMES[p.lesson]),
             )
             Plan.Rest -> null
+            Plan.Exam -> stringResource(Res.string.exam_final_title, app.st.level)
             Plan.LevelDone -> stringResource(Res.string.done_next_review)
         }
         if (nextLabel != null) {

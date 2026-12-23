@@ -64,6 +64,8 @@ private class IosTts : Tts {
         synth.speakUtterance(u)
     }
 
+    override val speaking: Boolean get() = synth.speaking
+
     override fun stop() { synth.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate) }
 }
 

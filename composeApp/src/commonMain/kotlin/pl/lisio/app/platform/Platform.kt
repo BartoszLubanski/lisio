@@ -39,6 +39,8 @@ interface Tts {
     fun setLanguage(tag: String)
     fun speak(text: String, slow: Boolean = false, pitch: Float = 1f)
     fun stop()
+    /** True while a text passed to [speak] is being read; lets the exam read a dialogue line by line. */
+    val speaking: Boolean
 }
 
 interface SpeechInput {

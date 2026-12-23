@@ -27,6 +27,11 @@ class DesktopTts : Tts {
     @Volatile private var tag = "en-US"
     @Volatile private var voice: String? = null
     @Volatile private var current: Process? = null
+    /** Number of the newest [speak] call that has not finished; 0 = silent. */
+    @Volatile private var active = 0
+    private var calls = 0
+
+    override val speaking: Boolean get() = active != 0
 
     override val available: Boolean get() = voice != null
 
@@ -44,6 +49,8 @@ class DesktopTts : Tts {
     override fun speak(text: String, slow: Boolean, pitch: Float) {
         val v = voice ?: return
         stop()
+        val call = ++calls
+        active = call
         thread(isDaemon = true, name = "lisio-tts") {
             runCatching {
                 val p = when (os) {
@@ -56,6 +63,7 @@ class DesktopTts : Tts {
                 current = p
                 p.waitFor()
             }
+            if (active == call) active = 0
         }
     }
 

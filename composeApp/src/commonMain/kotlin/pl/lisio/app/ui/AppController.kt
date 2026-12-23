@@ -10,6 +10,7 @@ import pl.lisio.app.logic.Achievements
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.Journal
+import pl.lisio.app.logic.ScriptedPartner
 import pl.lisio.app.logic.LanguageProfile
 import pl.lisio.app.logic.LanguageProfiles
 import pl.lisio.app.logic.Memory
@@ -40,6 +41,8 @@ sealed class Screen {
     data class WordDetail(val unit: Int, val word: Int) : Screen()
     /** Section test or final exam, see [AppController.exam]. */
     data object Exam : Screen()
+    /** Real-life situation, see [AppController.situation]. */
+    data object RealLife : Screen()
     data object CourseMap : Screen()
     data object Stats : Screen()
     data object Achievements : Screen()
@@ -245,6 +248,23 @@ class AppController(
         val questions = if (section == null) Exam.final(c) else Exam.section(c, section, audioOn)
         exam = ExamSession(this, section, questions)
         screen = Screen.Exam
+    }
+
+    var situation: SituationSession? = null
+        private set
+
+    fun startSituation(index: Int) {
+        val c = course ?: return
+        situation = SituationSession(c.tasks[index], ScriptedPartner(c, c.tasks[index]))
+        screen = Screen.RealLife
+    }
+
+    /** The conversation reached its end; repeating it later gives less. Returns the points. */
+    fun situationFinished(id: String): Int {
+        val xp = if (id in st.situations) XP_SITUATION_AGAIN else XP_SITUATION
+        store.addXp(xp)
+        store.update { situations += id; sessions++ }
+        return xp
     }
 
     fun startSession(kind: SessionKind) {

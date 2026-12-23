@@ -44,6 +44,8 @@ Course
 │  └─ write?: { p, ex }                "Write about yourself" task: prompt in Polish + example
 ├─ pairs: [PairGroup]                  minimal pairs (pronunciation practice)
 │  └─ sound, tip (HTML), pairs: [{a, b, aPl, bPl}]
+├─ tasks?: [Situation]                 real-life situations, one per section (#121): id, title, scene, name, avatar, turns, end
+│                                       turn = line, goal (Polish), model, hint, ok ("(a|b)" choices, "*" = own words), key (groups of phrases)
 └─ exam?: { tasks: [ExamTask] }        texts for the final exam, never shown in lessons
    └─ id, skill ("listen" | "read"), title, who (listen only), lines: [{who, en}], q: [Quiz]
 ```

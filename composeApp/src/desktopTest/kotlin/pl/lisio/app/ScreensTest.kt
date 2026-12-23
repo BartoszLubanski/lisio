@@ -305,6 +305,25 @@ class ScreensTest {
         shot("shadow-self", width = 360, height = 720) { LessonScreen(b, self) }
     }
 
+    @Test fun situationScreens() {
+        val a = app()
+        a.startSituation(1)
+        val s = assertNotNull(a.situation)
+        val go = { answer: String -> kotlinx.coroutines.runBlocking { s.start(); s.answer(answer) } }
+        kotlinx.coroutines.runBlocking { s.start() }
+        s.hintShown = true
+        shot("situation-turn", width = 360, height = 720) { pl.lisio.app.ui.SituationScreen(a, s) }
+        go("One big coffee and a small cake")
+        shot("situation-understood", width = 360, height = 720) { pl.lisio.app.ui.SituationScreen(a, s) }
+        s.retry()
+        course.tasks[1].turns.forEach { go(it.model); assertEquals(pl.lisio.app.logic.Assessment.Good, s.result); kotlinx.coroutines.runBlocking { s.advance() } }
+        assertTrue(s.finished)
+        shot("situation-done", width = 360, height = 720) { pl.lisio.app.ui.SituationScreen(a, s) }
+        assertEquals(15, a.situationFinished(s.situation.id))
+        assertEquals(5, a.situationFinished(s.situation.id), "a repeated conversation gives less")
+        assertTrue(s.situation.id in a.st.situations)
+    }
+
     @Test fun wordInANewSentence() {
         val a = app()
         val key = course.units[14].words.first { it.en == "dress" }.id

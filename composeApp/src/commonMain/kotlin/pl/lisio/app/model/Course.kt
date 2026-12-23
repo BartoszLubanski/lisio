@@ -13,6 +13,8 @@ data class Course(
     val language: String = "en",
     /** Unseen texts for the final exam of the level; null = the level has no exam. */
     val exam: ExamPool? = null,
+    /** Real-life situations, one per section, in the order of [sections] (#121). */
+    val tasks: List<Situation> = emptyList(),
 ) {
     /** Unit ranges of the sections, in path order: a section starts at a unit with [CourseUnit.sec]. */
     val sections: List<IntRange> by lazy {
@@ -20,6 +22,20 @@ data class Course(
         starts.mapIndexed { i, s -> s until (starts.getOrNull(i + 1) ?: units.size) }
     }
 }
+
+/** A guided conversation: the other person follows a script, the learner writes or says their own lines. [name] speaks, [end] closes. */
+@Serializable
+data class Situation(
+    val id: String, val title: String, val scene: String, val name: String, val avatar: String, val pitch: Float = 1f,
+    val turns: List<Turn>, val end: String,
+)
+
+/**
+ * The partner says [line], the learner does what [goal] asks. [ok] lists accepted answers ("(a|b)" = choices, "*" = the learner's own
+ * one to three words, e.g. a name). [key] = what an understandable answer contains: one phrase of every group.
+ */
+@Serializable
+data class Turn(val line: String, val goal: String, val model: String, val hint: String, val ok: List<String>, val key: List<List<String>>)
 
 /** Listening and reading tasks the final exam draws from. They never appear in lessons. */
 @Serializable

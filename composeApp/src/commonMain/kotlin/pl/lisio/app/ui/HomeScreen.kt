@@ -235,7 +235,10 @@ private fun PathTab(app: AppController, showPlan: Boolean = true) {
                     }
                 }
                 val section = course.sections.indexOfFirst { it.last == ui }
-                if (section >= 0) Column(Modifier.padding(top = 30.dp)) { ExamCard(app, section) }
+                if (section >= 0) Column(Modifier.padding(top = 30.dp)) {
+                    if (section < course.tasks.size) SituationCard(app, section)
+                    ExamCard(app, section)
+                }
             }
         }
         if (course.exam != null) item { ExamCard(app, null); Spacer(Modifier.height(16.dp)) }

@@ -268,6 +268,11 @@ The home screen has a single **"Learn"** card and the result screen a **"Next"**
 The limit is **soft**: any lesson can still be opened on the path. The vocabulary lesson dialog then shows a note about the limit.
 A smaller "Daily review" card appears when items are due but fewer than the threshold.
 
+**Real-life situations (`Situations.kt`, #121).** One guided conversation per section, before the section test. The partner follows a script, the learner
+writes or says their own lines. The answer is never called wrong, because a script cannot know every correct one:
+accepted answer → good; the key words are there → "understood", shown next to a model; anything else → "not recognised", also next to a model, with another try.
+An added negation is never "understood". `SituationPartner` is the interface a language model can implement later; `ScriptedPartner` works offline.
+
 **Mastery check (`Mastery`, #119).** Three days after the last lesson of a unit the planner offers 8 tasks written from memory (words, sentences,
 grammar), without hearts and without repeats. From 75% on, "Now you can…" is confirmed; before that the list only says what will be checked.
 After a failed check the missed items are due at once and the check returns in 2 days. It never blocks anything: a check left unfinished is

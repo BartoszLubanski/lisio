@@ -39,6 +39,7 @@ class SentenceChecker(course: Course) {
     fun check(answer: String, s: Sentence): SentenceResult {
         val a = rules.canonical(answer)
         if (a.isEmpty()) return SentenceResult.Wrong
+        rules.brokenForm(answer)?.let { return SentenceResult.Close(SentenceResult.Problem.WORD, it) }
         val model = rules.canonical(s.en)
         if (a == model) return SentenceResult.Correct(same = true)
         val goods = listOf(model) + s.alts.flatMap(::expandChoices).map(rules::canonical)
@@ -70,6 +71,33 @@ class SentenceChecker(course: Course) {
             (goods + whole).any { lang.foldAccents(it) == lang.foldAccents(a) } -> SentenceResult.Almost(SentenceResult.Detail.ACCENT)
             else -> SentenceResult.Wrong
         }
+    }
+
+    /** Words the course writes with a small letter: they are not names. */
+    private val lowercase: Set<String> by lazy {
+        val texts = course.units.flatMap { u -> u.words.map { it.en } + u.sent.map { it.en } + u.story.lines.map { it.en } }
+        texts.flatMap { it.split(' ') }.filter { it.firstOrNull()?.isLowerCase() == true }.flatMapTo(HashSet()) { rules.canonical(it) }
+    }
+
+    /** Does the answer fit a pattern with "*" = one to three words of the learner's own (a name)? */
+    fun fits(answer: String, pattern: String): Boolean {
+        if (rules.brokenForm(answer) != null) return false
+        val a = rules.canonical(answer)
+        return expandChoices(pattern).any { option ->
+            val p = rules.canonical(option.replace("*", OWN))
+            val at = p.indexOf(OWN)
+            if (at < 0) return@any p == a
+            val own = a.size - (p.size - 1)
+            own in 1..3 && a.take(at) == p.take(at) && a.takeLast(p.size - at - 1) == p.drop(at + 1) && a.subList(at, at + own).none { it in lowercase }
+        }
+    }
+
+    /** Is one phrase of every group in the answer? A negation the [model] does not have changes the meaning, so then the answer is "no". */
+    fun contains(answer: String, groups: List<List<String>>, model: String): Boolean {
+        val a = rules.canonical(answer)
+        val m = rules.canonical(model)
+        if (rules.negations.any { it in a && it !in m }) return false
+        return groups.all { g -> g.any { phrase -> rules.canonical(phrase).let { p -> p.isNotEmpty() && a.windowed(p.size).any { it == p } } } }
     }
 
     /** Type of the mistake in a wrong answer, or null when it is not certain (#115). */
@@ -109,6 +137,8 @@ class SentenceChecker(course: Course) {
         }
         return SentenceResult.Wrong
     }
+
+    private companion object { const val OWN = "xownx" }
 }
 
 private val CHOICE = Regex("""\(([^()]*\|[^()]*)\)""")
@@ -126,6 +156,11 @@ abstract class SentenceRules {
     abstract fun sameArticle(a: String, b: String): Boolean
     /** A different grammatical form of the same word ("work" / "works") is a mistake, not a typo. */
     abstract fun isOtherForm(a: String, b: String): Boolean
+
+    /** Words that turn the meaning round. */
+    abstract val negations: Set<String>
+    /** A form that is wrong wherever it stands, although its common form looks right ("Yes, I'm."). */
+    open fun brokenForm(s: String): String? = null
 
     protected fun words(s: String, letters: String): String = s.lowercase()
         .replace('’', '\'').replace('`', '\'').replace('´', '\'')
@@ -190,11 +225,17 @@ object EnglishSentenceRules : SentenceRules() {
     private val PLEASE_INSIDE = Regex("^((?:can|could|may|will|would) (?:i|you|we)) please (.+)$")
 
     override fun canonical(s: String): List<String> {
-        var t = words(s, "").split(' ').joinToString(" ") { WORDS[it] ?: it }
+        var t = words(s.replace('é', 'e').replace('É', 'e'), "").split(' ').joinToString(" ") { WORDS[it] ?: it }
         PHRASES.forEach { (from, to) -> t = from.replace(t, to) }
         t = t.replace(TIME_FIRST, "$2 $1").replace(PLACE_FIRST, "$2 $1").replace(PLEASE_FIRST, "$1 please").replace(PLEASE_INSIDE, "$1 $2 please")
         return t.split(' ').filter { it.isNotEmpty() }
     }
+
+    override val negations = setOf("not", "no", "never")
+
+    /** A short form cannot end a sentence: "Yes, I am.", never "Yes, I'm." */
+    private val STRANDED = Regex("\\b(i'm|(?:you|we|they)'re|(?:he|she|it|that|there)'s|(?:i|you|we|they)'ve)\\s*(?=[.,!?]|$)", RegexOption.IGNORE_CASE)
+    override fun brokenForm(s: String): String? = STRANDED.find(s.replace('’', '\''))?.groupValues?.get(1)
 
     private val ARTICLES = setOf("a", "an", "the")
     override fun sameArticle(a: String, b: String) = a in ARTICLES && b in ARTICLES
@@ -223,6 +264,8 @@ object SpanishSentenceRules : SentenceRules() {
     private val PLEASE = Regex("^(?:(.+) )?por favor (.+)$")
     private val SUBJECTS = setOf("yo", "tú", "nosotros", "nosotras", "vosotros", "vosotras", "él", "ella", "ellos", "ellas")
     private val BEFORE_OBJECT = setOf("a", "de", "con", "para", "por", "sin", "en", "y", "como", "que", "o", "es", "sobre")
+
+    override val negations = setOf("no", "nunca")
 
     override fun canonical(s: String): List<String> {
         var t = words(s, "áéíóúüñ").replace("'", "").split(' ').joinToString(" ") { WORDS[it] ?: it }

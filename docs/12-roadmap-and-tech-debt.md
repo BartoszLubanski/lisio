@@ -193,6 +193,8 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Word pictures instead of emoji, bundled with the app (#102) ([03](03-course-content.md#46-word-pictures)) | M + images | ✅ |
 | Downloadable content packages (JSON + images + recordings, version and checksum) | M | ⬜ |
 | Words in new sentences: 630 extra sentences for reviews (#117) | L (content) | ✅ |
+| Real-life situations, one per section of English A1 (#121) | M | ✅ |
+| The same situations for Spanish A1; a local AI model as the partner | M | ⬜ |
 | Longer reading texts built from known words (input) | L (content) | ⬜ |
 | Content sources per unit (YAML) + merge tool | M | ⬜ |
 | Language-neutral content model (`text`/`translation`) and `LanguageRules` for future course languages | M | ⬜ |

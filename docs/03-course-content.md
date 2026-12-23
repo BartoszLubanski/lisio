@@ -28,6 +28,7 @@ Course
 │  │  └─ en, pl, img, alts?, ex?       alts = accepted answer variants (hi ↔ hello); ex = {en, pl} example for words that need context (because)
 │  ├─ sent: [Sentence]                 10 sentences (lessons take ranges 0–3, 3–6, 5–9); alts? = other correct translations
 │  │  └─ en, pl
+│  ├─ more?: [Sentence]                extra sentences for reviews (#117): en, pl, w = {word id: form in the sentence}
 │  ├─ gram: Grammar
 │  │  ├─ topic
 │  │  ├─ cards: [GramCard]             3–4 cards: h (heading), body (HTML), ex: [Sentence]
@@ -57,6 +58,7 @@ Course
 | Unit `icon` and speaker `avatar` are keys from `model/ArtKeys.kt` (drawn in `ui/ContentArt.kt`, #101); no emoji | The validator reports unknown keys | — |
 | ≥ 4 words with a picture and no `ex` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
 | `sent.alts` lists every other natural translation of `pl`; `(a\|b)` = choice, `(a \|)` = may be left out | Typed sentences ([04](04-learning-engine.md#typed-sentences)) accept them | A correct answer is called wrong |
+| `more` uses only words and grammar taught in this or an earlier unit; every word appears in at least 3 different sentences | `python scripts/word_coverage.py` reports both, `--write` fills `w` after an edit | A review asks for something never taught |
 | `sent` has ≥ 7 items | Lesson II takes `subList(3, 7)` | Fewer sentences in the lesson |
 | `quiz[].typed`: `kind` is `gap`, `fix`, `ask` or `neg`; `a` + `alts` list **every** correct answer; `fix` has the Polish meaning in `pl`; at least 3 per unit | Written grammar (`Ex.Gw`); the validator checks that the answers pass and the prompt itself does not | A correct answer is called wrong |
 | `story.q[].at` is within `1..lines.size` | The question appears after line `at` | The question never shows |

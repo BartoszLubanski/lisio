@@ -4,7 +4,7 @@ package pl.lisio.app.model
  * Validation of stable content IDs (ADR-0004). IDs are assigned by `scripts/assign_content_ids.py`.
  *
  * Formats: unit `en.u04.family`, word `en.w.mother`, sentence `en.s.u04.01`, grammar question `en.g.u04.01`,
- * story question `en.q.u04.01`. IDs are unique, except that the same word in several units shares one ID.
+ * story question `en.q.u04.01`, extra sentence `en.x.u04.01`. IDs are unique, except that the same word in several units shares one ID.
  */
 object ContentIds {
     private const val PART = "[a-z0-9-]+"
@@ -14,6 +14,7 @@ object ContentIds {
     private val SENTENCE = numbered('s')
     private val GRAMMAR = numbered('g')
     private val STORY = numbered('q')
+    private val EXTRA = numbered('x')
 
     /** Returns problems found in the course (empty = valid). */
     fun validate(course: Course): List<String> {
@@ -41,6 +42,7 @@ object ContentIds {
             check(u.id, UNIT, where)
             u.words.forEach { check(it.id, WORD, "word '${it.en}' in $where", sharedWord = it.en) }
             u.sent.forEach { check(it.id, SENTENCE, "sentence '${it.en}' in $where") }
+            u.more.forEach { check(it.id, EXTRA, "extra sentence '${it.en}' in $where") }
             u.gram.quiz.forEach { check(it.id, GRAMMAR, "grammar question '${it.q}' in $where") }
             u.story.q.forEach { check(it.id, STORY, "story question '${it.q}' in $where") }
         }

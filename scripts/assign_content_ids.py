@@ -15,6 +15,7 @@ Formats (shown for English):
     sentence         en.s.u04.01
     grammar question en.g.u04.01
     story question   en.q.u04.01
+    extra sentence   en.x.u04.01        ("more", used only in reviews)
 New sentences and questions get the next free number in their unit, so numbers are not positions.
 """
 import glob
@@ -72,6 +73,8 @@ def assign(course: dict) -> dict:
         unit["sent"] = number_items(unit["sent"], f"{lang}.s.{u}.")
         unit["gram"]["quiz"] = number_items(unit["gram"]["quiz"], f"{lang}.g.{u}.")
         unit["story"]["q"] = number_items(unit["story"]["q"], f"{lang}.q.{u}.")
+        if unit.get("more"):
+            unit["more"] = number_items(unit["more"], f"{lang}.x.{u}.")
         units.append(unit)
     course["units"] = units
     return course

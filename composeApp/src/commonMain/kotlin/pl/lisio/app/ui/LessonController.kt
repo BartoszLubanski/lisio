@@ -152,6 +152,7 @@ class LessonController(
         // Sentences and grammar questions come after the words / rule were introduced, so mistakes there are a real signal.
         val firstTime = ex.key?.let { Memory.kindOf(it) == 'w' && it !in app.st.mem } == true
         if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.code, mistake)
+        ex.extraSentence?.let { app.st.met += it }
         if (ok && !storyText) Postponed.settle(app.st, ex)
         if (app.st.sound) app.platform.beep(ok)
         if (ok) {

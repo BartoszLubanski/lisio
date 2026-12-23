@@ -305,6 +305,20 @@ class ScreensTest {
         shot("shadow-self", width = 360, height = 720) { LessonScreen(b, self) }
     }
 
+    @Test fun wordInANewSentence() {
+        val a = app()
+        val key = course.units[14].words.first { it.en == "dress" }.id
+        a.st.done += Memory.lessonKey(course, 14, 0)
+        val now = a.now()
+        a.st.mem[key] = Mem(b = 3, last = now - 9 * 86_400_000L, s = mutableMapOf("r" to pl.lisio.app.data.SkillMem(4, 1), "h" to pl.lisio.app.data.SkillMem(4, 1), "w" to pl.lisio.app.data.SkillMem(2, 1)))
+        a.startSession(pl.lisio.app.logic.SessionKind.REVIEW)
+        val lc = assertNotNull(a.lesson)
+        val id = assertNotNull(lc.current.extraSentence)
+        shot("context", width = 360, height = 720) { LessonScreen(a, lc) }
+        lc.submit(true)
+        assertTrue(id in a.st.met)
+    }
+
     /** Some days after a unit: the offer, a failed check with items back in reviews, then a passed one. */
     @Test fun unitCheckScreens() {
         val a = app()

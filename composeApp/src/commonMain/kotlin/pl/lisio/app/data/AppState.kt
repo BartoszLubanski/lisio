@@ -107,6 +107,7 @@ data class AppState(
     var levelsDone: Int = 0,                                 // levels (all units of a course level) finished
     val postponed: MutableSet<String> = mutableSetOf(),      // listening / speaking tasks put off, "listen|en.w.cat" (#113)
     val checks: MutableMap<String, UnitCheck> = mutableMapOf(), // mastery checks by unit id (#119)
+    val met: MutableSet<String> = mutableSetOf(),            // extra sentences already met in reviews (#117)
     var theme: String = "system",                            // "system" | "light" | "dark" (#86)
     var schemaVersion: Int = StateMigrations.CURRENT,        // saved state format version (see StateMigrations)
 ) {

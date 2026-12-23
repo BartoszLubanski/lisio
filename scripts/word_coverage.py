@@ -1,0 +1,179 @@
+"""Checks the extra sentences of a course (#117): only taught words, and every word in enough different sentences.
+
+    python scripts/word_coverage.py            report problems, exit code 1 if there are any
+    python scripts/word_coverage.py --list     also print the words below the goal, by unit
+    python scripts/word_coverage.py --write    save which taught words each extra sentence contains ("w": {word id: form})
+
+A word form counts as taught in a unit when it appears in the word list, sentences, story or grammar examples of this
+unit or an earlier one; regular forms (cats, works, working, worked) count from the unit that teaches the rule. A word is counted in every form it has in the course ("go", "goes", "went").
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+GOAL = 3
+FILES = Path(__file__).resolve().parent.parent / "composeApp/src/commonMain/composeResources/files"
+
+IRREGULAR = {
+    "en": {
+        "be": "am is are was were", "am": "'m", "is": "'s", "are": "'re", "go": "goes went going", "have": "has had having", "do": "does did doing",
+        "see": "saw", "eat": "ate", "drink": "drank", "buy": "bought", "come": "came", "take": "took", "make": "made", "meet": "met",
+        "give": "gave", "find": "found", "get up": "gets up|got up", "wake up": "wakes up|woke up", "write": "wrote", "read": "read", "sleep": "slept",
+        "swim": "swam", "run": "ran", "sing": "sang", "tell": "told", "say": "said", "know": "knew", "think": "thought", "wear": "wore",
+        "pay": "paid", "teach": "taught", "leave": "left", "lose": "lost", "feel": "felt", "drive": "drove", "speak": "spoke", "child": "children",
+        "man": "men", "woman": "women", "person": "people", "tooth": "teeth", "foot": "feet", "good": "better best", "bad": "worse worst",
+    },
+    "es": {
+        "despertarse": "me despierto|te despiertas|se despierta", "levantarse": "me levanto|te levantas|se levanta",
+        "lavarse": "me lavo|te lavas|se lava|lávate", "comer": "como|comes|come|comen", "beber": "bebo|bebes|bebe", "ir": "voy|vas|va|vamos",
+        "trabajar": "trabajo|trabajas|trabaja", "dormir": "duermo|duermes|duerme", "leer": "leo|lees|lee", "ver la tele": "veo la tele|ves la tele|ve la tele",
+        "jugar": "juego|juegas|juega", "nadar": "nado|nadas|nada", "bailar": "bailo|bailas|baila", "cantar": "canto|cantas|canta|cantan",
+        "dibujar": "dibujo|dibujas|dibuja", "comprar": "compro|compras|compra|comprando", "pagar": "pago|pagas|paga",
+        "tener hambre": "tengo hambre|tienes hambre|tiene hambre", "tener sed": "tengo sed|tengo mucha sed|tienes sed|tiene sed",
+        "tener miedo": "tengo miedo|tienes miedo|tiene miedo",
+    },
+}
+
+
+# the same form with another meaning or role than the taught word: never asked for
+OTHER_SENSE = {
+    "en.w.do": r"^(?!.*do the housework)", "en.w.go": r"\bgoing\b", "en.w.have": r"have lunch", "en.w.open": r"\bis open\b",
+    "en.w.play": r"playing with", "en.w.about": r"excited about",
+}
+
+
+def tokens(text):
+    return [t.strip("'") for t in re.findall(r"[\w']+", text.lower().replace("’", "'"))]
+
+
+def forms(word, lang):
+    """Forms of a word or phrase that count as the same word."""
+    w = word.lower().strip(" .!?¿¡…")
+    out = {w}
+    if lang == "en":
+        w = re.sub(r"^(to|a|an|the) (?=\S)", "", w)
+        out.add(w)
+        extra = IRREGULAR["en"].get(w, "")
+        out |= set(extra.split("|") if "|" in extra else extra.split())
+        head, _, tail = w.partition(" ")
+        tail = f" {tail}" if tail else ""
+        for v in {head} | set(IRREGULAR["en"].get(head, "").split() if tail else []):
+            y = v[:-1] if v.endswith("y") else None
+            out |= {v + tail, v + "s" + tail, v + "es" + tail, v + "ing" + tail, v + "ed" + tail, v + "d" + tail, v + v[-1] + "ing" + tail, v + v[-1] + "ed" + tail}
+            if v.endswith("e"):
+                out.add(v[:-1] + "ing" + tail)
+            if y:
+                out |= {y + "ies" + tail, y + "ied" + tail}
+        if tail:
+            out |= {w + "s", w + "es"}
+    else:
+        w = re.sub(r"^(el|la|los|las|un|una|unos|unas) (?=\S)", "", w)
+        out |= {w, w + "s", w + "es"} | {x for x in IRREGULAR["es"].get(word.lower(), "").split("|")}
+        if w.endswith("z"):
+            out.add(w[:-1] + "ces")
+        if w[-1:] in "oa":
+            out |= {w[:-1] + e for e in ("o", "a", "os", "as")}
+        if re.search(r"[áéíóú]n$", w):
+            out.add(w[:-2] + dict(zip("áéíóú", "aeiou"))[w[-2]] + "nes")
+    return {f for f in out if f}
+
+
+def contains(text, form):
+    return re.search(r"(?<!\w)" + re.escape(form) + r"(?!\w)", text.lower().replace("’", "'")) is not None
+
+
+def texts(unit):
+    """Sentences the learner meets in this unit."""
+    out = [s["en"] for s in unit["sent"]] + [l["en"] for l in unit["story"]["lines"]]
+    out += [w["ex"]["en"] for w in unit["words"] if w.get("ex")]
+    return out + [s["en"] for s in unit.get("more", [])]
+
+
+def taught(unit):
+    out = [w["en"] for w in unit["words"]] + [a for w in unit["words"] for a in w.get("alts", [])]
+    out += texts({**unit, "more": []})
+    out += [e["en"] for c in unit["gram"]["cards"] for e in c.get("ex", [])]
+    return {t for x in out for t in tokens(x)}
+
+
+def regular(token, known, unit):
+    """A regular form of a taught word, once the rule itself has been taught (English A1; see the unit topics)."""
+    def base(end, *swaps):
+        if not token.endswith(end):
+            return False
+        stem = token[:-len(end)]
+        doubled = [stem[:-1]] if stem[-2:-1] == stem[-1:] else []
+        return any(b in known for b in [stem, *doubled, *(stem + y for y in swaps)])
+    plural = base("s") or base("es") or base("ies", "y")
+    return (
+        (unit >= 6 and base("'s")) or (unit >= 3 and plural)
+        or (unit >= 15 and (base("ing", "e") or token + "ing" in known or token[:-1] + "ing" in known))
+        or (unit >= 10 and token.endswith("'d") and token[:-2] in known)
+        or (unit >= 45 and (base("er") or base("r")))
+        or (unit >= 47 and (base("ed") or base("d") or base("ied", "y")))
+    )
+
+
+def regular_es(token, known, unit):
+    """Plurals (unit 7) and gender of adjectives (unit 4)."""
+    singular = {token} | ({token[:-1]} if token.endswith("s") else set()) | ({token[:-2]} if token.endswith("es") else set())
+    return unit >= 4 and any(b in known or b[:-1] + {"a": "o", "o": "a"}.get(b[-1:], "-") in known for b in singular)
+
+
+def report(course, lang, show):
+    problems = 0
+    known = set()
+    names = {t for u in course["units"] for s in u["story"]["who"] for t in tokens(s["name"])}
+    for n, u in enumerate(course["units"], 1):
+        known |= taught(u)
+        for s in u.get("more", []):
+            for t in tokens(s["en"]):
+                if t not in known and t not in names and not (regular(t, known, n) if lang == "en" else regular_es(t, known, n)):
+                    problems += 1
+                    print(f"{lang} unit {n}: '{t}' is not taught yet: {s['en']}")
+    corpus = [(n, t) for n, u in enumerate(course["units"], 1) for t in dict.fromkeys(texts(u))]
+    low = 0
+    for n, u in enumerate(course["units"], 1):
+        for w in u["words"]:
+            fs = set().union(*(forms(x, lang) for x in [w["en"]] + w.get("alts", [])))
+            found = {t.lower() for _, t in corpus if any(contains(t, f) for f in fs)}
+            if len(found) < GOAL:
+                low += 1
+                if show:
+                    print(f"{lang} {n:2} {w['en']} ({w['pl']}): {len(found)}")
+    print(f"{lang}: {len(corpus)} sentences, {low} words in fewer than {GOAL}, {problems} untaught words")
+    return problems, low
+
+
+def link_words(course, lang):
+    """Fills "w" of the extra sentences: the app uses it to ask for a word inside a new sentence."""
+    words = {}
+    for u in course["units"]:
+        for w in u["words"]:
+            words.setdefault(w["id"], (w["en"], forms(w["en"], lang)))
+        for s in u.get("more", []):
+            found = {}
+            for key, (_, fs) in words.items():
+                if key in OTHER_SENSE and re.search(OTHER_SENSE[key], s["en"]):
+                    continue
+                hits = [f for f in fs if not f.startswith("'") and contains(s["en"], f)]
+                if hits:
+                    form = max(hits, key=len)
+                    if len(re.findall(r"(?<!\w)" + re.escape(form) + r"(?!\w)", s["en"].lower())) == 1:
+                        found[key] = form
+            # "single room" and not also "room"
+            s["w"] = {k: v for k, v in found.items() if not any(v != o and contains(o, v) for o in found.values())}
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    failed = 0
+    for path in sorted(FILES.glob("??-a1.json")):
+        course = json.loads(path.read_text(encoding="utf-8"))
+        if "--write" in sys.argv:
+            link_words(course, path.name[:2])
+            path.write_text(json.dumps(course, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="")
+        problems, low = report(course, path.name[:2], "--list" in sys.argv)
+        failed += problems + (low if any(u.get("more") for u in course["units"]) else 0)
+    sys.exit(1 if failed else 0)

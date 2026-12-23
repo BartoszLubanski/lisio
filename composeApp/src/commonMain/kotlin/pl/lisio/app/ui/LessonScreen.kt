@@ -66,6 +66,7 @@ import pl.lisio.app.logic.needsSpeaking
 import pl.lisio.app.logic.levenshtein
 import pl.lisio.app.logic.normAnswer
 import pl.lisio.app.logic.recognisedWords
+import pl.lisio.app.logic.WordInfo
 import pl.lisio.app.logic.speechScore
 import pl.lisio.app.model.Sentence
 import pl.lisio.app.logic.isSpeakableQuestion
@@ -408,6 +409,11 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
         Tag(stringResource(Res.string.tag_listening), C.Blue)
         Title(stringResource(Res.string.ex_dictation_title))
         ListenButtons(app, ex.w.en)
+    } else if (ex.context != null) {
+        Title(stringResource(Res.string.ex_context_title))
+        FoxBubble(ex.context.pl)
+        Text(gapped(ex.context.en, ex.w.en), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 30.sp, color = C.Text, modifier = Modifier.padding(top = 8.dp))
+        Text(stringResource(Res.string.ex_context_word, ex.w.pl), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp, bottom = 18.dp))
     } else {
         Title(stringResource(Res.string.ex_type_title, LanguageNames.adverb(app.courseInfo.id)))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 22.dp)) {
@@ -418,17 +424,18 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
     val check: () -> kotlin.Unit = {
         val v = normAnswer(text, app.lang)
         val goods = (listOf(ex.w.en) + ex.w.alts).map { normAnswer(it, app.lang) }
-        val ans = ex.w.en + " – " + ex.w.pl
+        val ans = ex.context?.en ?: (ex.w.en + " – " + ex.w.pl)
+        val aloud = ex.context?.en ?: ex.w.en
         val retry = hint != null
         when {
             v in goods -> lc.submit(
-                true, speakOnOk = ex.w.en, mnemonicWord = ex.w,
+                true, speakOnOk = aloud, mnemonicWord = ex.w,
                 grade = if (retry) Grade.HARD else Grade.GOOD, note = if (retry) text(Res.string.feedback_second_try) else null,
             )
             matchesWithoutAccents(v, goods, app.lang) ->
-                lc.submit(true, note = text(Res.string.feedback_accent, ex.w.en), speakOnOk = ex.w.en, grade = Grade.HARD)
+                lc.submit(true, note = text(Res.string.feedback_accent, ex.w.en), speakOnOk = aloud, grade = Grade.HARD)
             isTypo(v, goods, app.course!!, app.lang) ->
-                lc.submit(true, note = text(Res.string.feedback_typo, ex.w.en), speakOnOk = ex.w.en, grade = Grade.HARD)
+                lc.submit(true, note = text(Res.string.feedback_typo, ex.w.en), speakOnOk = aloud, grade = Grade.HARD)
             !retry && v.isNotEmpty() && goods.any { it.length >= 3 && levenshtein(v, it) <= 2 } ->
                 hint = text(Res.string.ex_type_hint, maskHint(ex.w.en))
             else -> lc.submit(false, answer = ans, yours = text.trim(), mnemonicWord = ex.w)
@@ -444,6 +451,10 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
     footer.ready = text.isNotBlank()
     footer.onCheck = { check() }
 }
+
+/** The sentence with a gap in place of [form]. */
+private fun gapped(sentence: String, form: String): String =
+    WordInfo.findWord(sentence, form.lowercase())?.let { sentence.replaceRange(it, "_____") } ?: sentence
 
 /** Text field for a typed answer, with the typing bar for letters missing on a Polish keyboard (Spanish á é í ó ú ü ñ ¿ ¡). */
 @Composable

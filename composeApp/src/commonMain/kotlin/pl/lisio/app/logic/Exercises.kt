@@ -19,7 +19,9 @@ sealed class Ex {
     data class Write(val ui: Int, val s: Sentence, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class Speak(val ui: Int, val s: Sentence, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class Match(val ui: Int, val pairs: List<Word>) : Ex()
-    data class Gq(val ui: Int, val q: String, val ans: String, val opts: List<String>, val why: String, override val key: String?, override val tag: ExTag? = null) : Ex()
+    data class Gq(val ui: Int, val q: String, val ans: String, val opts: List<String>, val why: String, override val key: String?, override val tag: ExTag? = null, val hasTyped: Boolean = false) : Ex()
+    /** Grammar written instead of chosen (#114). */
+    data class Gw(val ui: Int, val g: TypedGrammar, val why: String, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class GCard(val card: GramCard, val n: Int, val of: Int, val topic: String) : Ex()
     data class GMist(val m: Mistake) : Ex()
     data class GFun(val text: String) : Ex()
@@ -48,6 +50,7 @@ sealed class Ex {
         is Speak -> "speak"
         is Match -> "match"
         is Gq -> "gq"
+        is Gw -> "gw"
         is Sq -> "sq"
         is PairEx -> "pair"
         is GCard, is GMist, is GFun, is SLine -> "card"
@@ -55,7 +58,8 @@ sealed class Ex {
 
     /** Picking from options (recognition) or producing the answer (recall). */
     val effort: Effort get() = when (this) {
-        is Type, is Build, is Write, is Speak -> Effort.RECALL
+        is Type, is Build, is Write, is Speak, is Gw -> Effort.RECALL
+        is Gq -> if (hasTyped) Effort.RECOGNITION else Effort.ONLY_CHOICE
         else -> Effort.RECOGNITION
     }
 }
@@ -160,7 +164,15 @@ class ExerciseFactory(
 
     fun gram(ui: Int, qi: Int, tag: ExTag? = null): Ex.Gq {
         val q = u(ui).gram.quiz[qi]
-        return Ex.Gq(ui, q.q, q.o[0], q.o.shuffled(rnd), q.why, Memory.keyGram(course, ui, qi), tag)
+        return Ex.Gq(ui, q.q, q.o[0], q.o.shuffled(rnd), q.why, Memory.keyGram(course, ui, qi), tag, q.typed != null)
+    }
+
+    /** Choice first; once it has been answered correctly the same rule has to be written, if the content has a typed version. */
+    private fun grammar(ui: Int, qi: Int, tag: ExTag? = null): Ex {
+        val q = u(ui).gram.quiz[qi]
+        val typed = q.typed
+        if (typed == null || (st.mem[q.id]?.b ?: 0) < 1) return gram(ui, qi, tag)
+        return Ex.Gw(ui, typed, typed.why.ifEmpty { q.why }, q.id, tag)
     }
 
     /** Exercise matched to memory strength: weak items → recognition, strong items → recall and speaking. */
@@ -185,7 +197,7 @@ class ExerciseFactory(
                 }
                 sentence(t, r.unit, unit.sent[r.index], tag)
             }
-            else -> gram(r.unit, r.index, tag)
+            else -> grammar(r.unit, r.index, tag)
         }
     }
 
@@ -243,14 +255,14 @@ class ExerciseFactory(
 
         return plans[l].mapNotNull { t ->
             when (t) {
-                "gq" -> if (unit.gram.quiz.isEmpty()) null else gram(ui, ngq.next())
+                "gq" -> if (unit.gram.quiz.isEmpty()) null else grammar(ui, ngq.next())
                 "pgq" -> when {
                     ui > 0 -> {
                         val uj = rnd.nextInt(ui)
                         val qz = u(uj).gram.quiz
-                        if (qz.isEmpty()) null else gram(uj, rnd.nextInt(qz.size), ExTag.GrammarFromUnit(u(uj).title))
+                        if (qz.isEmpty()) null else grammar(uj, rnd.nextInt(qz.size), ExTag.GrammarFromUnit(u(uj).title))
                     }
-                    unit.gram.quiz.isNotEmpty() -> gram(ui, ngq.next())
+                    unit.gram.quiz.isNotEmpty() -> grammar(ui, ngq.next())
                     else -> null
                 }
                 "prev" -> if (ui == 0) newAware("type", nw.next()) else {
@@ -271,7 +283,7 @@ class ExerciseFactory(
 
     private fun grammarLesson(ui: Int): List<Ex> {
         val g = u(ui).gram
-        val qs = g.quiz.indices.shuffled(rnd).map { gram(ui, it) }
+        val qs = g.quiz.indices.shuffled(rnd).map { grammar(ui, it) }
         val steps = mutableListOf<Ex>()
         var qi = 0
         g.cards.forEachIndexed { i, c ->
@@ -337,7 +349,7 @@ class ExerciseFactory(
                     when (r.type) {
                         'w' -> word(if (rnd.nextBoolean()) "type" else "mc", r.unit, u(r.unit).words[r.index])
                         's' -> sentence("build", r.unit, u(r.unit).sent[r.index])
-                        else -> gram(r.unit, r.index)
+                        else -> grammar(r.unit, r.index)
                     }
                 }
             SessionKind.LISTEN -> {
@@ -356,7 +368,7 @@ class ExerciseFactory(
                     practiceUnits().size >= 2 -> practiceUnits()
                     else -> course.units.indices.take(4).toList()
                 }
-                List(10) { val ui = src.pick(); val g = u(ui).gram; gram(ui, rnd.nextInt(g.quiz.size), ExTag.GrammarTopic(g.topic)) }
+                List(10) { val ui = src.pick(); val g = u(ui).gram; grammar(ui, rnd.nextInt(g.quiz.size), ExTag.GrammarTopic(g.topic)) }
             }
             SessionKind.PAIRS -> course.pairs.flatMap { g -> g.pairs.map { p -> Ex.PairEx(g, p, rnd.nextBoolean()) } }.shuffled(rnd).take(12)
             SessionKind.CATCH_UP_LISTEN -> catchUp(QuietSkill.LISTEN)

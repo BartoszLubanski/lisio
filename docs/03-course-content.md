@@ -33,7 +33,7 @@ Course
 │  │  ├─ cards: [GramCard]             3–4 cards: h (heading), body (HTML), ex: [Sentence]
 │  │  ├─ mist: { bad, good, why(HTML) }   common mistake
 │  │  ├─ fun (HTML)                    fun fact; in Kotlin the field is `funFact` (fun is a keyword)
-│  │  └─ quiz: [Quiz]                  6–7 questions: q, o[0] = CORRECT, o[1..] = distractors, why (plain text)
+│  │  └─ quiz: [Quiz]                  6–7 questions: q, o[0] = CORRECT, o[1..] = distractors, why (plain text), typed? (the rule to be written, see §2)
 │  ├─ story: Story
 │  │  ├─ title, who: [{id, name, avatar, pitch}]  avatar = key from `ArtKeys.AVATARS`; pitch = text-to-speech voice pitch
 │  │  ├─ lines: [{who, en, pl}]        6–8 lines
@@ -58,6 +58,7 @@ Course
 | ≥ 4 words with a picture and no `ex` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
 | `sent.alts` lists every other natural translation of `pl`; `(a\|b)` = choice, `(a \|)` = may be left out | Typed sentences ([04](04-learning-engine.md#typed-sentences)) accept them | A correct answer is called wrong |
 | `sent` has ≥ 7 items | Lesson II takes `subList(3, 7)` | Fewer sentences in the lesson |
+| `quiz[].typed`: `kind` is `gap`, `fix`, `ask` or `neg`; `a` + `alts` list **every** correct answer; `fix` has the Polish meaning in `pl`; at least 3 per unit | Written grammar (`Ex.Gw`); the validator checks that the answers pass and the prompt itself does not | A correct answer is called wrong |
 | `story.q[].at` is within `1..lines.size` | The question appears after line `at` | The question never shows |
 | `story.lines[].who` exists in `who[].id` | Speech bubble and voice | No speaker |
 | Words in `words[].en` have no punctuation | Compared via `normAnswer` | The answer is not accepted |

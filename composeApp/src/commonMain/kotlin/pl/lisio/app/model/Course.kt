@@ -84,7 +84,31 @@ data class Mistake(val bad: String, val good: String, val why: String)
 
 /** Multiple-choice question: o[0] is the correct answer. */
 @Serializable
-data class Quiz(val q: String, val o: List<String>, val why: String = "", val id: String = "")
+data class Quiz(
+    val q: String, val o: List<String>, val why: String = "", val id: String = "",
+    /** The same rule to be written instead of chosen; asked once the choice has been answered correctly (#114). */
+    val typed: TypedGrammar? = null,
+)
+
+/**
+ * Grammar to be typed. [kind]: "gap" (type the missing form), "fix" (correct the sentence), "ask" (make a question),
+ * "neg" (make a negative). [alts] lists the other correct answers, [pl] the intended meaning when it is needed.
+ */
+@Serializable
+data class TypedGrammar(
+    val kind: String, val q: String, val a: String, val alts: List<String> = emptyList(), val pl: String = "",
+    /** Explanation, when the one of the question does not fit. */
+    val why: String = "",
+) {
+    /** The complete correct sentence, without the hints in brackets. */
+    val full: String get() = if (kind == GAP) q.replace(HINT, "").replace("___", a) else a
+
+    companion object {
+        const val GAP = "gap"
+        private val HINT = Regex(""" ?\([^)]*\)""")
+        val KINDS = setOf(GAP, "fix", "ask", "neg")
+    }
+}
 
 @Serializable
 data class Story(

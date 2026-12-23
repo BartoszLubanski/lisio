@@ -2,6 +2,8 @@ package pl.lisio.app.model
 
 import pl.lisio.app.logic.LanguageProfile
 import pl.lisio.app.logic.LanguageProfiles
+import pl.lisio.app.logic.SentenceChecker
+import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.expandChoices
 
 /**
@@ -35,6 +37,7 @@ object ContentValidator {
     private fun conventions(course: Course): List<String> {
         val p = mutableListOf<String>()
         val lang = LanguageProfiles.of(course.language)
+        val checker = SentenceChecker(course)
         course.units.forEachIndexed { ui, u ->
             val at = "unit ${ui + 1} (${u.title})"
 
@@ -62,6 +65,7 @@ object ContentValidator {
             }
 
             u.gram.quiz.forEach { q -> options(p, "$at, grammar question '${q.q}'", q.o); gap(p, "$at, grammar question '${q.q}'", q.q) }
+            u.gram.quiz.forEach { q -> q.typed?.let { typed(p, "$at, typed grammar '${it.q}'", it, checker) } }
             u.gram.cards.forEachIndexed { i, c -> html(p, "$at, grammar card ${i + 1}", c.body) }
             html(p, "$at, common mistake", u.gram.mist.why)
             html(p, "$at, fun fact", u.gram.funFact)
@@ -123,6 +127,16 @@ object ContentValidator {
     /** A question with a gap has exactly one (the UI fills it with the chosen option). */
     private fun gap(p: MutableList<String>, what: String, q: String) {
         if (GAP_RUN.findAll(q).count() > 1) p += "$what: more than one gap"
+    }
+
+    /** The answer must be accepted, the prompt itself must not, and only a gap question has a gap. */
+    private fun typed(p: MutableList<String>, what: String, g: TypedGrammar, checker: SentenceChecker) {
+        if (g.kind !in TypedGrammar.KINDS) p += "$what: unknown kind '${g.kind}'"
+        if (GAP_RUN.findAll(g.q).count() != (if (g.kind == TypedGrammar.GAP) 1 else 0)) p += "$what: wrong number of gaps for '${g.kind}'"
+        if (g.a.isBlank() || (g.kind == "fix" && g.pl.isBlank())) p += "$what: empty answer or meaning"
+        (listOf(g.a) + g.alts).forEach { if (checker.check(it, g) !is SentenceResult.Correct) p += "$what: '$it' is not accepted" }
+        val prompt = Sentence(g.a, g.pl, alts = g.alts)
+        if (g.kind != TypedGrammar.GAP && checker.check(g.q, prompt).let { it is SentenceResult.Correct || it is SentenceResult.Almost }) p += "$what: the prompt itself passes as the answer"
     }
 
     /** Rich text: only tags supported by parseRich, with <b> and <s> closed. */

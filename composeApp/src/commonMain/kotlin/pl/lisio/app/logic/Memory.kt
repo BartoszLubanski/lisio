@@ -19,6 +19,8 @@ enum class Grade {
 enum class Effort {
     /** Picking from given options (picture, choice, gap fill, matching, quiz). */
     RECOGNITION,
+    /** Picking from options when the content has no version to produce: there is no stronger exercise to wait for. */
+    ONLY_CHOICE,
     /** Producing the answer (type, dictation, build a sentence, speak). */
     RECALL,
 }
@@ -40,7 +42,7 @@ object Memory {
     val INTERVAL_DAYS = doubleArrayOf(0.0, 1.0, 2.0, 4.0, 7.0, 15.0, 30.0, 60.0)
     val MAX_BOX = INTERVAL_DAYS.lastIndex
 
-    /** Highest box a word or sentence can reach through recognition alone. */
+    /** Highest box an item with a production exercise can reach through recognition alone. */
     const val RECOGNITION_CAP = 2
 
     /** Minimum gap after which an answer to a due item counts as a review (not the same session). */
@@ -60,9 +62,6 @@ object Memory {
     fun kindOf(key: String): Char? = KIND.find(key)?.groupValues?.get(1)?.first()
 
     fun interval(box: Int): Long = (INTERVAL_DAYS[box] * DAY).toLong()
-
-    /** The recognition cap applies to words and sentences; grammar questions have no production exercises yet. */
-    private fun recognitionCapped(key: String) = kindOf(key).let { it == 'w' || it == 's' }
 
     /** Records an answer and updates the item's memory. */
     fun answer(st: AppState, key: String, grade: Grade, effort: Effort, now: Long): AnswerOutcome {
@@ -85,7 +84,7 @@ object Memory {
                 m.lastOk = true
             }
             Grade.GOOD -> {
-                val cap = if (effort == Effort.RECOGNITION && recognitionCapped(key)) RECOGNITION_CAP else MAX_BOX
+                val cap = if (effort == Effort.RECOGNITION) RECOGNITION_CAP else MAX_BOX
                 val eligible = m.b == 0 || elapsed >= interval(m.b) / 2
                 if (eligible && m.b < cap) m.b++
                 m.due = now + interval(m.b)

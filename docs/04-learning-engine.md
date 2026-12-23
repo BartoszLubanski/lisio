@@ -77,6 +77,7 @@ Unlocking: lessons unlock in order (`AppController.available`), unless **test mo
 | `Speak` | Say it out loud | PL → spoken EN | recall | sentence | score ≥ 0.8 passes, 2 attempts; without a microphone self-assessment; a mistake is "soft" |
 | `Match` | Match the pairs | EN ↔ PL | recognition | each word separately | a mistake costs no heart; the first attempt per word is what gets recorded |
 | `Gq` | Grammar quiz | — | recognition | question | with a `why` explanation |
+| `Gw` | Grammar written: type the form, correct the sentence, make a question or a negative (#114) | — | recall | question | asked instead of `Gq` from box 1; one retry; a wrong form costs a heart, a wrong sentence is a "soft" mistake |
 | `GCard`, `GMist`, `GFun` | Card / common mistake / fun fact | — | — | — | read-only |
 | `SLine` | Story line | — | — | — | read-only, with speech |
 | `Sq` | Story question; the lines since the previous question can only be heard (`byEar`) until it is answered | — | recognition | — | "soft" mistake |
@@ -172,7 +173,8 @@ HARD  (with effort):     b = max(b, 1),  due = now + INTERVAL[b]            (no 
 GOOD  (correct):         if b == 0 or at least half of INTERVAL[b] passed since the LAST ANSWER:
                              b = b + 1, but not above the cap
                          due = now + INTERVAL[b]
-cap = RECOGNITION_CAP for recognition exercises on words and sentences, otherwise 7
+cap = RECOGNITION_CAP for recognition exercises, otherwise 7
+      (a grammar question without a typed version is ONLY_CHOICE: no cap, there is nothing stronger to wait for)
 ```
 
 | Source of the grade | Grade |
@@ -268,7 +270,7 @@ A smaller "Daily review" card appears when items are due but fewer than the thre
 | Needs sound | no | yes: without a voice the exam cannot start |
 
 - **Pass**: at least 70% in total **and** at least 50% in every skill, so a strong vocabulary cannot hide missing listening.
-- No hearts, hints or feedback until the end. Every second word is typed. There is no typo tolerance, but `alts` and words with the same Polish meaning count.
+- No hearts, hints or feedback until the end. Every second word is typed and every second grammar question is written. There is no typo tolerance, but `alts` and words with the same Polish meaning count.
 - Dialogues are read line by line by text-to-speech, up to 3 times, and their text stays hidden. The texts never appear in lessons.
 - Answers about items already in memory are recorded like any other answer, so mistakes come back in reviews. Items the learner has not met yet are left out.
 - XP = number of correct answers. The first pass of the final exam completes the level (`levelsDone`); a course without an exam is completed by its last unit.
@@ -305,7 +307,7 @@ Done in v2: answer log, exercise weight (recognition cap), grades, planner, new 
 
 Next, in order of value ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)):
 
-1. **Grammar production**: marking grammar elements in sentences (content), grammar gap fills, "find the mistake", transformations. Then the recognition cap will cover grammar questions too.
+1. ~~**Grammar production**: gap fills, "find the mistake", transformations.~~ Done (#114).
 2. **"Common mistake" as a recurring exercise** ("Which sentence is correct?"), not a one-off card.
 3. ~~**Stories listening-first**, text revealed afterwards.~~ Done (#116).
 4. Unit mastery (an item strength threshold) before "Now you can…" appears.

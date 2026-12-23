@@ -35,11 +35,13 @@ class EngineV2Test {
         assertEquals(b, st.mem[w]!!.b)
     }
 
-    @Test fun grammarIsNotRecognitionCapped() {
-        val st = AppState()
-        var t = 0L
-        repeat(6) { Memory.answer(st, g, Grade.GOOD, Effort.RECOGNITION, t); t += 40 * day }
-        assertTrue(st.mem[g]!!.b > Memory.RECOGNITION_CAP)
+    @Test fun choosingCountsFullyOnlyWithoutATypedVersion() {
+        for ((effort, capped) in listOf(Effort.ONLY_CHOICE to false, Effort.RECOGNITION to true)) {
+            val st = AppState()
+            var t = 0L
+            repeat(6) { Memory.answer(st, g, Grade.GOOD, effort, t); t += 40 * day }
+            assertEquals(capped, st.mem[g]!!.b == Memory.RECOGNITION_CAP)
+        }
     }
 
     @Test fun hardKeepsBoxButSchedules() {

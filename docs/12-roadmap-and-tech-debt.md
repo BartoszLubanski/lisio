@@ -181,7 +181,7 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Daily limit of new items | S | ✅ (v2) |
 | `Scheduler` interface; FSRS experiment (on answer log data) | M | ⬜ |
 | Review length limit after a long break (avalanche of due items) | S | ⬜ |
-| Grammar production: markers in sentences (content) + grammar gap fills, "find the mistake", transformations | L | ⬜ |
+| Grammar production: gap fills, "find the mistake", transformations (#114) | L | ✅ |
 | "Common mistake" as a recurring exercise | S | ⬜ |
 | Stories listening-first (text revealed afterwards) (#116) | S | ✅ |
 | Complete English A1: 48 units, section tests, final exam (#110) | L | ✅ |

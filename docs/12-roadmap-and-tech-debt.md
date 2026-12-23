@@ -188,7 +188,7 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Typing whole sentences with fair grading (#112) | M | ✅ |
 | Listening and speaking tasks can be put off, but not past the end of the level (#113) | M | ✅ |
 | Unit mastery before "Now you can…" | M | ⬜ |
-| Separate memory per skill (recognition, recall, listening, speaking) | L | ⬜ |
+| Separate memory per skill (recognition, recall, listening, speaking) (#118) | L | ✅ |
 | Register of mistakes typical for Poles + targeted exercises (#115) | L | ✅ |
 | Word pictures instead of emoji, bundled with the app (#102) ([03](03-course-content.md#46-word-pictures)) | M + images | ✅ |
 | Downloadable content packages (JSON + images + recordings, version and checksum) | M | ⬜ |

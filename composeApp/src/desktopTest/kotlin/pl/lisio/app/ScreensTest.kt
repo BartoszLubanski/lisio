@@ -282,6 +282,10 @@ class ScreensTest {
     @Test fun wordScreens() {
         val a = app()
         shot("word-detail") { WordDetailScreen(a, 3, 0) }
+        val key = course.units[3].words[0].id
+        repeat(3) { pl.lisio.app.logic.Memory.answer(a.st, key, pl.lisio.app.logic.Grade.GOOD, pl.lisio.app.logic.Effort.RECALL, a.now() - (3 - it) * 86_400_000L * 3) }
+        pl.lisio.app.logic.Memory.answer(a.st, key, pl.lisio.app.logic.Grade.AGAIN, pl.lisio.app.logic.Effort.RECALL, a.now(), pl.lisio.app.logic.Skill.HEAR)
+        shot("word-detail-skills") { WordDetailScreen(a, 3, 0) }
         shot("word-detail-example") { WordDetailScreen(a, course.units.indexOfFirst { u -> u.words.any { it.en == "because" } }, 2) }
         a.tab = Tab.Words
         shot("word-list") { HomeScreen(a) }

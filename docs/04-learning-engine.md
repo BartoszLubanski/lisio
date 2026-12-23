@@ -195,7 +195,7 @@ cap = RECOGNITION_CAP for recognition exercises, otherwise 7
 
 Consequences:
 - **Recognition alone does not consolidate for long.** After box 2 a word comes back in reviews as a recall exercise (see adaptive exercises). Recognition never lowers a higher box.
-- **Grammar questions** are excluded from the cap because they have no production exercises yet.
+- **Grammar questions without a typed version** are excluded from the cap: there is no stronger exercise to wait for.
 - **After a mistake**, a correct answer in the same lesson does not restore the box (the condition counts from the last answer).
 - **Repeating within one session** does not extend the interval.
 
@@ -216,13 +216,19 @@ If the last answer was wrong, `recall = 0.05`. Based on this:
 
 ### Exercise selection by strength (`adaptive`)
 
-| Box | Word | Sentence |
-|---|---|---|
-| 0–1 | picture / choice | build (2/3) / sentence choice |
-| 2–3 | type / dictation | listen and build / gap fill / write |
-| 4+ | type (2/3) / dictation | speak / listen and build / write |
+An item also keeps a **box per skill** (`Skill`, `Mem.s`, #118, [ADR-0013](adr/0013-memory-per-skill.md)). The item's box decides **when** it
+comes back, the weakest skill (lowest box, then the longest not trained) decides **how**:
 
-Grammar questions are always quizzes.
+| Skill | Word | Sentence |
+|---|---|---|
+| Recognise (always first for an item in box 0–1) | picture / choice | build (2/3) / sentence choice; later gap fill / sentence choice |
+| Write | type | write |
+| Hear | dictation | listen and build |
+| Say | — | speak |
+
+A correct written answer also lifts recognition to the same box. When sound or the microphone is off, the next skill is trained
+and the skipped task is postponed. Grammar questions: choice first, writing from box 1.
+Word details show the strength of each skill.
 
 ## 6. Answer log and metrics (`Journal`)
 
@@ -318,10 +324,10 @@ Done in v2: answer log, exercise weight (recognition cap), grades, planner, new 
 Next, in order of value ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)):
 
 1. ~~**Grammar production**: gap fills, "find the mistake", transformations.~~ Done (#114).
-2. **"Common mistake" as a recurring exercise** ("Which sentence is correct?"), not a one-off card.
+2. ~~**"Common mistake" as an exercise** ("Which sentence is correct?").~~ Done (#115).
 3. ~~**Stories listening-first**, text revealed afterwards.~~ Done (#116).
-4. Unit mastery (an item strength threshold) before "Now you can…" appears.
-5. **Separate memory per skill** (recognition, recall, listening, speaking), after moving to a database.
-6. **Register of mistakes typical for Poles** (articles, -s, tenses, false friends) and targeted exercises.
+4. Unit mastery check before "Now you can…" is confirmed.
+5. ~~**Separate memory per skill** (recognition, recall, listening, speaking).~~ Done (#118).
+6. ~~**Register of mistakes typical for Poles** and targeted exercises.~~ Done (#115).
 7. **FSRS** instead of boxes, once the answer log has data ([ADR-0005](adr/0005-spaced-repetition-box-system.md)).
 8. **Lesson plans as data** instead of lists in code; exercise types as an `enum` instead of strings.

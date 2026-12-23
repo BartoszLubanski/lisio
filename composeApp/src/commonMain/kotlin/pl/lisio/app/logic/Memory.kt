@@ -2,6 +2,7 @@ package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
 import pl.lisio.app.data.Mem
+import pl.lisio.app.data.SkillMem
 import pl.lisio.app.model.Course
 import kotlin.math.pow
 
@@ -63,8 +64,11 @@ object Memory {
 
     fun interval(box: Int): Long = (INTERVAL_DAYS[box] * DAY).toLong()
 
-    /** Records an answer and updates the item's memory. */
-    fun answer(st: AppState, key: String, grade: Grade, effort: Effort, now: Long): AnswerOutcome {
+    /** Records an answer and updates the memory of the item and of the trained [skill]. */
+    fun answer(
+        st: AppState, key: String, grade: Grade, effort: Effort, now: Long,
+        skill: Skill = if (effort == Effort.RECALL) Skill.WRITE else Skill.RECOGNISE,
+    ): AnswerOutcome {
         val existing = st.mem[key]
         val m = existing ?: Mem(f = now).also { st.mem[key] = it }
         val before = m.b
@@ -92,7 +96,32 @@ object Memory {
             }
         }
         m.last = now
+        answerSkill(m, skill, grade, now)
         return AnswerOutcome(wasNew = existing == null, wasReview = wasReview, boxBefore = before, boxAfter = m.b)
+    }
+
+    private fun answerSkill(m: Mem, skill: Skill, grade: Grade, now: Long) {
+        val s = m.s.getOrPut(skill.code) { SkillMem() }
+        when (grade) {
+            Grade.AGAIN -> s.b = s.b / 2
+            Grade.HARD -> if (s.b == 0) s.b = 1
+            Grade.GOOD -> if (s.b < MAX_BOX && (s.b == 0 || now - s.last >= interval(s.b) / 2)) s.b++
+        }
+        s.last = now
+        s.ok = grade != Grade.AGAIN
+        // whoever can write it also recognises it; hearing and saying prove nothing else
+        if (skill == Skill.WRITE && s.ok) {
+            val r = m.s.getOrPut(Skill.RECOGNISE.code) { SkillMem() }
+            r.b = maxOf(r.b, s.b)
+            r.last = now
+            r.ok = true
+        }
+    }
+
+    /** Skills of the item from the weakest: lowest box, then the longest not trained. */
+    fun skillsByNeed(st: AppState, key: String): List<Skill> {
+        val s = st.mem[key]?.s
+        return Skill.of(kindOf(key) ?: 'g').sortedWith(compareBy({ s?.get(it.code)?.b ?: 0 }, { s?.get(it.code)?.last ?: 0L }))
     }
 
     /** Shortcut: correct = GOOD, wrong = AGAIN, recall exercise. */
@@ -104,22 +133,33 @@ object Memory {
     /** Adds an item as "probably known" (placement test). Does not overwrite existing memory. */
     fun seed(st: AppState, key: String, box: Int, due: Long, now: Long) {
         if (key in st.mem) return
-        st.mem[key] = Mem(b = box, due = due, last = now, f = now)
+        // the test only asks to recognise; the other skills are checked by the first reviews
+        st.mem[key] = Mem(b = box, due = due, last = now, f = now, s = mutableMapOf(Skill.RECOGNISE.code to SkillMem(box, now)))
     }
 
     /** Estimated recall probability: p = 2^(-Δ/h). */
     fun recall(st: AppState, key: String, now: Long): Double {
         val m = st.mem[key] ?: return 0.0
-        if (m.lastOk == false) return 0.05
-        val h = INTERVAL_DAYS[m.b].takeIf { it > 0 } ?: 0.3
-        val delta = (now - m.last).toDouble() / DAY
-        return 2.0.pow(-delta / h)
+        return recall(m.b, m.last, m.lastOk != false, now)
+    }
+
+    private fun recall(box: Int, last: Long, ok: Boolean, now: Long): Double {
+        if (!ok) return 0.05
+        val h = INTERVAL_DAYS[box].takeIf { it > 0 } ?: 0.3
+        return 2.0.pow(-((now - last).toDouble() / DAY) / h)
     }
 
     /** 0 = new, 1 = due, 2 = fading, 3 = good, 4 = strong. */
     fun strength(st: AppState, key: String, now: Long): Int {
         if (st.mem[key] == null) return 0
-        val p = recall(st, key, now)
+        return strength(recall(st, key, now))
+    }
+
+    /** Strength of one skill, on the same scale; 0 = never trained. */
+    fun strength(st: AppState, key: String, skill: Skill, now: Long): Int =
+        st.mem[key]?.s?.get(skill.code)?.let { strength(recall(it.b, it.last, it.ok, now)) } ?: 0
+
+    private fun strength(p: Double): Int {
         return when {
             p >= 0.75 -> 4
             p >= 0.5 -> 3

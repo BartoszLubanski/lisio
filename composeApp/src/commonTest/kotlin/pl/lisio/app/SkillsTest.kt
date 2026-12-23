@@ -1,0 +1,80 @@
+package pl.lisio.app
+
+import pl.lisio.app.data.AppState
+import pl.lisio.app.data.Mem
+import pl.lisio.app.data.SkillMem
+import pl.lisio.app.logic.*
+import kotlin.random.Random
+import kotlin.test.*
+
+class SkillsTest {
+    private val day = Memory.DAY
+    private val course = EngineV2Test.testCourse(2)
+    private val word = course.units[0].words[0].id
+    private val sent = course.units[0].sent[0].id
+    private fun box(st: AppState, key: String, s: Skill) = st.mem[key]?.s?.get(s.code)?.b ?: 0
+    private fun mem(b: Int, vararg s: Pair<Skill, Int>) = Mem(b = b, s = s.associate { it.first.code to SkillMem(it.second) }.toMutableMap())
+
+    @Test fun everySkillHasItsOwnBox() {
+        val st = AppState()
+        var t = 0L
+        repeat(3) { Memory.answer(st, sent, Grade.GOOD, Effort.RECALL, t, Skill.HEAR); t += 40 * day }
+        assertEquals(3, box(st, sent, Skill.HEAR))
+        assertEquals(0, box(st, sent, Skill.RECOGNISE), "writing down sounds does not prove the meaning")
+        Memory.answer(st, sent, Grade.GOOD, Effort.RECALL, t, Skill.WRITE)
+        assertEquals(1, box(st, sent, Skill.WRITE))
+        assertEquals(1, box(st, sent, Skill.RECOGNISE), "writing proves recognition")
+        Memory.answer(st, sent, Grade.AGAIN, Effort.RECALL, t, Skill.HEAR)
+        assertEquals(1, box(st, sent, Skill.HEAR))
+        assertEquals(1, box(st, sent, Skill.WRITE), "a mistake touches only its skill")
+        assertEquals(1, Memory.strength(st, sent, Skill.HEAR, t))
+        assertEquals(4, Memory.strength(st, sent, Skill.WRITE, t))
+        assertEquals(0, Memory.strength(st, sent, Skill.SAY, t))
+    }
+
+    @Test fun cramInOneSessionDoesNotLiftASkill() {
+        val st = AppState()
+        repeat(5) { Memory.answer(st, word, Grade.GOOD, Effort.RECALL, it * 1000L, Skill.WRITE) }
+        assertEquals(1, box(st, word, Skill.WRITE))
+    }
+
+    private fun review(st: AppState, key: String, audio: Boolean = true) =
+        ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(3)).let { f -> assertNotNull(f.adaptive(key)).code to f.replaced.toList() }
+
+    @Test fun reviewTrainsTheWeakestSkill() {
+        val st = AppState()
+        st.mem[word] = mem(3, Skill.RECOGNISE to 3, Skill.WRITE to 3)
+        assertEquals("dict", review(st, word).first)
+        st.mem[word] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 1)
+        assertEquals("type", review(st, word).first)
+        st.mem[sent] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 3)
+        assertEquals("speak", review(st, sent).first)
+        st.mem[sent] = mem(3, Skill.HEAR to 3, Skill.WRITE to 3, Skill.SAY to 3)
+        assertTrue(review(st, sent).first in setOf("fill", "mcs"))
+    }
+
+    @Test fun weakItemIsRecognisedFirst() {
+        val st = AppState()
+        st.mem[word] = mem(1, Skill.RECOGNISE to 1)
+        repeat(10) { assertTrue(review(st, word).first in setOf("pick", "mc")) }
+        // known well by eye, failed by ear: the ear is trained, not the eye again
+        st.mem[word] = mem(1, Skill.RECOGNISE to 3, Skill.WRITE to 3, Skill.HEAR to 1)
+        assertEquals("dict", review(st, word).first)
+    }
+
+    @Test fun skillWithoutSoundIsPostponedAndTheNextOneTrained() {
+        val st = AppState()
+        st.mem[word] = mem(3, Skill.RECOGNISE to 3, Skill.WRITE to 2)
+        assertEquals("type" to listOf(QuietSkill.LISTEN to word), review(st, word, audio = false))
+        st.speak = false
+        st.mem[sent] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 2)
+        assertEquals("write" to listOf(QuietSkill.SPEAK to sent), review(st, sent))
+    }
+
+    @Test fun placementProvesOnlyRecognition() {
+        val st = AppState()
+        PlacementTest.seedKnown(st, course, 1, now = 0)
+        assertEquals(2, box(st, word, Skill.RECOGNISE))
+        assertNotEquals(Skill.RECOGNISE, Memory.skillsByNeed(st, word).first())
+    }
+}

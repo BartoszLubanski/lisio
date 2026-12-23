@@ -18,6 +18,7 @@ import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.PlacementTest
 import pl.lisio.app.logic.SessionKind
+import pl.lisio.app.logic.Skill
 import pl.lisio.app.model.Word
 import pl.lisio.app.resources.*
 
@@ -109,7 +110,7 @@ class LessonController(
     fun mark(key: String?, grade: Grade, effort: Effort, code: String, mistake: MistakeType? = null) {
         if (key == null) return
         val now = app.now()
-        val outcome = Memory.answer(app.st, key, grade, effort, now)
+        val outcome = Memory.answer(app.st, key, grade, effort, now, Skill.ofExercise(code))
         Journal.record(app.st, key, code, grade, outcome, now, app.store.today(), mistake)
         app.store.save()
     }

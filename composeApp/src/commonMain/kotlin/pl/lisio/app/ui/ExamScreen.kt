@@ -35,6 +35,7 @@ import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.Memory
+import pl.lisio.app.logic.Skill
 import pl.lisio.app.model.ExamTask
 import pl.lisio.app.model.Speaker
 import pl.lisio.app.platform.Tts
@@ -76,7 +77,9 @@ class ExamSession(private val app: AppController, val section: Int?, val questio
         answers.forEach { a ->
             val key = a.question.key?.takeIf { it in st.mem } ?: return@forEach
             val grade = if (a.ok) Grade.GOOD else Grade.AGAIN
-            val outcome = Memory.answer(st, key, grade, if (a.question.typed) Effort.RECALL else Effort.RECOGNITION, now)
+            val typed = a.question.typed
+            val skill = if (a.question.audio != null) Skill.HEAR else if (typed) Skill.WRITE else Skill.RECOGNISE
+            val outcome = Memory.answer(st, key, grade, if (typed) Effort.RECALL else Effort.RECOGNITION, now, skill)
             Journal.record(st, key, "exam", grade, outcome, now, app.store.today())
         }
         firstPass = Exam.record(st, Exam.key(course, section), result)

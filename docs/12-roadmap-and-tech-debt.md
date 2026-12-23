@@ -183,7 +183,7 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Review length limit after a long break (avalanche of due items) | S | ⬜ |
 | Grammar production: markers in sentences (content) + grammar gap fills, "find the mistake", transformations | L | ⬜ |
 | "Common mistake" as a recurring exercise | S | ⬜ |
-| Stories listening-first (text revealed afterwards) | S | ⬜ |
+| Stories listening-first (text revealed afterwards) (#116) | S | ✅ |
 | Complete English A1: 48 units, section tests, final exam (#110) | L | ✅ |
 | Typing whole sentences with fair grading (#112) | M | ✅ |
 | Listening and speaking tasks can be put off, but not past the end of the level (#113) | M | ✅ |

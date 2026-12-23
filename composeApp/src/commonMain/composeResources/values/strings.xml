@@ -454,6 +454,10 @@
     <string name="ex_match_progress">%1$d z %2$d połączonych</string>
     <string name="ex_match_hint">Dotknij słowa, potem jego tłumaczenia · dotknij, by odsłuchać</string>
     <string name="ex_match_wrong">%1$s to %2$s, a %3$s to %4$s.</string>
+    <string name="ex_story_hidden">Posłuchaj</string>
+    <string name="ex_story_listen_hint">Najpierw słuchamy. Tekst pojawi się po pytaniu.</string>
+    <string name="ex_story_play">Odtwórz ponownie</string>
+    <string name="ex_story_show_text">Nie mogę teraz słuchać, pokaż tekst</string>
     <string name="ex_story_tap_hint">Dotknij dymka, aby zobaczyć tłumaczenie lub odsłuchać ponownie.</string>
     <string name="ex_pair_title">Które słowo słyszysz?</string>
 

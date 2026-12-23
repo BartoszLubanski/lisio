@@ -23,8 +23,12 @@ sealed class Ex {
     data class GCard(val card: GramCard, val n: Int, val of: Int, val topic: String) : Ex()
     data class GMist(val m: Mistake) : Ex()
     data class GFun(val text: String) : Ex()
-    data class SLine(val ui: Int, val n: Int) : Ex()
-    data class Sq(val ui: Int, val n: Int, val q: String, val ans: String, val opts: List<String>) : Ex()
+    /** Story up to line [n]; only the first [shown] lines are readable, the rest is for listening (#116). */
+    data class SLine(val ui: Int, val n: Int, val shown: Int = n) : Ex()
+    /** Question about a story heard up to line [n]. [reveal]: the hidden lines appear after the answer. */
+    data class Sq(val ui: Int, val n: Int, val q: String, val ans: String, val opts: List<String>, val id: String = "", val shown: Int = n, val reveal: Boolean = true) : Ex() {
+        val byEar get() = shown < n
+    }
     data class PairEx(val group: PairGroup, val pair: MinimalPair, val targetIsA: Boolean) : Ex() {
         val target get() = if (targetIsA) pair.a else pair.b
     }
@@ -281,13 +285,24 @@ class ExerciseFactory(
         return steps
     }
 
+    /** Lines already covered by an earlier question: their text has been revealed. */
+    private fun heardBefore(s: Story, n: Int): Int = s.q.filter { it.at < n }.maxOfOrNull { it.at } ?: 0
+
+    /** The question comes before the text; without sound the text is shown and the listening is postponed. */
+    private fun storyQuestion(ui: Int, q: StoryQuestion): Ex.Sq {
+        val s = u(ui).story
+        if (!audioOn) replaced += QuietSkill.LISTEN to q.id
+        return Ex.Sq(ui, q.at, q.q, q.o[0], q.o.shuffled(rnd), q.id, if (audioOn) heardBefore(s, q.at) else q.at, s.q.last { it.at == q.at } == q)
+    }
+
     private fun storyLesson(ui: Int): List<Ex> {
         val unit = u(ui)
         val s = unit.story
         val steps = mutableListOf<Ex>()
-        s.lines.forEachIndexed { i, _ ->
-            steps += Ex.SLine(ui, i + 1)
-            s.q.filter { it.at == i + 1 }.forEach { q -> steps += Ex.Sq(ui, i + 1, q.q, q.o[0], q.o.shuffled(rnd)) }
+        s.lines.indices.forEach { i ->
+            // without a question ahead there is nothing to listen for, so the text is shown at once
+            steps += Ex.SLine(ui, i + 1, if (audioOn && s.q.any { it.at > i }) heardBefore(s, i + 1) else i + 1)
+            s.q.filter { it.at == i + 1 }.forEach { steps += storyQuestion(ui, it) }
         }
         val cand = s.lines.filter { tokens(it.en, lang).size in 3..8 }
         if (cand.isNotEmpty()) {
@@ -354,6 +369,7 @@ class ExerciseFactory(
     private fun catchUp(skill: QuietSkill): List<Ex> = Postponed.keys(st, course, skill).take(10).mapNotNull { k ->
         val r = Memory.parse(k, course) ?: return@mapNotNull null
         when {
+            r.type == 'q' -> storyQuestion(r.unit, u(r.unit).story.q[r.index]).copy(reveal = true)
             r.type == 'w' -> word("dict", r.unit, u(r.unit).words[r.index])
             r.type != 's' -> null
             else -> sentence(if (skill == QuietSkill.LISTEN) "listen" else "speak", r.unit, u(r.unit).sent[r.index], speakOn = true)

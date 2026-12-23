@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import pl.lisio.app.data.DayStat
 import pl.lisio.app.logic.Postponed
 import pl.lisio.app.logic.QuietSkill
+import pl.lisio.app.logic.quietKey
 import pl.lisio.app.logic.quietSkill
 import pl.lisio.app.logic.Achievements
 import pl.lisio.app.logic.Effort
@@ -141,7 +142,7 @@ class LessonController(
         // Sentences and grammar questions come after the words / rule were introduced, so mistakes there are a real signal.
         val firstTime = ex.key?.let { Memory.kindOf(it) == 'w' && it !in app.st.mem } == true
         if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.code)
-        if (ok) Postponed.settle(app.st, ex)
+        if (ok && !storyText) Postponed.settle(app.st, ex)
         if (app.st.sound) app.platform.beep(ok)
         if (ok) {
             correct++; combo++
@@ -194,17 +195,31 @@ class LessonController(
     fun skipSteps(needs: (Ex) -> Boolean) {
         if (feedback != null) return
         if (postpones) {
-            queue.drop(idx).filter { needs(it) }.forEach { ex ->
-                val skill = ex.quietSkill
-                val key = ex.key
-                if (skill != null && key != null) Postponed.add(app.st, skill, key)
-            }
-            app.store.save()
-            app.showToast(text(Res.string.toast_postponed))
+            postponeRemaining(needs)
         }
         total -= dropRemaining(queue, idx, needs)
         if (total <= 0) { app.goHome(); return } // nothing was done, so there is nothing to reward
         advance()
+    }
+
+    private fun postponeRemaining(needs: (Ex) -> Boolean) {
+        queue.drop(idx).filter(needs).forEach { ex ->
+            val skill = ex.quietSkill
+            val key = ex.quietKey
+            if (skill != null && key != null) Postponed.add(app.st, skill, key)
+        }
+        app.store.save()
+        app.showToast(text(Res.string.toast_postponed))
+    }
+
+    /** The learner asked for the text of a story, so its remaining questions no longer test listening. */
+    var storyText by mutableStateOf(false)
+        private set
+
+    /** "Show text" in a story: the lesson goes on by reading and the listening is postponed. */
+    fun showStoryText() {
+        storyText = true
+        if (postpones) postponeRemaining { it is Ex.Sq && it.byEar }
     }
 
     /** For the matching exercise: a mistake does not end the task. */

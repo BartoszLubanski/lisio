@@ -11,7 +11,26 @@ data class Course(
     val pairs: List<PairGroup> = emptyList(),
     /** Target language code (ADR-0012); matches the content ID prefix. */
     val language: String = "en",
-)
+    /** Unseen texts for the final exam of the level; null = the level has no exam. */
+    val exam: ExamPool? = null,
+) {
+    /** Unit ranges of the sections, in path order: a section starts at a unit with [CourseUnit.sec]. */
+    val sections: List<IntRange> by lazy {
+        val starts = units.indices.filter { it == 0 || units[it].sec != null }
+        starts.mapIndexed { i, s -> s until (starts.getOrNull(i + 1) ?: units.size) }
+    }
+}
+
+/** Listening and reading tasks the final exam draws from. They never appear in lessons. */
+@Serializable
+data class ExamPool(val tasks: List<ExamTask>)
+
+/** [skill] is "listen" (dialogue read aloud, [who] speaks) or "read" (paragraphs, [who] is empty). */
+@Serializable
+data class ExamTask(val id: String, val skill: String, val title: String, val who: List<Speaker> = emptyList(), val lines: List<ExamLine>, val q: List<Quiz>)
+
+@Serializable
+data class ExamLine(val who: String = "", val en: String)
 
 @Serializable
 data class CourseUnit(
@@ -30,7 +49,11 @@ data class CourseUnit(
 )
 
 @Serializable
-data class Word(val en: String, val pl: String, val emoji: String = "", val alts: List<String> = emptyList(), val id: String = "")
+data class Word(
+    val en: String, val pl: String, val emoji: String = "", val alts: List<String> = emptyList(), val id: String = "",
+    /** Example sentence for words that need context ("because"). */
+    val ex: Sentence? = null,
+)
 
 @Serializable
 data class Sentence(val en: String, val pl: String, val id: String = "")

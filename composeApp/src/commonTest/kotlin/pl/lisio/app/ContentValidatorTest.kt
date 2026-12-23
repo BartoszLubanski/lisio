@@ -16,7 +16,7 @@ class ContentValidatorTest {
 
     @Test fun validFixtureHasNoProblems() = assertEquals(emptyList(), ContentValidator.validate(base))
 
-    @Test fun wordCount() = assertReported("9 words, expected 10") { it.copy(words = it.words.drop(1)) }
+    @Test fun wordCount() = assertReported("9 words, expected") { it.copy(words = it.words.drop(1)) }
 
     @Test fun sentenceCount() = assertReported("6 sentences, expected at least 7") { it.copy(sent = it.sent.take(6)) }
 

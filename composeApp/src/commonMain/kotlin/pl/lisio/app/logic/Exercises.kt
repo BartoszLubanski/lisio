@@ -205,7 +205,7 @@ class ExerciseFactory(
     private fun wordLesson(ui: Int, l: Int): List<Ex> {
         val unit = u(ui)
         val w = unit.words
-        val sub = when (l) { 0 -> w.take(5); 1 -> w.drop(5); else -> w }
+        val sub = when (l) { 0 -> w.take(w.size / 2); 1 -> w.drop(w.size / 2); else -> w }
         val sents = when (l) {
             0 -> unit.sent.take(4)
             1 -> unit.sent.subList(minOf(3, unit.sent.size), minOf(7, unit.sent.size))

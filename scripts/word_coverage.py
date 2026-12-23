@@ -132,6 +132,15 @@ def report(course, lang, show):
                 if t not in known and t not in names and not (regular(t, known, n) if lang == "en" else regular_es(t, known, n)):
                     problems += 1
                     print(f"{lang} unit {n}: '{t}' is not taught yet: {s['en']}")
+    starts = [n for n, u in enumerate(course["units"], 1) if n == 1 or u.get("sec")] + [len(course["units"]) + 1]
+    for i, task in enumerate(course.get("tasks", [])):
+        end = starts[i + 1] - 1
+        known = set().union(*(taught(u) for u in course["units"][:end])) | names | set(tokens(task["name"]))
+        for s in [task["end"]] + [x for turn in task["turns"] for x in (turn["line"], turn["model"])]:
+            for t in tokens(s):
+                if t not in known and not (regular(t, known, end) if lang == "en" else regular_es(t, known, end)):
+                    problems += 1
+                    print(f"{lang} situation {task['id']}: '{t}' is not taught yet: {s}")
     corpus = [(n, t) for n, u in enumerate(course["units"], 1) for t in dict.fromkeys(texts(u))]
     low = 0
     for n, u in enumerate(course["units"], 1):

@@ -458,7 +458,7 @@ private fun gapped(sentence: String, form: String): String =
 
 /** Text field for a typed answer, with the typing bar for letters missing on a Polish keyboard (Spanish á é í ó ú ü ñ ¿ ¡). */
 @Composable
-private fun AnswerField(
+internal fun AnswerField(
     app: AppController, input: TextFieldValue, onChange: (TextFieldValue) -> kotlin.Unit, locked: Boolean, onDone: () -> kotlin.Unit,
     placeholder: String, singleLine: Boolean = true,
 ) {
@@ -590,7 +590,7 @@ private fun GwEx(app: AppController, lc: LessonController, ex: Ex.Gw, footer: Fo
 
 /** Tip shown under an exercise (second chance, how to use it). */
 @Composable
-private fun HintLine(text: String, modifier: Modifier = Modifier) {
+internal fun HintLine(text: String, modifier: Modifier = Modifier) {
     Text(
         text, modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.GoldLight).padding(horizontal = 14.dp, vertical = 10.dp),
         color = C.GoldDeep, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,

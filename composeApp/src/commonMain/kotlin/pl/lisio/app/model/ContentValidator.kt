@@ -1,5 +1,7 @@
 package pl.lisio.app.model
 
+import pl.lisio.app.logic.Assessment
+import pl.lisio.app.logic.ScriptedPartner
 import pl.lisio.app.logic.LanguageProfile
 import pl.lisio.app.logic.LanguageProfiles
 import pl.lisio.app.logic.SentenceChecker
@@ -85,6 +87,23 @@ object ContentValidator {
             }
         }
         course.pairs.forEach { g -> html(p, "pronunciation group '${g.sound}'", g.tip) }
+        if (course.tasks.size > course.sections.size) p += "more situations than sections"
+        course.tasks.forEach { t ->
+            val at = "situation ${t.id}"
+            if (t.avatar !in ArtKeys.AVATARS) p += "$at: unknown avatar '${t.avatar}'"
+            if (t.turns.size < 3) p += "$at: fewer than 3 turns"
+            text(p, at, "scene", t.scene)
+            text(p, at, "end", t.end)
+            val partner = ScriptedPartner(course, t)
+            t.turns.forEachIndexed { i, turn ->
+                val what = "$at, turn ${i + 1}"
+                listOf("line" to turn.line, "goal" to turn.goal, "model" to turn.model, "hint" to turn.hint).forEach { (f, v) -> text(p, what, f, v) }
+                if (partner.assess(turn, turn.model) != Assessment.Good) p += "$what: the model answer is not accepted"
+                turn.ok.forEach { o -> if (o.count { it == '(' } != o.count { it == ')' } || '|' in expandChoices(o).first()) p += "$what: broken choices in '$o'" }
+                if (turn.key.isEmpty() || turn.key.any { it.isEmpty() }) p += "$what: no key words"
+                if (!partner.isUnderstood(turn, turn.model)) p += "$what: the model answer misses its key words"
+            }
+        }
         course.exam?.let { pool ->
             val ids = pool.tasks.map { it.id } + pool.tasks.flatMap { t -> t.q.map { it.id } }
             if (ids.any { it.isBlank() } || ids.toSet().size != ids.size) p += "exam: missing or repeated IDs"

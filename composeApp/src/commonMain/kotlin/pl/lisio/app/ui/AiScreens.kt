@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.*
 
 @Composable
-private fun ScreenHeader(title: String, onClose: () -> kotlin.Unit) {
+internal fun ScreenHeader(title: String, onClose: () -> kotlin.Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         IconAction(LisIcons.Close, stringResource(Res.string.cd_close), onClick = onClose)
         Spacer(Modifier.width(12.dp))

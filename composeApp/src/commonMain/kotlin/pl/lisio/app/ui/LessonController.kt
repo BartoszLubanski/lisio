@@ -134,7 +134,7 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
             correct++; combo++
             if (speakOnOk != null && app.audioOn) app.platform.tts.speak(speakOnOk)
             if (combo == 5 || combo == 8 || combo == 12) app.showToast(text(Res.string.toast_combo, combo))
-            feedback = Feedback(true, text(PRAISE.random()), note = note, why = why)
+            feedback = Feedback(true, text(PRAISE.random()), note = note, why = why, mnemonicWord = mnemonicWord)
         } else {
             mistakes++; combo = 0
             failed += ex
@@ -260,7 +260,8 @@ class LessonController(private val app: AppController, steps: List<Ex>, val mode
                     perfect -> text(Res.string.done_perfect)
                     else -> text(Res.string.done_lesson)
                 }
-                courseDone = justDone && c != null && c.units.indices.all { app.unitDone(it) }
+                courseDone = justDone && c != null && c.exam == null && // with a final exam the level ends there
+                     c.units.indices.all { app.unitDone(it) }
                 if (justDone && c != null) {
                     cando = c.units[m.unit].cando
                     if (m.unit < c.units.size - 1) sub = text(Res.string.done_next_unit, c.units[m.unit + 1].title)

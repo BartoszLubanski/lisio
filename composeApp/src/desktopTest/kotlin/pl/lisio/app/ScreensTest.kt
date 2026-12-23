@@ -1,0 +1,113 @@
+package pl.lisio.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Density
+import kotlinx.serialization.json.Json
+import org.jetbrains.skia.EncodedImageFormat
+import pl.lisio.app.data.Store
+import pl.lisio.app.logic.Exam
+import pl.lisio.app.logic.Memory
+import pl.lisio.app.model.Course
+import pl.lisio.app.model.CourseCatalog
+import pl.lisio.app.platform.*
+import pl.lisio.app.ui.*
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/**
+ * Draws real screens with the real course off-screen and walks through a whole final exam.
+ * Pictures of the screens land in `composeApp/build/screens`, so a change can be looked at without starting the app.
+ */
+class ScreensTest {
+    private class FakeServices : PlatformServices {
+        override val name = "Test"
+        override val tts = object : Tts {
+            override val available = true
+            override val speaking = false
+            override fun setLanguage(tag: String) {}
+            override fun speak(text: String, slow: Boolean, pitch: Float) {}
+            override fun stop() {}
+        }
+        override val stt = object : SpeechInput {
+            override val available = false
+            override fun setLanguage(tag: String) {}
+            override fun listen(onResult: (List<String>?) -> kotlin.Unit) = onResult(null)
+            override fun cancel() {}
+        }
+        override val storage = object : KeyValueStore {
+            val data = mutableMapOf<String, String>()
+            override fun getString(key: String) = data[key]
+            override fun putString(key: String, value: String) { data[key] = value }
+        }
+        override val reminders = object : Reminders {
+            override val available = false
+            override fun schedule(hour: Int, title: String, body: String) {}
+            override fun cancel() {}
+        }
+        override val debugBuild = false
+        override fun beep(ok: Boolean) {}
+        override fun nowMillis() = System.currentTimeMillis()
+        override fun tzOffsetMillis() = 0L
+    }
+
+    private val course: Course = CourseCatalog.default.file("A1")!!.let { path ->
+        val f = listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first { it.exists() }
+        Json { ignoreUnknownKeys = true }.decodeFromString(Course.serializer(), f.readText())
+    }
+    private val out = File(if (File("composeApp").isDirectory) "composeApp/build/screens" else "build/screens").apply { mkdirs() }
+
+    private fun app(theme: String = ThemeMode.LIGHT): AppController {
+        val services = FakeServices()
+        val store = Store(services)
+        store.update { onboarded = true; this.theme = theme }
+        return AppController(services, store, CourseCatalog.default, course)
+    }
+
+    /** Renders [content] until resources and entry animations settle and saves the picture. */
+    private fun shot(name: String, theme: String = ThemeMode.LIGHT, width: Int = 420, height: Int = 900, content: @Composable () -> kotlin.Unit) {
+        val scene = ImageComposeScene(width, height, Density(1f)) { LisTheme(theme) { Box(Modifier.fillMaxSize().background(C.Ground)) { content() } } }
+        try {
+            var image = scene.render(0)
+            for (frame in 1..25) { Thread.sleep(16); image = scene.render(frame * 60_000_000L) }
+            File(out, "$name.png").writeBytes(assertNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
+        } finally { scene.close() }
+    }
+
+    @Test fun pathShowsSectionTestsAndTheFinalExam() {
+        val a = app()
+        shot("path-start") { HomeScreen(a) }
+        course.units.indices.forEach { ui -> repeat(LESSONS_PER_UNIT) { a.st.done += Memory.lessonKey(course, ui, it) } }
+        shot("path-exam-pending") { HomeScreen(a) }
+        a.pathFocus = course.sections[0].last
+        shot("path-section-test", height = 1500) { HomeScreen(a) }
+    }
+
+    @Test fun finalExamFromIntroToResult() {
+        for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) {
+            val a = app(theme)
+            a.startExam(null)
+            val s = assertNotNull(a.exam)
+            shot("exam-intro-$theme", theme) { ExamScreen(a, s) }
+            s.started = true
+            val seen = mutableSetOf<String>()
+            while (s.score == null) {
+                val q = s.questions[s.idx]
+                if (seen.add("${q.skill}-${q.typed}")) shot("exam-${q.skill}-${if (q.typed) "typed" else "choice"}-$theme".lowercase(), theme) { ExamScreen(a, s) }
+                s.answer(if (theme == ThemeMode.DARK && s.idx % 2 == 0) "" else q.answer)
+            }
+            assertEquals(theme == ThemeMode.LIGHT, s.score!!.passed)
+            assertEquals(if (theme == ThemeMode.LIGHT) 1 else 0, a.st.levelsDone)
+            shot("exam-done-$theme", theme) { ExamScreen(a, s) }
+            shot("exam-result-$theme", theme, height = 1300) { ExamScreen(a, ExamSession(a, 0, s.questions).also { r -> s.answers.forEach { r.answer(it.given) } }) }
+        }
+        assertTrue(File(out, "exam-result-light.png").length() > 0)
+    }
+}

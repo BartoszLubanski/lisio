@@ -83,6 +83,8 @@ private class AndroidTts(ctx: Context) : Tts {
         engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "lis")
     }
 
+    override val speaking: Boolean get() = ready && engine.isSpeaking
+
     override fun stop() { if (ready) try { engine.stop() } catch (_: Exception) {} }
 }
 

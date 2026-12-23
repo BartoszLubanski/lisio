@@ -7,6 +7,7 @@ import pl.lisio.app.ai.ClaudeClient
 import pl.lisio.app.data.LoadProblem
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Achievements
+import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.LanguageProfile
@@ -32,6 +33,8 @@ sealed class Screen {
     data class Chat(val unit: Int) : Screen()
     data class Write(val unit: Int) : Screen()
     data class WordDetail(val unit: Int, val word: Int) : Screen()
+    /** Section test or final exam, see [AppController.exam]. */
+    data object Exam : Screen()
     data object CourseMap : Screen()
     data object Stats : Screen()
     data object Achievements : Screen()
@@ -84,6 +87,7 @@ class AppController(
     var screen by mutableStateOf<Screen>(Screen.Home)
     var tab by mutableStateOf(Tab.Learn)
     var lesson by mutableStateOf<LessonController?>(null)
+    var exam by mutableStateOf<ExamSession?>(null)
     var toast by mutableStateOf<UiText?>(null)
     /** A streak freeze saved the streak since the last start: shown as a full-screen moment. */
     var streakSaved by mutableStateOf(false)
@@ -166,13 +170,17 @@ class AppController(
     fun overNewLimit(): Boolean = Planner.overNewLimit(newToday(), st.newPerDay)
 
     /** Daily planner recommendation (the "Learn" button). */
-    fun plan(): Plan = Planner.recommend(dueCount(), newToday(), st.newPerDay, firstOpen())
+    fun plan(): Plan = Planner.recommend(dueCount(), newToday(), st.newPerDay, firstOpen(), examPending())
+
+    /** The level has a final exam and the learner has not passed it. */
+    fun examPending(): Boolean = course?.let { it.exam != null && !Exam.passed(st, Exam.key(it, null)) } == true
 
     fun startPlan(p: Plan = plan()) {
         when (p) {
             is Plan.Review -> startSession(SessionKind.REVIEW)
             is Plan.Lesson -> startLesson(p.unit, p.lesson)
             Plan.Rest -> startSession(if (audioOn) SessionKind.LISTEN else SessionKind.GRAMMAR)
+            Plan.Exam -> startExam(null)
             Plan.LevelDone -> startSession(SessionKind.REVIEW)
         }
     }
@@ -188,6 +196,14 @@ class AppController(
         if (l in 1..4) steps = f.warmUp(ui) + steps
         lesson = LessonController(this, steps, LessonMode.Lesson(ui, l, replay = isDone(ui, l)))
         screen = Screen.Lesson
+    }
+
+    /** Opens a section test ([section] = index) or the final exam of the level (null). */
+    fun startExam(section: Int?) {
+        val c = course ?: return
+        val questions = if (section == null) Exam.final(c) else Exam.section(c, section, audioOn)
+        exam = ExamSession(this, section, questions)
+        screen = Screen.Exam
     }
 
     fun startSession(kind: SessionKind) {
@@ -213,6 +229,7 @@ class AppController(
         platform.tts.stop()
         platform.stt.cancel()
         lesson = null
+        exam = null
         screen = Screen.Home
     }
 

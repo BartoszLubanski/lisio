@@ -8,7 +8,7 @@ import pl.lisio.app.logic.LanguageProfiles
  * Every problem names the unit and the item, so a failing test points straight at the content to fix.
  */
 object ContentValidator {
-    const val WORDS_PER_UNIT = 10
+    val WORDS_PER_UNIT = setOf(10, 12) // even, so both vocabulary lessons get the same number
     const val MIN_EMOJI_WORDS = 4
     const val MIN_SENTENCES = 7
     private val GAP_RUN = Regex("_{3,}")
@@ -39,13 +39,14 @@ object ContentValidator {
 
             if (u.icon !in ArtKeys.UNIT_ICONS) p += "$at: unknown icon '${u.icon}' (see ArtKeys)"
             u.story.who.forEach { s -> if (s.avatar !in ArtKeys.AVATARS) p += "$at: speaker ${s.name} has unknown avatar '${s.avatar}' (see ArtKeys)" }
-            if (u.words.size != WORDS_PER_UNIT) p += "$at: ${u.words.size} words, expected $WORDS_PER_UNIT"
+            if (u.words.size !in WORDS_PER_UNIT) p += "$at: ${u.words.size} words, expected $WORDS_PER_UNIT"
             if (u.sent.size < MIN_SENTENCES) p += "$at: ${u.sent.size} sentences, expected at least $MIN_SENTENCES"
 
             u.words.forEach { w ->
                 val what = "$at, word '${w.en}'"
                 text(p, what, "en", w.en)
                 text(p, what, "pl", w.pl)
+                w.ex?.let { text(p, what, "ex.en", it.en); text(p, what, "ex.pl", it.pl) }
                 if (WORD_PUNCTUATION.containsMatchIn(w.en)) p += "$what: punctuation in en"
             }
             u.sent.forEach { s ->
@@ -78,6 +79,18 @@ object ContentValidator {
             }
         }
         course.pairs.forEach { g -> html(p, "pronunciation group '${g.sound}'", g.tip) }
+        course.exam?.let { pool ->
+            val ids = pool.tasks.map { it.id } + pool.tasks.flatMap { t -> t.q.map { it.id } }
+            if (ids.any { it.isBlank() } || ids.toSet().size != ids.size) p += "exam: missing or repeated IDs"
+            pool.tasks.forEach { t ->
+                val at = "exam task ${t.id}"
+                if (t.skill !in setOf("listen", "read")) p += "$at: unknown skill '${t.skill}'"
+                t.who.forEach { if (it.avatar !in ArtKeys.AVATARS) p += "$at: unknown avatar '${it.avatar}'" }
+                val speakers = t.who.map { it.id }.toSet()
+                t.lines.forEach { if (t.skill == "listen" && it.who !in speakers) p += "$at: unknown speaker '${it.who}'"; text(p, at, "en", it.en) }
+                t.q.forEach { options(p, "$at, question '${it.q}'", it.o) }
+            }
+        }
         return p
     }
 

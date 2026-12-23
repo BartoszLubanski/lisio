@@ -48,7 +48,13 @@ data class DayStat(
 data class CourseProgress(
     var level: String = "A1",
     var placementDone: Boolean = false,
+    /** Section tests ("A1#2") and final exams ("A1"), see [pl.lisio.app.logic.Exam]. */
+    val exams: MutableMap<String, ExamRecord> = mutableMapOf(),
 )
+
+/** Result history of one test: best score in percent, whether it was ever passed, number of attempts. */
+@Serializable
+data class ExamRecord(var best: Int = 0, var passed: Boolean = false, var tries: Int = 0)
 
 @Serializable
 data class AppState(

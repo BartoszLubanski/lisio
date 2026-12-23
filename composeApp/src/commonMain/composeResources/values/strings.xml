@@ -102,6 +102,32 @@
     <string name="level_soon">wkrótce</string>
 
     <!-- practice sessions -->
+    <string name="exam_final_title">Egzamin %1$s</string>
+    <string name="exam_section_title">Test sekcji %1$s</string>
+    <string name="exam_final_intro">%1$d pytań bez podpowiedzi. Zaliczasz od %2$d% punktów i co najmniej %3$d% w każdej części. Nagrań możesz posłuchać trzy razy. Zajmie to około 25 minut.</string>
+    <string name="exam_section_intro">%1$d pytań bez podpowiedzi. Zaliczasz od %2$d% punktów i co najmniej %3$d% w każdej części. Błędy trafią do powtórek.</string>
+    <string name="exam_needs_voice">Egzamin sprawdza też słuchanie, a to urządzenie nie ma głosu w tym języku. Zainstaluj głos w ustawieniach zamiany tekstu na mowę i wróć tutaj.</string>
+    <string name="exam_start">Zaczynam</string>
+    <string name="exam_skill_vocabulary">Słownictwo</string>
+    <string name="exam_skill_grammar">Gramatyka</string>
+    <string name="exam_skill_listening">Słuchanie</string>
+    <string name="exam_skill_reading">Czytanie</string>
+    <string name="exam_choose_meaning">Co to znaczy?</string>
+    <string name="exam_listen_sentence">Posłuchaj i wybierz znaczenie</string>
+    <string name="exam_play">Posłuchaj rozmowy (zostało: %1$d)</string>
+    <string name="exam_playing">Słuchaj uważnie…</string>
+    <string name="exam_passed">Zaliczone!</string>
+    <string name="exam_failed">Jeszcze nie tym razem</string>
+    <string name="exam_final_passed_text">Znasz materiał poziomu %1$s: słownictwo, gramatykę, słuchanie i czytanie. Mówienia i swobodnego pisania ten egzamin nie ocenia, więc ćwicz je dalej.</string>
+    <string name="exam_section_passed_text">Ta sekcja jest opanowana. Możesz iść dalej!</string>
+    <string name="exam_failed_text">Błędne słowa i pytania trafiły do powtórek. Przećwicz je i spróbuj ponownie.</string>
+    <string name="exam_mistakes">Do poprawy</string>
+    <string name="exam_again">Spróbuj ponownie</string>
+    <string name="exam_card_passed">Zaliczony, najlepszy wynik %1$d%</string>
+    <string name="exam_card_failed">Najlepszy wynik %1$d%, potrzeba %2$d%</string>
+    <string name="exam_card_section">Sprawdź, co już umiesz</string>
+    <string name="exam_card_final">Słownictwo, gramatyka, słuchanie i czytanie</string>
+    <string name="plan_exam_text">Wszystkie lekcje za tobą. Czas na egzamin!</string>
     <string name="session_review">Powtórka dnia</string>
     <string name="session_mistakes">Poprawa błędów</string>
     <string name="session_listen">Trening słuchu</string>

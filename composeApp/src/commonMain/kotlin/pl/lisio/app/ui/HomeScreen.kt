@@ -233,8 +233,11 @@ private fun PathTab(app: AppController, showPlan: Boolean = true) {
                         }
                     }
                 }
+                val section = course.sections.indexOfFirst { it.last == ui }
+                if (section >= 0) Column(Modifier.padding(top = 30.dp)) { ExamCard(app, section) }
             }
         }
+        if (course.exam != null) item { ExamCard(app, null); Spacer(Modifier.height(16.dp)) }
         item { SoonBox(LisIcons.Star, stringResource(Res.string.path_level_end_title), stringResource(Res.string.path_level_end_text)) {} }
     }
     }
@@ -297,6 +300,7 @@ internal fun PlanCards(app: AppController) {
                 Res.string.next_step_learn,
             )
             Plan.Rest -> Triple(stringResource(Res.string.plan_rest_title), pluralStringResource(Res.plurals.plan_rest_text, app.newToday(), app.newToday()), Res.string.next_step_practice)
+            Plan.Exam -> Triple(stringResource(Res.string.exam_final_title, app.st.level), stringResource(Res.string.plan_exam_text), Res.string.exam_start)
             Plan.LevelDone -> Triple(stringResource(Res.string.plan_level_done_title), stringResource(Res.string.plan_level_done_text), Res.string.next_step_review)
         }
         NextStepCard(title, sub, stringResource(button), app.st.dayXp, app.st.goal) { app.startPlan(p) }

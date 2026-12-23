@@ -36,6 +36,7 @@ The project's shared vocabulary. Code uses the names from the "In code" column; 
 | **Daily goal** | `AppState.goal` | Cel dnia | XP to earn per day (20 by default) |
 | **Streak** | `AppState.streak` | Seria | Number of consecutive days with at least one completed lesson or session |
 | **Placement test** | `SessionKind.PLACEMENT`, `PlacementTest` | Test poziomujący | Binary search for the starting unit (about 10–12 questions); skipped units go into reviews |
+| **Section test / final exam** | `Exam`, `ExamScreen` | Test sekcji / Egzamin | 12 questions after a section / 40 questions after the whole level, without hints |
 | **Can-do** | `CourseUnit.cando` | Teraz potrafisz… | Skills after completing a unit, in the style of CEFR descriptors |
 | **Role-play** | `CourseUnit.role`, `ChatScreen` | Scenka | An AI conversation in a given situation |
 | **Write about yourself** | `CourseUnit.write`, `WriteScreen` | Napisz o sobie | A short writing task, optionally corrected by AI |

@@ -99,6 +99,7 @@ private fun Root(app: AppController) {
             is Screen.Chat -> ChatScreen(app, s.unit)
             is Screen.Write -> WriteScreen(app, s.unit)
             is Screen.WordDetail -> WordDetailScreen(app, s.unit, s.word)
+            Screen.Exam -> app.exam?.let { ExamScreen(app, it) } ?: HomeScreen(app)
             Screen.CourseMap -> CourseMapScreen(app)
             Screen.Stats -> StatsScreen(app)
             Screen.Achievements -> AchievementsScreen(app)

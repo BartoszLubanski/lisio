@@ -11,6 +11,9 @@ sealed class Plan {
     /** New material limit reached and nothing is due: practice or a break until tomorrow. */
     data object Rest : Plan()
 
+    /** All lessons are finished and the final exam is not passed yet. */
+    data object Exam : Plan()
+
     /** The whole level is finished and nothing is due. */
     data object LevelDone : Plan()
 }
@@ -30,13 +33,15 @@ object Planner {
      * @param due number of due reviews
      * @param newToday items encountered for the first time today
      * @param newPerDay daily limit of new items
+     * @param examPending the level has a final exam that is not passed yet
      * @param next next lesson on the path (unit, lesson), or null when the level is finished
      */
-    fun recommend(due: Int, newToday: Int, newPerDay: Int, next: Pair<Int, Int>?): Plan = when {
+    fun recommend(due: Int, newToday: Int, newPerDay: Int, next: Pair<Int, Int>?, examPending: Boolean = false): Plan = when {
         due >= REVIEW_FIRST -> Plan.Review(due)
         newToday >= newPerDay -> if (due > 0) Plan.Review(due) else Plan.Rest
         next != null -> Plan.Lesson(next.first, next.second, warmUp = if (next.second in 1..4) minOf(due, WARMUP_MAX) else 0)
         due > 0 -> Plan.Review(due)
+        examPending -> Plan.Exam
         else -> Plan.LevelDone
     }
 

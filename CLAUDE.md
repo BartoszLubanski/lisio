@@ -76,6 +76,6 @@ When blocked or unsure: comment on the issue with what you found and stop. Do no
 ## Gotchas
 
 - `AppState` is persisted as JSON: adding fields needs defaults; renaming or changing types needs a migration.
-- Content conventions the code relies on (e.g. `o[0]` is the correct answer, 10 words per unit) are listed in the
+- Content conventions the code relies on (e.g. `o[0]` is the correct answer, 10 or 12 words per unit) are listed in the
   content chapter of the wiki.
 - Never commit secrets (`local.properties`, keystores, API keys) or build outputs.

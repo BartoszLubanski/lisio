@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import pl.lisio.app.data.AppState
 import pl.lisio.app.data.MigrationV2Map
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.model.ContentValidator
@@ -70,6 +71,31 @@ class CourseContentTest {
                 assertTrue(ok, "${course.name} unit $ui, lesson $l: invalid exercise $ex")
             }
         }
+    }
+
+    /** The two vocabulary lessons together must introduce every word of the unit. */
+    @Test fun vocabularyLessonsCoverEveryWord() {
+        for (course in courses) for (ui in course.units.indices) {
+            val f = ExerciseFactory(course, AppState(), audioOn = true, now = 0, rnd = Random(3))
+            val shown = (f.lesson(ui, 1) + f.lesson(ui, 2)).flatMap { ex ->
+                when (ex) { is Ex.Pick -> listOf(ex.w); is Ex.Mc -> listOf(ex.w); is Ex.Type -> listOf(ex.w); is Ex.Match -> ex.pairs; else -> emptyList() }
+            }.map { it.id }.toSet()
+            val missing = course.units[ui].words.filter { it.id !in shown }.map { it.en }
+            assertTrue(missing.isEmpty(), "${course.name} unit $ui never shows $missing")
+        }
+    }
+
+    /** Every section test and many final exams can be built from the real content; the exam tasks have questions with one answer. */
+    @Test fun examsWorkOnRealContent() {
+        assertTrue(english.exam != null && english.sections.size == 6)
+        for (course in courses) for (seed in 0 until 50) {
+            val tests = course.sections.indices.map { Exam.section(course, it, audioOn = true, Random(seed)) } + listOfNotNull(course.exam?.let { Exam.final(course, Random(seed)) })
+            tests.flatten().forEach { q ->
+                assertTrue(q.typed || (q.answer in q.options && q.options.size >= 2 && q.options.distinct().size == q.options.size), "${course.name}: bad question $q")
+            }
+        }
+        val pool = english.exam!!.tasks
+        assertTrue(pool.count { it.skill == Exam.LISTEN } == 6 && pool.count { it.skill == Exam.READ } == 6)
     }
 
     @Test fun placementQuestionsExistForEveryUnit() {

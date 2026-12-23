@@ -1,6 +1,6 @@
 # 03. Course content
 
-Content is the project's most valuable asset: the 22 A1 units hold about 220 words, 220 sentences, 140 grammar questions, 22 stories, 22 role-plays and 6 groups of minimal pairs.
+Content is the project's most valuable asset: the 48 English A1 units hold 532 words, 480 sentences, 294 grammar questions, 48 stories, 48 role-plays and 6 groups of minimal pairs.
 The code generates exercises from it, so **the quality and consistency of the content decide the quality of the lessons**.
 
 Course content is app content, so it stays in Polish (translations, explanations, questions). This document describes it in English.
@@ -8,7 +8,7 @@ Course content is app content, so it stays in Polish (translations, explanations
 ## 1. Where it lives and how it gets into the app
 
 - File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
-- Courses: English A1 (`en-a1.json`, 22 units) and Spanish A1 (`es-a1.json`, 22 units, Spain Spanish; AI-written and self-reviewed, no human review yet)
+- Courses: English A1 (`en-a1.json`, 48 units and a final exam) and Spanish A1 (`es-a1.json`, 22 units, Spain Spanish; AI-written and self-reviewed, no human review yet)
 - Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<lang>-<level>.json`; the file has `"language": "en"`
 - Loading: `App.kt` → `Res.readBytes(CourseCatalog.default.file("A1"))` → `Json { ignoreUnknownKeys = true }` → `Course`
 - Models: [`model/Course.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/model/Course.kt)
@@ -24,8 +24,8 @@ Course
 ├─ units: [CourseUnit]                 order = order on the path
 │  ├─ sec?: "A1.1 · Pierwsze kroki"    section header, only in the first unit of a section
 │  ├─ title, desc, icon (key from `ArtKeys.UNIT_ICONS`, e.g. "wave")
-│  ├─ words: [Word]                    EXACTLY 10 (lessons split them 5 + 5)
-│  │  └─ en, pl, emoji?, alts?         alts = accepted answer variants (hi ↔ hello)
+│  ├─ words: [Word]                    10 or 12 (two lessons take half each)
+│  │  └─ en, pl, emoji?, alts?, ex?    alts = accepted answer variants (hi ↔ hello); ex = {en, pl} example for words that need context (because)
 │  ├─ sent: [Sentence]                 10 sentences (lessons take ranges 0–3, 3–6, 5–9)
 │  │  └─ en, pl
 │  ├─ gram: Grammar
@@ -41,8 +41,10 @@ Course
 │  ├─ cando: [String]                  2 "I can…" statements, shown after completing the unit
 │  ├─ role?: { pl, ai, start }         AI role-play: description in Polish, instruction for the AI in English, first AI line
 │  └─ write?: { p, ex }                "Write about yourself" task: prompt in Polish + example
-└─ pairs: [PairGroup]                  minimal pairs (pronunciation practice)
-   └─ sound, tip (HTML), pairs: [{a, b, aPl, bPl}]
+├─ pairs: [PairGroup]                  minimal pairs (pronunciation practice)
+│  └─ sound, tip (HTML), pairs: [{a, b, aPl, bPl}]
+└─ exam?: { tasks: [ExamTask] }        texts for the final exam, never shown in lessons
+   └─ id, skill ("listen" | "read"), title, who (listen only), lines: [{who, en}], q: [Quiz]
 ```
 
 ### Conventions the code relies on
@@ -50,7 +52,8 @@ Course
 | Convention | Why | What breaks if violated |
 |---|---|---|
 | `o[0]` is the correct answer (quiz, story questions) | The code shuffles options and compares with `o[0]` | A wrong answer is accepted as correct |
-| 10 words per unit | `wordLesson` takes `take(5)` / `drop(5)` | Uneven lessons, empty exercises |
+| 10 or 12 words per unit | `wordLesson` gives half to each vocabulary lesson | Uneven lessons, empty exercises |
+| The unit number in IDs is not its position | New units can be inserted anywhere; `assign_content_ids.py` gives them the next free number | Reused IDs would mix up saved progress |
 | Unit `icon` and speaker `avatar` are keys from `model/ArtKeys.kt` (drawn in `ui/ContentArt.kt`, #101); no emoji | The validator reports unknown keys | — |
 | ≥ 4 words with `emoji` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
 | `sent` has ≥ 7 items | Lesson II takes `subList(3, 7)` | Fewer sentences in the lesson |
@@ -157,14 +160,29 @@ Errors fail the test; warnings are printed. It checks:
 
 Content refers to an image by a stable ID (e.g. `"img": "en.w.cat"`), not by URL; emoji stay as a fallback. A1 images ship with the app (WebP or vector, about 2–5 MB). Later levels are packages (JSON + images + recordings) with a version and checksum, downloaded from the backend's file storage through a CDN ([ADR-0011](adr/0011-backend-accounts-and-sync.md)). Lookup order: app → downloaded package → emoji. Never in a database and never as base64 in JSON.
 
-## 5. A1 statistics (as of 2026-11-21)
+## 5. English A1 statistics (as of 2026-12-23)
+
+48 units in 6 sections: 532 words, 480 sentences, 294 grammar questions, 48 stories, 6 groups of minimal pairs and an exam pool of 12 unseen texts.
+Common A1 word lists hold roughly 500 words, so the size matches the level the app declares.
 
 | Section | Units |
 |---|---|
-| A1.1 · Pierwsze kroki (First steps) | Greetings, About me, Numbers, Colors, Family, Food |
-| A1.2 · Mój świat (My world) | Animals, At the café, Home, School, Clothes, Body |
-| A1.3 · Codzienność (Everyday life) | Days and months, Time, My day, Hobbies and sport, Weather |
-| A1.4 · W świecie (Out in the world) | City, Shopping, Jobs, Travel, Feelings |
+| A1.1 · Pierwsze kroki | Powitania, O mnie, Liczby, Kraje i języki, Kolory, Rodzina, Moi bliscy, Jedzenie |
+| A1.2 · Mój świat | Zwierzęta, W kawiarni, Dom, W mieszkaniu, Szkoła, Na lekcji, Ubrania, Ciało, Jaki jest?, Liczby do tysiąca |
+| A1.3 · Codzienność | Dni i miesiące, Miesiące i daty, Czas, Mój dzień, Mój tydzień, Ważne czasowniki, Dom i obowiązki, Hobby i sport, Wolny czas, Pogoda |
+| A1.4 · Wśród ludzi | Znajomi, Umawianie się, Telefon i internet, Łączymy zdania, Zakupy, W sklepie spożywczym, W restauracji, Urodziny |
+| A1.5 · W świecie | Miasto, Miejsca w mieście, Zawody, W pracy, Podróże, W hotelu, Uczucia, Zdrowie |
+| A1.6 · Opowieści | Przyroda, Gdzie byłeś wczoraj?, Co robiłeś?, Wspomnienia |
 
-Each unit: 10 words, 10 sentences, 3–4 grammar cards, 6–7 questions, a story (6–8 lines, 2–3 questions), 2 can-do statements, a role-play and a writing task.
-Minimal pairs: 6 groups.
+The first 22 units (IDs `u01`–`u22`) have 10 words each. The 26 units added in #110 (`u23`–`u48`) have 12 words, 3 grammar cards, 6 questions and a story of 8 lines with 3 questions.
+Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing task. Spanish A1 still has the original 22 units and no exam.
+
+### Reviewing texts
+
+No human reviewer checks the texts, so every change goes through this list:
+
+- the English is natural and correct, and the Polish translation says the same thing (`I go to school` = "Chodzę", not "Idę"),
+- **no wrong option is acceptable English in that sentence** ("pay with a card", "I love hers"),
+- a rule stated in a card has no common exception that goes unmentioned,
+- a fun fact is well documented; legends are called legends,
+- `alts` hold only real synonyms ("jeans" is not "trousers").

@@ -12,11 +12,12 @@ object WordInfo {
     fun examples(course: Course, unitIndex: Int, word: String, max: Int = 2): List<Sentence> {
         val needle = word.trim().lowercase()
         if (needle.isEmpty()) return emptyList()
+        val own = course.units.getOrNull(unitIndex)?.words?.firstOrNull { it.en.equals(word, ignoreCase = true) }?.ex
         val order = listOf(unitIndex) + course.units.indices.filter { it != unitIndex }
-        return order.asSequence()
+        return (sequenceOf(own).filterNotNull() + order.asSequence()
             .mapNotNull { course.units.getOrNull(it) }
             .flatMap { it.sent.asSequence() }
-            .filter { findWord(it.en, needle) != null }
+            .filter { findWord(it.en, needle) != null })
             .distinctBy { it.en }
             .take(max)
             .toList()

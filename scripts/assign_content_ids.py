@@ -59,8 +59,14 @@ def number_items(items: list, prefix: str) -> list:
 def assign(course: dict) -> dict:
     lang = course.get("language", "en")
     units = []
-    for ui, unit in enumerate(course["units"]):
-        u = f"u{ui + 1:02d}"
+    # the unit number in IDs is permanent and says nothing about the position: a new unit gets the next free one
+    number = re.compile(rf"^{lang}\.u(\d+)\.")
+    used = [int(m[1]) for m in (number.match(unit.get("id", "")) for unit in course["units"]) if m]
+    free = max(used, default=0) + 1
+    for unit in course["units"]:
+        m = number.match(unit.get("id", ""))
+        u = f"u{int(m[1]) if m else free:02d}"
+        free += 0 if m else 1
         unit = with_id(unit, f"{lang}.{u}.{slug(unit['title'])}")
         unit["words"] = [with_id(w, f"{lang}.w.{slug(w['en'])}") for w in unit["words"]]
         unit["sent"] = number_items(unit["sent"], f"{lang}.s.{u}.")

@@ -116,12 +116,12 @@ class ExerciseFactory(
     fun word(type: String, ui: Int, w: Word, tag: ExTag? = null): Ex {
         val unit = u(ui)
         val key = w.id
-        val withPic = unit.words.filter { it.pictured }
+        val others = unit.words.filter { it.pictured && !SimilarPictures.similar(it.img, w.img) } // for picture options
         var t = type
         if (t == "dict" && !audioOn) { t = "type"; replaced += QuietSkill.LISTEN to key }
-        if (t == "pick" && (!w.pictured || withPic.size < 4)) t = "mc"
+        if (t == "pick" && (!w.pictured || others.size < 3)) t = "mc"
         return when (t) {
-            "pick" -> Ex.Pick(ui, w, (listOf(w) + withPic.filter { it != w && it.img != w.img }.sample(3)).shuffled(rnd), key, tag)
+            "pick" -> Ex.Pick(ui, w, (listOf(w) + others.sample(3)).shuffled(rnd), key, tag)
             "mc" -> Ex.Mc(ui, w, (listOf(w) + unit.words.filter { it != w }.sample(3)).shuffled(rnd), key, tag)
             "dict" -> Ex.Type(ui, w, true, key, tag)
             else -> Ex.Type(ui, w, false, key, tag)

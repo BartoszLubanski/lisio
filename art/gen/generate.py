@@ -32,6 +32,8 @@ PLACE = (
     "Behind the subject: {bg}, drawn with only a few large simple shapes in pale desaturated pastel tones, "
     "much lighter and less contrasting than the subject. Full bleed: the surroundings continue past all four edges of the image"
 )
+# A place is the picture itself, so it has no pale backdrop; with PLACE it becomes a small island on an empty ground.
+VIEW = "The view fills the whole square image from edge to edge, seen from close, with {bg}"
 PLAIN = "Isolated on a pure white empty background"
 NEGATIVE = (
     "faceless, missing eyes, outlines, black contour lines, text, letters, chinese characters, logo, poster, frame, ground shadow, "
@@ -45,12 +47,21 @@ KINDS = {
     "object": "Single complete subject, large and centred, about two thirds of the picture",
     "animal": "Natural adult animal proportions, small simple dark eyes, calm friendly expression, whole body, centred with an even margin",
     "person": "Realistic adult body proportions, simple face with small dark eyes, a nose and a gentle closed-mouth smile, waist up, centred with an even margin",
-    "action": "Realistic adult body proportions, fully dressed, simple face with small features, the person is large and centred, about three quarters of the picture height",
-    "scene": "Realistic adult body proportions, small simple faces, the people are large and centred, about three quarters of the picture height, a simple uncluttered place",
+    "action": "Realistic adult body proportions, fully dressed in everyday clothes with sleeves, simple face with small features, the person is large and centred, about three quarters of the picture height",
+    # only for scenes that need people: with this text the model draws somebody into every empty room
+    "scene": "Realistic adult body proportions, everyone fully dressed, small simple faces, the people are large and centred, about three quarters of the picture height, a simple uncluttered place",
+    "place": "Empty and quiet, the main feature large in the foreground, simple and uncluttered",
 }
+NO_PEOPLE = "people, person, man, woman, child, human figure, face, body, "
 
 
-def workflow(prompt: str, seed: int, size: int) -> dict:
+def build(desc: str, kind: str, bg: str | None) -> str:
+    """The full prompt of one picture."""
+    place = (VIEW if kind == "place" else PLACE).format(bg=bg) if bg else PLAIN
+    return STYLE.format(desc=desc, kind=KINDS[kind], place=place) + "."
+
+
+def workflow(prompt: str, seed: int, size: int, negative: str = NEGATIVE) -> dict:
     """ComfyUI API graph for Z-Image, with the settings of ComfyUI's own template."""
     return {
         "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "z_image_bf16.safetensors", "weight_dtype": "default"}},
@@ -58,7 +69,7 @@ def workflow(prompt: str, seed: int, size: int) -> dict:
         "3": {"class_type": "VAELoader", "inputs": {"vae_name": "ae.safetensors"}},
         "4": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["1", 0], "shift": 3.0}},
         "5": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["2", 0]}},
-        "6": {"class_type": "CLIPTextEncode", "inputs": {"text": NEGATIVE, "clip": ["2", 0]}},
+        "6": {"class_type": "CLIPTextEncode", "inputs": {"text": negative, "clip": ["2", 0]}},
         "7": {"class_type": "EmptySD3LatentImage", "inputs": {"width": size, "height": size, "batch_size": 1}},
         "8": {"class_type": "KSampler", "inputs": {
             "model": ["4", 0], "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["7", 0],
@@ -75,8 +86,9 @@ def call(path: str, data: dict | None = None) -> dict:
         return json.loads(r.read())
 
 
-def run(prompt: str, seed: int, size: int) -> bytes:
-    pid = call("/prompt", {"prompt": workflow(prompt, seed, size), "client_id": str(uuid.uuid4())})["prompt_id"]
+def run(prompt: str, seed: int, size: int, kind: str = "") -> bytes:
+    negative = NO_PEOPLE + NEGATIVE if kind == "place" else NEGATIVE
+    pid = call("/prompt", {"prompt": workflow(prompt, seed, size, negative), "client_id": str(uuid.uuid4())})["prompt_id"]
     while True:
         hist = call(f"/history/{pid}")
         if pid in hist:
@@ -103,10 +115,10 @@ def main() -> None:
     a = ap.parse_args()
     out = OUT / a.id
     out.mkdir(parents=True, exist_ok=True)
-    prompt = STYLE.format(desc=a.desc, kind=KINDS[a.kind], place=PLACE.format(bg=a.bg) if a.bg else PLAIN) + "."
+    prompt = build(a.desc, a.kind, a.bg)
     for s in range(a.seed, a.seed + a.n):
         t = time.time()
-        (out / f"{a.id}_{s}.png").write_bytes(run(prompt, s, a.size))
+        (out / f"{a.id}_{s}.png").write_bytes(run(prompt, s, a.size, a.kind))
         print(f"{a.id}_{s}.png  {time.time() - t:.1f}s")
 
 

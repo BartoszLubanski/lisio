@@ -39,7 +39,7 @@ good-night	scene	A person sleeping in bed under a blanket, head on a pillow, eye
 sorry	person	An adult man with an apologetic face, raised eyebrows, holds one hand on his chest, a broken cup lies on the table in front of him	a kitchen wall
 friend	person	Two adult friends, a man and a woman, stand side by side with arms around each other's shoulders and smile	a park with trees
 name	person	An adult woman points with one finger to a blank white name badge pinned to her teal jumper	a conference room
-city	scene	A city skyline with tall buildings, a church tower and a river with a bridge	pale morning sky
+city	place	A city skyline with tall buildings, a church tower and a river with a bridge	pale morning sky
 boy	person	A ten-year-old boy with short brown hair in a denim blue T-shirt, natural head size, waist up	a pale park with trees
 girl	person	A ten-year-old girl with two brown braids in a yellow dress smiles	a playground with trees
 man	person	An adult man with a short beard in a navy sweater	a plain street with buildings
@@ -51,7 +51,7 @@ blue	object	A large open paint can full of bright blue paint and a brush with bl
 green	object	A large open paint can full of bright green paint and a brush with green paint, a large green painted patch on the wall behind	a white wall with a big green painted area
 yellow	object	A large open paint can full of bright yellow paint and a brush with yellow paint, a large yellow painted patch on the wall behind	a white wall with a big yellow painted area
 black	object	A large open paint can full of black paint and a brush with black paint, a large black painted patch on the wall behind	a pale grey wall with a big black painted area
-white	object	An open paint tin full of pure white paint with a brush lying on top, and a big pure white brush stroke on the wall behind it	a soft muted teal wall
+white	object	A large open paint can full of white paint with a wide brush, a big splash of white paint on the wall behind it	a teal wall
 orange	object	A large open paint can full of bright orange paint and a brush with orange paint, a large orange painted patch on the wall behind	a white wall with a big orange painted area
 purple	object	A large open paint can full of bright purple paint and a brush with purple paint, a large purple painted patch on the wall behind	a white wall with a big purple painted area
 brown	object	A large open paint can full of chocolate brown paint and a brush with brown paint, a large brown painted patch on the wall behind	a white wall with a big brown painted area
@@ -59,20 +59,20 @@ pink	object	A large open paint can full of bright pink paint and a brush with pi
 mother	person	An adult woman hugs her small son, both smile, the woman is the main figure	a living room with a sofa
 father	scene	An adult man with a short beard in a navy long-sleeved sweater sitting on a sofa next to his small daughter, his arm around her, both seen whole	a living room wall
 sister	person	Two sisters, a teenage girl and a younger girl with the same red hair, stand close together and smile	a garden with a fence
-brother	scene	A teenage boy in a mustard sweater standing next to his younger sister, his hand on her shoulder, natural small heads	a pale garden with a fence
+brother	scene	A teenage boy in a mustard sweater with his arm around the shoulders of his younger sister, waist up, close view	a pale garden with a fence
 grandmother	person	An elderly woman with grey hair in a bun, glasses and a teal cardigan	a cosy living room with a lamp
 grandfather	person	An elderly man with white hair, a white moustache, glasses and a brown cardigan	a cosy living room with a lamp
 baby	object	A baby in a yellow romper sits on a soft blanket and smiles	a nursery with a cot
 family	action	A family of four stands close together and smiles: mother, father, teenage daughter and young son	a garden with a house
-aunt	person	An adult woman with curly hair and a green dress arrives at the door with a wrapped gift, a small niece greets her	a house entrance
-uncle	person	An adult man with a moustache and a mustard sweater plays with a small nephew and a toy car on a table	a living room
+aunt	person	A smiling adult woman in a green dress gives one wrapped present to a small boy who holds out his empty hands	a house entrance
+uncle	person	A man with a moustache in a mustard sweater sits on the floor and plays with a toy car with a boy of about seven	a living room
 cat	animal	An adult grey tabby cat sits with its tail around its paws	a windowsill with a curtain
 dog	animal	An adult brown labrador dog with a teal collar sits on grass, large in the frame, three-quarter view	a park with rounded trees and sky
 bird	animal	A small robin bird with a red breast sits on a branch, side view	a pale sky with leaves
 fish	animal	One orange fish swims under water, side view	a pale blue sea with water plants
 horse	animal	An adult brown horse with a dark mane stands on grass, side view, four legs visible	a green meadow with a fence
 cow	animal	An adult white cow with black patches stands on grass, side view, four legs visible	a green meadow with hills
-mouse	animal	A small grey mouse with round ears and a long thin tail sits on a wooden floor, large in the frame	a pale wall with a small hole
+mouse	animal	A small grey mouse with round ears and a long tail holds a piece of yellow cheese	a pale wall with a small hole
 rabbit	animal	A brown rabbit with long upright ears sits on grass	a garden with a fence
 duck	animal	A white duck with an orange beak swims on a pond, side view	a pond with reeds
 pig	animal	A pink pig with a curly tail stands on straw, side view, four legs visible	a farm yard with a barn
@@ -85,19 +85,19 @@ chicken	object	A whole golden roast chicken on a white plate with herbs	a dining
 rice	object	A large bowl heaped with white rice and chopsticks resting beside it, teal bowl	a wooden table and a pale wall
 salad	object	A large bowl of fresh salad with lettuce, tomatoes and cucumber	a sunny kitchen window
 chips	object	A paper box full of golden french fries next to a small bowl of ketchup	a pale diner wall
-bill	object	A small tray with a paper bill showing only plain grey lines, coins and a banknote on a restaurant table	a restaurant interior
-kitchen	scene	A kitchen with a stove, a pot, cupboards, a sink and a fridge, no people	a bright room
-bathroom	scene	A bathroom with a white bathtub, a sink, a mirror and a towel, no people	a tiled room
-bedroom	scene	A bedroom with a large bed, two pillows, a bedside table and a lamp, no people	a calm room
-living-room	scene	A living room with a sofa, a coffee table, a television and a rug, no people	a calm room
+bill	object	A long narrow white paper receipt with grey lines on a small round tray with a few coins	a restaurant interior
+kitchen	place	A kitchen with a stove, a pot, cupboards, a sink and a fridge	a bright room
+bathroom	place	A bathroom with a white bathtub, a sink, a mirror and a towel	a tiled room
+bedroom	place	A bedroom with a large bed, two pillows, a bedside table and a lamp	a calm room
+living-room	place	A living room with a sofa, a coffee table, a television and a rug	a calm room
 door	object	A large closed teal wooden front door with a brass handle and a door mat	a pale house wall
 window	object	A large open window with white frames and curtains, blue sky and a tree outside	a room wall
 table	object	A large empty wooden dining table with four legs	a dining room wall
 chair	object	One large wooden chair with a backrest and a cushion, three-quarter view	a plain room wall
-garden	scene	A garden with a lawn, flower beds, a tree and a wooden fence, no people	a house and sky
-lamp	object	A large floor lamp with a cream shade giving warm light	a living room wall in the evening
-school	scene	A school building with a wide entrance, many windows, a clock on the front and a flagpole, no people	a school yard with trees
-book	object	One large closed book with a teal cover standing next to one open book	a desk and a pale wall
+garden	place	A garden with a lawn, flower beds, a tree and a wooden fence	a house and sky
+lamp	object	A whole table lamp with a yellow shade and a round base standing on a small table	a living room wall in the evening
+school	place	A school building with a wide entrance, many windows, a clock on the front and a flagpole	a school yard with trees
+book	object	One single closed teal book standing upright, slightly turned so that the cover and the pages are seen	a desk and a pale wall
 pen	object	One large blue ballpoint pen with a cap clip lying on white paper with a blue ink line	a desk
 pencil	object	One large yellow wooden pencil with a sharp tip and a pink eraser lying on white paper	a desk
 teacher	person	An adult woman teacher with glasses and a mustard cardigan stands with a pointer in front of an empty green chalkboard	a classroom
@@ -123,14 +123,14 @@ mouth	object	A large close-up of a smiling human mouth with coral lips and white
 hand	object	One open human hand held up with the palm facing the viewer, four fingers and one thumb	a plain pastel teal wall
 foot	object	One bare human foot from the side, standing on the floor, five toes	a bathroom floor and a pale wall
 leg	object	Two bare human legs from the thighs down in blue shorts and white trainers, side view, walking	a park path
-arm	person	An adult man in a sleeveless sports top bends one arm to show his arm muscle and points to that arm with his other hand	a gym wall
-hair	person	An adult woman with very long shiny wavy brown hair brushes her hair with a hairbrush	a bedroom mirror
+arm	person	A man in a short-sleeved blue T-shirt stretches one bare arm out to the side and points at it with his other hand	a gym wall
+hair	person	A woman in a green sweater with very long wavy brown hair brushes her hair with a hairbrush	a bedroom mirror
 tooth	object	One large clean white tooth with two roots standing next to a toothbrush	a pale blue bathroom wall
-morning	scene	A sunrise over a quiet street with houses, a man opens a window, birds in the sky	a pink and yellow morning sky
-afternoon	scene	A sunny park in the middle of the day with the sun high in the sky, people sit on a bench	a bright blue sky
-evening	scene	A street with houses at sunset, orange sky, lit windows and a street lamp just turned on	an orange and purple evening sky
-night	scene	A sleeping town under a dark blue night sky with a full moon and stars	a dark blue sky
-noon	scene	A town square with a clock tower and the sun directly above it, very short shadows, the clock has no numbers	a bright blue sky
+morning	place	A sunrise over a quiet street with houses, the big sun low on the horizon, birds in the sky	a pink and yellow morning sky
+afternoon	scene	Two adults in T-shirts sit next to each other on a park bench, the sun high in the sky	a bright blue sky
+evening	place	A street with houses at sunset, orange sky, lit windows and a street lamp just turned on	an orange and purple evening sky
+night	place	A sleeping town under a dark blue night sky with a full moon and stars	a dark blue sky
+noon	place	A town square with a clock tower and the sun directly above it, very short shadows, the clock has no numbers	a bright blue sky
 breakfast	object	A breakfast table with a bowl of cereal, toast with jam, a boiled egg and a glass of orange juice	a sunny morning kitchen window
 lunch	object	A plate with a grilled chicken fillet, potatoes and salad next to a glass of water	a canteen with daylight windows
 dinner	scene	A family of three eats dinner at a table with a pot and plates, lamp above the table, evening	a dining room with a dark window
@@ -140,29 +140,29 @@ swimming	action	An adult woman in a swimming cap and goggles swims front crawl i
 music	object	Large headphones next to a vinyl record and simple music notes floating above	a living room shelf
 dance	action	A man and a woman dance together, she turns in a coral dress	a dance hall with soft lights
 sing	person	An adult man sings with an open mouth, holding a microphone, music notes in the air	a small stage
-draw	action	An adult woman sits at a desk and draws a flower with a pencil on paper	a room with a window
+draw	action	A woman in a long-sleeved green sweater draws a flower on a sheet of paper with a pencil at a desk	a room with a window
 play	action	Two children play a board game together on the floor and smile	a living room
 bike	object	One teal city bicycle with a basket, side view, two wheels	a park path with trees
 guitar	object	One brown acoustic guitar standing on a guitar stand	a living room wall
-sun	scene	A large bright yellow sun with rays in a clear blue sky above green hills	a clear sky
+sun	place	A large bright yellow sun with rays in a clear blue sky above green hills	a clear sky
 rain	action	An adult woman in a yellow raincoat stands under a teal umbrella in heavy rain, puddles on the ground	a grey street with houses
-snow	scene	Large snowflakes fall on a snowy village with a snowman	a pale blue winter sky
-cloud	scene	One large fluffy white cloud in the middle of a blue sky	green hills below
+snow	place	Large snowflakes fall on a snowy village with a snowman	a pale blue winter sky
+cloud	place	One large fluffy white cloud in the middle of a blue sky	green hills below
 hot	action	An adult man in a T-shirt sweats and fans himself in strong sun, holding a bottle of water	a dry sunny square
 cold	action	An adult man in a winter jacket, hat and scarf shivers and hugs himself, his breath visible	a snowy street
-spring	scene	A meadow with a blossoming pink tree, tulips and a butterfly	a fresh light sky
-summer	scene	A sunny beach with a parasol, a towel, a beach ball and the sea	a bright blue sky
-autumn	scene	A park with orange and red trees and falling leaves on a path	a pale grey sky
-winter	scene	A snowy forest with fir trees and a frozen lake	a pale blue sky
-shop	scene	A small corner shop with a striped awning, a display window with fruit and an open door, no signs	a street
-park	scene	A city park with trees, a path, a bench and a pond	a clear sky
-bank	scene	A bank building with columns and steps, a cash machine by the entrance, no signs	a city street
-hospital	scene	A large white hospital building with a red cross above the entrance and an ambulance in front	a pale sky
-street	scene	A city street with a road, a zebra crossing, pavements, houses and street lamps	a pale sky
+spring	place	A meadow with a blossoming pink tree, tulips and a butterfly	a fresh light sky
+summer	place	A sunny beach with a parasol, a towel, a beach ball and the sea	a bright blue sky
+autumn	place	A park with orange and red trees and falling leaves on a path	a pale grey sky
+winter	place	A snowy forest with fir trees and a frozen lake	a pale blue sky
+shop	place	A small corner shop with a striped awning, a display window with fruit and an open door, no signs	a street
+park	place	A city park with trees, a path, a bench and a pond	a clear sky
+bank	place	A bank building with columns and steps, a cash machine by the entrance, no signs	a city street
+hospital	place	A large white hospital building with a red cross above the entrance and an ambulance in front	a pale sky
+street	place	A city street with a road, a zebra crossing, pavements, houses and street lamps	a pale sky
 cinema	scene	People sit in rows of red seats in a dark cinema and look at a large bright screen	a cinema hall
 library	scene	A library room with high shelves full of books, a table with a lamp and a person reading	a calm hall
 station	scene	A railway station platform with a train, a clock without numbers and waiting passengers	a glass roof
-bridge	scene	A large stone bridge with arches over a wide river	green hills and sky
+bridge	place	A large stone bridge with arches over a wide river	green hills and sky
 restaurant	scene	A restaurant interior with laid tables, a waiter with a tray and two guests	warm lamps
 money	object	A stack of plain green banknotes and a pile of golden coins	a plain pastel wall
 price	object	A large blank price tag with a string tied to a teal handbag	a shop shelf
@@ -219,7 +219,7 @@ wall	object	A large brick wall filling most of the picture	a small strip of gras
 floor	object	A large empty room seen from above at an angle with a shiny wooden plank floor as the main subject	plain walls
 key	object	One large golden door key with a round head on a key ring	a wooden table
 television	object	One large flat television on a low cabinet showing a mountain landscape	a living room wall
-flat	scene	A cutaway view of an apartment on one floor with a living room, a kitchen and a bedroom with furniture	a plain pastel ground
+flat	place	A cutaway view of an apartment on one floor with a living room, a kitchen and a bedroom with furniture	a plain pastel ground
 wardrobe	object	One large open wooden wardrobe with clothes hanging inside	a bedroom wall
 listen	person	An adult woman holds a hand behind her ear and listens carefully	a plain room
 write	action	A hand holds a pen and writes a line in an open notebook	a desk
@@ -239,7 +239,7 @@ old	object	An old wooden house with a crooked roof and cracked walls	a meadow wi
 big	animal	A huge elephant stands next to a tiny mouse, the elephant is the main figure	a savanna
 small	animal	A tiny yellow chick stands next to a very large boot	a farm yard
 long	animal	A very long dachshund dog with a very long body, side view	a park path
-beautiful	scene	A beautiful waterfall with flowers and a rainbow	green hills
+beautiful	place	A beautiful waterfall with flowers and a rainbow	green hills
 strong	person	A muscular man lifts a heavy barbell above his head	a gym
 nice	action	A friendly woman gives a flower to an elderly lady	a street with houses
 funny	person	A man with a red clown nose juggles three balls and a woman laughs	a park
@@ -308,8 +308,8 @@ free	action	A man lies on the grass with hands behind his head, relaxed, his bik
 busy	person	A woman at a desk with a phone at her ear, a laptop and high piles of paper	an office
 idea	object	One large glowing light bulb	a plain pastel wall
 plan	object	A pinboard with a map, empty notes and a red string connecting pins	an office wall
-place	scene	A lovely small terrace with a table, two chairs and flowers with a view of the sea	the sea and sky
-cafe	scene	A small street cafe with tables, chairs and a striped awning, no signs	a street
+place	place	A lovely small terrace with a table, two chairs and flowers with a view of the sea	the sea and sky
+cafe	place	A small street cafe with tables, chairs and a striped awning, no signs	a street
 start	action	Three runners start a race from a starting line	a running track
 finish	action	A runner crosses the finish line and breaks a ribbon with raised arms	a stadium
 of-course	person	A friendly man nods and gives a thumbs-up to a woman who holds a heavy box	a hallway
@@ -376,41 +376,41 @@ bring	action	A man carries a large cake on a plate through a door	a dining room
 surprise	action	A woman with an amazed face enters a room where friends jump up with balloons	a living room
 toy	object	A teddy bear, a toy train and colourful blocks	a child's room
 ball	object	One large red and white ball	a lawn
-supermarket	scene	A supermarket aisle with full shelves and a shopping trolley	a bright shop
+supermarket	place	A supermarket aisle with full shelves and a shopping trolley	a bright shop
 post-office	scene	A post office counter with parcels, a scale and a clerk who takes a parcel from a customer	a wall with shelves of parcels
 pharmacy	scene	A pharmacy interior with a pharmacist in a white coat behind the counter, shelves with medicine boxes and a green cross on the wall	shelves
 hotel	scene	A tall elegant hotel building with an entrance canopy, a red carpet and a porter with suitcases, no signs	a city street
-church	scene	A white church with a tall pointed tower	a green hill
-square	scene	A wide old town square with a fountain in the middle and colourful houses around, seen from above	houses
-corner	scene	A street corner where two streets meet with a corner building, seen from the crossing	houses
+church	place	A white church with a tall pointed tower	a green hill
+square	place	A wide old town square with a fountain in the middle and colourful houses around, seen from above	houses
+corner	place	A street corner where two streets meet with a corner building, seen from the crossing	houses
 map	object	One large unfolded paper map with roads, a river and a red pin	a table
 left	object	A large blue round traffic sign with one white arrow pointing to the left	a street
 right	object	A large blue round traffic sign with one white arrow pointing to the right	a street
 theatre	action	Two actors in historical costumes perform on a stage with red curtains	a theatre stage
-bus-stop	scene	A bus stop with a glass shelter, a bench and a pole sign with a bus symbol, no people	a street
+bus-stop	place	A bus stop with a glass shelter, a bench and a pole sign with a bus symbol	a street
 job	action	A woman in a suit shakes hands with a manager across a desk	an office
-office	scene	An office with desks, computers, office chairs and a plant, no people	large windows
+office	place	An office with desks, computers, office chairs and a plant	large windows
 boss	person	A confident woman in a suit stands in front of a team of three workers	an office
 colleague	action	Two office workers sit side by side at desks and talk	an office
 company	scene	A modern glass office building with people walking in	a city
 meeting	action	Five people sit around a meeting table and discuss, one stands at an empty whiteboard	an office
 customer	action	A customer woman stands at a shop counter and a shop assistant serves her, the customer is in front	a shop
-factory	scene	A factory building with chimneys and a loading ramp with a truck	a pale sky
+factory	place	A factory building with chimneys and a loading ramp with a truck	a pale sky
 break	action	Two workers in helmets sit on a wall, eat sandwiches and drink tea	a construction site
 desk	object	One wooden office desk with drawers, a lamp and a laptop	an office wall
 team	action	Five colleagues stack their hands together in the middle and smile	an office
 engineer	person	An engineer woman in a yellow helmet and a safety vest holds a rolled technical drawing	a construction site with a crane
-room	scene	A hotel room with a bed, a desk and a window with a sea view	a bright room
+room	place	A hotel room with a bed, a desk and a window with a sea view	a bright room
 passport	object	One closed dark red passport with a simple golden globe symbol and no text next to a plane ticket	an airport counter
 reception	scene	A hotel reception desk with a receptionist, a bell and a wall with keys	a hotel lobby
 lift	object	An open elevator with metal doors and buttons beside it	a hallway
-single-room	scene	A small hotel room with exactly one narrow single bed with one pillow	a bright room
-double-room	scene	A hotel room with one wide double bed with two pillows and two bedside lamps	a bright room
+single-room	place	A small hotel room with exactly one narrow single bed with one pillow	a bright room
+double-room	place	A hotel room with one wide double bed with two pillows and two bedside lamps	a bright room
 luggage	object	A luggage trolley with several suitcases and a travel bag	a hotel lobby
 reservation	action	A woman at a hotel desk shows her phone to the receptionist who checks a computer	a hotel lobby
 stairs	object	A wide wooden staircase with a handrail	a hallway
 stay	action	A couple unpacks a suitcase in a hotel room and smiles	a hotel room
-swimming-pool	scene	A blue outdoor swimming pool with deck chairs and parasols, no people	palm trees and sky
+swimming-pool	place	A blue outdoor swimming pool with deck chairs and parasols	palm trees and sky
 manager	person	A man in a dark suit with a clipboard stands in a hotel lobby	a hotel reception
 head	person	A man points to his head with one finger, close view of his head	a plain wall
 stomach	person	A woman in a sports top places both hands flat on her stomach	a plain wall
@@ -425,17 +425,17 @@ dentist	action	A dentist in a mask examines the teeth of a patient lying in a de
 pain	person	A man sits and holds his bandaged knee with a pained face	a football pitch
 fast	animal	A cheetah runs very fast, side view, dust behind it	a savanna
 tree	object	One large green oak tree with a thick trunk	a meadow
-river	scene	A wide blue river winds between green banks	hills
-sea	scene	A wide blue sea with waves and a small sailing boat on the horizon	a clear sky
-mountain	scene	One high mountain with a snowy top	a blue sky
-forest	scene	A dense green forest with tall trees and a path	soft light between trees
-lake	scene	A calm round blue lake surrounded by trees and hills	mountains
-beach	scene	A wide sandy beach with shells and gentle waves, no people	the sea and sky
-island	scene	A small green island with palm trees and a beach surrounded by blue sea, seen from above	the sea
-village	scene	A small village with a few houses, a church and fields	green hills
-sky	scene	A wide blue sky with small white clouds above a very low horizon	a thin strip of meadow
-star	scene	A dark night sky with one very large bright yellow star and many small stars	a dark blue hill
-moon	scene	A large bright crescent moon in a dark night sky	dark hills
+river	place	A wide blue river winds between green banks	hills
+sea	place	A wide blue sea with waves and a small sailing boat on the horizon	a clear sky
+mountain	place	One high mountain with a snowy top	a blue sky
+forest	place	A dense green forest with tall trees and a path	soft light between trees
+lake	place	A calm round blue lake surrounded by trees and hills	mountains
+beach	place	A wide sandy beach with shells and gentle waves	the sea and sky
+island	place	A small green island with palm trees and a beach surrounded by blue sea, seen from above	the sea
+village	place	A small village with a few houses, a church and fields	green hills
+sky	place	A wide blue sky with small white clouds above a very low horizon	a thin strip of meadow
+star	place	A dark night sky with one very large bright yellow star and many small stars	a dark blue hill
+moon	place	A large bright crescent moon in a dark night sky	dark hills
 yesterday	object	A wall calendar with empty squares, one square crossed out in red	an office wall
 last-week	action	A sunburnt couple walks through an old Spanish town with a camera	orange trees and white houses
 ago	object	An old faded photograph album open on a table showing holiday pictures	a living room
@@ -444,9 +444,9 @@ difficult	person	A schoolboy scratches his head and looks worried at a test pape
 interesting	action	Visitors look with fascination at an old ship model in a glass case	a museum
 boring	person	A man almost falls asleep in a cinema seat with an empty popcorn box	a dark cinema
 good	person	A woman tastes soup from a spoon with a delighted face	a kitchen
-bad	scene	A dark storm with heavy rain and lightning over a street, a broken umbrella	a grey street
+bad	place	A dark storm with heavy rain and lightning over a street, a broken umbrella	a grey street
 test	object	A test paper with checkboxes, some ticked, and a pencil	a school desk
-weather	scene	A landscape divided softly, sun on one side and a rain cloud on the other	hills
+weather	place	A landscape divided softly, sun on one side and a rain cloud on the other	hills
 there	person	A woman points with her arm to a distant island	the sea
 ask-for-help	action	A woman with a broken-down car waves for help at a passing driver	a country road
 arrive	action	A train arrives at a platform and a woman with a suitcase is welcomed by a friend	a railway station

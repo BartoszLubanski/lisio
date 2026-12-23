@@ -32,9 +32,9 @@ def main() -> None:
         if not todo:
             break
         (key, kind, desc, place), seed = todo[0]
-        prompt = g.STYLE.format(desc=desc, kind=g.KINDS[kind], place=g.PLACE.format(bg=place)) + "."
+        prompt = g.build(desc, kind, place)
         t = time.time()
-        png = g.run(prompt, seed, 768)
+        png = g.run(prompt, seed, 768, kind)
         out = g.OUT / key
         out.mkdir(parents=True, exist_ok=True)
         (out / f"{key}_{seed}.png").write_bytes(png)

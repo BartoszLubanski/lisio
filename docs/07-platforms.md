@@ -9,7 +9,7 @@ The only exception is `PlatformBackHandler`, done with `expect/actual` because i
 
 | Service | Interface | Used for |
 |---|---|---|
-| Text-to-speech | `Tts`: `available`, `setLanguage(tag)`, `speak(text, slow, pitch)`, `stop()` (language from the course `LanguageProfile`) | reading words, sentences, stories (different voices via `pitch`) |
+| Text-to-speech | `Tts`: `available`, `setLanguage(tag)`, `speak(text, slow, pitch)`, `speaking`, `stop()` (language from the course `LanguageProfile`) | reading words, sentences, stories (different voices via `pitch`) |
 | Speech recognition | `SpeechInput`: `available`, `listen(onResult)`, `cancel()` | "Say it out loud" exercise, speaking practice |
 | Storage | `KeyValueStore`: `getString`, `putString` | saving `AppState` |
 | Reminders | `Reminders`: `available`, `schedule(hour, title, body)`, `cancel()` | daily notification |

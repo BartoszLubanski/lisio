@@ -225,11 +225,30 @@ A smaller "Daily review" card appears when items are due but fewer than the thre
 | Pronunciation practice | 12 random minimal pairs |
 | Placement test | see below |
 
+### Section tests and the final exam (`Exam`, `ui/ExamScreen.kt`)
+
+| | Section test | Final exam |
+|---|---|---|
+| Where | after the last unit of a section | after the last unit, only if the course has an `exam` pool |
+| Questions | 12: 5 words, 4 grammar, 3 sentences by ear (read when sound is off) | 40: 12 words, 10 grammar, 3 dialogues and 3 texts with 3 questions each |
+| Needs sound | no | yes: without a voice the exam cannot start |
+
+- **Pass**: at least 70% in total **and** at least 50% in every skill, so a strong vocabulary cannot hide missing listening.
+- No hearts, hints or feedback until the end. Every second word is typed. There is no typo tolerance, but `alts` and words with the same Polish meaning count.
+- Dialogues are read line by line by text-to-speech, up to 3 times, and their text stays hidden. The texts never appear in lessons.
+- Answers about items already in memory are recorded like any other answer, so mistakes come back in reviews. Items the learner has not met yet are left out.
+- XP = number of correct answers. The first pass of the final exam completes the level (`levelsDone`); a course without an exam is completed by its last unit.
+- Tests never lock anything: they can be taken at any time and repeated. Speaking and free writing are not assessed, and the result screen says so.
+
+### Typos
+
+In lessons one wrong letter is accepted as a typo only when the answer is not another word of the course (`isTypo`): "coffe" passes, "want" for "went" does not.
+
 ### Placement test (`PlacementTest`)
 
 - **Binary search** for the starting unit in `[0, number of units]`.
 - One probe = one unit, 2 questions: a word meaning and a grammar question. Both correct means the learner knows the unit (search later). A mistake means they do not (search earlier, the second question is skipped).
-- With 22 units this is 5–6 probes, i.e. at most about 12 questions. The chance of passing a probe by guessing is about 8%.
+- With 48 units this is about 6 probes, i.e. at most about 12 questions. The chance of passing a probe by guessing is about 8%.
 - Result: lessons of the units before the start are marked as completed, and their **words and grammar questions are added to memory** in box 2,
   with due dates spread over 14 days (`seedKnown`). Reviews quickly verify whether the learner really knows them.
 - Answers in the test do not change item memory and cost no hearts.
@@ -255,7 +274,7 @@ Next, in order of value ([12](12-roadmap-and-tech-debt.md#stage-8-better-learnin
 1. **Grammar production**: marking grammar elements in sentences (content), grammar gap fills, "find the mistake", transformations. Then the recognition cap will cover grammar questions too.
 2. **"Common mistake" as a recurring exercise** ("Which sentence is correct?"), not a one-off card.
 3. **Stories listening-first**, text revealed afterwards.
-4. **Section checkpoints** and unit mastery (an item strength threshold) before "Now you can…" appears.
+4. Unit mastery (an item strength threshold) before "Now you can…" appears.
 5. **Separate memory per skill** (recognition, recall, listening, speaking), after moving to a database.
 6. **Register of mistakes typical for Poles** (articles, -s, tenses, false friends) and targeted exercises.
 7. **FSRS** instead of boxes, once the answer log has data ([ADR-0005](adr/0005-spaced-repetition-box-system.md)).

@@ -184,7 +184,8 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Grammar production: markers in sentences (content) + grammar gap fills, "find the mistake", transformations | L | ⬜ |
 | "Common mistake" as a recurring exercise | S | ⬜ |
 | Stories listening-first (text revealed afterwards) | S | ⬜ |
-| Section checkpoints and unit mastery before "Now you can…" | M | ⬜ |
+| Complete English A1: 48 units, section tests, final exam (#110) | L | ✅ |
+| Unit mastery before "Now you can…" | M | ⬜ |
 | Separate memory per skill (recognition, recall, listening, speaking) | L | ⬜ |
 | Register of mistakes typical for Poles + targeted exercises | L | ⬜ |
 | Images instead of emoji (references by ID, emoji as fallback; A1 in the app) ([03](03-course-content.md#46-images-and-recordings)) | M + images | ⬜ |

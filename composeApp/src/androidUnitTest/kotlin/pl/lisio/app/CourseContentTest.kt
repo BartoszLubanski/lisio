@@ -100,6 +100,25 @@ class CourseContentTest {
         }
     }
 
+    /** Every unit has grammar to write; where the prompt repeats the question, both have the same answer and the wrong options stay wrong. */
+    @Test fun typedGrammarMatchesItsQuestion() = courses.forEach { course ->
+        val checker = SentenceChecker(course)
+        fun bare(s: String) = s.replace(Regex(""" ?\([^)]*\)"""), "").lowercase()
+        course.units.forEach { u ->
+            assertTrue(u.gram.quiz.count { it.typed != null } >= 3, "${course.name}, ${u.title}: too little grammar to write")
+            u.gram.quiz.forEach { q ->
+                val t = q.typed
+                if (t != null && t.kind == "gap" && bare(t.q) == bare(q.q)) {
+                    assertEquals(q.o[0], t.a, q.q)
+                    q.o.drop(1).forEach { assertTrue(checker.check(it, t) !is SentenceResult.Correct, "$it accepted in ${t.q}") }
+                }
+                // a wrong option put into the sentence is not accepted as its correction
+                if (t != null && t.kind != "gap" && "___" in q.q) q.o.drop(1).map { bare(q.q).replace("___", it) }
+                    .forEach { assertTrue(checker.check(it, t) !is SentenceResult.Correct, "$it accepted for ${t.q}") }
+            }
+        }
+    }
+
     /** Every section test and many final exams can be built from the real content; the exam tasks have questions with one answer. */
     @Test fun examsWorkOnRealContent() {
         assertTrue(english.exam != null && english.sections.size == 6)

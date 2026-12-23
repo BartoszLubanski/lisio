@@ -59,6 +59,7 @@ import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.isTypo
+import pl.lisio.app.model.TypedGrammar
 import pl.lisio.app.logic.needsListening
 import pl.lisio.app.logic.needsSpeaking
 import pl.lisio.app.logic.levenshtein
@@ -235,6 +236,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
         is Ex.Speak -> SpeakEx(app, lc, ex, footer)
         is Ex.Match -> MatchEx(app, lc, ex, footer)
         is Ex.Gq -> GqEx(app, lc, ex, footer, locked)
+        is Ex.Gw -> GwEx(app, lc, ex, footer, locked)
         is Ex.GCard -> {
             footer.cardLabel = Res.string.common_next
             Tag("${ex.topic.uppercase()} · ${ex.n}/${ex.of}")
@@ -485,22 +487,8 @@ private fun WriteEx(app: AppController, lc: LessonController, ex: Ex.Write, foot
                 true, speakOnOk = ex.s.en, grade = if (retry) Grade.HARD else Grade.GOOD,
                 note = when { !r.same -> text(Res.string.feedback_other_version, ex.s.en); retry -> text(Res.string.feedback_second_try); else -> null },
             )
-            is SentenceResult.Almost -> lc.submit(
-                true, speakOnOk = ex.s.en, grade = Grade.HARD,
-                note = text(
-                    when (r.detail) {
-                        SentenceResult.Detail.TYPO -> Res.string.feedback_typo
-                        SentenceResult.Detail.ACCENT -> Res.string.feedback_accent
-                        SentenceResult.Detail.ARTICLE -> Res.string.feedback_article
-                    }, ex.s.en,
-                ),
-            )
-            is SentenceResult.Close if !retry -> hint = when (r.problem) {
-                SentenceResult.Problem.ORDER -> text(Res.string.ex_build_hint)
-                SentenceResult.Problem.MISSING -> text(Res.string.ex_write_hint_missing)
-                SentenceResult.Problem.EXTRA -> text(Res.string.ex_write_hint_extra)
-                SentenceResult.Problem.WORD -> r.word?.let { text(Res.string.ex_write_hint_word, it) } ?: text(Res.string.ex_write_hint_one)
-            }
+            is SentenceResult.Almost -> lc.submit(true, speakOnOk = ex.s.en, grade = Grade.HARD, note = almostNote(r, ex.s.en))
+            is SentenceResult.Close if !retry -> hint = closeHint(r)
             else -> lc.submit(false, answer = ex.s.en, yours = input.text.trim(), soft = true)
         }
     }
@@ -509,6 +497,65 @@ private fun WriteEx(app: AppController, lc: LessonController, ex: Ex.Write, foot
     AnswerField(
         app, input, { input = it }, locked, onDone = check,
         placeholder = stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id)), singleLine = false,
+    )
+    footer.ready = input.text.isNotBlank()
+    footer.onCheck = { check() }
+}
+
+private fun almostNote(r: SentenceResult.Almost, model: String): UiText = text(
+    when (r.detail) {
+        SentenceResult.Detail.TYPO -> Res.string.feedback_typo
+        SentenceResult.Detail.ACCENT -> Res.string.feedback_accent
+        SentenceResult.Detail.ARTICLE -> Res.string.feedback_article
+    }, model,
+)
+
+private fun closeHint(r: SentenceResult.Close): UiText = when (r.problem) {
+    SentenceResult.Problem.ORDER -> text(Res.string.ex_build_hint)
+    SentenceResult.Problem.MISSING -> text(Res.string.ex_write_hint_missing)
+    SentenceResult.Problem.EXTRA -> text(Res.string.ex_write_hint_extra)
+    SentenceResult.Problem.WORD -> r.word?.let { text(Res.string.ex_write_hint_word, it) } ?: text(Res.string.ex_write_hint_one)
+}
+
+/** Instruction of a typed grammar task. */
+internal fun grammarTitle(kind: String): StringResource = when (kind) {
+    "fix" -> Res.string.ex_grammar_fix
+    "ask" -> Res.string.ex_grammar_ask
+    "neg" -> Res.string.ex_grammar_neg
+    else -> Res.string.ex_grammar_gap
+}
+
+/** Grammar written instead of chosen. The first wrong try gives a hint, so a slip is not a mistake yet. */
+@Composable
+private fun GwEx(app: AppController, lc: LessonController, ex: Ex.Gw, footer: FooterState, locked: Boolean) {
+    var input by remember { mutableStateOf(TextFieldValue("")) }
+    var hint by remember { mutableStateOf<UiText?>(null) }
+    val checker = remember(app.course) { SentenceChecker(app.course!!) }
+    val gap = ex.g.kind == TypedGrammar.GAP
+    Title(stringResource(grammarTitle(ex.g.kind)))
+    SectionCard {
+        Text(ex.g.q, fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.Black)
+        if (ex.g.pl.isNotEmpty()) Text(ex.g.pl, color = C.Muted, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+    }
+    val speak = ex.g.full.takeIf { isSpeakableQuestion("___$it", app.lang) }
+    val check: () -> kotlin.Unit = {
+        val retry = hint != null
+        when (val r = checker.check(input.text, ex.g)) {
+            is SentenceResult.Correct -> lc.submit(
+                true, speakOnOk = speak, grade = if (retry) Grade.HARD else Grade.GOOD,
+                note = when { !r.same -> text(Res.string.feedback_other_version, ex.g.full); retry -> text(Res.string.feedback_second_try); else -> null },
+            )
+            is SentenceResult.Almost -> lc.submit(true, speakOnOk = speak, grade = Grade.HARD, note = almostNote(r, ex.g.full))
+            is SentenceResult.Close if !retry -> hint = closeHint(r)
+            SentenceResult.Wrong if !retry -> hint = text(Res.string.ex_grammar_hint)
+            else -> lc.submit(false, answer = ex.g.full, yours = input.text.trim(), why = raw(ex.why), soft = !gap)
+        }
+    }
+    hint?.let { HintLine(it.resolve(), Modifier.padding(bottom = 10.dp)) }
+    Spacer(Modifier.height(10.dp))
+    AnswerField(
+        app, input, { input = it }, locked, onDone = check,
+        placeholder = stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id)), singleLine = gap,
     )
     footer.ready = input.text.isNotBlank()
     footer.onCheck = { check() }

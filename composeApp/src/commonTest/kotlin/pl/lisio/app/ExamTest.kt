@@ -1,6 +1,7 @@
 package pl.lisio.app
 
 import pl.lisio.app.data.AppState
+import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.EnglishProfile
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExamQuestion
@@ -60,7 +61,7 @@ class ExamTest {
     @Test fun typedAnswersAreExactButSynonymsCount() {
         val c = withWords(Word("angry", "zły", id = "1"), Word("bad", "zły, kiepski", alts = listOf("poor"), id = "2"))
         fun question(en: String) = (0..200).firstNotNullOf { s -> Exam.section(c, 0, false, Random(s)).firstOrNull { it.typed && it.answer == en } }
-        fun ok(q: ExamQuestion, a: String) = Exam.isCorrect(q, a, EnglishProfile)
+        fun ok(q: ExamQuestion, a: String) = Exam.isCorrect(q, a, EnglishProfile, SentenceChecker(EngineV2Test.testCourse(1)))
         assertTrue(ok(question("angry"), " Angry ") && ok(question("angry"), "bad"))
         assertFalse(ok(question("bad"), "angry"), "angry does not mean kiepski")
         assertFalse(ok(question("angry"), "angri"))

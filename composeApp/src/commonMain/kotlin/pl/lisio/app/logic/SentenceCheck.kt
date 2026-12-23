@@ -2,6 +2,7 @@ package pl.lisio.app.logic
 
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.Sentence
+import pl.lisio.app.model.TypedGrammar
 
 /** Result of checking a typed sentence (#112). */
 sealed interface SentenceResult {
@@ -50,6 +51,24 @@ class SentenceChecker(course: Course) {
         if (differences.any { d -> d.size == 1 && isTypo(d[0].first, d[0].second) }) return SentenceResult.Almost(SentenceResult.Detail.TYPO)
 
         return closest(a, goods, answer)
+    }
+
+    /** Checks typed grammar: a single form must be exact (accents aside), a whole sentence follows the rules of [check]. */
+    fun check(answer: String, g: TypedGrammar): SentenceResult {
+        if (g.kind != TypedGrammar.GAP) {
+            // sending the sentence back unchanged is never right, however close it is
+            if (rules.canonical(answer) == rules.canonical(g.q)) return SentenceResult.Wrong
+            return check(answer, Sentence(g.a, g.pl, alts = g.alts))
+        }
+        fun plain(s: String) = s.lowercase().replace('’', '\'').replace(Regex("[^\\p{L}\\p{N}' ]"), " ").replace(Regex(" +"), " ").trim()
+        val a = plain(answer)
+        val goods = (listOf(g.a) + g.alts).map(::plain)
+        val whole = goods.map { plain(g.copy(a = it).full) } // the learner may type the whole sentence
+        return when {
+            a in goods || a in whole -> SentenceResult.Correct(same = a == goods[0] || a == whole[0])
+            (goods + whole).any { lang.foldAccents(it) == lang.foldAccents(a) } -> SentenceResult.Almost(SentenceResult.Detail.ACCENT)
+            else -> SentenceResult.Wrong
+        }
     }
 
     private fun isTypo(mine: String, good: String): Boolean =

@@ -4,6 +4,7 @@ import pl.lisio.app.data.AppState
 import pl.lisio.app.data.ExamRecord
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.ExamTask
+import pl.lisio.app.model.TypedGrammar
 import pl.lisio.app.model.Word
 import kotlin.random.Random
 
@@ -24,6 +25,8 @@ data class ExamQuestion(
     val audio: String? = null,
     val key: String? = null,
     val unit: Int? = null,
+    /** Typed grammar; checked by [SentenceChecker] instead of [accepted]. */
+    val grammar: TypedGrammar? = null,
 ) {
     val typed: Boolean get() = options.isEmpty()
 }
@@ -80,9 +83,13 @@ object Exam {
 
     private fun grammar(course: Course, units: List<Int>, n: Int, rnd: Random): List<ExamQuestion> {
         val used = mutableSetOf<String>()
-        return spread(units, n, rnd).mapNotNull { ui ->
-            val q = course.units[ui].gram.quiz.filter { it.id !in used }.randomOrNull(rnd) ?: return@mapNotNull null
+        return spread(units, n, rnd).mapIndexedNotNull { i, ui ->
+            // every second question is written, where the unit has something to write
+            val free = course.units[ui].gram.quiz.filter { it.id !in used }
+            val q = (free.filter { i % 2 == 1 && it.typed != null }.ifEmpty { free }).randomOrNull(rnd) ?: return@mapIndexedNotNull null
             used += q.id
+            val typed = q.typed
+            if (i % 2 == 1 && typed != null) return@mapIndexedNotNull ExamQuestion(ExamSkill.GRAMMAR, typed.q, typed.full, key = q.id, unit = ui, grammar = typed)
             ExamQuestion(ExamSkill.GRAMMAR, q.q, q.o[0], q.o.shuffled(rnd), key = q.id, unit = ui)
         }
     }
@@ -115,8 +122,10 @@ object Exam {
         return (listOf(w) + course.units.flatMap { it.words }.filter { full(it).containsAll(full(w)) }).flatMap { listOf(it.en) + it.alts }.distinct()
     }
 
-    fun isCorrect(q: ExamQuestion, given: String, lang: LanguageProfile): Boolean =
-        if (q.typed) q.accepted.any { normAnswer(it, lang) == normAnswer(given, lang) } else given == q.answer
+    /** No typo tolerance; in written grammar another correct sentence counts. */
+    fun isCorrect(q: ExamQuestion, given: String, lang: LanguageProfile, checker: SentenceChecker): Boolean =
+        if (q.grammar != null) checker.check(given, q.grammar) is SentenceResult.Correct
+        else if (q.typed) q.accepted.any { normAnswer(it, lang) == normAnswer(given, lang) } else given == q.answer
 
     fun score(results: List<Pair<ExamQuestion, Boolean>>): ExamScore =
         ExamScore(results.groupBy { it.first.skill }.mapValues { (_, r) -> SkillScore(r.count { it.second }, r.size) })

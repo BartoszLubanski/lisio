@@ -31,6 +31,7 @@ import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExamQuestion
 import pl.lisio.app.logic.ExamScore
 import pl.lisio.app.logic.ExamSkill
+import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.Memory
@@ -50,6 +51,7 @@ class ExamSession(private val app: AppController, val section: Int?, val questio
     var started by mutableStateOf(false)
     var idx by mutableIntStateOf(0)
         private set
+    private val checker by lazy { SentenceChecker(app.course!!) }
     val answers = mutableListOf<ExamAnswer>()
     var score by mutableStateOf<ExamScore?>(null)
         private set
@@ -61,7 +63,7 @@ class ExamSession(private val app: AppController, val section: Int?, val questio
     fun answer(given: String) {
         if (score != null) return
         val q = questions[idx]
-        answers += ExamAnswer(q, given, Exam.isCorrect(q, given, app.lang))
+        answers += ExamAnswer(q, given, Exam.isCorrect(q, given, app.lang, checker))
         if (idx + 1 < questions.size) idx++ else finish()
     }
 
@@ -162,6 +164,11 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
             Tag(stringResource(q.skill.label).uppercase())
             q.task?.let { t -> if (t.skill == Exam.LISTEN) DialoguePlayer(app, s, t) else ReadingText(t); Spacer(Modifier.height(18.dp)) }
             when {
+                q.grammar != null -> {
+                    Title(stringResource(grammarTitle(q.grammar.kind)))
+                    BigPrompt(q.prompt)
+                    if (q.grammar.pl.isNotEmpty()) Text(q.grammar.pl, Modifier.padding(bottom = 16.dp), color = C.Muted, fontWeight = FontWeight.Bold)
+                }
                 q.task != null || q.skill == ExamSkill.GRAMMAR -> Title(if (given.isNotEmpty()) q.prompt.replace("___", "[ $given ]") else q.prompt)
                 q.typed -> { Title(stringResource(Res.string.ex_type_title, LanguageNames.adverb(app.courseInfo.id))); BigPrompt(q.prompt) }
                 q.prompt.isEmpty() -> { Title(stringResource(Res.string.exam_listen_sentence)); ListenButtons(app, q.audio.orEmpty()) }

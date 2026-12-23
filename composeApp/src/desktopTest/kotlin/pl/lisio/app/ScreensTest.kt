@@ -237,6 +237,30 @@ class ScreensTest {
         }
     }
 
+    /** Grammar known from choosing is written: one picture of every kind, before and after a wrong try. */
+    @Test fun typedGrammarScreens() {
+        val seen = mutableSetOf<String>()
+        for (ui in listOf(1, 13)) {
+            val a = app(if (ui == 13) ThemeMode.DARK else ThemeMode.LIGHT)
+            course.units[ui].gram.quiz.forEach { a.st.mem[it.id] = Mem(b = 1) }
+            a.startLesson(ui, 0)
+            val lc = assertNotNull(a.lesson)
+            while (a.screen == Screen.Lesson) {
+                val ex = lc.current
+                if (ex is Ex.Gw && seen.add(ex.g.kind)) {
+                    shot("grammar-${ex.g.kind}", a.st.theme, 360, 720) { LessonScreen(a, lc) }
+                    lc.submit(false, answer = ex.g.full, yours = "x", why = raw(ex.why), soft = true)
+                    shot("grammar-${ex.g.kind}-wrong", a.st.theme, 360, 720) { LessonScreen(a, lc) }
+                    lc.next()
+                } else answer(lc, true)
+            }
+        }
+        assertEquals(setOf("gap", "fix", "ask", "neg"), seen)
+        val a = app()
+        val q = pl.lisio.app.logic.ExamQuestion(pl.lisio.app.logic.ExamSkill.GRAMMAR, "I must to clean my room.", "I must clean my room.", grammar = course.units[24].gram.quiz[0].typed)
+        shot("exam-grammar-written", width = 360, height = 720) { ExamScreen(a, ExamSession(a, 0, listOf(q)).also { it.started = true }) }
+    }
+
     @Test fun wordScreens() {
         val a = app()
         shot("word-detail") { WordDetailScreen(a, 3, 0) }

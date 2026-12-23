@@ -413,6 +413,16 @@ class ExerciseFactory(
         }
     }
 
+    /** Mastery check of a unit (#119): everything is written from memory, nothing needs sound or a microphone. */
+    fun unitCheck(ui: Int): List<Ex> {
+        val unit = u(ui)
+        val sentences = unit.sent.sample(2).map { Ex.Write(ui, it, it.id) }
+        val rules = unit.gram.quiz.indices.sortedBy { unit.gram.quiz[it].typed == null }.let { all -> all.takeWhile { unit.gram.quiz[it].typed != null }.ifEmpty { all } }
+            .sample(2).map { i -> unit.gram.quiz[i].let { q -> q.typed?.let { Ex.Gw(ui, it, it.why.ifEmpty { q.why }, q.id) } ?: gram(ui, i) } }
+        val words = unit.words.sample(Mastery.TASKS - sentences.size - rules.size).map { word("type", ui, it) }
+        return (words + sentences + rules).shuffled(rnd)
+    }
+
     /** Postponed tasks, oldest first, in the form they were skipped in. */
     private fun catchUp(skill: QuietSkill): List<Ex> = Postponed.keys(st, course, skill).take(10).mapNotNull { k ->
         val r = Memory.parse(k, course) ?: return@mapNotNull null

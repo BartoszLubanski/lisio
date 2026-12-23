@@ -25,6 +25,7 @@ import pl.lisio.app.ui.*
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -302,6 +303,25 @@ class ScreensTest {
         val b = app()
         val self = open(b)
         shot("shadow-self", width = 360, height = 720) { LessonScreen(b, self) }
+    }
+
+    /** Some days after a unit: the offer, a failed check with items back in reviews, then a passed one. */
+    @Test fun unitCheckScreens() {
+        val a = app()
+        val unit = course.units[0]
+        a.st.done += (0 until LESSONS_PER_UNIT).map { Memory.lessonKey(course, 0, it) }
+        pl.lisio.app.logic.Mastery.schedule(a.st, unit.id, a.now() - 4 * 86_400_000L)
+        shot("check-offer") { HomeScreen(a) }
+        for (pass in listOf(false, true)) {
+            a.startUnitCheck(0)
+            val lc = assertNotNull(a.lesson)
+            assertFalse(lc.heartsOn)
+            repeat(8) { i -> lc.submit(pass || i > 3); lc.next() }
+            assertEquals(pass, pl.lisio.app.logic.Mastery.passed(a.st, unit.id))
+            if (!pass) assertEquals(4, a.mistakeCount())
+            val result = (a.screen as pl.lisio.app.ui.Screen.Done).result
+            shot("check-${if (pass) "passed" else "failed"}") { DoneScreen(a, result.copy(goalHit = false, achievements = emptyList())) }
+        }
     }
 
     @Test fun wordScreens() {

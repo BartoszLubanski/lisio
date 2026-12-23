@@ -17,6 +17,7 @@ import pl.lisio.app.logic.PlacementTest
 import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
+import pl.lisio.app.logic.Mastery
 import pl.lisio.app.logic.MistakeType
 import pl.lisio.app.logic.Mistakes
 import pl.lisio.app.logic.Postponed
@@ -177,7 +178,10 @@ class AppController(
     fun overNewLimit(): Boolean = Planner.overNewLimit(newToday(), st.newPerDay)
 
     /** Daily planner recommendation (the "Learn" button). */
-    fun plan(): Plan = Planner.recommend(dueCount(), newToday(), st.newPerDay, firstOpen(), examPending(), postponedCount())
+    fun plan(): Plan = Planner.recommend(dueCount(), newToday(), st.newPerDay, firstOpen(), examPending(), postponedCount(), waitingCheck())
+
+    /** Unit whose mastery check is waiting (#119). */
+    fun waitingCheck(): Int? = course?.let { Mastery.waiting(st, it, now()) }
 
     /** Listening / speaking tasks put off in this level. */
     fun postponed(skill: QuietSkill): Int = course?.let { Postponed.keys(st, it, skill).size } ?: 0
@@ -205,6 +209,7 @@ class AppController(
             is Plan.Review -> startSession(SessionKind.REVIEW)
             is Plan.Lesson -> startLesson(p.unit, p.lesson)
             Plan.Rest -> startSession(if (audioOn) SessionKind.LISTEN else SessionKind.GRAMMAR)
+            is Plan.Check -> startUnitCheck(p.unit)
             is Plan.CatchUp -> startCatchUp()
             Plan.Exam -> startExam(null)
             Plan.LevelDone -> startSession(SessionKind.REVIEW)
@@ -222,6 +227,14 @@ class AppController(
         // warm-up before vocabulary lessons: 3 due items from other units
         if (l in 1..4) steps = f.warmUp(ui) + steps
         lesson = LessonController(this, steps, LessonMode.Lesson(ui, l, replay = isDone(ui, l)), replaced)
+        screen = Screen.Lesson
+    }
+
+    /** Mastery check of a finished unit (#119). */
+    fun startUnitCheck(ui: Int) {
+        val c = course ?: return
+        store.update { Mastery.open(this, c.units[ui].id, now()) }
+        lesson = LessonController(this, factory(c).unitCheck(ui), LessonMode.Check(ui))
         screen = Screen.Lesson
     }
 

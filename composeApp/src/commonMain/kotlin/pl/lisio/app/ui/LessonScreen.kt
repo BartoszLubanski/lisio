@@ -1076,10 +1076,10 @@ fun DoneScreen(app: AppController, r: LessonResult) {
         if (r.cando.isNotEmpty()) {
             Spacer(Modifier.height(20.dp))
             SectionCard {
-                Text(stringResource(Res.string.done_cando), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
+                Text(stringResource(if (r.candoConfirmed) Res.string.done_cando else Res.string.done_cando_later), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
                 r.cando.forEach {
                     Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LisIcon(LisIcons.Check, C.Ok, 20.dp); Spacer(Modifier.width(8.dp))
+                        CanDoMark(r.candoConfirmed); Spacer(Modifier.width(8.dp))
                         Text(it, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }
@@ -1097,6 +1097,7 @@ fun DoneScreen(app: AppController, r: LessonResult) {
                 stringResource(LESSON_NAMES[p.lesson]),
             )
             Plan.Rest -> null
+            is Plan.Check -> stringResource(Res.string.check_title, c?.units?.getOrNull(p.unit)?.title.orEmpty())
             is Plan.CatchUp -> stringResource(Res.string.catch_up_title)
             Plan.Exam -> stringResource(Res.string.exam_final_title, app.st.level)
             Plan.LevelDone -> stringResource(Res.string.done_next_review)
@@ -1110,6 +1111,14 @@ fun DoneScreen(app: AppController, r: LessonResult) {
                 color = C.Muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 14.dp))
             Btn3D(stringResource(Res.string.common_next), Modifier.fillMaxWidth()) { app.goHome() }
         }
+    }
+}
+
+/** A green tick for a confirmed "I can…", a dot for one that still waits for its check. */
+@Composable
+internal fun CanDoMark(confirmed: Boolean) {
+    Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+        if (confirmed) LisIcon(LisIcons.Check, C.Ok, 20.dp) else Box(Modifier.size(7.dp).clip(CircleShape).background(C.Muted))
     }
 }
 

@@ -66,6 +66,10 @@ data class CourseProgress(
 @Serializable
 data class ExamRecord(var best: Int = 0, var passed: Boolean = false, var tries: Int = 0)
 
+/** Mastery check of a unit (#119), see [pl.lisio.app.logic.Mastery]. */
+@Serializable
+data class UnitCheck(var due: Long = 0, var passed: Boolean = false, var tries: Int = 0)
+
 @Serializable
 data class AppState(
     var course: String = "en",                               // selected course (language code, see CourseCatalog)
@@ -102,6 +106,7 @@ data class AppState(
     var perfectLessons: Int = 0,                             // lessons finished without a mistake
     var levelsDone: Int = 0,                                 // levels (all units of a course level) finished
     val postponed: MutableSet<String> = mutableSetOf(),      // listening / speaking tasks put off, "listen|en.w.cat" (#113)
+    val checks: MutableMap<String, UnitCheck> = mutableMapOf(), // mastery checks by unit id (#119)
     var theme: String = "system",                            // "system" | "light" | "dark" (#86)
     var schemaVersion: Int = StateMigrations.CURRENT,        // saved state format version (see StateMigrations)
 ) {

@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import pl.lisio.app.logic.Mastery
 import pl.lisio.app.ai.ChatMsg
 import pl.lisio.app.ai.Prompts
 import org.jetbrains.compose.resources.stringResource
@@ -76,11 +77,18 @@ fun ReaderScreen(app: AppController, ui: Int) {
             if (u.cando.isNotEmpty()) {
                 Spacer(Modifier.height(26.dp))
                 Text(stringResource(Res.string.reader_cando), fontWeight = FontWeight.Black, fontSize = 19.sp, modifier = Modifier.padding(bottom = 6.dp))
+                val confirmed = Mastery.passed(app.st, u.id)
                 u.cando.forEach {
                     Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LisIcon(LisIcons.Check, C.Ok, 18.dp); Spacer(Modifier.width(8.dp))
+                        CanDoMark(confirmed); Spacer(Modifier.width(8.dp))
                         Text(it, fontWeight = FontWeight.SemiBold)
                     }
+                }
+                Text(stringResource(if (confirmed) Res.string.check_confirmed else Res.string.check_waiting), color = C.Muted, fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+                if (!confirmed && app.unitDone(ui)) {
+                    Spacer(Modifier.height(10.dp))
+                    GhostBtn(stringResource(Res.string.check_start), Modifier.fillMaxWidth()) { app.startUnitCheck(ui) }
                 }
             }
         }

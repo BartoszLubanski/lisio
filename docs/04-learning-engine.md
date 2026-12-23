@@ -57,7 +57,7 @@ Lessons 1–4 start with a **warm-up**: up to 3 due items from *other* units (we
 
 **New words in a lesson** (`wordLesson`): the first exercise for a word the learner has not met yet (not in memory and not earlier in the lesson)
 is labeled **"✨ NEW WORD"** and is always **recognition**. If the plan asks for typing or dictation, it becomes a picture exercise
-(when the word has an emoji) or a meaning choice. The matching exercise also counts its words as met.
+(when the word has its own picture) or a meaning choice. The matching exercise also counts its words as met.
 
 Unlocking: lessons unlock in order (`AppController.available`), unless **test mode** is on (`unlockAll`, `true` by default today, to be changed before release).
 
@@ -65,7 +65,7 @@ Unlocking: lessons unlock in order (`AppController.available`), unless **test mo
 
 | Class | UI name | Direction | Effort | Memory key | Notes |
 |---|---|---|---|---|---|
-| `Pick` | What is it? | EN (text + speech) → picture | recognition | word | options are **emoji only**; needs ≥ 4 words with emoji, otherwise `Mc` |
+| `Pick` | What is it? | EN (text + speech) → picture | recognition | word | options are **pictures only**; needs ≥ 4 words with a picture and no `ex`, otherwise `Mc` |
 | `Mc` | What does this word mean? | EN → PL | recognition | word | 4 options |
 | `Type` (`dictation=false`) | Write it in the target language | PL → target | recall | word | accepts `alts`; missing accents only (Spanish) = "hard" with a spelling note; a typo (distance 1) = "hard"; **second chance** at distance ≤ 2 |
 | `Type` (`dictation=true`) | Dictation | listening → EN | recall | word | without text-to-speech it becomes typing |

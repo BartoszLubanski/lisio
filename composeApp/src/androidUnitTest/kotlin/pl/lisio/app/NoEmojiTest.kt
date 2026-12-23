@@ -5,8 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * No emoji in the UI (#101): Polish strings, Kotlin UI code and content fields other than word pictures
- * (word pictures are replaced in #102). Emoji in the AI prompts are part of the protocol with the model and allowed.
+ * No emoji in the app (#101, #102): Polish strings, Kotlin UI code and course content. The check mark in grammar cards
+ * is a text symbol and allowed. Emoji in the AI prompts are part of the protocol with the model and allowed.
  */
 class NoEmojiTest {
     private val emoji = Regex("""[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B50}\x{1F000}-\x{1F2FF}]""")
@@ -26,5 +26,12 @@ class NoEmojiTest {
             f.readLines().mapIndexedNotNull { i, l -> if (emoji.containsMatchIn(l)) "${f.name}:${i + 1}: ${l.trim()}" else null }
         }.toList() }
         assertTrue(bad.isEmpty(), "emoji in UI code:\n${bad.joinToString("\n")}")
+    }
+
+    @Test
+    fun courseContentHasNoEmoji() {
+        val bad = file("commonMain/composeResources/files").listFiles()!!.filter { it.extension == "json" }
+            .flatMap { f -> emoji.findAll(f.readText().replace("✓", "")).map { "${f.name}: ${it.value}" } }
+        assertTrue(bad.isEmpty(), "emoji in course content: $bad")
     }
 }

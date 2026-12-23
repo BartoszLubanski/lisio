@@ -9,7 +9,7 @@ import pl.lisio.app.logic.LanguageProfiles
  */
 object ContentValidator {
     val WORDS_PER_UNIT = setOf(10, 12) // even, so both vocabulary lessons get the same number
-    const val MIN_EMOJI_WORDS = 4
+    const val MIN_PICTURED_WORDS = 4
     const val MIN_SENTENCES = 7
     private val GAP_RUN = Regex("_{3,}")
 
@@ -24,11 +24,11 @@ object ContentValidator {
 
     /**
      * Soft rules: the app degrades gracefully, but the content should be improved.
-     * Fewer than [MIN_EMOJI_WORDS] words with emoji: the picture exercise falls back to a plain choice.
+     * Fewer than [MIN_PICTURED_WORDS] words with a picture: the picture exercise falls back to a plain choice.
      */
     fun warnings(course: Course): List<String> = course.units.mapIndexedNotNull { ui, u ->
-        val emoji = u.words.count { it.emoji.isNotBlank() }
-        if (emoji < MIN_EMOJI_WORDS) "unit ${ui + 1} (${u.title}): $emoji words with emoji, picture exercise needs $MIN_EMOJI_WORDS" else null
+        val pictured = u.words.count { it.pictured }
+        if (pictured < MIN_PICTURED_WORDS) "unit ${ui + 1} (${u.title}): $pictured words with a picture, picture exercise needs $MIN_PICTURED_WORDS" else null
     }
 
     private fun conventions(course: Course): List<String> {

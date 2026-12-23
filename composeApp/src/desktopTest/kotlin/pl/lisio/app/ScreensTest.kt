@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.Density
 import kotlinx.serialization.json.Json
 import org.jetbrains.skia.EncodedImageFormat
 import pl.lisio.app.data.Store
+import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.model.Course
@@ -76,7 +77,7 @@ class ScreensTest {
         val scene = ImageComposeScene(width, height, Density(1f)) { LisTheme(theme) { Box(Modifier.fillMaxSize().background(C.Ground)) { content() } } }
         try {
             var image = scene.render(0)
-            for (frame in 1..25) { Thread.sleep(16); image = scene.render(frame * 60_000_000L) }
+            for (frame in 1..25) { Thread.sleep(6); image = scene.render(frame * 60_000_000L) }
             File(out, "$name.png").writeBytes(assertNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
         } finally { scene.close() }
     }
@@ -109,5 +110,72 @@ class ScreensTest {
             shot("exam-result-$theme", theme, height = 1300) { ExamScreen(a, ExamSession(a, 0, s.questions).also { r -> s.answers.forEach { r.answer(it.given) } }) }
         }
         assertTrue(File(out, "exam-result-light.png").length() > 0)
+    }
+
+    /** Answers the current step the way the screens do. */
+    private fun answer(lc: LessonController, ok: Boolean) {
+        val ex = lc.current
+        when {
+            ex is Ex.Match -> { ex.pairs.forEach { lc.markMatch(it.id, true) }; lc.submit(true, markKey = false); lc.next() }
+            ex.isCard -> lc.cardNext()
+            else -> { lc.submit(ok, soft = ex is Ex.Sq || ex is Ex.Speak); if (lc.feedback != null) lc.next() }
+        }
+    }
+
+    /** A learner who does every lesson in order reaches the exam, and passing it completes the level. */
+    @Test fun wholeCourseCanBeFinished() {
+        val a = app()
+        var guard = 0
+        while (true) {
+            val (ui, l) = a.firstOpen() ?: break
+            assertTrue(a.available(ui, l), "lesson $ui/$l is locked")
+            a.startLesson(ui, l)
+            val lc = assertNotNull(a.lesson)
+            var steps = 0
+            while (a.screen == Screen.Lesson) {
+                assertTrue(steps++ < 200, "lesson $ui/$l does not end")
+                answer(lc, ok = steps % 9 != 0)
+                if (lc.outOfHearts) lc.continueWithoutHearts()
+            }
+            assertTrue(a.isDone(ui, l), "lesson $ui/$l is not saved as done")
+            assertTrue(guard++ < 1000)
+        }
+        assertTrue(a.examPending() && a.st.levelsDone == 0)
+        course.units.forEach { u -> u.words.forEach { assertTrue(it.id in a.st.mem, "${it.en} was never practised") } }
+        a.startExam(null)
+        val s = assertNotNull(a.exam)
+        while (s.score == null) s.answer(s.questions[s.idx].answer)
+        assertTrue(!a.examPending() && a.st.levelsDone == 1)
+    }
+
+    /** One picture of every kind of step on a small phone, before and after a wrong answer. */
+    @Test fun lessonSteps() {
+        val seen = mutableSetOf<String>()
+        for (ui in listOf(3, 35, 13)) for (l in 0 until LESSONS_PER_UNIT) {
+            val a = app(if (ui == 13) ThemeMode.DARK else ThemeMode.LIGHT)
+            a.startLesson(ui, l)
+            val lc = assertNotNull(a.lesson)
+            while (a.screen == Screen.Lesson) {
+                val ex = lc.current
+                val name = "step-$ui-${ex.code}"
+                val fresh = seen.add(name)
+                if (fresh) shot(name, a.st.theme, 360, 720) { LessonScreen(a, lc) }
+                val word = (ex as? Ex.Pick)?.w ?: (ex as? Ex.Mc)?.w ?: (ex as? Ex.Type)?.w
+                if (fresh && word != null) {
+                    lc.submit(false, answer = "${word.en} – ${word.pl}", mnemonicWord = word)
+                    shot("$name-wrong", a.st.theme, 360, 720) { LessonScreen(a, lc) }
+                    lc.next()
+                } else answer(lc, true)
+                if (lc.outOfHearts) lc.continueWithoutHearts()
+            }
+        }
+    }
+
+    @Test fun wordScreens() {
+        val a = app()
+        shot("word-detail") { WordDetailScreen(a, 3, 0) }
+        shot("word-detail-example") { WordDetailScreen(a, course.units.indexOfFirst { u -> u.words.any { it.en == "because" } }, 2) }
+        a.tab = Tab.Words
+        shot("word-list") { HomeScreen(a) }
     }
 }

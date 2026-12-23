@@ -98,12 +98,12 @@ class ExerciseFactory(
     fun word(type: String, ui: Int, w: Word, tag: ExTag? = null): Ex {
         val unit = u(ui)
         val key = w.id
-        val withPic = unit.words.filter { it.emoji.isNotEmpty() }
+        val withPic = unit.words.filter { it.pictured }
         var t = type
         if (t == "dict" && !audioOn) t = "type"
-        if (t == "pick" && (w.emoji.isEmpty() || withPic.size < 4)) t = "mc"
+        if (t == "pick" && (!w.pictured || withPic.size < 4)) t = "mc"
         return when (t) {
-            "pick" -> Ex.Pick(ui, w, (listOf(w) + withPic.filter { it != w && it.emoji != w.emoji }.sample(3)).shuffled(rnd), key, tag)
+            "pick" -> Ex.Pick(ui, w, (listOf(w) + withPic.filter { it != w && it.img != w.img }.sample(3)).shuffled(rnd), key, tag)
             "mc" -> Ex.Mc(ui, w, (listOf(w) + unit.words.filter { it != w }.sample(3)).shuffled(rnd), key, tag)
             "dict" -> Ex.Type(ui, w, true, key, tag)
             else -> Ex.Type(ui, w, false, key, tag)
@@ -224,7 +224,7 @@ class ExerciseFactory(
         fun newAware(t: String, wd: Word): Ex {
             if (wd in seen) return word(t, ui, wd)
             seen += wd
-            val easy = if (t == "type" || t == "dict") (if (wd.emoji.isNotEmpty()) "pick" else "mc") else t
+            val easy = if (t == "type" || t == "dict") (if (wd.pictured) "pick" else "mc") else t
             return word(easy, ui, wd, NEW_TAG)
         }
 

@@ -8,3 +8,6 @@ local.properties
 .kotlin/
 iosApp/*.xcodeproj/xcuserdata/
 iosApp/Pods/
+
+# Local image generation candidates (art/gen)
+art/gen/out/

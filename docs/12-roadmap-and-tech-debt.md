@@ -188,7 +188,7 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Unit mastery before "Now you can…" | M | ⬜ |
 | Separate memory per skill (recognition, recall, listening, speaking) | L | ⬜ |
 | Register of mistakes typical for Poles + targeted exercises | L | ⬜ |
-| Images instead of emoji (references by ID, emoji as fallback; A1 in the app) ([03](03-course-content.md#46-images-and-recordings)) | M + images | ⬜ |
+| Word pictures instead of emoji, bundled with the app (#102) ([03](03-course-content.md#46-word-pictures)) | M + images | ✅ |
 | Downloadable content packages (JSON + images + recordings, version and checksum) | M | ⬜ |
 | More short texts and dialogues built from known words (input) | L (content) | ⬜ |
 | Content sources per unit (YAML) + merge tool | M | ⬜ |

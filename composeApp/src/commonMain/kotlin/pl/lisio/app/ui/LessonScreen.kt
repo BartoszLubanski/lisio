@@ -171,10 +171,15 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
                 }
             }
             val w = fb.mnemonicWord
-            // a word that needs context is shown in a sentence
-            w?.ex?.let { ex ->
-                Text(ex.en, Modifier.padding(top = 6.dp), fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
-                Text(ex.pl, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = C.Text)
+            // the picture again; a word that needs context comes with the sentence its picture shows
+            if (w != null && w.img.isNotEmpty()) Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                WordPicture(w.img, Modifier.size(72.dp), corner = 14.dp, debug = app.platform.debugBuild)
+                Spacer(Modifier.width(12.dp))
+                // without an example the text would only repeat the answer line above
+                if (w.ex != null || fb.answer == null) Column(Modifier.weight(1f)) {
+                    Text(w.ex?.en ?: w.en, fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
+                    Text(w.ex?.pl ?: w.pl, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = C.Text)
+                }
             }
             if (w != null && !fb.ok && app.aiEnabled && app.ai.configured) {
                 if (mnemonic == null) Text(
@@ -306,7 +311,7 @@ fun ExampleList(app: AppController, items: List<Pair<String, String>>) {
 
 /**
  * Picture exercise: the learner sees and hears the target-language word and picks a picture (EN → picture).
- * The options are emoji only, so the task cannot be solved without understanding the word.
+ * The options are pictures only, so the task cannot be solved without understanding the word.
  */
 @Composable
 private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer: FooterState, locked: Boolean) {
@@ -323,10 +328,8 @@ private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer
                 row.forEachIndexed { c, w ->
                     val i = r * 2 + c
                     OptionCard(Modifier.weight(1f), selected = sel == i, onClick = if (locked) null else ({ sel = i })) {
-                        Box(Modifier.fillMaxWidth().padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
-                            Text(w.emoji, fontSize = 56.sp)
-                        }
-                        if (app.showKeyHints) KeyHint(i, sel == i, Modifier.align(Alignment.TopStart).padding(8.dp))
+                        WordPicture(w.img, Modifier.fillMaxWidth().padding(6.dp), corner = 14.dp, debug = app.platform.debugBuild)
+                        if (app.showKeyHints) KeyHint(i, sel == i, Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(7.dp)).background(C.Surface))
                     }
                 }
             }
@@ -334,7 +337,7 @@ private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer
     }
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
-    footer.onCheck = { lc.submit(ex.opts[sel] == ex.w, answer = "${ex.w.emoji} ${ex.w.en} – ${ex.w.pl}", mnemonicWord = ex.w) }
+    footer.onCheck = { lc.submit(ex.opts[sel] == ex.w, answer = ex.w.en + " – " + ex.w.pl, mnemonicWord = ex.w) }
 }
 
 @Composable
@@ -389,7 +392,7 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
     } else {
         Title(stringResource(Res.string.ex_type_title, LanguageNames.adverb(app.courseInfo.id)))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 22.dp)) {
-            if (ex.w.emoji.isNotEmpty()) { Text(ex.w.emoji, fontSize = 54.sp); Spacer(Modifier.width(12.dp)) }
+            if (ex.w.img.isNotEmpty()) { WordPicture(ex.w.img, Modifier.size(96.dp), debug = app.platform.debugBuild); Spacer(Modifier.width(14.dp)) }
             Text(ex.w.pl, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text)
         }
     }

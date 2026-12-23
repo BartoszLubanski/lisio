@@ -131,4 +131,4 @@ Applies to desktop and web ([ADR-0010](adr/0010-target-platforms.md)), and to ta
 | Fonts on web | Compose on web draws on a canvas and does not use browser fonts. Since Compose 1.12 missing characters (Polish letters, emoji) are downloaded automatically; check on first run and bundle a font if needed |
 | Download size on web | the first visit is several MB; show a loading screen with the fox |
 
-Images instead of emoji ([03 §4.6](03-course-content.md#46-images-and-recordings)) will also make the look consistent across platforms, because emoji differ between systems.
+Word pictures ([03 §4.6](03-course-content.md#46-word-pictures)) replaced emoji, so the look is the same on every platform.

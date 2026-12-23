@@ -29,7 +29,7 @@ Consequences:
 
 | Persona | Description | Impact on the product |
 |---|---|---|
-| **Teenager 13+** | Learns English at school and wants to practice at home | Simple language, emoji, gamification |
+| **Teenager 13+** | Learns English at school and wants to practice at home | Simple language, pictures, gamification |
 | **Adult beginner** | Returns to English or starts from scratch | Placement test, practical situations (café, doctor, train station) |
 
 > **Recommendation (to confirm before release): target group 13+ / adults.** The content is friendly and simple, but the app
@@ -59,7 +59,7 @@ Consequences:
 ### Planned
 - Desktop and web from the same code ([ADR-0010](adr/0010-target-platforms.md)).
 - An optional account and progress sync across devices ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
-- Images instead of emoji and downloadable content packs ([03](03-course-content.md#46-images-and-recordings)).
+- Downloadable content packs ([03](03-course-content.md#46-word-pictures)).
 
 ### Not doing (for now)
 - Payments, subscriptions and ads (non-commercial project).

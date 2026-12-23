@@ -66,10 +66,10 @@ class ContentValidatorTest {
         assertEquals(emptyList(), problems { u -> u.copy(gram = u.gram.copy(funFact = "<b>a</b><br><table><tr><td>x</td></tr></table>")) })
     }
 
-    @Test fun fewEmojiIsAWarningNotAnError() {
-        val noEmoji = base.copy(units = listOf(unit.copy(words = unit.words.map { it.copy(emoji = "") })))
-        assertEquals(emptyList(), ContentValidator.validate(noEmoji))
-        assertTrue(ContentValidator.warnings(noEmoji).single().contains("0 words with emoji"))
+    @Test fun fewPicturesAreAWarningNotAnError() {
+        val noPictures = base.copy(units = listOf(unit.copy(words = unit.words.map { it.copy(img = "") })))
+        assertEquals(emptyList(), ContentValidator.validate(noPictures))
+        assertTrue(ContentValidator.warnings(noPictures).single().contains("0 words with a picture"))
     }
 
     @Test fun spanishNeedsOpeningMarks() {

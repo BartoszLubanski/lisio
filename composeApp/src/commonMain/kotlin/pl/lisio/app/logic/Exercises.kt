@@ -17,7 +17,8 @@ sealed class Ex {
     data class Build(val ui: Int, val s: Sentence, val toks: List<String>, val tiles: List<String>, val listen: Boolean, override val key: String?, override val tag: ExTag? = null) : Ex()
     /** Type the whole sentence, without tiles (#112). */
     data class Write(val ui: Int, val s: Sentence, override val key: String?, override val tag: ExTag? = null) : Ex()
-    data class Speak(val ui: Int, val s: Sentence, override val key: String?, override val tag: ExTag? = null) : Ex()
+    /** Say the sentence: from its Polish meaning, or after the speaker ([shadow], #120). */
+    data class Speak(val ui: Int, val s: Sentence, override val key: String?, override val tag: ExTag? = null, val shadow: Boolean = false) : Ex()
     data class Match(val ui: Int, val pairs: List<Word>) : Ex()
     data class Gq(val ui: Int, val q: String, val ans: String, val opts: List<String>, val why: String, override val key: String?, override val tag: ExTag? = null, val hasTyped: Boolean = false) : Ex()
     /** Grammar written instead of chosen (#114). */
@@ -48,7 +49,7 @@ sealed class Ex {
         is Fill -> "fill"
         is Build -> if (listen) "listen" else "build"
         is Write -> "write"
-        is Speak -> "speak"
+        is Speak -> if (shadow) "shadow" else "speak"
         is Match -> "match"
         is Gq -> "gq"
         is Gw -> "gw"
@@ -60,7 +61,8 @@ sealed class Ex {
 
     /** Picking from options (recognition) or producing the answer (recall). */
     val effort: Effort get() = when (this) {
-        is Type, is Build, is Write, is Speak, is Gw -> Effort.RECALL
+        is Speak -> if (shadow) Effort.RECOGNITION else Effort.RECALL // repeating at once is not remembering
+        is Type, is Build, is Write, is Gw -> Effort.RECALL
         is Gq -> if (hasTyped) Effort.RECOGNITION else Effort.ONLY_CHOICE
         else -> Effort.RECOGNITION
     }
@@ -139,7 +141,8 @@ class ExerciseFactory(
             "mcs" -> Ex.Mcs(ui, s, (listOf(s) + unit.sent.filter { it != s }.sample(2)).shuffled(rnd), key, tag)
             "fill" -> fill(ui, s, key, tag)
             "write" -> Ex.Write(ui, s, key, tag)
-            "speak" -> Ex.Speak(ui, s, key, tag)
+            // repeated after the speaker until it has been said well once
+            "speak" -> Ex.Speak(ui, s, key, tag, shadow = audioOn && (st.mem[key]?.s?.get(Skill.SAY.code)?.b ?: 0) < 1)
             else -> {
                 val tk = tokens(s.en, lang)
                 val extra = poolFor(unit, tk).sample(if (tk.size <= 3) 2 else 3)

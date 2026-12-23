@@ -9,7 +9,7 @@ enum class Skill(val code: String) {
         fun ofExercise(code: String): Skill = when (code) {
             "type", "build", "write", "gw" -> WRITE
             "dict", "listen" -> HEAR
-            "speak" -> SAY
+            "speak", "shadow" -> SAY
             else -> RECOGNISE
         }
 

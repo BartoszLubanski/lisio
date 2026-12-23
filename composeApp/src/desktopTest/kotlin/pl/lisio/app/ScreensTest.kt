@@ -1,5 +1,7 @@
 package pl.lisio.app
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,7 +33,7 @@ import kotlin.test.assertTrue
  * Pictures of the screens land in `composeApp/build/screens`, so a change can be looked at without starting the app.
  */
 class ScreensTest {
-    private class FakeServices : PlatformServices {
+    private class FakeServices(private val heard: String? = null) : PlatformServices {
         override val name = "Test"
         override val tts = object : Tts {
             override val available = true
@@ -41,9 +43,9 @@ class ScreensTest {
             override fun stop() {}
         }
         override val stt = object : SpeechInput {
-            override val available = false
+            override val available = heard != null
             override fun setLanguage(tag: String) {}
-            override fun listen(onResult: (List<String>?) -> kotlin.Unit) = onResult(null)
+            override fun listen(onResult: (List<String>?) -> kotlin.Unit) = onResult(heard?.let(::listOf))
             override fun cancel() {}
         }
         override val storage = object : KeyValueStore {
@@ -68,18 +70,23 @@ class ScreensTest {
     }
     private val out = File(if (File("composeApp").isDirectory) "composeApp/build/screens" else "build/screens").apply { mkdirs() }
 
-    private fun app(theme: String = ThemeMode.LIGHT): AppController {
-        val services = FakeServices()
+    private fun app(theme: String = ThemeMode.LIGHT, heard: String? = null): AppController {
+        val services = FakeServices(heard)
         val store = Store(services)
         store.update { onboarded = true; this.theme = theme }
         return AppController(services, store, CourseCatalog.default, course)
     }
 
     /** Renders [content] until resources and entry animations settle and saves the picture. */
-    private fun shot(name: String, theme: String = ThemeMode.LIGHT, width: Int = 420, height: Int = 900, content: @Composable () -> kotlin.Unit) {
+    private fun shot(name: String, theme: String = ThemeMode.LIGHT, width: Int = 420, height: Int = 900, click: Offset? = null, content: @Composable () -> kotlin.Unit) {
         val scene = ImageComposeScene(width, height, Density(1f)) { LisTheme(theme) { Box(Modifier.fillMaxSize().background(C.Ground)) { content() } } }
         try {
             var image = scene.render(0)
+            click?.let {
+                for (frame in 1..25) { Thread.sleep(6); scene.render(frame * 1_000_000L) } // texts load first
+                scene.sendPointerEvent(PointerEventType.Press, it)
+                scene.sendPointerEvent(PointerEventType.Release, it)
+            }
             for (frame in 1..25) { Thread.sleep(6); image = scene.render(frame * 60_000_000L) }
             File(out, "$name.png").writeBytes(assertNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
         } finally { scene.close() }
@@ -277,6 +284,24 @@ class ScreensTest {
         shot("mistake-practice", height = 1200) { HomeScreen(a) }
         a.startSession(pl.lisio.app.logic.SessionKind.FREQUENT_MISTAKE)
         assertEquals(key, assertNotNull(a.lesson).current.key)
+    }
+
+    /** Repeating after the speaker: hidden text, the words the recognition missed, and self-assessment without a microphone. */
+    @Test fun shadowingScreens() {
+        fun open(a: AppController): pl.lisio.app.ui.LessonController {
+            a.startLesson(6, 3)
+            val lc = assertNotNull(a.lesson)
+            while (lc.current !is Ex.Speak) answer(lc, true)
+            assertTrue((lc.current as Ex.Speak).shadow)
+            return lc
+        }
+        val a = app(heard = "I something")
+        val lc = open(a)
+        shot("shadow", width = 360, height = 720) { LessonScreen(a, lc) }
+        shot("shadow-missed", width = 360, height = 720, click = Offset(180f, 455f)) { LessonScreen(a, lc) }
+        val b = app()
+        val self = open(b)
+        shot("shadow-self", width = 360, height = 720) { LessonScreen(b, self) }
     }
 
     @Test fun wordScreens() {

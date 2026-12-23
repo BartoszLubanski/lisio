@@ -48,6 +48,8 @@ class SkillsTest {
         st.mem[word] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 1)
         assertEquals("type", review(st, word).first)
         st.mem[sent] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 3)
+        assertEquals("shadow", review(st, sent).first)
+        st.mem.getValue(sent).s["s"] = SkillMem(1)
         assertEquals("speak", review(st, sent).first)
         st.mem[sent] = mem(3, Skill.HEAR to 3, Skill.WRITE to 3, Skill.SAY to 3)
         assertTrue(review(st, sent).first in setOf("fill", "mcs"))
@@ -69,6 +71,33 @@ class SkillsTest {
         st.speak = false
         st.mem[sent] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 2)
         assertEquals("write" to listOf(QuietSkill.SPEAK to sent), review(st, sent))
+    }
+
+    @Test fun sentenceIsRepeatedAfterTheSpeakerFirst() {
+        fun speak(st: AppState, audio: Boolean) = ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(1)).sentence("speak", 0, course.units[0].sent[0]) as Ex.Speak
+        val st = AppState()
+        val first = speak(st, true)
+        assertTrue(first.shadow && first.needsSpeaking() && first.effort == Effort.RECOGNITION)
+        assertFalse(speak(st, false).shadow, "nothing to repeat without sound")
+        Memory.answer(st, sent, Grade.GOOD, first.effort, 0, Skill.ofExercise(first.code))
+        assertFalse(speak(st, true).shadow)
+        st.speak = false
+        val f = ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(1))
+        assertTrue(f.sentence("speak", 0, course.units[0].sent[0]) is Ex.Build)
+        assertEquals(listOf(QuietSkill.SPEAK to sent), f.replaced)
+    }
+
+    @Test fun wordsNotCaughtByRecognitionAreMarked() {
+        fun missed(target: String, heard: String, lang: LanguageProfile = EnglishProfile) = recognisedWords(target, heard, lang).filter { !it.second }.map { it.first }
+        assertEquals(emptyList(), missed("I'm from Poland.", "I am from poland"))
+        assertEquals(listOf("Poland."), missed("I'm from Poland.", "I'm from Holland tomorrow"))
+        assertEquals(listOf("two"), missed("I have two brothers.", "I have too brothers"))
+        assertEquals(listOf("no."), missed("No, no.", "no"), "every repetition counts")
+        assertEquals(emptyList(), missed("I am ten.", "I'm 10"))
+        assertTrue(speechScore("I'm ten.", "I am 10") >= 0.99)
+        assertTrue(speechScore("He doesn't know.", "he does not know") >= 0.99)
+        assertEquals(emptyList(), missed("¿Dónde está la cocina?", "dónde está la cocina", SpanishProfile))
+        assertEquals("I have two brothers.", recognisedWords("I have two brothers.", "").joinToString(" ") { it.first })
     }
 
     @Test fun placementProvesOnlyRecognition() {

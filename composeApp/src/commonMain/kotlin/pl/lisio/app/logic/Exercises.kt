@@ -67,7 +67,7 @@ sealed interface ExTag {
     data class Test(val unitNumber: Int) : ExTag
 }
 
-enum class SessionKind { REVIEW, MISTAKES, LISTEN, SPEAK, GRAMMAR, PAIRS, PLACEMENT }
+enum class SessionKind { REVIEW, MISTAKES, LISTEN, SPEAK, GRAMMAR, PAIRS, PLACEMENT, CATCH_UP_LISTEN, CATCH_UP_SPEAK }
 
 class ExerciseFactory(
     private val course: Course,
@@ -76,6 +76,9 @@ class ExerciseFactory(
     private val now: Long,
     private val rnd: Random = Random.Default,
 ) {
+    /** Listening and speaking tasks replaced because sound or speaking is off; a finished lesson postpones them. */
+    val replaced = mutableListOf<Pair<QuietSkill, String>>()
+
     private val lang = LanguageProfiles.of(course.language)
     private fun u(ui: Int) = course.units[ui]
     private fun <T> List<T>.pick(): T = this[rnd.nextInt(size)]
@@ -103,7 +106,7 @@ class ExerciseFactory(
         val key = w.id
         val withPic = unit.words.filter { it.pictured }
         var t = type
-        if (t == "dict" && !audioOn) t = "type"
+        if (t == "dict" && !audioOn) { t = "type"; replaced += QuietSkill.LISTEN to key }
         if (t == "pick" && (!w.pictured || withPic.size < 4)) t = "mc"
         return when (t) {
             "pick" -> Ex.Pick(ui, w, (listOf(w) + withPic.filter { it != w && it.img != w.img }.sample(3)).shuffled(rnd), key, tag)
@@ -118,8 +121,8 @@ class ExerciseFactory(
         val idx = unit.sent.indexOf(s)
         val key = if (idx >= 0) Memory.keySent(course, ui, idx) else null
         var t = type
-        if (t == "listen" && !audioOn) t = "build"
-        if (t == "speak" && !speakOn) t = "build"
+        if (t == "listen" && !audioOn) { t = "build"; key?.let { replaced += QuietSkill.LISTEN to it } }
+        if (t == "speak" && !speakOn) { t = "build"; key?.let { replaced += QuietSkill.SPEAK to it } }
         // tiles until the sentence has been answered correctly at least once
         if (t == "write" && (st.mem[key]?.b ?: 0) < 1) t = "build"
         return when (t) {
@@ -341,7 +344,19 @@ class ExerciseFactory(
                 List(10) { val ui = src.pick(); val g = u(ui).gram; gram(ui, rnd.nextInt(g.quiz.size), ExTag.GrammarTopic(g.topic)) }
             }
             SessionKind.PAIRS -> course.pairs.flatMap { g -> g.pairs.map { p -> Ex.PairEx(g, p, rnd.nextBoolean()) } }.shuffled(rnd).take(12)
+            SessionKind.CATCH_UP_LISTEN -> catchUp(QuietSkill.LISTEN)
+            SessionKind.CATCH_UP_SPEAK -> catchUp(QuietSkill.SPEAK)
             SessionKind.PLACEMENT -> emptyList() // the placement test generates questions on the fly: PlacementTest
+        }
+    }
+
+    /** Postponed tasks, oldest first, in the form they were skipped in. */
+    private fun catchUp(skill: QuietSkill): List<Ex> = Postponed.keys(st, course, skill).take(10).mapNotNull { k ->
+        val r = Memory.parse(k, course) ?: return@mapNotNull null
+        when {
+            r.type == 'w' -> word("dict", r.unit, u(r.unit).words[r.index])
+            r.type != 's' -> null
+            else -> sentence(if (skill == QuietSkill.LISTEN) "listen" else "speak", r.unit, u(r.unit).sent[r.index], speakOn = true)
         }
     }
 

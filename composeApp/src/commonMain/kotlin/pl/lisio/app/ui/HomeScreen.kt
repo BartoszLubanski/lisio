@@ -39,6 +39,7 @@ import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
+import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Streak
 import org.jetbrains.compose.resources.pluralStringResource
@@ -300,6 +301,7 @@ internal fun PlanCards(app: AppController) {
                 Res.string.next_step_learn,
             )
             Plan.Rest -> Triple(stringResource(Res.string.plan_rest_title), pluralStringResource(Res.plurals.plan_rest_text, app.newToday(), app.newToday()), Res.string.next_step_practice)
+            is Plan.CatchUp -> Triple(stringResource(Res.string.catch_up_title), pluralStringResource(Res.plurals.catch_up_left, p.tasks, p.tasks), Res.string.catch_up_start)
             Plan.Exam -> Triple(stringResource(Res.string.exam_final_title, app.st.level), stringResource(Res.string.plan_exam_text), Res.string.exam_start)
             Plan.LevelDone -> Triple(stringResource(Res.string.plan_level_done_title), stringResource(Res.string.plan_level_done_text), Res.string.next_step_review)
         }
@@ -442,6 +444,7 @@ private fun TrainTab(app: AppController) {
             Spacer(Modifier.height(12.dp))
         }
     }
+    CatchUpCard(app)
     val tiles = buildList {
         add(PracticeTile(LisIcons.Close, C.Bad, C.BadLight, stringResource(Res.string.train_mistakes_title), if (mis > 0) stringResource(Res.string.train_mistakes_count, mis) else stringResource(Res.string.train_mistakes_none)) { app.startSession(SessionKind.MISTAKES) })
         if (app.audioOn) add(PracticeTile(LisIcons.Headphones, C.Blue, C.BlueLight, stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub)) { app.startSession(SessionKind.LISTEN) })
@@ -467,6 +470,32 @@ private fun TrainTab(app: AppController) {
     }
     Spacer(Modifier.height(12.dp))
     WhyItWorks()
+}
+
+/** Listening and speaking tasks put off in lessons: they have to be done before the level is finished (#113). */
+@Composable
+private fun CatchUpCard(app: AppController) {
+    val listen = app.postponed(QuietSkill.LISTEN)
+    val speak = app.postponed(QuietSkill.SPEAK)
+    if (listen + speak == 0) return
+    SectionCard {
+        Text(stringResource(Res.string.catch_up_title), fontWeight = FontWeight.Black, fontSize = 17.sp)
+        Text(stringResource(Res.string.catch_up_text, app.st.level), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
+        if (listen > 0) CatchUpRow(LisIcons.Headphones, C.Blue, stringResource(Res.string.catch_up_listen), listen) { app.startSession(SessionKind.CATCH_UP_LISTEN) }
+        if (speak > 0) CatchUpRow(LisIcons.Mic, C.Ok, stringResource(Res.string.catch_up_speak), speak) { app.startSession(SessionKind.CATCH_UP_SPEAK) }
+    }
+}
+
+@Composable
+private fun CatchUpRow(icon: ImageVector, tint: Color, label: String, count: Int, onClick: () -> kotlin.Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        LisIcon(icon, tint, 24.dp)
+        Spacer(Modifier.width(12.dp))
+        Text(label, Modifier.weight(1f), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+        Pill("$count", C.PrimaryLight, C.PrimaryDeep)
+        Spacer(Modifier.width(8.dp))
+        LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp)
+    }
 }
 
 @Composable
@@ -696,7 +725,7 @@ private fun ProfileTab(app: AppController) {
         SettingRow(stringResource(Res.string.profile_hearts), stringResource(Res.string.profile_hearts_sub), st.hearts) { v -> app.store.update { hearts = v } }
         ThemeRow(st.theme) { t -> app.store.update { theme = t } }
         SettingRow(stringResource(Res.string.profile_sounds), null, st.sound) { v -> app.store.update { sound = v } }
-        SettingRow(stringResource(Res.string.profile_audio), if (app.platform.tts.available) null else stringResource(Res.string.profile_audio_unavailable), st.audio && app.platform.tts.available) { v -> app.store.update { audio = v } }
+        SettingRow(stringResource(Res.string.profile_audio), if (app.platform.tts.available) stringResource(Res.string.profile_audio_sub) else stringResource(Res.string.profile_audio_unavailable), st.audio && app.platform.tts.available) { v -> app.store.update { audio = v } }
         SettingRow(stringResource(Res.string.profile_speak), stringResource(Res.string.profile_speak_sub), st.speak) { v -> app.store.update { speak = v } }
         SettingRow(stringResource(Res.string.profile_mic), stringResource(if (app.platform.stt.available) Res.string.profile_mic_sub else Res.string.profile_mic_unavailable), st.useMic && app.platform.stt.available) { v -> app.store.update { useMic = v } }
         SettingRow(stringResource(Res.string.profile_reminder), if (app.platform.reminders.available) stringResource(Res.string.profile_reminder_at, st.reminderHour) else stringResource(Res.string.profile_reminder_unavailable), st.reminder) { v ->

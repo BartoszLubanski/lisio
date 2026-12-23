@@ -11,6 +11,9 @@ sealed class Plan {
     /** New material limit reached and nothing is due: practice or a break until tomorrow. */
     data object Rest : Plan()
 
+    /** All lessons are finished, but listening or speaking tasks were put off (#113). */
+    data class CatchUp(val tasks: Int) : Plan()
+
     /** All lessons are finished and the final exam is not passed yet. */
     data object Exam : Plan()
 
@@ -34,13 +37,15 @@ object Planner {
      * @param newToday items encountered for the first time today
      * @param newPerDay daily limit of new items
      * @param examPending the level has a final exam that is not passed yet
+     * @param postponed listening and speaking tasks still to be done
      * @param next next lesson on the path (unit, lesson), or null when the level is finished
      */
-    fun recommend(due: Int, newToday: Int, newPerDay: Int, next: Pair<Int, Int>?, examPending: Boolean = false): Plan = when {
+    fun recommend(due: Int, newToday: Int, newPerDay: Int, next: Pair<Int, Int>?, examPending: Boolean = false, postponed: Int = 0): Plan = when {
         due >= REVIEW_FIRST -> Plan.Review(due)
-        newToday >= newPerDay -> if (due > 0) Plan.Review(due) else Plan.Rest
+        next != null && newToday >= newPerDay -> if (due > 0) Plan.Review(due) else Plan.Rest
         next != null -> Plan.Lesson(next.first, next.second, warmUp = if (next.second in 1..4) minOf(due, WARMUP_MAX) else 0)
         due > 0 -> Plan.Review(due)
+        postponed > 0 -> Plan.CatchUp(postponed)
         examPending -> Plan.Exam
         else -> Plan.LevelDone
     }

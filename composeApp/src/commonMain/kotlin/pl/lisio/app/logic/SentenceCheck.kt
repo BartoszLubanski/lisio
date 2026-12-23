@@ -137,7 +137,7 @@ abstract class SentenceRules {
 }
 
 object EnglishSentenceRules : SentenceRules() {
-    private val NUMBERS = mapOf(
+    internal val NUMBERS = mapOf(
         "0" to "zero", "1" to "one", "2" to "two", "3" to "three", "4" to "four", "5" to "five", "6" to "six", "7" to "seven", "8" to "eight",
         "9" to "nine", "10" to "ten", "11" to "eleven", "12" to "twelve", "13" to "thirteen", "14" to "fourteen", "15" to "fifteen",
         "16" to "sixteen", "17" to "seventeen", "18" to "eighteen", "19" to "nineteen", "20" to "twenty", "30" to "thirty", "40" to "forty",
@@ -208,11 +208,13 @@ object EnglishSentenceRules : SentenceRules() {
 }
 
 object SpanishSentenceRules : SentenceRules() {
-    private val WORDS = mapOf(
-        "mamá" to "madre", "papá" to "padre", "carro" to "coche", "auto" to "coche", "jugo" to "zumo", "apartamento" to "piso", "televisión" to "tele",
-        "bicicleta" to "bici", "boleto" to "billete", "cabello" to "pelo", "banana" to "plátano", "sandwich" to "sándwich",
+    internal val NUMBERS = mapOf(
         "1" to "uno", "2" to "dos", "3" to "tres", "4" to "cuatro", "5" to "cinco", "6" to "seis", "7" to "siete", "8" to "ocho", "9" to "nueve", "10" to "diez",
         "12" to "doce", "20" to "veinte", "50" to "cincuenta", "70" to "setenta",
+    )
+    private val WORDS = NUMBERS + mapOf(
+        "mamá" to "madre", "papá" to "padre", "carro" to "coche", "auto" to "coche", "jugo" to "zumo", "apartamento" to "piso", "televisión" to "tele",
+        "bicicleta" to "bici", "boleto" to "billete", "cabello" to "pelo", "banana" to "plátano", "sandwich" to "sándwich",
     )
     private const val DAY = "lunes|martes|miércoles|jueves|viernes|sábado|domingo|sábados|domingos"
     private const val TIME = "hoy|mañana|(?:el|los) (?:$DAY)|(?:el|los) fin(?:es)? de semana|en (?:verano|invierno|otoño|primavera|agosto|mayo|octubre)|por la (?:mañana|tarde|noche)"

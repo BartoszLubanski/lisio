@@ -65,7 +65,9 @@ import pl.lisio.app.logic.needsListening
 import pl.lisio.app.logic.needsSpeaking
 import pl.lisio.app.logic.levenshtein
 import pl.lisio.app.logic.normAnswer
+import pl.lisio.app.logic.recognisedWords
 import pl.lisio.app.logic.speechScore
+import pl.lisio.app.model.Sentence
 import pl.lisio.app.logic.isSpeakableQuestion
 import pl.lisio.app.logic.matchesWithoutAccents
 import pl.lisio.app.logic.stripTags
@@ -290,6 +292,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             is Ex.Mcs -> tts.speak(ex.s.en)
             is Ex.Type -> if (ex.dictation) tts.speak(ex.w.en)
             is Ex.Build -> if (ex.listen) tts.speak(ex.s.en)
+            is Ex.Speak -> if (ex.shadow) tts.speak(ex.s.en)
             is Ex.PairEx -> tts.speak(ex.target)
             else -> {}
         }
@@ -724,19 +727,28 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
     DisposableEffect(Unit) { onDispose { alive[0] = false; app.platform.stt.cancel() } }
     footer.hidden = true
     Tag(stringResource(Res.string.tag_speak), C.Pink)
-    Title(stringResource(Res.string.ex_speak_title, LanguageNames.adverb(app.courseInfo.id)))
-    FoxBubble(ex.s.pl)
+    if (ex.shadow) {
+        Title(stringResource(Res.string.ex_shadow_title))
+        ListenButtons(app, ex.s.en)
+        ShadowText(app, ex.s, heard, open = stage == "revealed" || lc.feedback != null)
+    } else {
+        Title(stringResource(Res.string.ex_speak_title, LanguageNames.adverb(app.courseInfo.id)))
+        FoxBubble(ex.s.pl)
+    }
     fun listen() {
+        app.platform.tts.stop() // otherwise the microphone hears the phone
         stage = "listening"
         app.platform.stt.listen { results ->
             if (!alive[0]) return@listen
             if (results.isNullOrEmpty()) { stage = "nothing"; return@listen }
             val best = results.maxBy { speechScore(ex.s.en, it, app.lang) }
+            val again = heard != null
+            heard = best
             when {
                 speechScore(ex.s.en, best, app.lang) >= 0.8 -> lc.submit(true, note = text(Res.string.feedback_heard, best), speakOnOk = null)
                 // second failed attempt: show the model answer and record a mistake
-                heard != null -> lc.submit(false, answer = ex.s.en, yours = best, soft = true)
-                else -> { heard = best; stage = "mic" }
+                again -> lc.submit(false, answer = ex.s.en, yours = best, soft = true)
+                else -> stage = "mic"
             }
         }
     }
@@ -748,7 +760,7 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
             MicButton(listening) { listen() }
             heard?.let { HintLine(stringResource(Res.string.ex_speak_heard_retry, it), Modifier.padding(bottom = 12.dp)) }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable { app.platform.tts.speak(ex.s.en) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!ex.shadow) Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable { app.platform.tts.speak(ex.s.en) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     LisIcon(LisIcons.Speaker, C.Blue, 20.dp, null)
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(Res.string.ex_speak_listen_model), color = C.BlueText, fontWeight = FontWeight.Black)
@@ -773,11 +785,11 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
             }
         }
         "self" -> {
-            Text(stringResource(Res.string.ex_speak_self_text), color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 14.dp))
-            GhostBtn(stringResource(Res.string.ex_speak_show_answer), Modifier.fillMaxWidth()) { app.platform.tts.speak(ex.s.en); stage = "revealed" }
+            Text(stringResource(if (ex.shadow) Res.string.ex_shadow_self_text else Res.string.ex_speak_self_text), color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 14.dp))
+            GhostBtn(stringResource(if (ex.shadow) Res.string.ex_shadow_compare else Res.string.ex_speak_show_answer), Modifier.fillMaxWidth()) { app.platform.tts.speak(ex.s.en); stage = "revealed" }
         }
         "revealed" -> {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.OkLight).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!ex.shadow) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.OkLight).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 SpeakerButton { app.platform.tts.speak(ex.s.en) }
                 Spacer(Modifier.width(12.dp))
                 Text(ex.s.en, fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text)
@@ -797,6 +809,33 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
         app.platform.stt.cancel(); lc.skipSteps { it.needsSpeaking() }
     }
     if (lc.feedback != null) footer.hidden = false
+}
+
+/**
+ * Text of a sentence repeated after the speaker (#120): hidden at first, so the ear works; shown on request or after
+ * the first try, with the words the recognition did not catch marked.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ShadowText(app: AppController, s: Sentence, heard: String?, open: Boolean) {
+    var asked by remember { mutableStateOf(false) }
+    if (!open && !asked && heard == null) {
+        Text(stringResource(Res.string.ex_shadow_show_text), Modifier.fillMaxWidth().padding(vertical = 10.dp).clip(RoundedCornerShape(12.dp)).clickable { asked = true }.padding(8.dp),
+            color = C.BlueText, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+        return
+    }
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        val words = if (heard == null) s.en.split(" ").map { it to true } else recognisedWords(s.en, heard, app.lang)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+            words.forEach { (w, ok) ->
+                Text(w, fontSize = 21.sp, fontWeight = FontWeight.Black, color = if (ok) C.Text else C.BadText,
+                    textDecoration = if (ok) null else TextDecoration.Underline)
+            }
+        }
+        Text(s.pl, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+        if (words.any { !it.second }) Text(stringResource(Res.string.ex_shadow_missed), color = C.BadText, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+    }
 }
 
 /** Large microphone button; pulses while listening. */

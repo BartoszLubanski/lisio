@@ -74,6 +74,7 @@ Unlocking: lessons unlock in order (`AppController.available`), unless **test mo
 | `Build` (`listen=false`) | Translate this sentence | PL → EN (tiles) | recall | sentence | **second chance** when the words are right but the order is wrong |
 | `Build` (`listen=true`) | Listen and build | listening → EN | recall | sentence | without text-to-speech it becomes `Build` |
 | `Write` | Write the whole sentence | PL → target (keyboard) | recall | sentence | tiles (`Build`) until the sentence was answered correctly once; see [typed sentences](#typed-sentences) |
+| `Speak` (`shadow=true`) | Listen and repeat at once (#120) | listening → speech | recognition | sentence | used until the sentence has been said well once; text hidden until asked for or tried; words the recognition missed are underlined; without a microphone self-assessment |
 | `Speak` | Say it out loud | PL → spoken EN | recall | sentence | score ≥ 0.8 passes, 2 attempts; without a microphone self-assessment; a mistake is "soft" |
 | `Match` | Match the pairs | EN ↔ PL | recognition | each word separately | a mistake costs no heart; the first attempt per word is what gets recorded |
 | `Gq` | Grammar quiz | — | recognition | question | with a `why` explanation |

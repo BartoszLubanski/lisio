@@ -484,6 +484,11 @@
     <string name="ex_write_hint_one">Prawie! Jedno słowo się nie zgadza.</string>
     <string name="ex_build_hint">Dobre słowa, ale kolejność nie ta. Spróbuj jeszcze raz!</string>
     <string name="ex_speak_title">Powiedz to zdanie %1$s</string>
+    <string name="ex_shadow_title">Posłuchaj i od razu powtórz</string>
+    <string name="ex_shadow_show_text">Pokaż tekst</string>
+    <string name="ex_shadow_missed">Podkreślonych słów telefon nie rozpoznał.</string>
+    <string name="ex_shadow_self_text">Powtórz zdanie na głos, nawet cicho. Potem posłuchaj go jeszcze raz i porównaj.</string>
+    <string name="ex_shadow_compare">Porównaj</string>
     <string name="ex_speak_listening">Słucham… mów teraz</string>
     <string name="ex_speak_press_mic">Naciśnij mikrofon i powiedz całe zdanie.</string>
     <string name="ex_speak_heard_retry">Usłyszałem: „%1$s”. Spróbuj jeszcze raz.</string>

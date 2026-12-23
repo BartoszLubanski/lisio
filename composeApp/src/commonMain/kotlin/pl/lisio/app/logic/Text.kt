@@ -38,13 +38,26 @@ fun levenshtein(a: String, b: String): Int {
     return d[a.length][b.length]
 }
 
+private val CONTRACTIONS = listOf(
+    "won't" to "will not", "can't" to "can not", "cannot" to "can not", "n't" to " not", "'m" to " am", "'re" to " are",
+    "'ve" to " have", "'ll" to " will", "'d" to " would", "let's" to "let us", "'s" to " is",
+)
+
+/** Spoken words: the recognition writes "I am" for "I'm" and "10" for "ten", and both sound right. */
+private fun spoken(s: String, lang: LanguageProfile): List<String> {
+    val numbers = if (lang.code == "es") SpanishSentenceRules.NUMBERS else EnglishSentenceRules.NUMBERS
+    var t = s.lowercase().replace('’', '\'').replace(Regex("\\d+"), { numbers[it.value] ?: it.value })
+    if (lang.code == "en") CONTRACTIONS.forEach { (a, b) -> t = t.replace(a, b) }
+    return normAnswer(t, lang).split(" ").filter { it.isNotEmpty() }
+}
+
 /**
  * Scores a speech recognition result: the share of target words that appear in the utterance
  * (word order does not have to be perfect). Returns a value from 0 to 1.
  */
 fun speechScore(target: String, heard: String, lang: LanguageProfile = EnglishProfile): Double {
-    val t = normAnswer(target, lang).split(" ").filter { it.isNotEmpty() }
-    val h = normAnswer(heard, lang).split(" ").filter { it.isNotEmpty() }.toMutableList()
+    val t = spoken(target, lang)
+    val h = spoken(heard, lang).toMutableList()
     if (t.isEmpty()) return 0.0
     var hit = 0
     for (w in t) {
@@ -52,6 +65,20 @@ fun speechScore(target: String, heard: String, lang: LanguageProfile = EnglishPr
         if (idx >= 0) { hit++; h.removeAt(idx) }
     }
     return hit.toDouble() / t.size
+}
+
+/** The words of [target] as displayed, each with a flag: was it in the recognised utterance? Same rules as [speechScore]. */
+fun recognisedWords(target: String, heard: String, lang: LanguageProfile = EnglishProfile): List<Pair<String, Boolean>> {
+    val h = spoken(heard, lang).toMutableList()
+    return target.split(" ").filter { it.isNotEmpty() }.map { shown ->
+        // one displayed word can stand for several ("I'm" = "i am"); articles have no weight and always pass
+        val ok = spoken(shown, lang).map { w ->
+            val idx = h.indexOfFirst { it == w || (w.length > 3 && levenshtein(it, w) <= 1) }
+            if (idx >= 0) h.removeAt(idx)
+            idx >= 0
+        }.all { it }
+        shown to ok
+    }
 }
 
 /** Converts the simple HTML used in course content (b, s, br, table) into displayable blocks. */

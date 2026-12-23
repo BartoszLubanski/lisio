@@ -16,7 +16,7 @@ object WordInfo {
         val order = listOf(unitIndex) + course.units.indices.filter { it != unitIndex }
         return (sequenceOf(own).filterNotNull() + order.asSequence()
             .mapNotNull { course.units.getOrNull(it) }
-            .flatMap { it.sent.asSequence() }
+            .flatMap { it.sent.asSequence() + it.more.asSequence() }
             .filter { findWord(it.en, needle) != null })
             .distinctBy { it.en }
             .take(max)

@@ -9,6 +9,7 @@ import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.SessionKind
+import pl.lisio.app.logic.WordInfo
 import pl.lisio.app.logic.expandChoices
 import pl.lisio.app.model.ContentValidator
 import pl.lisio.app.model.Course
@@ -17,6 +18,7 @@ import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -55,6 +57,24 @@ class CourseContentTest {
         assertTrue(mapped.isNotEmpty())
         val missing = mapped.filter { it !in ids }
         assertTrue(missing.isEmpty(), "IDs missing from en-a1.json: $missing")
+    }
+
+    /** Extra sentences are linked to words taught by then, and every link points at a real form in the sentence. */
+    @Test
+    fun extraSentencesUseTaughtWords() = courses.forEach { course ->
+        val taught = mutableSetOf<String>()
+        val lessons = course.units.flatMap { u -> u.sent.map { it.en } + u.story.lines.map { it.en } }.toSet()
+        course.units.forEach { u ->
+            taught += u.words.map { it.id }
+            u.more.forEach { s ->
+                assertTrue(s.words.isNotEmpty(), s.en)
+                assertTrue(s.en !in lessons, "already in a lesson: ${s.en}")
+                s.words.forEach { (id, form) ->
+                    assertTrue(id in taught, "$id in ${s.en}")
+                    assertNotNull(WordInfo.findWord(s.en, form), "$form in ${s.en}")
+                }
+            }
+        }
     }
 
     /** Every listed translation is accepted, adds something, and never equals another sentence with a different meaning. */

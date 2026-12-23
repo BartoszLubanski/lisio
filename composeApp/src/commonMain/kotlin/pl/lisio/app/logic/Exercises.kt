@@ -11,7 +11,9 @@ sealed class Ex {
 
     data class Pick(val ui: Int, val w: Word, val opts: List<Word>, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class Mc(val ui: Int, val w: Word, val opts: List<Word>, override val key: String?, override val tag: ExTag? = null) : Ex()
-    data class Type(val ui: Int, val w: Word, val dictation: Boolean, override val key: String?, override val tag: ExTag? = null) : Ex()
+    data class Type(val ui: Int, val w: Word, val dictation: Boolean, override val key: String?, override val tag: ExTag? = null,
+        /** The word is missing in this sentence; [w] then holds the form that fits (#117). */
+        val context: Sentence? = null) : Ex()
     data class Mcs(val ui: Int, val s: Sentence, val opts: List<Sentence>, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class Fill(val ui: Int, val s: Sentence, val toks: List<String>, val blank: Int, val ans: String, val opts: List<String>, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class Build(val ui: Int, val s: Sentence, val toks: List<String>, val tiles: List<String>, val listen: Boolean, override val key: String?, override val tag: ExTag? = null) : Ex()
@@ -35,6 +37,13 @@ sealed class Ex {
     }
     data class PairEx(val group: PairGroup, val pair: MinimalPair, val targetIsA: Boolean) : Ex() {
         val target get() = if (targetIsA) pair.a else pair.b
+    }
+
+    /** Id of the extra sentence shown in this step, if any (#117). */
+    val extraSentence: String? get() = when (this) {
+        is Type -> context?.id
+        is Fill -> s.id.takeIf { s.words.isNotEmpty() }
+        else -> null
     }
 
     /** Is this step read-only (nothing to check)? */
@@ -151,14 +160,15 @@ class ExerciseFactory(
         }
     }
 
-    private fun fill(ui: Int, s: Sentence, key: String?, tag: ExTag?): Ex.Fill {
+    /** [blank] = index of the missing word; by default a word of the unit. */
+    private fun fill(ui: Int, s: Sentence, key: String?, tag: ExTag?, blank: Int? = null): Ex.Fill {
         val unit = u(ui)
         val tk = tokens(s.en, lang)
         val uw = unit.words.flatMap { listOf(it.en) + it.alts }.map { it.lowercase() }.toSet()
         var cand = tk.indices.filter { tk[it].lowercase() in uw }
         if (cand.isEmpty()) cand = tk.indices.filter { tk[it].length >= 4 }
         if (cand.isEmpty()) cand = tk.indices.toList()
-        val bi = cand.pick()
+        val bi = blank ?: cand.pick()
         val ans = tk[bi]
         val unitWords = unit.words.map { it.en }.filter { ' ' !in it && !it.equals(ans, ignoreCase = true) }
         var dis = if (ans.lowercase() in uw) unitWords.sample(2) else emptyList()
@@ -193,6 +203,22 @@ class ExerciseFactory(
         return byNeed.first { off[it] != true }
     }
 
+    /** An extra sentence with this word from a started unit, preferably one the learner has not met yet (#117). */
+    private fun newSentence(key: String): Pair<Int, Sentence>? {
+        val all = practiceUnits().flatMap { ui -> u(ui).more.filter { key in it.words }.map { ui to it } }
+        val fresh = all.filter { it.second.id !in st.met }
+        return if (fresh.isNotEmpty()) fresh.pick() else if (all.isNotEmpty() && rnd.nextBoolean()) all.pick() else null
+    }
+
+    /** The word asked for inside a new sentence: chosen from options or written. Null when there is no such sentence. */
+    private fun wordInContext(key: String, ui: Int, w: Word, write: Boolean, tag: ExTag?): Ex? {
+        val (_, s) = newSentence(key) ?: return null
+        val form = s.words.getValue(key)
+        if (write) return Ex.Type(ui, w.copy(en = form, alts = if (normAnswer(form, lang) == normAnswer(w.en, lang)) w.alts else emptyList()), false, key, tag, s)
+        val at = tokens(s.en, lang).indexOfFirst { it.equals(form, ignoreCase = true) }
+        return if (at < 0) null else fill(ui, s, key, tag, at)
+    }
+
     /** Exercise for a review: weak items → recognition, others → the weakest skill (#118). */
     fun adaptive(key: String, tag: ExTag? = null): Ex? {
         val r = Memory.parse(key, course) ?: return null
@@ -200,7 +226,10 @@ class ExerciseFactory(
         val unit = u(r.unit)
         return when (r.type) {
             'w' -> {
-                val t = when (skillToTrain(key)) {
+                val skill = skillToTrain(key)
+                val inContext = if (weak || skill == Skill.HEAR) null else wordInContext(key, r.unit, unit.words[r.index], skill == Skill.WRITE, tag)
+                if (inContext != null) return inContext
+                val t = when (skill) {
                     Skill.HEAR -> "dict"
                     Skill.RECOGNISE -> if (rnd.nextBoolean()) "pick" else "mc"
                     else -> "type"

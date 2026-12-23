@@ -227,6 +227,9 @@ comes back, the weakest skill (lowest box, then the longest not trained) decides
 | Hear | dictation | listen and build |
 | Say | — | speak |
 
+**Words in new sentences (#117).** From box 2 on, recognising and writing a word happen inside an extra sentence (`CourseUnit.more`) from a started unit:
+a gap to fill or to type, in the form that fits ("aunts"). Sentences not met yet come first (`AppState.met`); later they alternate with the word alone.
+
 A correct written answer also lifts recognition to the same box. When sound or the microphone is off, the next skill is trained
 and the skipped task is postponed. Grammar questions: choice first, writing from box 1.
 Word details show the strength of each skill.

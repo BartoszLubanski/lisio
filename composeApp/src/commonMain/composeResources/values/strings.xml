@@ -466,6 +466,8 @@
     <string name="ex_mistake_title">Uważaj na to!</string>
     <string name="ex_fun_title">Czy wiesz, że…?</string>
     <string name="ex_dictation_title">Napisz, co słyszysz</string>
+    <string name="ex_context_title">Uzupełnij nowe zdanie</string>
+    <string name="ex_context_word">Brakuje słowa: %1$s</string>
     <string name="ex_type_title">Napisz %1$s</string>
     <string name="ex_type_placeholder">Wpisz %1$s…</string>
     <string name="ex_type_hint">Prawie! Spróbuj jeszcze raz. Podpowiedź: %1$s</string>

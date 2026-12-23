@@ -41,6 +41,8 @@ data class CourseUnit(
     val icon: String,
     val words: List<Word>,
     val sent: List<Sentence>,
+    /** Extra sentences built from taught words; reviews ask for a word inside them (#117). */
+    val more: List<Sentence> = emptyList(),
     val gram: Grammar,
     val story: Story,
     val cando: List<String> = emptyList(),
@@ -65,6 +67,8 @@ data class Sentence(
     val en: String, val pl: String, val id: String = "",
     /** Other correct translations of [pl]; "(a|b)" lists choices, an empty choice may be left out (see `SentenceChecker`). */
     val alts: List<String> = emptyList(),
+    /** Extra sentences only: word id → its form in [en] (written by `scripts/word_coverage.py`). */
+    @SerialName("w") val words: Map<String, String> = emptyMap(),
 )
 
 @Serializable

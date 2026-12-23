@@ -192,7 +192,8 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Register of mistakes typical for Poles + targeted exercises (#115) | L | ✅ |
 | Word pictures instead of emoji, bundled with the app (#102) ([03](03-course-content.md#46-word-pictures)) | M + images | ✅ |
 | Downloadable content packages (JSON + images + recordings, version and checksum) | M | ⬜ |
-| More short texts and dialogues built from known words (input) | L (content) | ⬜ |
+| Words in new sentences: 630 extra sentences for reviews (#117) | L (content) | ✅ |
+| Longer reading texts built from known words (input) | L (content) | ⬜ |
 | Content sources per unit (YAML) + merge tool | M | ⬜ |
 | Language-neutral content model (`text`/`translation`) and `LanguageRules` for future course languages | M | ⬜ |
 | Level A2 | L (content) | ⬜ |

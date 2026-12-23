@@ -53,7 +53,7 @@ object ContentValidator {
                 w.ex?.let { text(p, what, "ex.en", it.en); text(p, what, "ex.pl", it.pl) }
                 if (WORD_PUNCTUATION.containsMatchIn(w.en)) p += "$what: punctuation in en"
             }
-            u.sent.forEach { s ->
+            (u.sent + u.more).forEach { s ->
                 val what = "$at, sentence '${s.en}'"
                 text(p, what, "en", s.en)
                 text(p, what, "pl", s.pl)

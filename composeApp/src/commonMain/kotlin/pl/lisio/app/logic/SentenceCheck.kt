@@ -24,6 +24,7 @@ sealed interface SentenceResult {
  * "Yesterday I…" = "I… yesterday", British = American words. Translations that differ more are listed in [Sentence.alts].
  */
 class SentenceChecker(course: Course) {
+    private val language = course.language
     private val rules = SentenceRules.of(course.language)
     private val lang = LanguageProfiles.of(course.language)
 
@@ -69,6 +70,15 @@ class SentenceChecker(course: Course) {
             (goods + whole).any { lang.foldAccents(it) == lang.foldAccents(a) } -> SentenceResult.Almost(SentenceResult.Detail.ACCENT)
             else -> SentenceResult.Wrong
         }
+    }
+
+    /** Type of the mistake in a wrong answer, or null when it is not certain (#115). */
+    fun diagnose(answer: String, s: Sentence): MistakeType? =
+        Mistakes.diagnose(rules.canonical(answer), (listOf(s.en) + s.alts.flatMap(::expandChoices)).map(rules::canonical), language)
+
+    fun diagnose(answer: String, g: TypedGrammar): MistakeType? {
+        if (g.kind != TypedGrammar.GAP) return diagnose(answer, Sentence(g.a, g.pl, alts = g.alts))
+        return diagnose(g.copy(a = answer.trim()).full, Sentence(g.full, g.pl, alts = g.alts.map { g.copy(a = it).full }))
     }
 
     private fun isTypo(mine: String, good: String): Boolean =

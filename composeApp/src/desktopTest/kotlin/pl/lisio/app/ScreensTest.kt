@@ -261,6 +261,24 @@ class ScreensTest {
         shot("exam-grammar-written", width = 360, height = 720) { ExamScreen(a, ExamSession(a, 0, listOf(q)).also { it.started = true }) }
     }
 
+    /** The common mistake is picked first and explained after; a mistake that keeps coming back gets its own practice. */
+    @Test fun mistakeScreens() {
+        val a = app()
+        a.startLesson(37, 0)
+        val lc = assertNotNull(a.lesson)
+        while (lc.current !is Ex.GMist) answer(lc, true)
+        shot("mistake-pick", width = 360, height = 720) { LessonScreen(a, lc) }
+        lc.submit(true, soft = true)
+        shot("mistake-explained", width = 360, height = 720) { LessonScreen(a, lc) }
+        a.goHome()
+        val key = course.units[21].sent[1].id
+        repeat(3) { a.st.log += pl.lisio.app.data.Ans(key, "write", 0, false, 1, 0, "3rd") }
+        a.tab = Tab.Train
+        shot("mistake-practice", height = 1200) { HomeScreen(a) }
+        a.startSession(pl.lisio.app.logic.SessionKind.FREQUENT_MISTAKE)
+        assertEquals(key, assertNotNull(a.lesson).current.key)
+    }
+
     @Test fun wordScreens() {
         val a = app()
         shot("word-detail") { WordDetailScreen(a, 3, 0) }

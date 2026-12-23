@@ -59,6 +59,7 @@ import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.isTypo
+import pl.lisio.app.logic.MistakeType
 import pl.lisio.app.model.TypedGrammar
 import pl.lisio.app.logic.needsListening
 import pl.lisio.app.logic.needsSpeaking
@@ -246,8 +247,16 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             ExampleList(app, ex.card.ex.map { it.en to it.pl })
         }
         is Ex.GMist -> {
-            footer.cardLabel = Res.string.common_remember
             Tag(stringResource(Res.string.tag_common_mistake), C.BadDark)
+            var sel by remember { mutableStateOf(-1) }
+            footer.ready = sel >= 0
+            footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
+            footer.onCheck = { (ex.opts[sel] == ex.m.good).let { ok -> lc.submit(ok, answer = ex.m.good, soft = true) } }
+            if (!locked) {
+                Title(stringResource(Res.string.ex_mistake_pick))
+                OptionList(ex.opts, sel, locked, app.showKeyHints) { sel = it }
+                return
+            }
             Title(stringResource(Res.string.ex_mistake_title))
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.BadLight).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 LisIcon(LisIcons.Close, C.BadDeep, 20.dp); Spacer(Modifier.width(8.dp))
@@ -477,19 +486,21 @@ private fun AnswerField(
 private fun WriteEx(app: AppController, lc: LessonController, ex: Ex.Write, footer: FooterState, locked: Boolean) {
     var input by remember { mutableStateOf(TextFieldValue("")) }
     var hint by remember { mutableStateOf<UiText?>(null) }
+    var type by remember { mutableStateOf<MistakeType?>(null) } // recognised in the first wrong try
     val checker = remember(app.course) { SentenceChecker(app.course!!) }
     Title(stringResource(Res.string.ex_write_title, LanguageNames.adverb(app.courseInfo.id)))
     FoxBubble(ex.s.pl)
     val check: () -> kotlin.Unit = {
         val retry = hint != null
+        val found = checker.diagnose(input.text, ex.s) ?: type
         when (val r = checker.check(input.text, ex.s)) {
             is SentenceResult.Correct -> lc.submit(
-                true, speakOnOk = ex.s.en, grade = if (retry) Grade.HARD else Grade.GOOD,
+                true, speakOnOk = ex.s.en, grade = if (retry) Grade.HARD else Grade.GOOD, mistake = type,
                 note = when { !r.same -> text(Res.string.feedback_other_version, ex.s.en); retry -> text(Res.string.feedback_second_try); else -> null },
             )
             is SentenceResult.Almost -> lc.submit(true, speakOnOk = ex.s.en, grade = Grade.HARD, note = almostNote(r, ex.s.en))
-            is SentenceResult.Close if !retry -> hint = closeHint(r)
-            else -> lc.submit(false, answer = ex.s.en, yours = input.text.trim(), soft = true)
+            is SentenceResult.Close if !retry -> { type = found; hint = closeHint(r) }
+            else -> lc.submit(false, answer = ex.s.en, yours = input.text.trim(), soft = true, mistake = found, why = found?.let { mistakeTip(it, app.lang) })
         }
     }
     hint?.let { HintLine(it.resolve(), Modifier.padding(bottom = 10.dp)) }
@@ -530,6 +541,7 @@ internal fun grammarTitle(kind: String): StringResource = when (kind) {
 private fun GwEx(app: AppController, lc: LessonController, ex: Ex.Gw, footer: FooterState, locked: Boolean) {
     var input by remember { mutableStateOf(TextFieldValue("")) }
     var hint by remember { mutableStateOf<UiText?>(null) }
+    var type by remember { mutableStateOf<MistakeType?>(null) }
     val checker = remember(app.course) { SentenceChecker(app.course!!) }
     val gap = ex.g.kind == TypedGrammar.GAP
     Title(stringResource(grammarTitle(ex.g.kind)))
@@ -540,15 +552,16 @@ private fun GwEx(app: AppController, lc: LessonController, ex: Ex.Gw, footer: Fo
     val speak = ex.g.full.takeIf { isSpeakableQuestion("___$it", app.lang) }
     val check: () -> kotlin.Unit = {
         val retry = hint != null
+        val found = checker.diagnose(input.text, ex.g) ?: type
         when (val r = checker.check(input.text, ex.g)) {
             is SentenceResult.Correct -> lc.submit(
-                true, speakOnOk = speak, grade = if (retry) Grade.HARD else Grade.GOOD,
+                true, speakOnOk = speak, grade = if (retry) Grade.HARD else Grade.GOOD, mistake = type,
                 note = when { !r.same -> text(Res.string.feedback_other_version, ex.g.full); retry -> text(Res.string.feedback_second_try); else -> null },
             )
             is SentenceResult.Almost -> lc.submit(true, speakOnOk = speak, grade = Grade.HARD, note = almostNote(r, ex.g.full))
-            is SentenceResult.Close if !retry -> hint = closeHint(r)
-            SentenceResult.Wrong if !retry -> hint = text(Res.string.ex_grammar_hint)
-            else -> lc.submit(false, answer = ex.g.full, yours = input.text.trim(), why = raw(ex.why), soft = !gap)
+            is SentenceResult.Close if !retry -> { type = found; hint = closeHint(r) }
+            SentenceResult.Wrong if !retry -> { type = found; hint = text(Res.string.ex_grammar_hint) }
+            else -> lc.submit(false, answer = ex.g.full, yours = input.text.trim(), why = raw(ex.why), soft = !gap, mistake = found)
         }
     }
     hint?.let { HintLine(it.resolve(), Modifier.padding(bottom = 10.dp)) }
@@ -644,6 +657,7 @@ private fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, footer
 private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, footer: FooterState, locked: Boolean) {
     val chosen = remember { mutableStateListOf<Int>() }
     var hint by remember { mutableStateOf<UiText?>(null) } // second chance: right words, wrong order
+    val checker = remember(app.course) { SentenceChecker(app.course!!) }
     if (ex.listen) {
         Tag(stringResource(Res.string.tag_listening), C.Blue)
         Title(stringResource(Res.string.ex_build_listen_title))
@@ -686,10 +700,14 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
         when {
             ok -> lc.submit(
                 true, speakOnOk = ex.s.en,
-                grade = if (retry) Grade.HARD else Grade.GOOD, note = if (retry) text(Res.string.feedback_second_try) else null,
+                grade = if (retry) Grade.HARD else Grade.GOOD, mistake = if (retry) MistakeType.ORDER else null, note = if (retry) text(Res.string.feedback_second_try) else null,
             )
             !retry && sameWords -> hint = text(Res.string.ex_build_hint)
-            else -> lc.submit(false, answer = ex.s.en + if (ex.listen) " – " + ex.s.pl else "", yours = mine, speakOnOk = ex.s.en)
+            else -> {
+                // what was misheard says nothing about grammar
+                val found = if (ex.listen) null else checker.diagnose(mine, ex.s)
+                lc.submit(false, answer = ex.s.en + if (ex.listen) " – " + ex.s.pl else "", yours = mine, speakOnOk = ex.s.en, mistake = found, why = found?.let { mistakeTip(it, app.lang) })
+            }
         }
     }
 }

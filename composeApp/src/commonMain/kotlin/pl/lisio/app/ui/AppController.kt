@@ -17,6 +17,8 @@ import pl.lisio.app.logic.PlacementTest
 import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
+import pl.lisio.app.logic.MistakeType
+import pl.lisio.app.logic.Mistakes
 import pl.lisio.app.logic.Postponed
 import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.model.Course
@@ -74,6 +76,7 @@ val SessionKind.title: StringResource get() = when (this) {
     SessionKind.PLACEMENT -> Res.string.session_placement
     SessionKind.CATCH_UP_LISTEN -> Res.string.session_catch_up_listen
     SessionKind.CATCH_UP_SPEAK -> Res.string.session_catch_up_speak
+    SessionKind.FREQUENT_MISTAKE -> Res.string.session_frequent_mistake
 }
 
 /**
@@ -188,6 +191,9 @@ class AppController(
 
     /** The final exam opens only when nothing is put off; an exam passed before stays open for another try. */
     fun finalExamLocked(): Boolean = examPending() && postponedCount() > 0
+
+    /** Mistake type that keeps coming back, if any (#115). */
+    fun frequentMistake(): MistakeType? = if (course == null) null else Mistakes.frequent(st)
 
     fun startCatchUp() = startSession(if (postponed(QuietSkill.LISTEN) > 0) SessionKind.CATCH_UP_LISTEN else SessionKind.CATCH_UP_SPEAK)
 

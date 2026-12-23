@@ -26,7 +26,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 | Secrets | `apiKey` | ⚠️ plain text, included in Android backups (`allowBackup="true"`) |
 
 Since v2, `Mem` (item memory) has an `f` field: the time of the first encounter. Items saved earlier have `f = 0`.
-`Ans` (log entry): `k` key, `x` exercise code, `g` grade 0/1/2 (AGAIN/HARD/GOOD), `r` due review, `b` box before, `t` time.
+`Ans` (log entry): `k` key, `x` exercise code, `g` grade 0/1/2 (AGAIN/HARD/GOOD), `r` due review, `b` box before, `t` time, `m` recognised mistake type (#115, null in older entries).
 `DayStat`: `answers`, `good`, `reviews`, `reviewsOk`, `newItems`, `xp` and `seconds` (for the statistics screen, #85). Meaning of the metrics: [04 §6](04-learning-engine.md#6-answer-log-and-metrics-journal).
 
 All v2 fields have default values, so state saved before v2 loads without a migration.

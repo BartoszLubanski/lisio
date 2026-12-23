@@ -445,6 +445,7 @@ private fun TrainTab(app: AppController) {
         }
     }
     CatchUpCard(app)
+    FrequentMistakeCard(app)
     val tiles = buildList {
         add(PracticeTile(LisIcons.Close, C.Bad, C.BadLight, stringResource(Res.string.train_mistakes_title), if (mis > 0) stringResource(Res.string.train_mistakes_count, mis) else stringResource(Res.string.train_mistakes_none)) { app.startSession(SessionKind.MISTAKES) })
         if (app.audioOn) add(PracticeTile(LisIcons.Headphones, C.Blue, C.BlueLight, stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub)) { app.startSession(SessionKind.LISTEN) })
@@ -470,6 +471,18 @@ private fun TrainTab(app: AppController) {
     }
     Spacer(Modifier.height(12.dp))
     WhyItWorks()
+}
+
+/** Mistake type that keeps coming back: what it is about and a short practice (#115). */
+@Composable
+private fun FrequentMistakeCard(app: AppController) {
+    val type = app.frequentMistake() ?: return
+    SectionCard {
+        Text(stringResource(Res.string.frequent_mistake_label), color = C.BadText, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.8.sp)
+        Text(stringResource(type.title), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(top = 2.dp))
+        Text(mistakeTip(type, app.lang).resolve(), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
+        GhostBtn(stringResource(Res.string.frequent_mistake_start), Modifier.fillMaxWidth()) { app.startSession(SessionKind.FREQUENT_MISTAKE) }
+    }
 }
 
 /** Listening and speaking tasks put off in lessons: they have to be done before the level is finished (#113). */

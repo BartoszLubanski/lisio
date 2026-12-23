@@ -182,14 +182,14 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | `Scheduler` interface; FSRS experiment (on answer log data) | M | ⬜ |
 | Review length limit after a long break (avalanche of due items) | S | ⬜ |
 | Grammar production: gap fills, "find the mistake", transformations (#114) | L | ✅ |
-| "Common mistake" as a recurring exercise | S | ⬜ |
+| "Common mistake" as an exercise (#115) | S | ✅ |
 | Stories listening-first (text revealed afterwards) (#116) | S | ✅ |
 | Complete English A1: 48 units, section tests, final exam (#110) | L | ✅ |
 | Typing whole sentences with fair grading (#112) | M | ✅ |
 | Listening and speaking tasks can be put off, but not past the end of the level (#113) | M | ✅ |
 | Unit mastery before "Now you can…" | M | ⬜ |
 | Separate memory per skill (recognition, recall, listening, speaking) | L | ⬜ |
-| Register of mistakes typical for Poles + targeted exercises | L | ⬜ |
+| Register of mistakes typical for Poles + targeted exercises (#115) | L | ✅ |
 | Word pictures instead of emoji, bundled with the app (#102) ([03](03-course-content.md#46-word-pictures)) | M + images | ✅ |
 | Downloadable content packages (JSON + images + recordings, version and checksum) | M | ⬜ |
 | More short texts and dialogues built from known words (input) | L (content) | ⬜ |

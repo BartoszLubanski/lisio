@@ -23,7 +23,8 @@ sealed class Ex {
     /** Grammar written instead of chosen (#114). */
     data class Gw(val ui: Int, val g: TypedGrammar, val why: String, override val key: String?, override val tag: ExTag? = null) : Ex()
     data class GCard(val card: GramCard, val n: Int, val of: Int, val topic: String) : Ex()
-    data class GMist(val m: Mistake) : Ex()
+    /** Common mistake: pick the right version first, then read why. */
+    data class GMist(val m: Mistake, val opts: List<String> = listOf(m.good, m.bad)) : Ex()
     data class GFun(val text: String) : Ex()
     /** Story up to line [n]; only the first [shown] lines are readable, the rest is for listening (#116). */
     data class SLine(val ui: Int, val n: Int, val shown: Int = n) : Ex()
@@ -36,7 +37,7 @@ sealed class Ex {
     }
 
     /** Is this step read-only (nothing to check)? */
-    val isCard get() = this is GCard || this is GMist || this is GFun || this is SLine
+    val isCard get() = this is GCard || this is GFun || this is SLine
 
     /** Short exercise type code (answer log). */
     val code: String get() = when (this) {
@@ -53,7 +54,8 @@ sealed class Ex {
         is Gw -> "gw"
         is Sq -> "sq"
         is PairEx -> "pair"
-        is GCard, is GMist, is GFun, is SLine -> "card"
+        is GMist -> "mist"
+        is GCard, is GFun, is SLine -> "card"
     }
 
     /** Picking from options (recognition) or producing the answer (recall). */
@@ -75,7 +77,7 @@ sealed interface ExTag {
     data class Test(val unitNumber: Int) : ExTag
 }
 
-enum class SessionKind { REVIEW, MISTAKES, LISTEN, SPEAK, GRAMMAR, PAIRS, PLACEMENT, CATCH_UP_LISTEN, CATCH_UP_SPEAK }
+enum class SessionKind { REVIEW, MISTAKES, LISTEN, SPEAK, GRAMMAR, PAIRS, PLACEMENT, CATCH_UP_LISTEN, CATCH_UP_SPEAK, FREQUENT_MISTAKE }
 
 class ExerciseFactory(
     private val course: Course,
@@ -290,7 +292,7 @@ class ExerciseFactory(
             steps += Ex.GCard(c, i + 1, g.cards.size, g.topic)
             if (i % 2 == 1 || i == g.cards.lastIndex) repeat(2) { if (qi < qs.size) steps += qs[qi++] }
         }
-        steps += Ex.GMist(g.mist)
+        steps += Ex.GMist(g.mist, listOf(g.mist.good, g.mist.bad).shuffled(rnd))
         if (qi < qs.size) steps += qs[qi++]
         steps += Ex.GFun(g.funFact)
         while (qi < qs.size) steps += qs[qi++]
@@ -373,7 +375,24 @@ class ExerciseFactory(
             SessionKind.PAIRS -> course.pairs.flatMap { g -> g.pairs.map { p -> Ex.PairEx(g, p, rnd.nextBoolean()) } }.shuffled(rnd).take(12)
             SessionKind.CATCH_UP_LISTEN -> catchUp(QuietSkill.LISTEN)
             SessionKind.CATCH_UP_SPEAK -> catchUp(QuietSkill.SPEAK)
+            SessionKind.FREQUENT_MISTAKE -> Mistakes.frequent(st)?.let(::mistakePractice).orEmpty()
             SessionKind.PLACEMENT -> emptyList() // the placement test generates questions on the fly: PlacementTest
+        }
+    }
+
+    /**
+     * Practice of one mistake type: the items it was made in (latest first), then "correct the sentence" tasks from
+     * started units whose sentence contains the same mistake. Everything is written, also items not known well yet.
+     */
+    fun mistakePractice(type: MistakeType): List<Ex> {
+        val made = st.log.filter { it.m == type.code }.map { it.k }.reversed().distinct().mapNotNull { Memory.parse(it, course) }
+        val checker = SentenceChecker(course)
+        val similar = practiceUnits().shuffled(rnd).flatMap { ui ->
+            u(ui).gram.quiz.mapIndexedNotNull { i, q -> q.typed?.takeIf { it.kind == "fix" && checker.diagnose(it.q, it) == type }?.let { Memory.Ref('g', ui, i) } }
+        }
+        return (made.take(5) + similar).distinct().take(8).map { r ->
+            if (r.type == 's') Ex.Write(r.unit, u(r.unit).sent[r.index], Memory.keySent(course, r.unit, r.index))
+            else u(r.unit).gram.quiz[r.index].let { q -> q.typed?.let { Ex.Gw(r.unit, it, it.why.ifEmpty { q.why }, q.id) } ?: gram(r.unit, r.index) }
         }
     }
 

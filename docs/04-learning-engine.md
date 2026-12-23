@@ -78,7 +78,8 @@ Unlocking: lessons unlock in order (`AppController.available`), unless **test mo
 | `Match` | Match the pairs | EN ↔ PL | recognition | each word separately | a mistake costs no heart; the first attempt per word is what gets recorded |
 | `Gq` | Grammar quiz | — | recognition | question | with a `why` explanation |
 | `Gw` | Grammar written: type the form, correct the sentence, make a question or a negative (#114) | — | recall | question | asked instead of `Gq` from box 1; one retry; a wrong form costs a heart, a wrong sentence is a "soft" mistake |
-| `GCard`, `GMist`, `GFun` | Card / common mistake / fun fact | — | — | — | read-only |
+| `GCard`, `GFun` | Card / fun fact | — | — | — | read-only |
+| `GMist` | Common mistake: pick the right version, then read why | — | recognition | — | "soft" mistake |
 | `SLine` | Story line | — | — | — | read-only, with speech |
 | `Sq` | Story question; the lines since the previous question can only be heard (`byEar`) until it is answered | — | recognition | — | "soft" mistake |
 | `PairEx` | Which word do you hear? | listening → choice | recognition | — | pronunciation practice, not saved to memory |
@@ -109,6 +110,14 @@ Not offered in the placement test.
 **Stories are heard first.** Lines without a question ahead of them show their text at once. "Nie mogę teraz słuchać, pokaż tekst"
 turns the rest of the story into reading and postpones its questions (stored under the question ID); they return in the
 listening catch-up with the same hidden lines. When listening is off, the story is read as before and all its questions are postponed.
+
+**Mistake types (`Mistakes`, #115).** `SentenceChecker.diagnose` compares a wrong typed or built sentence with the correct ones
+and names mistakes typical for Polish speakers: a missing article or *to*, *he go*, *must to*, *I have 20 years*, `ser` / `estar`, *a el*…
+Only one difference and only patterns that leave no doubt count, and every correct version one step away must give the same type.
+Everything else stays **unknown**: a wrong explanation is worse than none. The type (also of a first try corrected after the hint) goes to the
+answer log (`Ans.m`) and its one-sentence explanation to the feedback. Three mistakes of one type among the last 150 answers show a card
+in Practice with a short session: the items it was made in, then "correct the sentence" tasks with the same mistake.
+The unit's common mistake (`GMist`) is a question first (which version is right?) and an explanation after the answer.
 
 **Postponed tasks (`Postponed`, #113).** Skipped is not forgotten: in a new lesson or a daily review a skipped task is stored in
 `AppState.postponed` as skill + item, once. When listening or speaking is off in the settings, the tasks replaced by quiet
@@ -258,6 +267,7 @@ A smaller "Daily review" card appears when items are due but fewer than the thre
 | Speaking practice | 8 sentences to say, from learned ones (≥ 5) or from started units |
 | Mixed grammar | 10 questions from units with a completed grammar lesson (interleaving) |
 | Pronunciation practice | 12 random minimal pairs |
+| Frequent mistake | up to 8 written tasks for the mistake type that keeps coming back |
 | Catch up: listening / speaking | up to 10 postponed tasks, oldest first, in the skipped form |
 | Placement test | see below |
 

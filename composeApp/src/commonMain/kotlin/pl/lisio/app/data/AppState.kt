@@ -29,6 +29,7 @@ data class Ans(
     val r: Boolean,          // review of a due item (came back after a break)
     val b: Int,              // box before the answer
     val t: Long,             // time (ms)
+    val m: String? = null,   // recognised mistake type (MistakeType.code), also when the second try was right (#115)
 )
 
 /** Statistics for one local day. */

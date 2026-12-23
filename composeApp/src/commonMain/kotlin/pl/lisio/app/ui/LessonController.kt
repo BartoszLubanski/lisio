@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pl.lisio.app.data.DayStat
+import pl.lisio.app.logic.MistakeType
 import pl.lisio.app.logic.Postponed
 import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.quietKey
@@ -105,11 +106,11 @@ class LessonController(
     val progress: Float get() = correct.toFloat() / maxOf(total, placement?.expectedQuestions ?: 0, 1)
 
     /** Saves an answer to the item's memory and the answer log. */
-    fun mark(key: String?, grade: Grade, effort: Effort, code: String) {
+    fun mark(key: String?, grade: Grade, effort: Effort, code: String, mistake: MistakeType? = null) {
         if (key == null) return
         val now = app.now()
         val outcome = Memory.answer(app.st, key, grade, effort, now)
-        Journal.record(app.st, key, code, grade, outcome, now, app.store.today())
+        Journal.record(app.st, key, code, grade, outcome, now, app.store.today(), mistake)
         app.store.save()
     }
 
@@ -122,6 +123,7 @@ class LessonController(
     /**
      * Submits an answer.
      * soft = a mistake costs no heart and the task does not come back (stories, speaking self-assessment).
+     * mistake = recognised type of the mistake; it goes to the answer log.
      * grade = grade for memory; defaults to GOOD when correct and AGAIN when wrong. HARD = correct with effort.
      */
     fun submit(
@@ -135,13 +137,14 @@ class LessonController(
         mnemonicWord: Word? = null,
         markKey: Boolean = true,
         grade: Grade? = null,
+        mistake: MistakeType? = null,
     ) {
         val ex = current
         val g = grade ?: if (ok) Grade.GOOD else Grade.AGAIN
         // first encounter with a word = a guess (pretest): no penalty for a mistake, the feedback teaches.
         // Sentences and grammar questions come after the words / rule were introduced, so mistakes there are a real signal.
         val firstTime = ex.key?.let { Memory.kindOf(it) == 'w' && it !in app.st.mem } == true
-        if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.code)
+        if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.code, mistake)
         if (ok && !storyText) Postponed.settle(app.st, ex)
         if (app.st.sound) app.platform.beep(ok)
         if (ok) {

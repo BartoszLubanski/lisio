@@ -39,14 +39,14 @@ NEGATIVE = (
     "faceless, missing eyes, outlines, black contour lines, text, letters, chinese characters, logo, poster, frame, ground shadow, "
     "dull, muddy, busy background, clutter, neon colours, extra arms, extra hands, extra fingers, "
     "deformed hands, cropped, exaggerated anatomy, tiny head, thick arms, open mouth, chibi, childish, anime, "
-    "photorealistic, 3d render, nudity, bare shoulders, tank top, crop top, bare belly, "
+    "photorealistic, 3d render, nudity, bare chest, shirtless, watermark, caption, bare shoulders, tank top, crop top, bare belly, "
     "picture inside a picture, inset panel, vignette, border, empty margin around the scene"
 )
 # Added per kind of picture.
 KINDS = {
     "object": "Single complete subject, large and centred, about two thirds of the picture",
     "animal": "Natural adult animal proportions, small simple dark eyes, calm friendly expression, whole body, centred with an even margin",
-    "person": "Realistic adult body proportions, simple face with small dark eyes, a nose and a gentle closed-mouth smile, waist up, centred with an even margin",
+    "person": "Realistic adult body proportions, everyone fully dressed in clothes with sleeves in colours clearly different from the skin, simple face with small dark eyes, a nose and a gentle closed-mouth smile, waist up, centred with an even margin",
     "action": "Realistic adult body proportions, fully dressed in everyday clothes with sleeves, simple face with small features, the person is large and centred, about three quarters of the picture height",
     # only for scenes that need people: with this text the model draws somebody into every empty room
     "scene": "Realistic adult body proportions, everyone fully dressed, small simple faces, the people are large and centred, about three quarters of the picture height, a simple uncluttered place",

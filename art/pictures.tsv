@@ -123,7 +123,7 @@ mouth	object	A large close-up of a smiling human mouth with coral lips and white
 hand	object	One open human hand held up with the palm facing the viewer, four fingers and one thumb	a plain pastel teal wall
 foot	object	One bare human foot from the side, standing on the floor, five toes	a bathroom floor and a pale wall
 leg	object	Two bare human legs from the thighs down in blue shorts and white trainers, side view, walking	a park path
-arm	person	A man in a short-sleeved blue T-shirt stretches one bare arm out to the side and points at it with his other hand	a gym wall
+arm	person	A man in a blue long-sleeved shirt shows his strong arm, one sleeve rolled up, bending the elbow	a gym wall
 hair	person	A woman in a green sweater with very long wavy brown hair brushes her hair with a hairbrush	a bedroom mirror
 tooth	object	One large clean white tooth with two roots standing next to a toothbrush	a pale blue bathroom wall
 morning	place	A sunrise over a quiet street with houses, the big sun low on the horizon, birds in the sky	a pink and yellow morning sky
@@ -144,11 +144,11 @@ draw	action	A woman in a long-sleeved green sweater draws a flower on a sheet of
 play	action	Two children play a board game together on the floor and smile	a living room
 bike	object	One teal city bicycle with a basket, side view, two wheels	a park path with trees
 guitar	object	One brown acoustic guitar standing on a guitar stand	a living room wall
-sun	place	A large bright yellow sun with rays in a clear blue sky above green hills	a clear sky
+sun	place	One huge bright yellow round sun with short rays in a clear blue sky, a green hill at the bottom	a clear sky
 rain	action	An adult woman in a yellow raincoat stands under a teal umbrella in heavy rain, puddles on the ground	a grey street with houses
 snow	place	Large snowflakes fall on a snowy village with a snowman	a pale blue winter sky
 cloud	place	One large fluffy white cloud in the middle of a blue sky	green hills below
-hot	action	An adult man in a T-shirt sweats and fans himself in strong sun, holding a bottle of water	a dry sunny square
+hot	action	An adult man in a red T-shirt wipes sweat from his forehead with a handkerchief, a big sun burns above him	a dry sunny square
 cold	action	An adult man in a winter jacket, hat and scarf shivers and hugs himself, his breath visible	a snowy street
 spring	place	A meadow with a blossoming pink tree, tulips and a butterfly	a fresh light sky
 summer	place	A sunny beach with a parasol, a towel, a beach ball and the sea	a bright blue sky
@@ -158,11 +158,11 @@ shop	place	A small corner shop with a striped awning, a display window with frui
 park	place	A city park with trees, a path, a bench and a pond	a clear sky
 bank	place	A bank building with columns and steps, a cash machine by the entrance, no signs	a city street
 hospital	place	A large white hospital building with a red cross above the entrance and an ambulance in front	a pale sky
-street	place	A city street with a road, a zebra crossing, pavements, houses and street lamps	a pale sky
+street	place	A quiet city street seen from the pavement, a grey road with a white zebra crossing, a row of colourful houses and one street lamp	a pale sky
 cinema	scene	People sit in rows of red seats in a dark cinema and look at a large bright screen	a cinema hall
 library	scene	A library room with high shelves full of books, a table with a lamp and a person reading	a calm hall
 station	scene	A railway station platform with a train, a clock without numbers and waiting passengers	a glass roof
-bridge	place	A large stone bridge with arches over a wide river	green hills and sky
+bridge	place	One large stone bridge with three arches over a blue river, side view	green hills and sky
 restaurant	scene	A restaurant interior with laid tables, a waiter with a tray and two guests	warm lamps
 money	object	A stack of plain green banknotes and a pile of golden coins	a plain pastel wall
 price	object	A large blank price tag with a string tied to a teal handbag	a shop shelf
@@ -170,7 +170,7 @@ bag	object	One large paper shopping bag with handles filled with groceries	a sho
 buy	action	An adult woman hands a loaf of bread to a cashier at a shop counter, her purse is open	a shop with shelves
 pay	action	An adult man holds a bank card to a card reader held by a shop assistant	a shop counter
 cash	object	A hand holds several plain banknotes, coins lie on the counter	a shop counter
-cheap	person	An adult woman happily holds a small bag of apples in one hand and one single small coin in the other	a market stall
+cheap	object	A crate of red apples with one small paper price tag and a single small coin in front of it	a market stall
 expensive	person	An adult man looks shocked at a shiny golden watch in a shop display case, his wallet is open and empty	a jewellery shop
 market	scene	An open-air market with stalls of fruit and vegetables under striped awnings and shoppers	a town square
 receipt	object	One long paper shop receipt with only plain grey lines, coming out of a cash register	a shop counter
@@ -181,27 +181,27 @@ train	object	A modern cream and teal passenger train standing on railway tracks,
 plane	object	One large white passenger airplane with a teal tail flying above clouds, side view	a blue sky
 ticket	object	One large paper travel ticket with a perforated edge and plain lines, held in a hand	a railway station
 car	object	One coral family car on the road, three-quarter front view	a road with trees
-taxi	object	One yellow taxi car with a small roof light without text, a passenger raises a hand beside it	a city street
-ship	object	One large white passenger ship with a teal funnel on the sea, side view	a blue sky and waves
+taxi	object	One yellow taxi car with a small plain roof light, side view	a city street
+ship	object	One large white passenger ship with a teal funnel on a blue sea, side view	a pale blue sky and waves
 airport	scene	An airport hall with large windows, a plane outside, travellers with suitcases	a bright hall
 suitcase	object	One large teal travel suitcase with wheels and a handle	an airport floor and window
 holiday	action	An adult couple relaxes on deck chairs under a parasol with drinks	a sunny beach with the sea
-happy	person	An adult woman laughs happily with raised arms, joyful smile	a sunny meadow
+happy	person	An adult woman in a yellow long-sleeved sweater laughs with both arms raised	a sunny meadow
 sad	person	An adult man looks down with a sad face, one tear on his cheek	a rainy window
-angry	person	An adult man with an angry face, lowered eyebrows and crossed arms	a plain reddish pastel wall
+angry	person	An adult man in a dark blue long-sleeved shirt with an angry face, lowered eyebrows and crossed arms	a plain reddish pastel wall
 tired	person	An adult woman yawns with half-closed eyes, resting her head on her hand at a desk	an office in the evening
-hungry	person	An adult man holds his stomach with both hands and looks at an empty plate in front of him	a kitchen
-thirsty	person	An adult man in sports clothes with a dry tired face reaches for a glass of water	a hot sunny park
-scared	person	An adult woman with wide eyes and raised shoulders looks frightened by a small spider on the wall beside her	a plain room wall
+hungry	person	An adult man in a green long-sleeved shirt sits at a table with both hands on his stomach and looks sadly at an empty plate	a kitchen
+thirsty	person	An adult man in a blue T-shirt with a tired face and sweat on his forehead reaches for a glass of water	a hot sunny park
+scared	person	An adult woman in a dark green long-sleeved sweater with wide eyes looks frightened by a small spider on the wall beside her	a plain room wall
 bored	person	An adult man sits at a table with a blank bored face, resting his cheek on his fist	a waiting room with a clock without numbers
 excited	person	A young woman jumps with excitement, fists raised, big smile, holding a plane ticket	a bright room
-ill	person	An adult man lies in bed with a thermometer in his mouth and a cloth on his forehead, red nose	a bedroom
-nervous	person	An adult woman bites her nails and looks nervously to the side while sitting on a chair	a waiting room
-husband	person	A smiling couple, the man is the main figure in front and shows a golden wedding ring on his hand, his wife stands half behind him	a living room
-wife	person	A smiling couple, the woman is the main figure in front and shows a golden wedding ring on her hand, her husband stands half behind her	a living room
+ill	person	An adult man in blue striped pyjamas lies in bed under a blanket with a cloth on his forehead, tired eyes and a red nose	a bedroom
+nervous	person	An adult woman in a dark red long-sleeved sweater bites her nails and looks nervously to the side, sitting on a chair	a waiting room
+husband	person	A bride and groom stand side by side, the groom in a dark blue suit is large and in front, the bride in a white dress with long sleeves stands behind him	a garden
+wife	person	A bride and groom stand side by side, the bride in a white wedding dress with long sleeves is large and in front, the groom in a dark blue suit stands behind her	a garden
 son	action	A mother and a father stand on both sides of their young son and hold his hands, the boy in the middle wears bright red	a park
 daughter	action	A mother and a father stand on both sides of their young daughter and hold her hands, the girl in the middle wears bright yellow	a park
-child	person	One five-year-old child with a toy bear smiles	a playground
+child	person	One five-year-old girl in a red dress with sleeves and dark tights smiles and holds a small toy bear	a playground
 parents	action	An adult mother and father stand together behind a pram with a baby and smile	a park
 people	scene	A crowd of about ten different adults of various ages walks and stands together	a town square
 cousin	action	Two families meet at a garden table, two children of the same age from both families greet each other in front	a garden
@@ -219,14 +219,14 @@ wall	object	A large brick wall filling most of the picture	a small strip of gras
 floor	object	A large empty room seen from above at an angle with a shiny wooden plank floor as the main subject	plain walls
 key	object	One large golden door key with a round head on a key ring	a wooden table
 television	object	One large flat television on a low cabinet showing a mountain landscape	a living room wall
-flat	place	A cutaway view of an apartment on one floor with a living room, a kitchen and a bedroom with furniture	a plain pastel ground
+flat	place	A modern block of flats with four floors, many windows and balconies with plants	a pale sky
 wardrobe	object	One large open wooden wardrobe with clothes hanging inside	a bedroom wall
 listen	person	An adult woman holds a hand behind her ear and listens carefully	a plain room
-write	action	A hand holds a pen and writes a line in an open notebook	a desk
+write	action	A close view of one hand with a blue sleeve that holds a pen and writes a line in an open notebook	a desk
 speak	person	An adult man speaks into a microphone at a lectern	a conference room
 learn	action	A young woman sits at a desk with books and a notebook and studies	a room with a bookshelf
 understand	person	An adult man raises one finger and smiles as he suddenly understands, a glowing light bulb above his head	a classroom
-know	person	A confident student raises one hand high in class to answer	a classroom
+know	person	A confident adult student in a green sweater raises one open hand high in class	a classroom
 repeat	action	A teacher speaks to two adult students who repeat with open mouths together	a classroom
 ask	person	A tourist woman asks a man for directions and points at a folded map	a city street
 answer	person	An adult man with a telephone handset at his ear talks and smiles, picking up a ringing phone	an office
@@ -240,27 +240,27 @@ big	animal	A huge elephant stands next to a tiny mouse, the elephant is the main
 small	animal	A tiny yellow chick stands next to a very large boot	a farm yard
 long	animal	A very long dachshund dog with a very long body, side view	a park path
 beautiful	place	A beautiful waterfall with flowers and a rainbow	green hills
-strong	person	A muscular man lifts a heavy barbell above his head	a gym
+strong	person	A strong man in a dark blue T-shirt and black trousers lifts a heavy barbell above his head	a gym
 nice	action	A friendly woman gives a flower to an elderly lady	a street with houses
 funny	person	A man with a red clown nose juggles three balls and a woman laughs	a park
 new	object	A shiny new red car with a big ribbon bow on the roof	a car showroom
 want	action	An adult woman looks at a phone in a shop window with desire and points at it	a shop window
-need	person	An adult man in a desert, very thirsty, reaches for a bottle of water	a dry desert with the sun
+need	person	An adult man in a beige shirt with sleeves, a hat and long trousers walks in the desert and reaches for a bottle of water	a dry desert with the sun
 have	action	A young man walks his brown dog on a leash	a park
 give	action	A man gives a bouquet of flowers to his wife	a living room
 take	action	A woman takes a folded umbrella from a stand by the door	a hallway with rain outside the window
-make	action	A woman in an apron mixes dough in a bowl, a cake tin beside it	a kitchen
+make	person	A woman with long brown hair in a blue sweater and a white apron stirs dough in a bowl with a wooden spoon, a round cake tin beside the bowl	a kitchen
 do	action	A man lies relaxed on a sofa on Sunday, a football, a book and a bike around him, thinking what to do	a living room
 say	action	Three adults wave and greet each other	a street
 think	person	An adult man thinks with his hand on his chin and looks up, an empty thought bubble above his head	a plain room
 find	action	A woman kneels and searches under a sofa for a lost key	a living room
 live	scene	A small cosy house with a red roof, a family waves from the door	a garden
-come	person	An adult woman beckons with one hand to come closer, friendly smile	a house entrance
+come	person	An adult woman in a dark green long-sleeved dress waves to come closer, friendly smile	a house entrance
 always	action	A man drinks a cup of coffee at a breakfast table in the morning	a kitchen window with a sunrise
-usually	action	A woman gets out of bed, an alarm clock without numbers beside the bed, morning light	a bedroom
+usually	action	A man in blue pyjamas with long sleeves and long trousers sits on the edge of a bed and stretches, low morning sun in the window	a bedroom
 often	action	Two friends play tennis, both holding rackets	a tennis court
 sometimes	action	A woman happily eats a slice of pizza	a kitchen
-never	person	A man refuses a plate with a steak, holding up his palm, a salad stands in front of him	a dining room
+never	scene	A waiter offers a plate with a steak, a man in a green shirt at the table politely refuses with one raised palm, a bowl of salad stands in front of him	a restaurant
 today	object	A wall calendar with empty squares, one square circled in red	an office wall
 tomorrow	action	A family packs a picnic basket in the evening, getting ready for the next day	a kitchen with a dark window
 now	action	A man sits at an office desk and works on a computer	an office
@@ -285,7 +285,7 @@ song	action	Three friends sing together around a guitar, music notes in the air	
 game	object	A board game with colourful pawns and two dice on a table	a living room
 photo	object	A printed photograph of a mountain landscape in a wooden frame next to a camera	a shelf
 travel	person	A young woman with a large backpack and a map looks at the mountains	mountains
-relax	person	A man lies in a hammock with closed eyes	a garden with trees
+relax	person	A man in a blue shirt and long grey trousers lies in a hammock with closed eyes	a garden with trees
 run	action	An adult man runs in sports clothes, side view	a park path
 walk	action	An elderly couple walks slowly arm in arm	a park path with trees
 swim	action	A boy swims in a lake, arms and head above the water	a lake with hills
@@ -293,17 +293,17 @@ concert	scene	A band with a guitarist, a singer and a drummer plays on a stage i
 museum	scene	Visitors look at a large dinosaur skeleton in a museum hall	a high bright hall
 newspaper	object	A folded newspaper with only plain grey lines and a grey picture box, next to a cup of coffee	a table
 love	action	A mother and a father hug their two children tightly, a red heart above them	a living room
-hate	person	A man looks with disgust at a spider on a table and leans away	a plain room
+hate	person	A man in a dark blue long-sleeved sweater leans back with a disgusted frown and raised palms, one black spider with eight legs on the table in front of him	a plain room
 call	action	A woman holds a mobile phone to her ear and smiles	a living room
 wait	action	Two people sit and wait at a bus stop shelter, one looks at a wristwatch	a street
 meet	action	Two friends meet and shake hands at a cafe table	a cafe
 visit	action	A family with flowers stands at the door, elderly grandparents welcome them	a house entrance
-remember	person	A woman smiles and touches her temple with one finger, a thought bubble with a red rose above her head	a plain room
-forget	person	A man stands before a locked door and slaps his forehead, searching his empty pockets	a house door
+remember	person	A woman in a dark green long-sleeved sweater smiles and touches her temple with one finger, a thought bubble with a red rose above her head	a plain room
+forget	person	A man in a blue jacket stands before a closed door and slaps his forehead with one hand	a house door
 show	action	A woman shows a photograph to a friend who looks at it	a sofa in a living room
 group	person	Five young adults stand close together in a group and smile	a park
-smile	person	A close portrait of a woman with a warm wide smile	a sunny park
-best-friend	person	Two women hug each other and laugh	a park
+smile	person	A close portrait of a woman in a teal sweater with a high neck and a warm wide smile	a sunny park
+best-friend	person	Two women in coloured sweaters stand side by side and laugh, one lays her arm on the shoulder of the other	a park
 free	action	A man lies on the grass with hands behind his head, relaxed, his bike beside him	a sunny meadow
 busy	person	A woman at a desk with a phone at her ear, a laptop and high piles of paper	an office
 idea	object	One large glowing light bulb	a plain pastel wall
@@ -326,11 +326,11 @@ send	action	A woman drops a letter into a red post box	a street
 open	action	A man opens a window with both hands, wind moves the curtains	a room
 close	action	A woman closes a wooden door by the handle	a hallway
 turn-on	action	A hand presses a wall light switch and a ceiling lamp shines brightly	a bright room
-turn-off	action	A hand presses a wall light switch, the ceiling lamp is dark, the room is dark, moonlight in the window	a dark room at night
+turn-off	action	A man in a yellow sweater presses a light switch on the wall beside the door, the lamp on the ceiling is dark, the room is dark blue	a dark room at night
 letter	object	One white envelope with a red stamp and a handwritten letter with only plain lines	a wooden table
 and	animal	A cat and a dog sit side by side	a living room
 but	object	An old small house with cracked walls but with beautiful flowers and a lovely garden	a meadow
-because	person	An ill man lies at home in bed with a thermometer and a cup of tea, looking at the window	a bedroom
+because	person	An ill woman in blue pyjamas with long sleeves sits in bed under a blanket and holds a cup of tea, a box of tissues beside her	a bedroom
 or	action	A waitress holds a teapot in one hand and a coffee pot in the other and offers a choice to a guest	a cafe
 so	person	A woman in a warm hat, scarf and coat walks through falling snow	a snowy street
 then	action	A man leaves the breakfast table with a briefcase and walks to the door	a kitchen with a door
@@ -338,8 +338,8 @@ with	action	A young adult woman sits on a sofa between her elderly mother and fa
 without	object	A cup of black coffee, a milk jug stands far away behind it	a cafe table
 about	object	An open picture book showing an elephant, a lion and a giraffe on its pages	a table
 also	action	A woman talks with two different people at a table, two empty speech bubbles in two colours above her	a cafe
-only	person	Two brothers alone in the picture, one small and one older, stand side by side	an empty large room
-when	person	A happy woman stands in the sun with open arms and looks at the sky	a sunny meadow
+only	person	Two brothers stand side by side, a tall one in a green sweater with long sleeves and a small one in a red sweater with long sleeves	an empty park
+when	person	A happy woman in a yellow dress with long sleeves stands in the sun and looks at the sky, whole head visible	a sunny meadow
 potato	object	Three large brown potatoes on a wooden board	a kitchen wall
 tomato	object	Two large ripe red tomatoes with green stems on a wooden board	a kitchen wall
 onion	object	One whole brown onion and one onion cut in half on a wooden board	a kitchen wall
@@ -382,7 +382,7 @@ pharmacy	scene	A pharmacy interior with a pharmacist in a white coat behind the 
 hotel	scene	A tall elegant hotel building with an entrance canopy, a red carpet and a porter with suitcases, no signs	a city street
 church	place	A white church with a tall pointed tower	a green hill
 square	place	A wide old town square with a fountain in the middle and colourful houses around, seen from above	houses
-corner	place	A street corner where two streets meet with a corner building, seen from the crossing	houses
+corner	place	A corner building with a red roof where two streets meet, seen from the crossing	houses
 map	object	One large unfolded paper map with roads, a river and a red pin	a table
 left	object	A large blue round traffic sign with one white arrow pointing to the left	a street
 right	object	A large blue round traffic sign with one white arrow pointing to the right	a street
@@ -390,7 +390,7 @@ theatre	action	Two actors in historical costumes perform on a stage with red cur
 bus-stop	place	A bus stop with a glass shelter, a bench and a pole sign with a bus symbol	a street
 job	action	A woman in a suit shakes hands with a manager across a desk	an office
 office	place	An office with desks, computers, office chairs and a plant	large windows
-boss	person	A confident woman in a suit stands in front of a team of three workers	an office
+boss	scene	A confident woman in a dark blue suit stands at the head of a table, three workers with clear faces sit at the table and listen to her	an office
 colleague	action	Two office workers sit side by side at desks and talk	an office
 company	scene	A modern glass office building with people walking in	a city
 meeting	action	Five people sit around a meeting table and discuss, one stands at an empty whiteboard	an office
@@ -404,7 +404,7 @@ room	place	A hotel room with a bed, a desk and a window with a sea view	a bright
 passport	object	One closed dark red passport with a simple golden globe symbol and no text next to a plane ticket	an airport counter
 reception	scene	A hotel reception desk with a receptionist, a bell and a wall with keys	a hotel lobby
 lift	object	An open elevator with metal doors and buttons beside it	a hallway
-single-room	place	A small hotel room with exactly one narrow single bed with one pillow	a bright room
+single-room	place	A small hotel room with one narrow single bed with one pillow, a bedside table and a lamp	a bright room
 double-room	place	A hotel room with one wide double bed with two pillows and two bedside lamps	a bright room
 luggage	object	A luggage trolley with several suitcases and a travel bag	a hotel lobby
 reservation	action	A woman at a hotel desk shows her phone to the receptionist who checks a computer	a hotel lobby
@@ -412,20 +412,20 @@ stairs	object	A wide wooden staircase with a handrail	a hallway
 stay	action	A couple unpacks a suitcase in a hotel room and smiles	a hotel room
 swimming-pool	place	A blue outdoor swimming pool with deck chairs and parasols	palm trees and sky
 manager	person	A man in a dark suit with a clipboard stands in a hotel lobby	a hotel reception
-head	person	A man points to his head with one finger, close view of his head	a plain wall
-stomach	person	A woman in a sports top places both hands flat on her stomach	a plain wall
-back	person	A man in swimming shorts seen from behind, his bare back is the main subject	a beach
-headache	person	A woman with closed eyes and a pained face presses both hands to her temples	a living room
-stomach-ache	person	A man bends forward with a pained face and holds his stomach with both hands	a living room
-fever	person	An ill woman with red cheeks lies in bed, a thermometer in her mouth	a bedroom
-cough	person	A man coughs into his elbow	a waiting room
+head	person	A man with short dark hair in a blue sweater points to his head with one finger	a plain wall
+stomach	person	A woman in a red long-sleeved sweater places both hands flat on her stomach, face and waist visible	a plain wall
+back	person	A man in a blue long-sleeved shirt seen from behind, he puts one hand on his lower back	a living room
+headache	person	A woman in a dark blue long-sleeved sweater with closed eyes and a pained face presses both hands to her temples	a living room
+stomach-ache	person	A man in a green long-sleeved shirt bends forward with a pained face and holds his stomach with both hands	a living room
+fever	person	An ill woman in blue pyjamas with long sleeves lies in bed under a blanket with red cheeks, a thermometer in her hand	a bedroom
+cough	person	An ill man in a dark green long-sleeved sweater coughs into his fist, red nose, a scarf around his neck	a waiting room
 medicine	object	A bottle of syrup, a spoon and a blister pack of pills	a bathroom shelf
-healthy	person	A sporty woman holds a bowl of salad and an apple	a sunny kitchen
+healthy	person	A sporty woman in a teal long-sleeved top holds a bowl of salad with an apple on top	a sunny kitchen
 dentist	action	A dentist in a mask examines the teeth of a patient lying in a dental chair	a dental clinic
-pain	person	A man sits and holds his bandaged knee with a pained face	a football pitch
+pain	person	A man in a blue long-sleeved shirt and long trousers sits on the ground and holds his knee with both hands, pained face	a park
 fast	animal	A cheetah runs very fast, side view, dust behind it	a savanna
 tree	object	One large green oak tree with a thick trunk	a meadow
-river	place	A wide blue river winds between green banks	hills
+river	place	A long narrow blue river with many curves flows from far hills through a green valley, seen from above	hills
 sea	place	A wide blue sea with waves and a small sailing boat on the horizon	a clear sky
 mountain	place	One high mountain with a snowy top	a blue sky
 forest	place	A dense green forest with tall trees and a path	soft light between trees
@@ -434,41 +434,41 @@ beach	place	A wide sandy beach with shells and gentle waves	the sea and sky
 island	place	A small green island with palm trees and a beach surrounded by blue sea, seen from above	the sea
 village	place	A small village with a few houses, a church and fields	green hills
 sky	place	A wide blue sky with small white clouds above a very low horizon	a thin strip of meadow
-star	place	A dark night sky with one very large bright yellow star and many small stars	a dark blue hill
-moon	place	A large bright crescent moon in a dark night sky	dark hills
+star	place	One large bright yellow five-pointed star in the middle of a dark night sky, complete, with many tiny stars around it	a dark blue hill
+moon	place	One single large bright full moon in a dark night sky	dark hills
 yesterday	object	A wall calendar with empty squares, one square crossed out in red	an office wall
 last-week	action	A sunburnt couple walks through an old Spanish town with a camera	orange trees and white houses
 ago	object	An old faded photograph album open on a table showing holiday pictures	a living room
-easy	person	A smiling schoolgirl quickly finishes a test paper and relaxes	a classroom
+easy	person	A smiling schoolgirl in a red sweater with long sleeves sits at a desk with a finished test sheet and a pencil in front of her	a classroom
 difficult	person	A schoolboy scratches his head and looks worried at a test paper with plain lines	a classroom
 interesting	action	Visitors look with fascination at an old ship model in a glass case	a museum
-boring	person	A man almost falls asleep in a cinema seat with an empty popcorn box	a dark cinema
+boring	person	A man in a dark green sweater with a tired bored face leans his head on his hand in a cinema seat, eyes half closed	a dark cinema
 good	person	A woman tastes soup from a spoon with a delighted face	a kitchen
 bad	place	A dark storm with heavy rain and lightning over a street, a broken umbrella	a grey street
 test	object	A test paper with checkboxes, some ticked, and a pencil	a school desk
-weather	place	A landscape divided softly, sun on one side and a rain cloud on the other	hills
+weather	place	A green meadow with a tree on a beautiful sunny day, a bright sun and one small white cloud in a blue sky	a blue sky
 there	person	A woman points with her arm to a distant island	the sea
 ask-for-help	action	A woman with a broken-down car waves for help at a passing driver	a country road
 arrive	action	A train arrives at a platform and a woman with a suitcase is welcomed by a friend	a railway station
 try	action	A boy tries to climb on a big rock, reaching up with effort	a park
 stop	person	A policeman holds up his palm to stop a car at a crossing	a city street
 enjoy	action	A happy crowd claps and dances at an open-air concert	a stage with lights
-like	person	A woman hugs a book to her chest and smiles	a living room with a bookshelf
+like	person	A smiling woman in a dark blue long-sleeved sweater holds one closed red book in both hands in front of her	a living room with a bookshelf
 look-at	action	A man and a woman look at a painting on a gallery wall	a gallery
 use	action	A man uses a screwdriver to repair a chair	a workshop
 talk	action	Two women sit on a bench and talk, two empty speech bubbles	a park
-laugh	person	Two friends laugh loudly with open mouths	a cafe
-cry	person	A small boy cries with big tears	a living room
+laugh	person	Two friends in blue and yellow sweaters laugh loudly with open mouths	a cafe
+cry	person	A small sad boy in a blue sweater cries with big tears, the corners of his mouth turned down	a living room
 change	action	A man in a suit takes off his tie, a chef hat and apron lie ready beside him	a locker room
 went	action	A family walks on a path to the beach with towels and a parasol	the sea
 had	person	An elderly man looks at an old framed photo of a boy with a dog	a living room
 saw	action	A woman stands at a fence and looks at a brown horse in a meadow	a meadow
-ate	person	A man sits with a full stomach in front of an empty pizza box with a few crumbs	a living room
-drank	person	A woman holds an empty juice glass with a straw and a satisfied face	a kitchen
+ate	person	A man in a dark blue long-sleeved sweater sits behind an open empty pizza box with a few crumbs, content smile	a living room
+drank	person	A woman in a green long-sleeved sweater holds up one empty glass, satisfied smile	a kitchen
 bought	person	A woman wears a new hat with a ribbon and holds a shopping bag in front of a shop	a street
 came	action	A couple with suitcases gets off a train	a railway station
 took	person	A man walks under an open umbrella in the rain	a rainy street
-made	person	A father in an apron proudly shows a finished cake	a kitchen
+made	person	A man in a blue shirt and a white apron holds a plate with a big chocolate cake in both hands, proud smile	a kitchen
 met	action	A man and a woman meet for the first time at a cafe table by the sea and shake hands	a sunny terrace with palm trees
 gave	action	A man gives one red flower to a smiling woman	a park
 found	person	A woman happily holds up a golden key	a hallway

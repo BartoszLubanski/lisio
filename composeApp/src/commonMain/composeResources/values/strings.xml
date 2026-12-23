@@ -550,6 +550,16 @@
     </plurals>
     <string name="done_stat_accuracy">TRAFNOŚĆ</string>
     <string name="done_stat_time">CZAS</string>
+    <string name="check_title">Sprawdzian: %1$s</string>
+    <string name="check_text">8 krótkich zadań z pamięci. Zobacz, co zostało po kilku dniach.</string>
+    <string name="check_start">Zrób sprawdzian</string>
+    <string name="check_passed_title">Materiał opanowany</string>
+    <string name="check_passed_text">%1$d z %2$d zadań dobrze, i to z pamięci.</string>
+    <string name="check_failed_title">Jeszcze nie wszystko zostało w pamięci</string>
+    <string name="check_failed_text">%1$d z %2$d zadań dobrze. Te z błędem trafiły do powtórek, a sprawdzian wróci za %3$d dni.</string>
+    <string name="check_confirmed">Potwierdzone sprawdzianem.</string>
+    <string name="check_waiting">Potwierdzi to krótki sprawdzian kilka dni po ostatniej lekcji.</string>
+    <string name="done_cando_later">Za kilka dni sprawdzimy, czy potrafisz:</string>
     <string name="done_cando">Teraz potrafisz:</string>
     <string name="done_next_review_count">Dalej: powtórka (%1$d)</string>
     <string name="done_next_review">Dalej: powtórka</string>

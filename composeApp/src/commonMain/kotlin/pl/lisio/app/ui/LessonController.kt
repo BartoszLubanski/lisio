@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pl.lisio.app.data.DayStat
+import pl.lisio.app.logic.Mastery
 import pl.lisio.app.logic.MistakeType
 import pl.lisio.app.logic.Postponed
 import pl.lisio.app.logic.QuietSkill
@@ -25,6 +26,8 @@ import pl.lisio.app.resources.*
 sealed class LessonMode {
     data class Lesson(val unit: Int, val lesson: Int, val replay: Boolean) : LessonMode()
     data class Session(val kind: SessionKind) : LessonMode()
+    /** Mastery check of a unit (#119): no hearts, every task once. */
+    data class Check(val unit: Int) : LessonMode()
     data class Placement(val test: PlacementTest) : LessonMode()
 }
 
@@ -33,6 +36,8 @@ enum class ResultKind { LESSON, REVIEW, MISTAKES }
 
 data class LessonResult(
     val title: UiText, val sub: UiText, val xp: Int, val accuracy: Int, val seconds: Int, val cando: List<String> = emptyList(),
+    /** The list is confirmed by a passed mastery check; otherwise it says what the check will ask about. */
+    val candoConfirmed: Boolean = false,
     /** Placement test only: the unit the learner starts from (0-based) and the number of units. */
     val placement: Pair<Int, Int>? = null,
     val kind: ResultKind = ResultKind.LESSON,
@@ -95,13 +100,14 @@ class LessonController(
 
     private val placement: PlacementTest? get() = (mode as? LessonMode.Placement)?.test
     private val isPlacement get() = placement != null
+    private val isCheck get() = mode is LessonMode.Check
 
     /** New lessons and reviews postpone skipped tasks; voluntary training, replays and finished levels do not. */
     private val postpones = !app.levelFinished() &&
         ((mode as? LessonMode.Lesson)?.replay == false || (mode as? LessonMode.Session)?.kind == SessionKind.REVIEW)
 
     /** Whether hearts apply in this lesson (the no-hearts setting turns them off). */
-    val heartsOn: Boolean get() = app.st.hearts && !isPlacement
+    val heartsOn: Boolean get() = app.st.hearts && !isPlacement && !isCheck
 
     val current: Ex get() = queue[idx]
     val progress: Float get() = correct.toFloat() / maxOf(total, placement?.expectedQuestions ?: 0, 1)
@@ -157,7 +163,7 @@ class LessonController(
             mistakes++; combo = 0
             failed += ex
             when {
-                soft || isPlacement -> correct++
+                soft || isPlacement || isCheck -> correct++
                 else -> {
                     if (heartsOn && !firstTime) hearts--
                     queue.add(ex)
@@ -252,6 +258,7 @@ class LessonController(
         when (val m = mode) {
             is LessonMode.Lesson -> app.startLesson(m.unit, m.lesson)
             is LessonMode.Session -> app.startSession(m.kind)
+            is LessonMode.Check -> app.startUnitCheck(m.unit)
             is LessonMode.Placement -> app.startSession(SessionKind.PLACEMENT)
         }
     }
@@ -268,6 +275,7 @@ class LessonController(
         var placement: Pair<Int, Int>? = null
         var kind = ResultKind.LESSON
         var courseDone = false
+        var candoConfirmed = false
         val xp: Int
         when (val m = mode) {
             is LessonMode.Session -> {
@@ -278,6 +286,16 @@ class LessonController(
                 kind = when (m.kind) { SessionKind.REVIEW -> ResultKind.REVIEW; SessionKind.MISTAKES -> ResultKind.MISTAKES; else -> ResultKind.LESSON }
                 val due = app.dueCount()
                 sub = if (due > 0) text(Res.string.done_due_left, due) else text(Res.string.done_all_reviewed)
+            }
+            is LessonMode.Check -> {
+                xp = 10 + if (perfect) 5 else 0
+                st.sessions++
+                val ok = total - failed.size
+                val unit = app.course?.units?.get(m.unit)
+                candoConfirmed = unit != null && Mastery.finish(st, unit.id, ok, total, app.now())
+                if (candoConfirmed) cando = unit?.cando.orEmpty()
+                title = text(if (candoConfirmed) Res.string.check_passed_title else Res.string.check_failed_title)
+                sub = if (candoConfirmed) text(Res.string.check_passed_text, ok, total) else text(Res.string.check_failed_text, ok, total, Mastery.RETRY_DAYS)
             }
             is LessonMode.Placement -> {
                 xp = 10
@@ -310,6 +328,7 @@ class LessonController(
                 }
                 courseDone = justDone && levelComplete()
                 if (justDone && c != null) {
+                    Mastery.schedule(st, c.units[m.unit].id, app.now())
                     cando = c.units[m.unit].cando
                     if (m.unit < c.units.size - 1) sub = text(Res.string.done_next_unit, c.units[m.unit + 1].title)
                 } else {
@@ -319,7 +338,7 @@ class LessonController(
             }
         }
         val r = app.store.addXp(xp)
-        if (r.goalHit) sub = text(Res.string.done_goal_hit)
+        if (r.goalHit && !isCheck) sub = text(Res.string.done_goal_hit)
         if (r.freezeEarned) app.showToast(text(Res.string.toast_freeze_earned))
         val subtitle = sub ?: plural(Res.plurals.done_streak, st.streak)
         val secs = ((app.now() - start) / 1000).toInt()
@@ -327,12 +346,12 @@ class LessonController(
         if (courseDone) st.levelsDone++
         val unlocked = Achievements.check(st, app.now()).map { it.id }
         app.store.save()
-        val acc = (total * 100) / maxOf(1, total + mistakes)
+        val acc = if (isCheck) (total - failed.size) * 100 / maxOf(1, total) else (total * 100) / maxOf(1, total + mistakes)
         app.platform.beep(true)
         val tasks = total
         app.screen = Screen.Done(
             LessonResult(
-                title, subtitle, xp, acc, secs, cando, placement, kind,
+                title, subtitle, xp, acc, secs, cando, candoConfirmed, placement, kind,
                 tasks = tasks, firstTry = (tasks - failed.size).coerceAtLeast(0), goalHit = r.goalHit, courseDone = courseDone, achievements = unlocked,
             ),
         )

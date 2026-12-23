@@ -254,6 +254,7 @@ The home screen has a single **"Learn"** card and the result screen a **"Next"**
 | Condition (in order) | Suggestion |
 |---|---|
 | due reviews ≥ 12 (`REVIEW_FIRST`) | **Review** |
+| mastery check of a unit is waiting (3 days after its last lesson) | **Check** (#119) |
 | there is a next lesson, but new items today ≥ limit (`newPerDay`, 30 by default; 15/30/50 in the profile) | review if anything is due; otherwise **rest** (we suggest listening practice) |
 | there is a next lesson on the path | **Lesson** (showing how many reviews go into the warm-up) |
 | all lessons done, reviews due | **Review** |
@@ -263,6 +264,11 @@ The home screen has a single **"Learn"** card and the result screen a **"Next"**
 
 The limit is **soft**: any lesson can still be opened on the path. The vocabulary lesson dialog then shows a note about the limit.
 A smaller "Daily review" card appears when items are due but fewer than the threshold.
+
+**Mastery check (`Mastery`, #119).** Three days after the last lesson of a unit the planner offers 8 tasks written from memory (words, sentences,
+grammar), without hearts and without repeats. From 75% on, "Now you can…" is confirmed; before that the list only says what will be checked.
+After a failed check the missed items are due at once and the check returns in 2 days. It never blocks anything: a check left unfinished is
+offered again the next day, and lessons and the exam do not wait for it. Units skipped by the placement test are not checked, but the check can be started from the grammar page of the unit.
 
 ## 8. Practice sessions (`SessionKind`)
 
@@ -327,7 +333,7 @@ Next, in order of value ([12](12-roadmap-and-tech-debt.md#stage-8-better-learnin
 1. ~~**Grammar production**: gap fills, "find the mistake", transformations.~~ Done (#114).
 2. ~~**"Common mistake" as an exercise** ("Which sentence is correct?").~~ Done (#115).
 3. ~~**Stories listening-first**, text revealed afterwards.~~ Done (#116).
-4. Unit mastery check before "Now you can…" is confirmed.
+4. ~~Unit mastery check before "Now you can…" is confirmed.~~ Done (#119).
 5. ~~**Separate memory per skill** (recognition, recall, listening, speaking).~~ Done (#118).
 6. ~~**Register of mistakes typical for Poles** and targeted exercises.~~ Done (#115).
 7. **FSRS** instead of boxes, once the answer log has data ([ADR-0005](adr/0005-spaced-repetition-box-system.md)).

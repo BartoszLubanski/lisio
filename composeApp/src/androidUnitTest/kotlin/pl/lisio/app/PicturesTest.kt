@@ -1,11 +1,17 @@
 package pl.lisio.app
 
 import kotlinx.serialization.json.Json
+import pl.lisio.app.data.AppState
+import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.ExerciseFactory
+import pl.lisio.app.logic.SimilarPictures
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import java.io.File
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Word pictures (#102): every word has one, no file is left over, and the whole set stays small enough to ship in the app. */
@@ -31,5 +37,22 @@ class PicturesTest {
         }
         val total = files.sumOf { it.length() }
         assertTrue(total < 10_000_000, "pictures take $total B")
+    }
+
+    @Test fun similarPicturesAreNeverOptionsTogether() {
+        assertEquals(emptySet(), SimilarPictures.GROUPS.flatten().toSet() - used, "unknown picture keys")
+        var seen = 0
+        courses.forEach { c ->
+            val factory = ExerciseFactory(c, AppState(), audioOn = true, now = 0, rnd = Random(1))
+            c.units.indices.forEach { ui ->
+                repeat(5) {
+                    (1..2).flatMap { factory.lesson(ui, it) }.filterIsInstance<Ex.Pick>().forEach { pick ->
+                        seen++
+                        pick.opts.filter { it != pick.w }.forEach { assertFalse(SimilarPictures.similar(it.img, pick.w.img), "${pick.w.en} / ${it.en}") }
+                    }
+                }
+            }
+        }
+        assertTrue(seen > 500, "only $seen picture exercises checked")
     }
 }

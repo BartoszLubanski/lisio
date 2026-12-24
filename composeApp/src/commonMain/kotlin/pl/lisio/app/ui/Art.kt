@@ -48,7 +48,7 @@ private val COVER_ALIGNMENT = BiasAlignment(0f, -.4f)
 fun TopicCover(key: String, modifier: Modifier = Modifier, corner: Dp = 14.dp) {
     val bitmap = rememberPicture("files/art/$key.webp", artPictures).bitmap
     Box(modifier.clip(RoundedCornerShape(corner)).background(C.Soft)) {
-        if (bitmap != null) Image(bitmap, null, Modifier.fillMaxSize(), COVER_ALIGNMENT, ContentScale.Crop, colorFilter = if (C.IsDark) COVER_DARK else null)
+        if (bitmap != null) Image(bitmap, null, Modifier.matchParentSize(), COVER_ALIGNMENT, ContentScale.Crop, colorFilter = if (C.IsDark) COVER_DARK else null)
     }
 }
 

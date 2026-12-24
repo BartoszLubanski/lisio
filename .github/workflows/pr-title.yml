@@ -1,0 +1,27 @@
+name: PR title
+
+# The PR title becomes the squash commit on main, see CONTRIBUTING.md.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    name: PR title format
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^#[0-9]+ (feat|fix|refactor|test|docs|content|build|ci|chore)(\([a-z0-9-]+\))?!?: .+'
+          if [[ "$TITLE" =~ $pattern ]]; then
+            echo "OK: $TITLE"
+          else
+            echo "::error::Title must look like '#12 feat(lesson): add stable word IDs'. Got: $TITLE"
+            exit 1
+          fi

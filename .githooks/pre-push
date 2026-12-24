@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pre-push checks: run locally before every push (GitHub CI is paused, see docs/10-build-and-release.md §4).
+# Pre-push checks: run locally before every push (CI repeats them on GitHub, see docs/10-build-and-release.md §4).
 # Enable once per clone:  git config core.hooksPath .githooks
 # Skip in an emergency:   git push --no-verify
 set -e

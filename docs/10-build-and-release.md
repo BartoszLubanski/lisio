@@ -60,25 +60,30 @@ Desktop and web task names come from the Kotlin and Compose plugins; check them 
 
 ## 4. Continuous integration
 
-**Current setup (since #27): local pre-push hook, GitHub CI paused.**
-[`.githooks/pre-push`](../.githooks/pre-push) runs before every push: the docs link check, then unit tests and `assembleDebug`
-(skipped for docs-only changes). A failure blocks the push. Enable it once per clone with `git config core.hooksPath .githooks`.
-The workflow below stays in the repository but runs only manually (`workflow_dispatch`, Actions tab).
-It will be re-enabled for pull requests when the repository goes public, together with branch protection.
+Checks run in two places (#134):
 
-GitHub Actions, [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (when enabled: pushes to `main` and pull requests):
+- **On your machine:** [`.githooks/pre-push`](../.githooks/pre-push) runs before every push: the docs link check, then unit tests, desktop tests and
+  `assembleDebug` (skipped for docs-only changes). A failure blocks the push. Enable it once per clone with `git config core.hooksPath .githooks`.
+- **On GitHub:** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request and every push to `main`.
+  Standard runners, macOS included, are free for public repositories.
 
 | Job | Runner | Steps | Status |
 |---|---|---|---|
-| Unit tests and debug build | ubuntu-latest | JDK 17 → Gradle cache → `testDebugUnitTest` → `assembleDebug` → test reports and the debug APK as artifacts | ✅ |
+| Android tests and build | ubuntu-latest | `testDebugUnitTest` (includes content validation) → `assembleDebug` → debug APK as an artifact | ✅ |
+| Desktop tests and screenshots | ubuntu-latest | `desktopTest` → pictures of the app screens as the `screenshots` artifact | ✅ |
+| iOS tests and framework | macos-latest | `iosSimulatorArm64Test` → `linkDebugFrameworkIosSimulatorArm64` (the Xcode build follows once the project is in the repository) | ✅ |
 | Docs link check | ubuntu-latest | `python scripts/check_links.py` (relative links and anchors) | ✅ |
-| Content validation | ubuntu-latest | full schema validation (part of the tests, later a separate tool) | planned |
-| `desktop` (stage 2) | ubuntu-latest | `desktopTest` → compile; on a version tag installers on Windows/macOS/Linux runners → GitHub Releases | planned |
+| All checks | ubuntu-latest | green only when every job above succeeded; **the one check to require in branch protection** | ✅ |
+| PR title | ubuntu-latest | `#<issue> <type>(<scope>): <summary>`, separate workflow | ✅ |
 | `web` (stage 4) | ubuntu-latest | `wasmJsBrowserDistribution` → deployment to GitHub Pages (branch `main`) | planned |
-| `ios` (later) | macos-latest | `linkDebugFrameworkIosSimulatorArm64` (+ Xcode build once the project is in the repository) | planned |
+| Desktop installers | Windows, macOS, Linux | on a version tag: installers → GitHub Releases | planned |
 | `release-android` (stage 6) | ubuntu-latest | on a version tag: signed AAB → a Google Play testing track | planned |
 
-Pull requests are merged only when the checks pass. Enforcing it with branch protection requires a public repository (or GitHub Pro).
+Rules for workflows: read-only permissions by default, actions pinned to commit hashes, values from pull requests (titles, branch names)
+only through environment variables, never pasted into a script. Java comes from the runner image and is not downloaded.
+
+[Dependabot](../.github/dependabot.yml) opens grouped updates once a month: Kotlin and Compose together, other libraries, GitHub Actions.
+Its titles carry no issue number. GitHub's security features are left for later (#143).
 
 ## 5. Signing and publishing
 

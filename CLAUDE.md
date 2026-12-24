@@ -23,7 +23,7 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash on W
 git config core.hooksPath .githooks        # once per clone: pre-push hook runs tests, build and docs link check
 ```
 
-GitHub CI is paused; the pre-push hook is the gate. Never skip it with `--no-verify`.
+GitHub CI runs on every pull request (Android, desktop, iOS, docs); the pre-push hook is the fast local check. Never skip it with `--no-verify`.
 
 GitHub CLI on this machine: `C:\Program Files\GitHub CLI\gh.exe` (may not be on PATH in agent shells).
 

@@ -1,28 +1,46 @@
-# Lisio 🦊 – learn English and Spanish (Kotlin Multiplatform)
+# Lisio: learn English and Spanish
 
-Lisio is a language-learning app for Polish speakers: **English and Spanish**, level A1 today. It is built for **Android and iOS** with
-Kotlin Multiplatform and Compose Multiplatform. All logic and UI code is shared; each platform only provides
-text-to-speech, the microphone, notifications and storage. Desktop and web are planned.
+[![CI](https://github.com/BartoszLubanski/lisio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BartoszLubanski/lisio/actions/workflows/ci.yml)
 
-It is a portfolio project built to commercial standards: a documented architecture, ADRs, tests, automated checks and an
-issue-driven workflow.
+Lisio is a language-learning app for Polish speakers, built with **Kotlin Multiplatform** and **Compose Multiplatform**. One codebase runs on
+Android, iOS and desktop; web is planned. The whole course works offline.
 
-📚 **Project wiki (architecture, course content, learning engine, data, build, roadmap): [`docs/`](docs/README.md)**
+![Five screens: learning path, picture exercise, a conversation in a café, word details, dark theme](docs/images/screens.webp)
 
-## Highlights
+It is a portfolio project built to commercial standards: a documented architecture, decision records, tests and an issue-driven workflow.
 
-- **Learning engine based on research** ([04](docs/04-learning-engine.md), [ADR-0009](docs/adr/0009-learning-engine-v2.md)):
-  spaced repetition with answer grades, a recognition cap (only recall exercises build long-term strength),
-  pretesting of new words without penalties, second-chance hints and a daily planner that keeps review debt low.
-- **Adaptive placement test** that seeds reviews for skipped units.
-- **Two courses, English 🇬🇧 and Spanish 🇪🇸 (Spain)**, each with **22 A1 units × 6 lessons** (grammar, new words, sentences,
-  review, story) and 13 exercise types generated from
-  one JSON content file.
-- **Gamification without dark patterns**: XP, streaks with freezes, a daily goal, hearts with an optional no-hearts mode.
-- **Pronunciation practice**: speaking exercises checked with the microphone (Android) and minimal pairs that are
-  hard for Polish speakers (ship/sheep, think/sink…).
-- **AI features** (role-play conversations, writing feedback, mnemonics) exist in the code, but are postponed and
-  hidden in release builds until a proxy server exists ([ADR-0006](docs/adr/0006-ai-proxy-server.md)).
+📚 **Start here: [project wiki](docs/README.md)** · [architecture](docs/02-architecture.md) · [learning engine](docs/04-learning-engine.md) ·
+[decisions (ADR)](docs/adr/README.md) · [roadmap](docs/12-roadmap-and-tech-debt.md)
+
+## What the app does
+
+- **Two A1 courses for Polish speakers:** English (48 units, 532 words, section tests and a final exam) and Spanish (22 units, 220 words).
+- **A learning engine based on research** ([04](docs/04-learning-engine.md), [ADR-0009](docs/adr/0009-learning-engine-v2.md)): spaced repetition with
+  answer grades, a separate memory for recognising, writing, hearing and saying a word ([ADR-0013](docs/adr/0013-memory-per-skill.md)),
+  and a daily planner that keeps reviews manageable.
+- **Producing, not only recognising:** typing whole sentences with fair grading, transforming and correcting sentences,
+  and short real-life conversations answered in the learner's own words.
+- **Mistakes typical for Polish speakers** are recognised, explained and practised.
+- **537 illustrations in one style**, bundled with the app.
+- **Adaptive placement test**, streaks with freezes, a daily goal and an optional mode without hearts.
+
+## What may interest a developer
+
+- All logic and UI are shared; platforms only implement [`PlatformServices`](composeApp/src/commonMain/kotlin/pl/lisio/app/platform/Platform.kt)
+  (speech, microphone, notifications, storage).
+- Exercises are **generated** from content files, and tests run the real courses through the generators to catch ambiguous or wrong tasks.
+- Saved progress is versioned: every format change has a migration with a test ([05](docs/05-data-and-state.md#4-migrations)).
+- Tests draw the real screens off-screen. The picture above was made by them.
+- CI builds and tests Android, desktop and iOS on every pull request ([10](docs/10-build-and-release.md#4-continuous-integration)).
+
+## How it is made
+
+The maintainer sets the direction, decides about scope and design, and accepts the changes. Most of the code and the course texts are written by an AI agent
+(Claude Code), which works on GitHub issues under the rules in [CLAUDE.md](CLAUDE.md): one issue, one branch, one pull request, checks must pass.
+The illustrations come from an image model that runs locally and were selected one by one ([style guide](art/STYLE.md)).
+
+The course texts have automatic checks, but no language teacher has reviewed them yet.
+AI conversations exist in the code and stay hidden in release builds until there is a server for them ([ADR-0006](docs/adr/0006-ai-proxy-server.md)).
 
 ## Build and run
 
@@ -69,6 +87,7 @@ composeApp/src/
 │     ├─ platform/         ← interfaces for system services
 │     └─ ui/               ← Compose screens
 ├─ androidMain/   ← TTS, SpeechRecognizer, notifications (AlarmManager), SharedPreferences
+├─ desktopMain/   ← window, system voices, file storage
 └─ iosMain/       ← AVSpeechSynthesizer, notifications (UserNotifications), NSUserDefaults
 ```
 

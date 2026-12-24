@@ -5,7 +5,7 @@
 Lisio is a language-learning app for Polish speakers, built with **Kotlin Multiplatform** and **Compose Multiplatform**. One codebase runs on
 Android, iOS and desktop; web is planned. The whole course works offline.
 
-![Five screens: learning path, picture exercise, a conversation in a café, word details, dark theme](docs/images/screens.webp)
+![Six screens: learning path, topic card, picture exercise, a conversation in a café, lesson result, dark theme](docs/images/screens.webp)
 
 It is a portfolio project built to commercial standards: a documented architecture, decision records, tests and an issue-driven workflow.
 
@@ -21,7 +21,7 @@ It is a portfolio project built to commercial standards: a documented architectu
 - **Producing, not only recognising:** typing whole sentences with fair grading, transforming and correcting sentences,
   and short real-life conversations answered in the learner's own words.
 - **Mistakes typical for Polish speakers** are recognised, explained and practised.
-- **537 illustrations in one style**, bundled with the app.
+- **More than 600 illustrations in one style**, bundled with the app: words, topics, people and a landscape that is the learning path.
 - **Adaptive placement test**, streaks with freezes, a daily goal and an optional mode without hearts.
 
 ## What may interest a developer

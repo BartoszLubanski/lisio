@@ -16,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -32,6 +34,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.Res
 import pl.lisio.app.resources.cd_listen
+import pl.lisio.app.resources.cd_listen_slow
 import pl.lisio.app.logic.RichBlock
 import pl.lisio.app.logic.Span
 import pl.lisio.app.logic.parseRich
@@ -84,6 +87,7 @@ fun OptionCard(
     selected: Boolean = false,
     state: OptState = OptState.Normal,
     radius: Dp = 18.dp,
+    line: Dp = 2.dp,
     onClick: (() -> kotlin.Unit)?,
     content: @Composable BoxScope.() -> kotlin.Unit,
 ) {
@@ -100,7 +104,7 @@ fun OptionCard(
             .padding(bottom = 3.dp)
             .clip(shape)
             .background(bg)
-            .border(2.dp, border, shape)
+            .border(line, border, shape)
             .then(if (onClick != null && state != OptState.Gone) Modifier.clickable(onClick = onClick) else Modifier),
         content = content,
     )
@@ -115,19 +119,23 @@ fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, color: Color = C
     }
 }
 
+/** How well something is remembered: 1 = has to be repeated, 2 = fading, 3 = good, 4 = strong. */
+@Composable
+fun strengthColor(level: Int): Color = when (level) { 1 -> C.Primary; 2 -> C.Gold; 3 -> C.Teal; 4 -> C.Ok; else -> C.Line }
+
 @Composable
 fun StrengthBars(level: Int) {
-    val colors = listOf(C.Line, C.Bad, C.Orange, C.Teal, C.Ok)
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         listOf(5, 8, 12, 16).forEachIndexed { i, h ->
-            Box(Modifier.width(5.dp).height(h.dp).clip(RoundedCornerShape(2.dp)).background(if (i < level) colors[level] else C.Line))
+            Box(Modifier.width(5.dp).height(h.dp).clip(RoundedCornerShape(2.dp)).background(strengthColor(if (i < level) level else 0)))
         }
     }
 }
 
+/** Small label above a title: the kind of task or where it comes from. [color] is one of the `*Text` tokens. */
 @Composable
 fun Tag(text: String, color: Color = C.PrimaryText) {
-    Text(text, color = C.readable(color), fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.5.sp)
+    Text(text, color = color, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 18.sp)
 }
 
 @Composable
@@ -175,6 +183,16 @@ fun SpeakerButton(size: Dp = 52.dp, icon: ImageVector = LisIcons.Speaker, descri
     ) { LisIcon(icon, Color.White, size * 0.5f, description) }
 }
 
+/** Says the text at half speed. */
+@Composable
+fun SlowButton(onClick: () -> kotlin.Unit) {
+    val description = stringResource(Res.string.cd_listen_slow)
+    Box(
+        Modifier.size(62.dp).clip(CircleShape).background(C.OkLight).clickable(onClickLabel = description, onClick = onClick).semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) { Text("0,5×", color = C.OkDeep, fontWeight = FontWeight.Black, fontSize = fixedSp(17f), maxLines = 1) }
+}
+
 /** Icon-only button with an accessible label (close, previous / next). */
 @Composable
 fun IconAction(icon: ImageVector, description: String, tint: Color = C.Muted, enabled: Boolean = true, onClick: () -> kotlin.Unit) {
@@ -189,7 +207,7 @@ fun FoxBubble(text: String) {
     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(bottom = 18.dp)) {
         Fox(52.dp)
         Spacer(Modifier.width(8.dp))
-        Box(Modifier.clip(RoundedCornerShape(16.dp)).border(2.dp, C.Line, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
+        Box(Modifier.clip(RoundedCornerShape(18.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
             Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = C.Text)
         }
     }

@@ -115,9 +115,9 @@ fun SituationScreen(app: AppController, session: SituationSession) {
         Unit
     }
 
-    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().background(C.Ground).belowSystemBar()) {
         ScreenHeader(s.title, ::leave)
-        Column(Modifier.weight(1f).verticalScroll(scroll).padding(18.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(scroll).pageWidth().padding(18.dp)) {
             Text(s.scene, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 14.dp))
             session.lines.forEach { l -> Bubble(l, s.avatar) { say(l.text, if (l.mine) 1f else s.pitch) } }
             val turn = s.turns.getOrNull(session.turn)
@@ -129,7 +129,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
                 }
                 result != null -> ResultCard(result, turn.model) { say(turn.model, 1f) }
                 else -> {
-                    Tag(stringResource(Res.string.situation_goal), C.Blue)
+                    Tag(stringResource(Res.string.situation_goal))
                     Text(turn.goal, fontWeight = FontWeight.Black, fontSize = 18.sp, lineHeight = 25.sp, color = C.Text, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
                     if (session.hintShown) HintLine(turn.hint, Modifier.padding(bottom = 10.dp))
                     key(session.turn) {
@@ -160,13 +160,15 @@ fun SituationScreen(app: AppController, session: SituationSession) {
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().background(C.Surface).padding(horizontal = 18.dp, vertical = 14.dp)) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(C.Surface).aboveSystemBar().pageWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+        ) {
             when {
                 session.finished -> Btn3D(stringResource(Res.string.situation_finish, xp), Modifier.fillMaxWidth(), onClick = ::leave)
                 session.result == null -> Btn3D(stringResource(Res.string.common_check), Modifier.fillMaxWidth(), enabled = input.text.isNotBlank(), onClick = send)
                 else -> {
                     if (session.result is Assessment.Understood || session.result is Assessment.Unknown) {
-                        Btn3D(stringResource(Res.string.situation_again), Modifier.fillMaxWidth(), color = C.Surface, shadow = C.Line, textColor = C.Text) { session.retry() }
+                        GhostBtn(stringResource(Res.string.situation_again), Modifier.fillMaxWidth()) { session.retry() }
                         Spacer(Modifier.height(8.dp))
                     }
                     Btn3D(stringResource(Res.string.common_next), Modifier.fillMaxWidth(), color = C.Ok, shadow = C.OkDark, onClick = next)
@@ -200,7 +202,7 @@ private fun ResultCard(result: Assessment, model: String, onListen: () -> kotlin
         Assessment.Unknown -> Res.string.situation_unknown
     }
     Column(Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(16.dp)).background(if (accepted) C.OkLight else C.GoldLight).padding(14.dp)) {
-        Text(stringResource(message), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 21.sp, color = if (accepted) C.OkDark else C.GoldDeep)
+        Text(stringResource(message), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 21.sp, color = if (accepted) C.OkDeep else C.GoldDeep)
         if (result != Assessment.Good) {
             Text(stringResource(Res.string.situation_model), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
             Text(model, fontWeight = FontWeight.Black, fontSize = 18.sp, color = C.Text, modifier = Modifier.clickable(onClick = onListen).padding(vertical = 4.dp))

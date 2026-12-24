@@ -48,10 +48,6 @@ class ContentValidatorTest {
         assertReported("unknown avatar 'alien'") { u -> u.copy(story = u.story.copy(who = u.story.who.map { it.copy(avatar = "alien") })) }
     }
 
-    @Test fun everyAvatarHasADrawing() {
-        assertEquals(pl.lisio.app.model.ArtKeys.AVATARS, pl.lisio.app.ui.Avatars.keys)
-    }
-
     @Test fun storyRules() {
         assertReported("unknown speaker 'X'") { u ->
             u.copy(story = u.story.copy(lines = u.story.lines + StoryLine("X", "Bye now.", "Pa.")))

@@ -33,7 +33,7 @@ import pl.lisio.app.resources.*
 @Composable
 private fun Sheet(onClose: () -> kotlin.Unit, content: @Composable ColumnScope.() -> kotlin.Unit) {
     ModalBottomSheet(
-        onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        onDismissRequest = onClose, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), containerColor = C.Surface, contentColor = C.Text, dragHandle = null,
         sheetMaxWidth = 560.dp, content = content,
     )

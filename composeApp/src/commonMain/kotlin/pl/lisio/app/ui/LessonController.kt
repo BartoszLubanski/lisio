@@ -14,6 +14,7 @@ import pl.lisio.app.logic.quietSkill
 import pl.lisio.app.logic.Achievements
 import pl.lisio.app.logic.Effort
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.ExTag
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.Memory
@@ -49,6 +50,10 @@ data class LessonResult(
     val courseDone: Boolean = false,
     /** Achievements unlocked by this lesson (ids), shown one by one after the moments. */
     val achievements: List<String> = emptyList(),
+    /** Picture of the result screen: the topic cover or the kind of practice. */
+    val art: String = ScreenArt.PASSED,
+    /** Words met for the first time in this lesson. */
+    val words: List<Word> = emptyList(),
 )
 
 data class Feedback(
@@ -354,9 +359,17 @@ class LessonController(
             LessonResult(
                 title, subtitle, xp, acc, secs, cando, candoConfirmed, placement, kind,
                 tasks = tasks, firstTry = (tasks - failed.size).coerceAtLeast(0), goalHit = r.goalHit, courseDone = courseDone, achievements = unlocked,
+                art = ScreenArt.of(app, mode), words = queue.mapNotNull { newWord(it) }.distinct(),
             ),
         )
     }
+}
+
+/** The word a step introduces, if it is a new one. */
+private fun newWord(ex: Ex): Word? = when {
+    ex is Ex.Pick && ex.tag == ExTag.NewWord -> ex.w
+    ex is Ex.Mc && ex.tag == ExTag.NewWord -> ex.w
+    else -> null
 }
 
 /**

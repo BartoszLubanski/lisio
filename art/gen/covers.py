@@ -1,9 +1,9 @@
-"""Wide pictures of the app: topic covers, section scenes, path decorations and avatars, described in art/covers.tsv.
+"""Wide pictures of the app: topic covers, section scenes, path decorations, screen pictures and avatars, described in art/covers.tsv.
 
     python art/gen/covers.py generate [--n 2] [--seed 1] [--only key,key]   # needs a running ComfyUI, see generate.py
     <ComfyUI python> art/gen/covers.py export                                # needs Pillow and numpy
 
-covers.tsv columns: key, kind (cover, scene, decor, avatar), accepted seed (0 = not reviewed yet), description.
+covers.tsv columns: key, kind (cover, scene, decor, screen, avatar), accepted seed (0 = not reviewed yet), description.
 Candidates go to art/gen/out/covers/<key>_<seed>.png; accepted ones are exported to composeResources/files/art/<key>.webp.
 """
 import argparse
@@ -36,8 +36,8 @@ ONE = (
 )
 CROWD = "second person, other people, crowd, twins, couple, reflection of a person, portrait on the wall, "
 SIGNS = ", flags, signs, shop signs, numbers, digits, empty picture frames"
-SIZE = {"cover": (1152, 640), "scene": (1152, 640), "decor": (640, 640), "avatar": (640, 640)}
-EXPORT = {"cover": (800, 444), "scene": (1152, 640), "avatar": (256, 256)}
+SIZE = {"cover": (1152, 640), "screen": (1152, 640), "scene": (1152, 640), "decor": (640, 640), "avatar": (640, 640)}
+EXPORT = {"cover": (800, 444), "screen": (800, 444), "scene": (1152, 640), "avatar": (256, 256)}
 
 # background seen through a cut-out: a point in every gap, see finish.py
 HOLES = {"decor-bench": ["--hole=320,223", "--hole=320,305"], "decor-suitcase": ["--hole=320,95"]}
@@ -67,6 +67,20 @@ def generate(n: int, first: int, only: set[str]) -> None:
         print(f"{key}_{seed} {time.time() - t:.0f}s, {len(todo) - 1} left", flush=True)
 
 
+def portrait(image):
+    """Square around the head and shoulders, so faces have the same size and place in the round avatars."""
+    from PIL import ImageChops
+    w, h = image.size
+    backdrop = image.resize((1, 1), box=(0, 0, w, h // 20)).resize(image.size)
+    person = ImageChops.difference(image, backdrop).convert("L").point(lambda v: 255 if v > 34 else 0)
+    _, top, _, bottom = person.crop((0, 0, w, h)).getbbox()
+    head = person.crop((0, top, w, top + (bottom - top) // 3)).getbbox()
+    side = min(int((bottom - top) * 1.04), h)
+    x = min(max((head[0] + head[2]) // 2 - side // 2, 0), w - side)
+    y = min(max(top - side // 12, 0), h - side)
+    return image.crop((x, y, x + side, y + side))
+
+
 def export() -> None:
     from PIL import Image
     APP.mkdir(parents=True, exist_ok=True)
@@ -77,7 +91,10 @@ def export() -> None:
         if kind == "decor":
             subprocess.run([sys.executable, str(Path(__file__).with_name("finish.py")), str(src), str(APP / f"{key}.webp"), "360", *HOLES.get(key, [])], check=True)
         else:
-            Image.open(src).convert("RGB").resize(EXPORT[kind], Image.LANCZOS).save(APP / f"{key}.webp", quality=84, method=6)
+            image = Image.open(src).convert("RGB")
+            if kind == "avatar":
+                image = portrait(image)
+            image.resize(EXPORT[kind], Image.LANCZOS).save(APP / f"{key}.webp", quality=84, method=6)
     files = list(APP.glob("*.webp"))
     print(f"{len(files)} pictures, {sum(f.stat().st_size for f in files) / 1e6:.2f} MB")
 

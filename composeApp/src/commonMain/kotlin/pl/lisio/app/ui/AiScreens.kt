@@ -45,7 +45,7 @@ fun ReaderScreen(app: AppController, ui: Int) {
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         ScreenHeader(g.topic) { app.platform.tts.stop(); app.screen = Screen.Home }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
-            Tag(stringResource(Res.string.common_unit_tag, ui + 1, u.title.uppercase()))
+            Tag(stringResource(Res.string.common_unit_tag, ui + 1, u.title))
             Title(g.topic)
             g.cards.forEachIndexed { i, c ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
@@ -62,7 +62,7 @@ fun ReaderScreen(app: AppController, ui: Int) {
             }
             // common mistake box: red header, wrong form struck through, correct form in green
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.dp, C.BadLight, RoundedCornerShape(16.dp))) {
-                Text(stringResource(Res.string.reader_mistake).uppercase(), Modifier.fillMaxWidth().background(C.BadLight).padding(horizontal = 12.dp, vertical = 8.dp),
+                Text(stringResource(Res.string.reader_mistake), Modifier.fillMaxWidth().background(C.BadLight).padding(horizontal = 12.dp, vertical = 8.dp),
                     color = C.BadDeep, fontWeight = FontWeight.Black, fontSize = 13.sp, letterSpacing = 0.5.sp)
                 Column(Modifier.fillMaxWidth().background(C.Surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(g.mist.bad, color = C.BadDeep, fontWeight = FontWeight.ExtraBold, textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough)
@@ -236,7 +236,7 @@ fun WriteScreen(app: AppController, ui: Int) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconAction(LisIcons.ChevronLeft, stringResource(Res.string.cd_previous), C.Primary, enabled = unitIdx > 0) { unitIdx-- }
-                Box(Modifier.weight(1f)) { Tag(stringResource(Res.string.common_unit_tag, unitIdx + 1, u.title.uppercase())) }
+                Box(Modifier.weight(1f)) { Tag(stringResource(Res.string.common_unit_tag, unitIdx + 1, u.title)) }
                 IconAction(LisIcons.ChevronRight, stringResource(Res.string.cd_next), C.Primary, enabled = unitIdx < course.units.size - 1) { unitIdx++ }
             }
             Spacer(Modifier.height(6.dp))

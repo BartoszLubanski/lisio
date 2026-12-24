@@ -97,3 +97,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+// test classes run side by side; drawing the screens takes most of the time
+tasks.withType<Test>().configureEach { maxParallelForks = 2 }

@@ -1,0 +1,128 @@
+package pl.lisio.app
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Density
+import kotlinx.serialization.json.Json
+import org.jetbrains.skia.EncodedImageFormat
+import pl.lisio.app.data.Store
+import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.Memory
+import pl.lisio.app.logic.QuietSkill
+import pl.lisio.app.model.Course
+import pl.lisio.app.model.CourseCatalog
+import pl.lisio.app.platform.*
+import pl.lisio.app.ui.*
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertNotNull
+
+/** Draws screens with the real course off-screen; the pictures land in `composeApp/build/screens`. */
+abstract class ScreenShots {
+    private class FakeServices(private val heard: String? = null) : PlatformServices {
+        override val name = "Test"
+        override val tts = object : Tts {
+            override val available = true
+            override val speaking = false
+            override fun setLanguage(tag: String) {}
+            override fun speak(text: String, slow: Boolean, pitch: Float) {}
+            override fun stop() {}
+        }
+        override val stt = object : SpeechInput {
+            override val available = heard != null
+            override fun setLanguage(tag: String) {}
+            override fun listen(onResult: (List<String>?) -> kotlin.Unit) = onResult(heard?.let(::listOf))
+            override fun cancel() {}
+        }
+        override val storage = object : KeyValueStore {
+            val data = mutableMapOf<String, String>()
+            override fun getString(key: String) = data[key]
+            override fun putString(key: String, value: String) { data[key] = value }
+        }
+        override val reminders = object : Reminders {
+            override val available = false
+            override fun schedule(hour: Int, title: String, body: String) {}
+            override fun cancel() {}
+        }
+        override val debugBuild = false
+        override fun beep(ok: Boolean) {}
+        override fun nowMillis() = System.currentTimeMillis()
+        override fun tzOffsetMillis() = 0L
+    }
+
+    protected val course: Course = CourseCatalog.default.file("A1")!!.let { path ->
+        val f = listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first { it.exists() }
+        Json { ignoreUnknownKeys = true }.decodeFromString(Course.serializer(), f.readText())
+    }
+
+    protected val out = File(if (File("composeApp").isDirectory) "composeApp/build/screens" else "build/screens").apply { mkdirs() }
+
+    protected fun app(theme: String = ThemeMode.LIGHT, heard: String? = null): AppController {
+        val services = FakeServices(heard)
+        val store = Store(services)
+        store.update { onboarded = true; this.theme = theme }
+        return AppController(services, store, CourseCatalog.default, course)
+    }
+
+    /** Renders [content] until resources and entry animations settle and saves the picture. */
+    protected fun shot(name: String, theme: String = ThemeMode.LIGHT, width: Int = 420, height: Int = 900, font: Float = 1f, click: Offset? = null, content: @Composable () -> kotlin.Unit) {
+        val scene = ImageComposeScene(width, height, Density(1f, font)) { LisTheme(theme) { Box(Modifier.fillMaxSize().background(C.Ground)) { content() } } }
+        try {
+            var image = scene.render(0)
+            click?.let {
+                for (frame in 1..25) { Thread.sleep(6); scene.render(frame * 1_000_000L) } // texts load first
+                scene.sendPointerEvent(PointerEventType.Press, it)
+                scene.sendPointerEvent(PointerEventType.Release, it)
+            }
+            for (frame in 1..25) { Thread.sleep(6); image = scene.render(frame * 60_000_000L) }
+            File(out, "$name.png").writeBytes(assertNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
+        } finally { scene.close() }
+    }
+
+    /** Real window sizes in dp: small phone, Galaxy S24, large phone, small and large tablet, tablet held sideways or desktop. */
+    protected enum class Device(val w: Int, val h: Int) { SMALL(320, 568), S24(360, 780), LARGE(412, 915), TABLET(600, 960), BIG_TABLET(800, 1280), WIDE(1280, 800) }
+
+    protected fun device(name: String, d: Device, theme: String, font: Float = 1f, content: @Composable () -> kotlin.Unit) =
+        shot("device-$name-${d.name.lowercase()}-$theme${if (font > 1f) "-font" else ""}", theme, d.w, d.h, font) {
+            CompositionLocalProvider(LocalWide provides (d.w >= WIDE_BREAKPOINT.value)) { content() }
+        }
+
+    /** A learner in the middle of the course: some words are strong, some fade, some tasks were put off. */
+    protected fun busy(theme: String): AppController = app(theme).also { a ->
+        for (ui in 0..18) repeat(LESSONS_PER_UNIT) { a.st.done += Memory.lessonKey(course, ui, it) }
+        repeat(3) { a.st.done += Memory.lessonKey(course, 19, it) }
+        a.st.dayXp = 8; a.st.xp = 12450; a.st.streak = 23; a.st.lessons = 117; a.st.sessions = 140
+        val day = 86_400_000L
+        course.units.take(20).flatMap { it.words }.forEachIndexed { i, w ->
+            repeat(1 + i % 4) { n -> Memory.answer(a.st, w.id, pl.lisio.app.logic.Grade.GOOD, pl.lisio.app.logic.Effort.RECALL, a.now() - (30 - n * 6 - i % 7) * day) }
+        }
+        for (w in 0..2) pl.lisio.app.logic.Postponed.add(a.st, QuietSkill.LISTEN, course.units[3].words[w].id)
+        pl.lisio.app.logic.Postponed.add(a.st, QuietSkill.SPEAK, course.units[3].words[3].id)
+    }
+
+    /** Draws a screen at the sizes that differ most, in the dark theme and with a larger font. */
+    protected fun everywhere(name: String, content: @Composable (AppController) -> kotlin.Unit) {
+        val light = busy(ThemeMode.LIGHT)
+        val dark = busy(ThemeMode.DARK)
+        for (d in listOf(Device.SMALL, Device.S24, Device.BIG_TABLET, Device.WIDE)) device(name, d, ThemeMode.LIGHT) { content(light) }
+        device(name, Device.S24, ThemeMode.DARK) { content(dark) }
+        device(name, Device.SMALL, ThemeMode.LIGHT, font = 1.5f) { content(light) }
+    }
+
+    /** Answers the current step the way the screens do. */
+    protected fun answer(lc: LessonController, ok: Boolean) {
+        val ex = lc.current
+        when {
+            ex is Ex.Match -> { ex.pairs.forEach { lc.markMatch(it.id, true) }; lc.submit(true, markKey = false); lc.next() }
+            ex.isCard -> lc.cardNext()
+            else -> { lc.submit(ok, soft = ex is Ex.Sq || ex is Ex.Speak); if (lc.feedback != null) lc.next() }
+        }
+    }
+}

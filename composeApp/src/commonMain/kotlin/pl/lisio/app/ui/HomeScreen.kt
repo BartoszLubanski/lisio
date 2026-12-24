@@ -3,16 +3,18 @@ package pl.lisio.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.Canvas
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,9 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.Memory
-import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.SessionKind
@@ -49,341 +48,139 @@ import pl.lisio.app.resources.*
 @Composable
 fun HomeScreen(app: AppController) {
     app.store.version // subscribe to state changes
-    if (LocalWide.current) { WideHome(app); return }
-    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
-        TopBar(app)
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (app.tab) {
-                Tab.Learn -> PathTab(app)
-                Tab.Train -> ScrollTab { TrainTab(app) }
-                Tab.Grammar -> ScrollTab { GrammarTab(app) }
-                Tab.Words -> ScrollTab { WordsTab(app) }
-                Tab.Profile -> ScrollTab { ProfileTab(app) }
-            }
+    var levels by remember { mutableStateOf(false) }
+    val path = rememberLazyListState()
+    if (LocalWide.current) WideHome(app, path) { levels = true }
+    else Column(Modifier.fillMaxSize().background(C.Ground)) {
+        TabWithTopBar(app, path, Modifier.weight(1f)) { levels = true }
+        Column(
+            Modifier.fillMaxWidth().background(C.Surface).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(C.Line))
+            if (app.tab == Tab.Learn) NextStepBar(app)
+            BottomBar(app)
         }
-        BottomBar(app)
     }
+    app.topic?.let { (unit, lesson) -> TopicSheet(app, unit, lesson) { app.topic = null } }
+    if (levels) LevelSheet(app) { levels = false }
 }
 
 /** Wide windows (#87): navigation rail, the tab content in the middle and, on the Learn tab, a side panel. */
 @Composable
-private fun WideHome(app: AppController) {
-    Row(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
+private fun WideHome(app: AppController, path: LazyListState, onLevels: () -> kotlin.Unit) {
+    Row(Modifier.fillMaxSize().background(C.Ground).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
         NavRail(app)
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            TopBar(app)
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                Box(Modifier.widthIn(max = 760.dp).fillMaxHeight()) {
-                    when (app.tab) {
-                        Tab.Learn -> PathTab(app, showPlan = false)
-                        Tab.Train -> ScrollTab { TrainTab(app) }
-                        Tab.Grammar -> ScrollTab { GrammarTab(app) }
-                        Tab.Words -> ScrollTab { WordsTab(app) }
-                        Tab.Profile -> ScrollTab { ProfileTab(app) }
-                    }
-                }
-            }
-        }
+        TabWithTopBar(app, path, Modifier.weight(1f).fillMaxHeight(), onLevels)
         if (app.tab == Tab.Learn) LearnSidePanel(app)
     }
 }
 
+/** The open tab below the top bar. The path goes under the bar: at its top the bar is see-through and the landscape reaches the edge of the screen. */
 @Composable
-private fun ScrollTab(content: @Composable ColumnScope.() -> kotlin.Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), content = content)
+private fun TabWithTopBar(app: AppController, path: LazyListState, modifier: Modifier, onLevels: () -> kotlin.Unit) {
+    val status = WindowInsets.safeDrawing.only(WindowInsetsSides.Top).asPaddingValues().calculateTopPadding()
+    val learn = app.tab == Tab.Learn && app.course != null
+    Box(modifier.fillMaxWidth()) {
+        when (app.tab) {
+            Tab.Learn -> PathTab(app, path, topInset = status + TOP_BAR)
+            Tab.Train -> ScrollTab(status) { TrainTab(app) }
+            Tab.Grammar -> ScrollTab(status) { GrammarTab(app) }
+            Tab.Words -> ScrollTab(status) { WordsTab(app) }
+            Tab.Profile -> ScrollTab(status) { ProfileTab(app) }
+        }
+        val atTop by remember { derivedStateOf { path.firstVisibleItemIndex == 0 && path.firstVisibleItemScrollOffset < 40 } }
+        val cover by animateFloatAsState(if (learn && atTop) 0f else 1f)
+        Box(Modifier.fillMaxWidth().background(C.Ground.copy(alpha = cover)).padding(top = status)) { TopBar(app, onLevels) }
+    }
 }
 
+private val TOP_BAR = 60.dp
+
 @Composable
-private fun TopBar(app: AppController) {
+private fun ScrollTab(status: Dp, content: @Composable ColumnScope.() -> kotlin.Unit) {
+    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = status + TOP_BAR), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp), content = content)
+    }
+}
+
+/** Course and level (opens the choice), streak and points. */
+@Composable
+private fun TopBar(app: AppController, onLevels: () -> kotlin.Unit) {
     val st = app.st
-    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(C.Ink), contentAlignment = Alignment.Center) {
-            Text(app.courseInfo.id.uppercase(), color = Color.White, fontWeight = FontWeight.Black, fontSize = 13.sp)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val name = if (maxWidth < 350.dp) app.courseInfo.id.uppercase() else LanguageNames.name(app.courseInfo.id)
+        val change = stringResource(Res.string.cd_change_level)
+        Row(Modifier.fillMaxWidth().height(TOP_BAR).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f)) {
+                Chip(Modifier.clickable(onClickLabel = change, role = Role.Button, onClick = onLevels)) {
+                    Text("$name ${st.level}", Modifier.weight(1f, fill = false), fontWeight = FontWeight.ExtraBold, fontSize = fixedSp(15f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    LisIcon(LisIcons.ChevronDown, C.Muted, 18.dp)
+                }
+            }
+            Chip { LisIcon(LisIcons.Flame, C.PrimaryText, 18.dp, stringResource(Res.string.cd_streak)); Text("${st.streak}", fontWeight = FontWeight.Black, fontSize = fixedSp(15f), maxLines = 1) }
+            Chip { LisIcon(LisIcons.Gem, C.BlueText, 18.dp, stringResource(Res.string.cd_xp)); Text("${st.xp}", fontWeight = FontWeight.Black, fontSize = fixedSp(15f), maxLines = 1) }
         }
-        Spacer(Modifier.width(8.dp))
-        Chip { Text(st.level, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp) }
-        Spacer(Modifier.weight(1f))
-        Chip { LisIcon(LisIcons.Flame, C.Primary, 18.dp); Text("${st.streak}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.PrimaryText) }
-        if (st.freezes > 0) { Spacer(Modifier.width(6.dp)); Chip { LisIcon(LisIcons.Snow, C.Blue, 16.dp); Text("${st.freezes}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.BlueText) } }
-        Spacer(Modifier.width(6.dp))
-        Chip { LisIcon(LisIcons.Gem, C.Blue, 18.dp); Text("${st.xp}", fontWeight = FontWeight.Black, fontSize = 14.sp, color = C.BlueText) }
     }
 }
 
 @Composable
 private fun BottomBar(app: AppController) {
     val due = app.dueCount()
-    Box(Modifier.fillMaxWidth().height(2.dp).background(C.Line))
-    Row(Modifier.fillMaxWidth().background(C.Surface)) {
+    BoxWithConstraints(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 2.dp)) {
+    val label = if (maxWidth < 350.dp) fixedSp(11f, max = 1.03f) else fixedSp(12f)
+    Row {
         Tab.entries.forEach { t ->
             val on = app.tab == t
             Column(
-                Modifier.weight(1f).clickable { app.tab = t }.padding(top = 8.dp, bottom = 10.dp),
+                Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Tab) { app.tab = t }.semantics { selected = on }.padding(top = 6.dp, bottom = 7.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box {
-                    LisIcon(t.icon, if (on) C.Primary else C.Muted)
-                    if (t == Tab.Train && due > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-4).dp)) {
-                        Pill(if (due > 99) "99+" else "$due", C.Bad)
+                    Box(Modifier.clip(CircleShape).background(if (on) C.PrimaryLight else Color.Transparent).padding(horizontal = 14.dp, vertical = 3.dp)) {
+                        LisIcon(t.icon, if (on) C.PrimaryText else C.Muted, 22.dp)
                     }
+                    if (t == Tab.Train && due > 0) Box(Modifier.align(Alignment.TopCenter).offset(x = 19.dp, y = (-4).dp)) { Pill(if (due > 99) "99+" else "$due", C.Bad, small = true) }
                 }
-                Text(stringResource(t.label), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = if (on) C.PrimaryText else C.Muted)
+                Text(stringResource(t.label), fontSize = label, lineHeight = fixedSp(16f), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false, color = if (on) C.PrimaryText else C.Muted)
             }
         }
     }
-}
-
-@Composable
-private fun LevelChips(app: AppController) {
-    Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        LEVELS.forEach { l ->
-            val on = l.id == app.st.level
-            Column(
-                Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) C.PrimaryLight else C.Surface)
-                    .border(2.dp, if (on) C.Primary else C.Line, RoundedCornerShape(14.dp))
-                    .clickable { app.store.update { level = l.id } }
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(l.id, fontWeight = FontWeight.Black, fontSize = 17.sp, color = if (on) C.PrimaryText else if (l.ready) C.Text else C.Muted)
-                Text(stringResource(if (l.ready) l.name else Res.string.level_soon), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = C.Muted)
-            }
-        }
     }
 }
 
-// ============================ PATH ============================
-@Composable
-private fun PathTab(app: AppController, showPlan: Boolean = true) {
-    val course = app.course
-    var sheet by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    val listState = rememberLazyListState()
-    if (course == null) {
-        ScrollTab {
-            LevelChips(app)
-            SoonBox(LisIcons.Lock, stringResource(Res.string.path_level_title, app.st.level), stringResource(Res.string.path_level_wip)) {
-                Btn3D(stringResource(Res.string.path_back_to_a1), Modifier.fillMaxWidth()) { app.store.update { level = "A1" } }
-            }
-        }
-        return
-    }
-    val fo = app.firstOpen()
-    // scroll to the current unit; at the very beginning stay at the top (placement test card)
-    LaunchedEffect(Unit) { if (app.pathFocus == null) fo?.takeIf { it.first > 0 }?.let { listState.scrollToItem(it.first + 1) } }
-    LaunchedEffect(app.pathFocus) { app.pathFocus?.let { listState.scrollToItem(it + 1); app.pathFocus = null } }
-    Column(Modifier.fillMaxSize()) {
-    // planner card always visible above the path (the list scrolls to the current unit)
-    if (showPlan) Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) { PlanCards(app) }
-    LazyColumn(state = listState, contentPadding = PaddingValues(16.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
-        item { PathHeader(app) }
-        itemsIndexed(course.units) { ui, u ->
-            val color = C.UnitColors[ui % C.UnitColors.size]
-            Column(Modifier.fillMaxWidth().padding(bottom = 26.dp)) {
-                u.sec?.let { SectionDivider(it) }
-                val locked = !app.available(ui, 0)
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (locked) (if (C.IsDark) Color(0xFF3A3550) else Color(0xFF8E89A0)) else color).padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(Res.string.path_unit_label, ui + 1), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Black)
-                        Text(u.title, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Black)
-                        Text(u.desc, color = Color.White, fontSize = 14.sp)
-                        Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            MiniChip(u.gram.topic) { app.screen = Screen.Reader(ui) }
-                            if (app.aiEnabled && u.role != null) MiniChip(stringResource(Res.string.path_chat_chip)) { app.screen = Screen.Chat(ui) }
-                        }
-                    }
-                    UnitIcon(u.icon, Color.White, 40.dp)
-                }
-                val side = if (ui % 2 == 0) 1 else -1
-                val offsets = listOf(0, 44, 70, 70, 44, 0, -30)
-                Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                    for (l in 0..LESSONS_PER_UNIT) {
-                        val trophy = l == LESSONS_PER_UNIT
-                        val done = if (trophy) app.unitDone(ui) else app.isDone(ui, l)
-                        val cur = !trophy && fo == ui to l
-                        val open = !trophy && app.available(ui, l)
-                        val (bg, sh, icon) = when {
-                            done -> Triple(if (trophy) C.Gold else C.Ok, if (trophy) C.GoldDark else C.OkDark, if (trophy) LisIcons.Star else LisIcons.Check)
-                            cur || open -> Triple(if (cur) C.Primary else color, Color.Black.copy(alpha = 0.22f), LisIcons.Play)
-                            else -> Triple(C.Line, if (C.IsDark) Color(0xFF26222F) else Color(0xFFD6CFC4), if (trophy) LisIcons.Star else LisIcons.Lock)
-                        }
-                        Box(Modifier.offset(x = (offsets[l] * side).dp), contentAlignment = Alignment.TopCenter) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                if (cur) Box(Modifier.offset(y = (-6).dp).clip(RoundedCornerShape(10.dp)).border(2.dp, C.Line, RoundedCornerShape(10.dp)).background(C.Surface).padding(horizontal = 10.dp, vertical = 3.dp)) {
-                                    Text(stringResource(Res.string.path_start), color = color, fontWeight = FontWeight.Black, fontSize = 13.sp)
-                                }
-                                val node = if (cur) 80.dp else 68.dp
-                                Box(Modifier.size(width = node, height = node + 6.dp)) {
-                                    Box(Modifier.size(node).offset(y = 6.dp).clip(CircleShape).background(sh))
-                                    Box(
-                                        Modifier.size(node).clip(CircleShape).background(bg)
-                                            .then(if (cur) Modifier.border(5.dp, C.PrimaryLight, CircleShape) else Modifier).clickable {
-                                            when {
-                                                trophy -> app.showToast(if (done) text(Res.string.path_unit_done) else text(Res.string.path_trophy_locked, LESSONS_PER_UNIT))
-                                                !open && !done -> app.showToast(text(Res.string.path_lesson_locked))
-                                                else -> sheet = ui to l
-                                            }
-                                        },
-                                        contentAlignment = Alignment.Center,
-                                    ) { LisIcon(icon, if (done || cur || open) Color.White else C.Muted, 28.dp) }
-                                }
-                            }
-                        }
-                    }
-                }
-                val section = course.sections.indexOfFirst { it.last == ui }
-                if (section >= 0) Column(Modifier.padding(top = 30.dp)) {
-                    if (section < course.tasks.size) SituationCard(app, section)
-                    ExamCard(app, section)
-                }
-            }
-        }
-        if (course.exam != null) item { ExamCard(app, null); Spacer(Modifier.height(16.dp)) }
-        item { SoonBox(LisIcons.Star, stringResource(Res.string.path_level_end_title), stringResource(Res.string.path_level_end_text)) {} }
-    }
-    }
-    sheet?.let { (ui, l) ->
-        val u = course.units[ui]
-        val done = app.isDone(ui, l)
-        // soft new material limit: warn, but do not block
-        val limitNote = if (!done && l in 1..2 && app.overNewLimit())
-            "\n\n" + pluralStringResource(Res.plurals.sheet_new_limit, app.newToday(), app.newToday(), app.st.newPerDay)
-        else ""
-        val body = stringResource(Res.string.sheet_body, l + 1, LESSONS_PER_UNIT, stringResource(LESSON_DESC[l]))
-        val xpInfo = stringResource(if (done) Res.string.sheet_xp_replay else Res.string.sheet_xp_new)
-        AlertDialog(
-            onDismissRequest = { sheet = null },
-            title = { Text("${u.title} · ${stringResource(LESSON_NAMES[l])}", fontWeight = FontWeight.Black) },
-            text = { Text("$body\n\n$xpInfo$limitNote") },
-            confirmButton = { TextButton({ sheet = null; app.startLesson(ui, l) }) { Text(stringResource(if (done) Res.string.sheet_repeat else Res.string.sheet_start), fontWeight = FontWeight.Black) } },
-            dismissButton = { if (l != 0) TextButton({ sheet = null; app.screen = Screen.Reader(ui) }) { Text(stringResource(Res.string.sheet_grammar)) } },
-        )
-    }
-}
-
-@Composable
-private fun PathHeader(app: AppController) {
-    val st = app.st
-    Column {
-        LevelChips(app)
-        if (!st.placementDone && st.done.none { it.startsWith("${app.courseInfo.id}.") }) {
-            ActionCard(LisIcons.Star, stringResource(Res.string.path_placement_title, LanguageNames.genitive(app.courseInfo.id)), stringResource(Res.string.path_placement_sub), C.Teal) { app.startSession(SessionKind.PLACEMENT) }
-        }
-        val c = app.course!!
-        val total = c.units.size * LESSONS_PER_UNIT
-        val doneCount = c.units.indices.sumOf { ui -> (0 until LESSONS_PER_UNIT).count { app.isDone(ui, it) } }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
-            Text(stringResource(Res.string.path_progress, st.level), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-            Spacer(Modifier.width(10.dp))
-            ProgressBar(doneCount.toFloat() / total, Modifier.weight(1f), color = C.Primary, height = 8.dp)
-            Spacer(Modifier.width(10.dp))
-            Text("$doneCount/$total", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(Res.string.map_open), Modifier.clip(RoundedCornerShape(99.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(99.dp))
-                .clickable { app.screen = Screen.CourseMap }.padding(horizontal = 12.dp, vertical = 6.dp),
-                color = C.PrimaryText, fontWeight = FontWeight.Black, fontSize = 13.sp)
-        }
-    }
-}
-
-/** Daily planner: a single "Learn" button plus a small review card when items are due below the threshold. */
+/** Next step with the daily goal, and reviews that are due; for the side panel of wide windows. */
 @Composable
 internal fun PlanCards(app: AppController) {
-    val c = app.course ?: return
-    Column {
-        val due = app.dueCount()
-        val p = app.plan()
-        val (title, sub, button) = when (p) {
-            is Plan.Review -> Triple(stringResource(Res.string.next_review_title), pluralStringResource(Res.plurals.plan_review_sub, p.due, p.due), Res.string.next_step_learn)
-            is Plan.Lesson -> Triple(
-                stringResource(Res.string.next_lesson_title, c.units[p.unit].title, stringResource(LESSON_NAMES[p.lesson])),
-                if (p.warmUp > 0) pluralStringResource(Res.plurals.plan_lesson_warm_up, p.warmUp, p.warmUp) else stringResource(LESSON_DESC[p.lesson]),
-                Res.string.next_step_learn,
-            )
-            Plan.Rest -> Triple(stringResource(Res.string.plan_rest_title), pluralStringResource(Res.plurals.plan_rest_text, app.newToday(), app.newToday()), Res.string.next_step_practice)
-            is Plan.Check -> Triple(stringResource(Res.string.check_title, c.units[p.unit].title), stringResource(Res.string.check_text), Res.string.check_start)
-            is Plan.CatchUp -> Triple(stringResource(Res.string.catch_up_title), pluralStringResource(Res.plurals.catch_up_left, p.tasks, p.tasks), Res.string.catch_up_start)
-            Plan.Exam -> Triple(stringResource(Res.string.exam_final_title, app.st.level), stringResource(Res.string.plan_exam_text), Res.string.exam_start)
-            Plan.LevelDone -> Triple(stringResource(Res.string.plan_level_done_title), stringResource(Res.string.plan_level_done_text), Res.string.next_step_review)
-        }
-        NextStepCard(title, sub, stringResource(button), app.st.dayXp, app.st.goal) { app.startPlan(p) }
-        if (due in 1 until Planner.REVIEW_FIRST) SectionCard(onClick = { app.startSession(SessionKind.REVIEW) }) {
-            Text(pluralStringResource(Res.plurals.plan_daily_review, due, due), fontWeight = FontWeight.Black, fontSize = 15.sp)
-        }
-    }
-}
-
-/** Dark "your next step" card with the daily goal ring (redesign #70). */
-@Composable
-private fun NextStepCard(title: String, sub: String, button: String, dayXp: Int, goal: Int, onClick: () -> kotlin.Unit) {
-    Column(
-        Modifier.fillMaxWidth().padding(bottom = 14.dp).clip(RoundedCornerShape(22.dp)).background(C.Ink).border(1.dp, if (C.IsDark) C.Line else Color.Transparent, RoundedCornerShape(22.dp)).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    val course = app.course ?: return
+    val due = app.dueCount()
+    val plan = app.plan()
+    val step = nextStep(app, course, plan)
+    SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.next_step_label), color = C.Gold, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, letterSpacing = 0.8.sp)
-                Text(title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
-                Text(sub, color = Color(0xFFCFCBDA), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(stringResource(Res.string.next_step_label), color = C.PrimaryText, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                Text(step.title, fontWeight = FontWeight.Black, fontSize = 20.sp, lineHeight = 24.sp)
+                Text(step.sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
             Spacer(Modifier.width(12.dp))
-            GoalRing(dayXp, goal)
+            GoalRing(app.st.dayXp, app.st.goal, 58.dp)
         }
-        Btn3D(button, Modifier.fillMaxWidth(), color = C.Gold, shadow = C.GoldDark, textColor = C.Ink, onClick = onClick)
+        Btn3D(step.button, Modifier.fillMaxWidth().padding(top = 14.dp)) { app.startPlan(plan) }
+    }
+    if (due in 1 until Planner.REVIEW_FIRST) SectionCard(onClick = { app.startSession(SessionKind.REVIEW) }) {
+        Text(pluralStringResource(Res.plurals.plan_daily_review, due, due), fontWeight = FontWeight.Black, fontSize = 15.sp)
     }
 }
 
-/** Daily XP goal as a ring: "13 / 20 XP". */
+/** White rounded chip of the top bar. */
 @Composable
-private fun GoalRing(dayXp: Int, goal: Int) {
-    val fraction = (dayXp.toFloat() / maxOf(goal, 1)).coerceIn(0f, 1f)
-    Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-        val gold = C.Gold
-        Canvas(Modifier.fillMaxSize()) {
-            val w = 6.dp.toPx()
-            drawArc(Color(0xFF3A3550), 0f, 360f, false, style = Stroke(w))
-            drawArc(gold, -90f, 360f * fraction, false, style = Stroke(w, cap = StrokeCap.Round))
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$dayXp", color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp, lineHeight = 14.sp)
-            Text("/$goal XP", color = Color(0xFFCFCBDA), fontWeight = FontWeight.Bold, fontSize = 9.sp, lineHeight = 10.sp)
-        }
-    }
-}
-
-/** Small white rounded chip of the top bar. */
-@Composable
-private fun Chip(content: @Composable RowScope.() -> kotlin.Unit) {
+private fun Chip(modifier: Modifier = Modifier, content: @Composable RowScope.() -> kotlin.Unit) {
+    val shape = RoundedCornerShape(14.dp)
     Row(
-        Modifier.clip(RoundedCornerShape(99.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(99.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), content = content,
+        Modifier.height(44.dp).clip(shape).background(C.Surface).border(1.dp, C.Line, shape).then(modifier).padding(horizontal = 11.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp), content = content,
     )
-}
-
-@Composable
-private fun ActionCard(icon: ImageVector, title: String, sub: String, color: Color, onClick: () -> kotlin.Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(bottom = 14.dp).clip(RoundedCornerShape(16.dp))
-            .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.8f)))).clickable(onClick = onClick).padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LisIcon(icon, Color.White, 30.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
-            Text(sub, color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        }
-        LisIcon(LisIcons.ChevronRight, Color.White)
-    }
-}
-
-@Composable
-private fun MiniChip(text: String, onClick: () -> kotlin.Unit) {
-    Text(text, Modifier.clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.22f)).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 5.dp),
-        color = Color.White, fontWeight = FontWeight.Black, fontSize = 12.sp, maxLines = 1)
 }
 
 @Composable
@@ -396,9 +193,9 @@ fun SectionDivider(text: String) {
 }
 
 @Composable
-private fun SoonBox(icon: ImageVector, title: String, text: String, extra: @Composable () -> kotlin.Unit) {
+internal fun SoonBox(icon: ImageVector, title: String, text: String, extra: @Composable () -> kotlin.Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 10.dp).clip(RoundedCornerShape(18.dp)).border(2.dp, C.Line, RoundedCornerShape(18.dp)).padding(20.dp),
+        Modifier.fillMaxWidth().padding(vertical = 10.dp).clip(RoundedCornerShape(24.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(24.dp)).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         LisIcon(icon, C.Muted, 48.dp)
@@ -412,7 +209,7 @@ private fun SoonBox(icon: ImageVector, title: String, text: String, extra: @Comp
 @Composable
 private fun TrainTab(app: AppController) {
     val course = app.course
-    if (course == null) { LevelChips(app); Text(stringResource(Res.string.common_level_wip), color = C.Muted); return }
+    if (course == null) { Text(stringResource(Res.string.common_level_wip), color = C.Muted); return }
     val st = app.st
     val now = app.now()
     val wordKeys = Memory.levelKeys(st, course).filter { Memory.kindOf(it) == 'w' }
@@ -609,21 +406,20 @@ private fun GrammarTab(app: AppController) {
         val matches = q.isEmpty() || q in u.gram.topic.lowercase() || q in u.title.lowercase()
         if (q.isEmpty()) u.sec?.let { SectionDivider(it) }
         if (!matches) return@forEachIndexed
-        val color = C.UnitColors[ui % C.UnitColors.size]
+        val shape = RoundedCornerShape(20.dp)
         Row(
-            Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(16.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(16.dp))
-                .clickable { app.screen = Screen.Reader(ui) }.padding(12.dp),
+            Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(shape).background(C.Surface).border(1.dp, C.Line, shape)
+                .clickable { app.screen = Screen.Reader(ui) }.padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(color), contentAlignment = Alignment.Center) {
-                Text("${ui + 1}", color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp)
-            }
+            TopicCover(u.cover, Modifier.size(84.dp, 60.dp), corner = 13.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(Res.string.grammar_unit_label, ui + 1, u.title), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                 Text(u.gram.topic, fontWeight = FontWeight.Black, fontSize = 17.sp)
             }
-            if (app.isDone(ui, 0)) LisIcon(LisIcons.Check, C.Ok, 22.dp)
+            Spacer(Modifier.width(8.dp))
+            if (app.isDone(ui, 0)) DoneMark(26.dp)
             else LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp)
         }
     }
@@ -643,14 +439,14 @@ private fun WordsTab(app: AppController) {
         Spacer(Modifier.height(12.dp))
     }
     var filter by remember { mutableStateOf(0) } // 0 = all, 1 = fading (strength 1–2), 2 = new
-    Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(Res.string.words_filter_all, Res.string.words_filter_fading, Res.string.words_filter_new).forEachIndexed { i, label ->
             val on = filter == i
             Text(
                 stringResource(label),
-                Modifier.clip(RoundedCornerShape(99.dp)).background(if (on) C.Ink else C.Surface).border(1.dp, if (on) C.Ink else C.Line, RoundedCornerShape(99.dp))
-                    .clickable { filter = i }.padding(horizontal = 14.dp, vertical = 8.dp),
-                color = if (on) Color.White else C.Text, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+                Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) C.Ink else C.Surface).border(1.dp, if (on) C.Ink else C.Line, RoundedCornerShape(14.dp))
+                    .clickable(role = Role.RadioButton) { filter = i }.semantics { selected = on }.padding(horizontal = 16.dp, vertical = 11.dp),
+                color = if (on) Color.White else C.Text, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1,
             )
         }
     }
@@ -665,26 +461,30 @@ private fun WordsTab(app: AppController) {
         val expanded = open || filter != 0
         SectionCard(onClick = { open = !open }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(6.dp).height(28.dp).clip(RoundedCornerShape(3.dp)).background(C.UnitColors[ui % C.UnitColors.size]))
-                Spacer(Modifier.width(10.dp))
-                Text(u.title, fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                Text("$known/${u.words.size}", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                Spacer(Modifier.width(6.dp))
-                LisIcon(if (expanded) LisIcons.ChevronUp else LisIcons.ChevronDown, C.Muted, 18.dp)
+                TopicCover(u.cover, Modifier.size(84.dp, 56.dp), corner = 13.dp)
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Text(u.title, fontWeight = FontWeight.Black, fontSize = 17.sp, lineHeight = 21.sp)
+                    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ProgressBar(known.toFloat() / u.words.size, Modifier.weight(1f), height = 7.dp)
+                        Text(stringResource(Res.string.session_header_count, known, u.words.size), Modifier.padding(start = 8.dp), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    }
+                }
+                LisIcon(if (expanded) LisIcons.ChevronUp else LisIcons.ChevronDown, C.Muted, 20.dp)
             }
+            if (expanded) Spacer(Modifier.height(6.dp))
             if (expanded) shown.forEach { wi ->
                 val w = u.words[wi]
                 val s = Memory.strength(st, Memory.keyWord(course, ui, wi), now)
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { app.screen = Screen.WordDetail(ui, wi) }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    WordPicture(w.img, Modifier.size(48.dp), corner = 12.dp, debug = app.platform.debugBuild)
+                    WordPicture(w.img, Modifier.size(60.dp), corner = 14.dp, debug = app.platform.debugBuild)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(w.en, fontWeight = FontWeight.Black, fontSize = 17.sp)
                         Text(w.pl, color = C.Muted, fontSize = 14.sp)
                     }
                     if (s > 0) StrengthBars(s) else Pill(stringResource(Res.string.words_new), C.PrimaryLight, C.Primary)
-                    if (app.platform.tts.available) { Spacer(Modifier.width(10.dp)); SpeakerButton(36.dp) { app.platform.tts.speak(w.en) } }
+                    if (app.platform.tts.available) { Spacer(Modifier.width(10.dp)); SpeakerButton(44.dp) { app.platform.tts.speak(w.en) } }
                 }
             }
         }
@@ -763,7 +563,7 @@ private fun ProfileTab(app: AppController) {
         Text(stringResource(Res.string.profile_api_key_info), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 6.dp))
         OutlinedTextField(keyDraft, { keyDraft = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("sk-ant-…") }, visualTransformation = PasswordVisualTransformation())
         Spacer(Modifier.height(8.dp))
-        Btn3D(stringResource(if (st.apiKey.isBlank()) Res.string.profile_api_key_save else Res.string.profile_api_key_update), Modifier.fillMaxWidth(), upper = false) {
+        Btn3D(stringResource(if (st.apiKey.isBlank()) Res.string.profile_api_key_save else Res.string.profile_api_key_update), Modifier.fillMaxWidth()) {
             app.store.update { apiKey = keyDraft.trim() }; app.showToast(text(Res.string.toast_saved))
         }
     }

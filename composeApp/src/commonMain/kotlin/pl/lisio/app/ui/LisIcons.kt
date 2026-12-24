@@ -56,6 +56,7 @@ object LisIcons {
     val Chat = stroke("Chat", "M4 5h16v11H9l-5 4z")
     val Pencil = stroke("Pencil", "M4 20h4L19 9l-4-4L4 16z")
     val Search = stroke("Search", "M11 4a7 7 0 1 1 0 14a7 7 0 1 1 0-14z", "M20 20l-4-4")
+    val Map = stroke("Map", "M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z", "M9 4v14M15 6v14")
     val ChevronRight = stroke("ChevronRight", "M9 6l6 6-6 6", width = 2.4f)
     val ChevronLeft = stroke("ChevronLeft", "M15 6l-6 6 6 6", width = 2.4f)
     val ChevronDown = stroke("ChevronDown", "M6 9l6 6 6-6", width = 2.4f)

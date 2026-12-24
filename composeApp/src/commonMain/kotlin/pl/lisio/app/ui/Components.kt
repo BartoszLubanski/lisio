@@ -25,7 +25,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.Res
@@ -33,6 +35,10 @@ import pl.lisio.app.resources.cd_listen
 import pl.lisio.app.logic.RichBlock
 import pl.lisio.app.logic.Span
 import pl.lisio.app.logic.parseRich
+
+/** Text size for places that cannot grow (a ring, the bottom navigation): follows the system font size only up to [max]. */
+@Composable
+fun fixedSp(size: Float, max: Float = 1.15f): TextUnit = (size * minOf(1f, max / LocalDensity.current.fontScale)).sp
 
 /** "3D" button with a shadow underneath, as in language learning apps. */
 @Composable
@@ -43,7 +49,8 @@ fun Btn3D(
     shadow: Color = C.PrimaryDark,
     textColor: Color = Color.White,
     enabled: Boolean = true,
-    upper: Boolean = true,
+    compact: Boolean = false,
+    outline: Color? = null,
     onClick: () -> kotlin.Unit,
 ) {
     val src = remember { MutableInteractionSource() }
@@ -56,18 +63,19 @@ fun Btn3D(
         Box(Modifier.matchParentSize().padding(top = drop).clip(RoundedCornerShape(16.dp)).background(sh))
         Box(
             Modifier.fillMaxWidth().padding(bottom = drop).clip(RoundedCornerShape(16.dp)).background(bg)
+                .then(if (outline != null) Modifier.border(1.dp, outline, RoundedCornerShape(16.dp)) else Modifier)
                 .clickable(interactionSource = src, indication = null, enabled = enabled, onClick = onClick)
-                .padding(vertical = 15.dp, horizontal = 12.dp),
+                .padding(vertical = if (compact) 10.dp else 14.dp, horizontal = if (compact) 18.dp else 12.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(if (upper) text.uppercase() else text, color = tc, fontWeight = FontWeight.Black, fontSize = 16.sp, textAlign = TextAlign.Center)
+            Text(text, color = tc, fontWeight = FontWeight.Black, fontSize = if (compact) 16.sp else 17.sp, textAlign = TextAlign.Center)
         }
     }
 }
 
 @Composable
 fun GhostBtn(text: String, modifier: Modifier = Modifier, onClick: () -> kotlin.Unit) =
-    Btn3D(text, modifier, color = C.Surface, shadow = C.Line, textColor = C.Muted, onClick = onClick)
+    Btn3D(text, modifier, color = C.Surface, shadow = C.Line, textColor = C.Text, outline = C.Line, onClick = onClick)
 
 /** Bordered card button (answer options, tiles). */
 @Composable
@@ -75,7 +83,7 @@ fun OptionCard(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     state: OptState = OptState.Normal,
-    radius: Dp = 16.dp,
+    radius: Dp = 18.dp,
     onClick: (() -> kotlin.Unit)?,
     content: @Composable BoxScope.() -> kotlin.Unit,
 ) {
@@ -124,7 +132,7 @@ fun Tag(text: String, color: Color = C.PrimaryText) {
 
 @Composable
 fun Title(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier = modifier.padding(top = 4.dp, bottom = 16.dp), fontSize = 22.sp, fontWeight = FontWeight.Black, color = C.Text, lineHeight = 28.sp)
+    Text(text, modifier = modifier.padding(top = 4.dp, bottom = 16.dp), fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text, lineHeight = 31.sp)
 }
 
 fun spansToAnnotated(spans: List<Span>, boldColor: Color): AnnotatedString = buildAnnotatedString {
@@ -162,7 +170,7 @@ fun RichText(html: String, fontSize: Int = 16, boldColor: Color = C.PrimaryDeep)
 @Composable
 fun SpeakerButton(size: Dp = 52.dp, icon: ImageVector = LisIcons.Speaker, description: String = stringResource(Res.string.cd_listen), onClick: () -> kotlin.Unit) {
     Box(
-        Modifier.size(size).clip(RoundedCornerShape(size / 4)).background(C.Blue).clickable(onClickLabel = description, onClick = onClick),
+        Modifier.size(size).clip(CircleShape).background(C.Ok).clickable(onClickLabel = description, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { LisIcon(icon, Color.White, size * 0.5f, description) }
 }
@@ -187,20 +195,21 @@ fun FoxBubble(text: String) {
     }
 }
 
+/** Short text on a coloured pill; [small] = a count on an icon, which must not grow with the system font. */
 @Composable
-fun Pill(text: String, bg: Color, fg: Color = Color.White) {
-    Box(Modifier.clip(CircleShape).background(bg).padding(horizontal = 8.dp, vertical = 2.dp)) {
-        Text(text, color = fg, fontSize = 12.sp, fontWeight = FontWeight.Black)
+fun Pill(text: String, bg: Color, fg: Color = Color.White, small: Boolean = false) {
+    Box(Modifier.clip(CircleShape).background(bg).padding(horizontal = if (small) 6.dp else 9.dp, vertical = if (small) 1.dp else 3.dp)) {
+        Text(text, color = fg, fontSize = if (small) fixedSp(11f, max = 1f) else 13.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
     }
 }
 
 @Composable
 fun SectionCard(modifier: Modifier = Modifier, onClick: (() -> kotlin.Unit)? = null, content: @Composable ColumnScope.() -> kotlin.Unit) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(24.dp)
     Column(
         modifier.fillMaxWidth().padding(bottom = 12.dp).clip(shape).background(C.Surface).border(1.dp, C.Line, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(14.dp),
+            .padding(16.dp),
         content = content,
     )
 }

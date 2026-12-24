@@ -250,7 +250,7 @@ private fun DialoguePlayer(app: AppController, s: ExamSession, t: ExamTask) {
         }
         Btn3D(
             if (line >= 0) stringResource(Res.string.exam_playing) else stringResource(Res.string.exam_play, MAX_PLAYS - played),
-            Modifier.fillMaxWidth(), color = C.Blue, shadow = C.BlueDark, enabled = line < 0 && played < MAX_PLAYS, upper = false,
+            Modifier.fillMaxWidth(), color = C.Blue, shadow = C.BlueDark, enabled = line < 0 && played < MAX_PLAYS,
         ) { s.plays[t.id] = played + 1 }
     }
 }

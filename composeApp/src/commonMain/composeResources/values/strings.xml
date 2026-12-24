@@ -218,20 +218,26 @@
     <string name="path_level_title">Poziom %1$s</string>
     <string name="path_level_wip">Ten poziom jest w przygotowaniu. Na razie ćwicz A1!</string>
     <string name="path_back_to_a1">Wróć do A1</string>
-    <string name="path_unit_label">CZĘŚĆ %1$d</string>
+    <string name="path_unit_label">Część %1$d</string>
 <string name="path_chat_chip">Rozmowa</string>
-    <string name="path_start">START</string>
 <string name="path_unit_done">Część ukończona!</string>
-    <string name="path_trophy_locked">Ukończ wszystkie %1$d lekcji, aby zdobyć puchar</string>
-<string name="path_lesson_locked">Najpierw ukończ wcześniejsze lekcje</string>
+    <string name="path_lesson_locked">Najpierw ukończ wcześniejsze lekcje</string>
     <string name="path_level_end_title">Koniec poziomu A1</string>
     <string name="path_level_end_text">Następny poziom: A2 – wkrótce!</string>
+    <string name="path_section">Sekcja %1$s</string>
+    <string name="path_section_plain">Sekcja</string>
+    <string name="path_cd_open">Do zrobienia</string>
+    <string name="level_title">Poziom</string>
+    <string name="cd_change_level">Zmień kurs lub poziom</string>
+    <string name="cd_streak">Dni z rzędu</string>
+    <string name="cd_xp">Punkty XP</string>
+    <string name="count_short">%1$d/%2$d</string>
+    <string name="goal_cd">Cel dnia: %1$d z %2$d XP</string>
     <string name="path_placement_title">Znasz już trochę %1$s?</string>
     <string name="path_placement_sub">Zrób 3-minutowy test i zacznij od odpowiedniej części</string>
     <string name="path_progress">Postęp %1$s</string>
 
     <!-- lesson sheet -->
-    <string name="sheet_body">Lekcja %1$d z %2$d: %3$s</string>
     <string name="sheet_xp_replay">Powtórka: +5 XP</string>
     <string name="sheet_xp_new">+10 XP (+5 za brak błędów)</string>
     <plurals name="sheet_new_limit">
@@ -241,16 +247,15 @@
 <item quantity="other">Dziś poznałeś już %1$d nowych elementów (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
     </plurals>
     <string name="sheet_repeat">Powtórz</string>
-    <string name="sheet_start">Zacznij</string>
 <string name="sheet_grammar">Gramatyka</string>
 
     <!-- daily planner -->
-    <string name="next_step_label">TWÓJ NASTĘPNY KROK</string>
+    <string name="next_step_label">Twój następny krok</string>
     <string name="next_step_learn">Ucz się</string>
     <string name="next_step_practice">Trening</string>
     <string name="next_step_review">Powtórka</string>
     <string name="next_review_title">Najpierw powtórka</string>
-    <string name="next_lesson_title">%1$s · %2$s</string>
+    <string name="next_lesson_title">%1$s: %2$s</string>
     <plurals name="plan_review_sub">
         <item quantity="one">%1$d element czeka – utrwal, zanim zapomnisz</item>
         <item quantity="few">%1$d elementy czekają – utrwal, zanim zapomnisz</item>

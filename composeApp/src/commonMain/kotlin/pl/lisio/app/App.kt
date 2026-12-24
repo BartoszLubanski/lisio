@@ -50,14 +50,14 @@ fun App(platform: PlatformServices) {
         }
     }
     LisTheme(store.state.theme) {
-        // wide windows (desktop, tablets, >= WIDE_BREAKPOINT): Home and the lesson use the two-column layout (#87);
-        // other screens stay centered with a phone-like maximum width
+        // Home fills every window, because the landscape of the path does (#144); from WIDE_BREAKPOINT Home and the lesson
+        // use the two-column layout (#87); other screens stay centered with a phone-like maximum width
         BoxWithConstraints(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.TopCenter) {
         val wide = maxWidth >= WIDE_BREAKPOINT
         val c = course?.takeIf { it.language == info.id }
         val app = c?.let { remember(it) { AppController(platform, store, info, it) } }
-        val fullWidth = wide && app != null && app.st.onboarded && !app.needsCoursePick && !app.streakSaved &&
-            (app.screen == Screen.Home || app.screen == Screen.Lesson)
+        val fullWidth = app != null && app.st.onboarded && !app.needsCoursePick && !app.streakSaved &&
+            (app.screen == Screen.Home || wide && app.screen == Screen.Lesson)
         CompositionLocalProvider(LocalWide provides wide) {
         Box(Modifier.fillMaxHeight().widthIn(max = if (fullWidth) MAX_WIDE_WIDTH else MAX_CONTENT_WIDTH)) {
         if (c == null) {

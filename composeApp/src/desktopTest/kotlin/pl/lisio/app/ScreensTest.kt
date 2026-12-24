@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
@@ -79,8 +80,8 @@ class ScreensTest {
     }
 
     /** Renders [content] until resources and entry animations settle and saves the picture. */
-    private fun shot(name: String, theme: String = ThemeMode.LIGHT, width: Int = 420, height: Int = 900, click: Offset? = null, content: @Composable () -> kotlin.Unit) {
-        val scene = ImageComposeScene(width, height, Density(1f)) { LisTheme(theme) { Box(Modifier.fillMaxSize().background(C.Ground)) { content() } } }
+    private fun shot(name: String, theme: String = ThemeMode.LIGHT, width: Int = 420, height: Int = 900, font: Float = 1f, click: Offset? = null, content: @Composable () -> kotlin.Unit) {
+        val scene = ImageComposeScene(width, height, Density(1f, font)) { LisTheme(theme) { Box(Modifier.fillMaxSize().background(C.Ground)) { content() } } }
         try {
             var image = scene.render(0)
             click?.let {
@@ -91,6 +92,77 @@ class ScreensTest {
             for (frame in 1..25) { Thread.sleep(6); image = scene.render(frame * 60_000_000L) }
             File(out, "$name.png").writeBytes(assertNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
         } finally { scene.close() }
+    }
+
+    /** Real window sizes in dp: small phone, Galaxy S24, large phone, small and large tablet, tablet held sideways or desktop. */
+    private enum class Device(val w: Int, val h: Int) { SMALL(320, 568), S24(360, 780), LARGE(412, 915), TABLET(600, 960), BIG_TABLET(800, 1280), WIDE(1280, 800) }
+
+    private fun device(name: String, d: Device, theme: String, font: Float = 1f, content: @Composable () -> kotlin.Unit) =
+        shot("device-$name-${d.name.lowercase()}-$theme${if (font > 1f) "-font" else ""}", theme, d.w, d.h, font) {
+            CompositionLocalProvider(LocalWide provides (d.w >= WIDE_BREAKPOINT.value)) { content() }
+        }
+
+    /** A learner in the middle of the course: some words are strong, some fade, some tasks were put off. */
+    private fun busy(theme: String): AppController = app(theme).also { a ->
+        for (ui in 0..18) repeat(LESSONS_PER_UNIT) { a.st.done += Memory.lessonKey(course, ui, it) }
+        repeat(3) { a.st.done += Memory.lessonKey(course, 19, it) }
+        a.st.dayXp = 8; a.st.xp = 12450; a.st.streak = 23; a.st.lessons = 117; a.st.sessions = 140
+        val day = 86_400_000L
+        course.units.take(20).flatMap { it.words }.forEachIndexed { i, w ->
+            repeat(1 + i % 4) { n -> Memory.answer(a.st, w.id, pl.lisio.app.logic.Grade.GOOD, pl.lisio.app.logic.Effort.RECALL, a.now() - (30 - n * 6 - i % 7) * day) }
+        }
+        for (w in 0..2) pl.lisio.app.logic.Postponed.add(a.st, QuietSkill.LISTEN, course.units[3].words[w].id)
+        pl.lisio.app.logic.Postponed.add(a.st, QuietSkill.SPEAK, course.units[3].words[3].id)
+    }
+
+    /** The start of the path and the middle of a topic at every size, in both themes and with a larger font (#144). */
+    @Test fun pathOnRealDevices() {
+        for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) {
+            val start = app(theme)
+            val busy = busy(theme)
+            for (d in Device.entries) {
+                device("path-start", d, theme) { HomeScreen(start) }
+                device("path-busy", d, theme) { HomeScreen(busy) }
+            }
+            for (d in listOf(Device.SMALL, Device.S24)) device("path-busy", d, theme, font = 1.5f) { HomeScreen(busy) }
+        }
+    }
+
+    @Test fun topicSheetOnRealDevices() {
+        val a = app()
+        repeat(2) { a.st.done += Memory.lessonKey(course, 0, it) }
+        a.topic = 0 to null
+        for (d in Device.entries) device("topic", d, ThemeMode.LIGHT) { HomeScreen(a) }
+        device("topic", Device.SMALL, ThemeMode.DARK, font = 1.5f) { HomeScreen(a) }
+        val locked = app(ThemeMode.DARK)
+        locked.topic = 5 to null
+        device("topic-locked", Device.S24, ThemeMode.DARK) { HomeScreen(locked) }
+    }
+
+    /** The other tabs, the map and the level choice for a learner in the middle of the course. */
+    @Test fun tabsOnRealDevices() {
+        val a = busy(ThemeMode.LIGHT)
+        val b = busy(ThemeMode.DARK)
+        for (tab in Tab.entries - Tab.Learn) {
+            val name = "tab-${tab.name.lowercase()}"
+            a.tab = tab; b.tab = tab
+            for (d in listOf(Device.SMALL, Device.S24, Device.BIG_TABLET)) device(name, d, ThemeMode.LIGHT) { HomeScreen(a) }
+            device(name, Device.S24, ThemeMode.DARK) { HomeScreen(b) }
+            device(name, Device.SMALL, ThemeMode.LIGHT, font = 1.5f) { HomeScreen(a) }
+            shot("full-$name", width = 360, height = 2400) { HomeScreen(a) }
+        }
+        device("map", Device.S24, ThemeMode.LIGHT) { CourseMapScreen(a) }
+        device("map", Device.S24, ThemeMode.DARK) { CourseMapScreen(b) }
+        device("levels", Device.S24, ThemeMode.LIGHT) { Box(Modifier.fillMaxSize()) { LevelSheet(a) {} } }
+    }
+
+    /** Every section has its own landscape. */
+    @Test fun sectionStarts() {
+        val a = app()
+        val b = app(ThemeMode.DARK)
+        course.sections.forEachIndexed { i, units ->
+            for (x in listOf(a, b)) { x.pathFocus = units.first; device("section-${i + 1}", Device.S24, x.st.theme) { HomeScreen(x) } }
+        }
     }
 
     @Test fun pathShowsSectionTestsAndTheFinalExam() {

@@ -23,17 +23,38 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import pl.lisio.app.resources.Res
 
-/** Decoded pictures shown recently; a lesson and a word list reuse the same few. */
-private object PictureCache {
-    private const val MAX = 32
+/** Decoded pictures shown recently, so a scrolled list or the next exercise does not load them again. */
+internal class BitmapCache(private val max: Int) {
     private val items = LinkedHashMap<String, ImageBitmap>()
-    operator fun get(key: String): ImageBitmap? = items.remove(key)?.also { items[key] = it }
-    fun put(key: String, bitmap: ImageBitmap) {
-        items[key] = bitmap
-        while (items.size > MAX) items.remove(items.keys.first())
+    operator fun get(path: String): ImageBitmap? = items.remove(path)?.also { items[path] = it }
+    fun put(path: String, bitmap: ImageBitmap) {
+        items[path] = bitmap
+        while (items.size > max) items.remove(items.keys.first())
     }
+}
+
+private val wordPictures = BitmapCache(32)
+
+/** A picture from the app resources; [bitmap] is null until it is loaded and stays null when it is [missing]. */
+internal class Picture(bitmap: ImageBitmap?, missing: Boolean) {
+    var bitmap by mutableStateOf(bitmap)
+    var missing by mutableStateOf(missing)
+}
+
+@Composable
+internal fun rememberPicture(path: String?, cache: BitmapCache): Picture {
+    val picture = remember(path) { Picture(path?.let { cache[it] }, missing = path == null) }
+    LaunchedEffect(path) {
+        if (path == null || picture.bitmap != null) return@LaunchedEffect
+        runCatching { withContext(Dispatchers.Default) { Res.readBytes(path).decodeToImageBitmap() } }
+            .onSuccess { cache.put(path, it); picture.bitmap = it }
+            .onFailure { picture.missing = true }
+    }
+    return picture
 }
 
 /**
@@ -43,20 +64,13 @@ private object PictureCache {
  */
 @Composable
 fun WordPicture(key: String, modifier: Modifier = Modifier, corner: Dp = 18.dp, debug: Boolean = false) {
-    var bitmap by remember(key) { mutableStateOf(PictureCache[key]) }
-    var missing by remember(key) { mutableStateOf(key.isEmpty()) }
-    LaunchedEffect(key) {
-        if (bitmap != null || missing) return@LaunchedEffect
-        runCatching { Res.readBytes("files/pics/$key.webp").decodeToImageBitmap() }
-            .onSuccess { PictureCache.put(key, it); bitmap = it }
-            .onFailure { missing = true }
-    }
+    val picture = rememberPicture(key.takeIf { it.isNotEmpty() }?.let { "files/pics/$it.webp" }, wordPictures)
     val shape = RoundedCornerShape(corner)
     val line = C.Muted
     Box(modifier.aspectRatio(1f).clip(shape).background(C.Soft), contentAlignment = Alignment.Center) {
-        val b = bitmap
+        val b = picture.bitmap
         if (b != null) Image(b, contentDescription = null, modifier = Modifier.fillMaxSize())
-        else if (missing) Box(
+        else if (picture.missing) Box(
             Modifier.fillMaxSize().drawBehind {
                 drawRoundRect(line, cornerRadius = CornerRadius(corner.toPx()), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))))
             },

@@ -792,7 +792,7 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
             Text(stringResource(Res.string.ex_speak_nothing_text), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(vertical = 12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GhostBtn(stringResource(Res.string.ex_speak_self_assess), Modifier.weight(1f)) { stage = "self" }
-                Btn3D(stringResource(Res.string.ex_speak_retry), Modifier.weight(1f), upper = false) { listen() }
+                Btn3D(stringResource(Res.string.ex_speak_retry), Modifier.weight(1f)) { listen() }
             }
         }
         "self" -> {
@@ -807,10 +807,10 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Btn3D(stringResource(Res.string.ex_speak_wrong), Modifier.weight(1f), color = C.Bad, shadow = C.BadDark, upper = false) {
+                Btn3D(stringResource(Res.string.ex_speak_wrong), Modifier.weight(1f), color = C.Bad, shadow = C.BadDark) {
                     footer.hidden = false; lc.submit(false, answer = ex.s.en, soft = true, why = text(Res.string.feedback_say_again))
                 }
-                Btn3D(stringResource(Res.string.ex_speak_right), Modifier.weight(1f), color = C.Ok, shadow = C.OkDark, upper = false) {
+                Btn3D(stringResource(Res.string.ex_speak_right), Modifier.weight(1f), color = C.Ok, shadow = C.OkDark) {
                     footer.hidden = false; lc.submit(true)
                 }
             }
@@ -1114,7 +1114,7 @@ fun DoneScreen(app: AppController, r: LessonResult) {
             Plan.LevelDone -> stringResource(Res.string.done_next_review)
         }
         if (nextLabel != null) {
-            Btn3D(nextLabel, Modifier.fillMaxWidth(), upper = false) { app.startPlan(p) }
+            Btn3D(nextLabel, Modifier.fillMaxWidth()) { app.startPlan(p) }
             Spacer(Modifier.height(10.dp))
             GhostBtn(stringResource(Res.string.done_back_to_path), Modifier.fillMaxWidth()) { app.goHome() }
         } else {
@@ -1187,7 +1187,7 @@ private fun PlacementResultScreen(app: AppController, r: LessonResult, start: In
         }
         Spacer(Modifier.weight(1f))
         if (start in 1 until units) {
-            Btn3D(stringResource(Res.string.placement_start_at, start + 1), Modifier.fillMaxWidth(), upper = false) { app.startLesson(start, 0) }
+            Btn3D(stringResource(Res.string.placement_start_at, start + 1), Modifier.fillMaxWidth()) { app.startLesson(start, 0) }
             GhostBtn(stringResource(Res.string.placement_from_beginning), Modifier.fillMaxWidth()) { app.startLesson(0, 0) }
         } else Btn3D(stringResource(Res.string.common_next), Modifier.fillMaxWidth()) { app.goHome() }
     }

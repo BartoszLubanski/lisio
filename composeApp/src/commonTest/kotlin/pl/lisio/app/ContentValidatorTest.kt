@@ -42,12 +42,13 @@ class ContentValidatorTest {
     }
 
     @Test fun artKeys() {
-        assertReported("unknown icon 'rocket'") { it.copy(icon = "rocket") }
+        assertReported("unknown cover 'rocket'") { it.copy(cover = "rocket") }
+        assertReported("unknown scene 'moon'") { it.copy(sec = "A1.1 · Start", scene = "moon") }
+        assertReported("both a name and a scene") { it.copy(sec = "A1.1 · Start", scene = null) }
         assertReported("unknown avatar 'alien'") { u -> u.copy(story = u.story.copy(who = u.story.who.map { it.copy(avatar = "alien") })) }
     }
 
-    @Test fun everyArtKeyHasADrawing() {
-        assertEquals(pl.lisio.app.model.ArtKeys.UNIT_ICONS, pl.lisio.app.ui.UnitIcons.keys)
+    @Test fun everyAvatarHasADrawing() {
         assertEquals(pl.lisio.app.model.ArtKeys.AVATARS, pl.lisio.app.ui.Avatars.keys)
     }
 

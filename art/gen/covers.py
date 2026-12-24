@@ -42,9 +42,6 @@ EXPORT = {"cover": (800, 444), "screen": (800, 444), "scene": (1152, 640), "avat
 # background seen through a cut-out: a point in every gap, see finish.py
 HOLES = {"decor-bench": ["--hole=320,223", "--hole=320,305"], "decor-suitcase": ["--hole=320,95"]}
 
-# background seen through a cut-out: a point in every gap, see finish.py
-HOLES = {"decor-bench": ["--hole=320,223", "--hole=320,305"], "decor-suitcase": ["--hole=320,95"]}
-
 
 def rows() -> list[list[str]]:
     return [line.split("\t") for line in TSV.read_text(encoding="utf-8").splitlines() if line.strip()]

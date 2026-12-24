@@ -80,10 +80,10 @@ Checks run in two places (#134):
 | `release-android` (stage 6) | ubuntu-latest | on a version tag: signed AAB → a Google Play testing track | planned |
 
 Rules for workflows: read-only permissions by default, actions pinned to commit hashes, values from pull requests (titles, branch names)
-only through environment variables, never pasted into a script.
+only through environment variables, never pasted into a script. Java comes from the runner image and is not downloaded.
 
 [Dependabot](../.github/dependabot.yml) opens grouped updates once a month: Kotlin and Compose together, other libraries, GitHub Actions.
-Its titles carry no issue number. Security problems are reported privately, see [SECURITY.md](../.github/SECURITY.md).
+Its titles carry no issue number. GitHub's security features are left for later (#143).
 
 ## 5. Signing and publishing
 

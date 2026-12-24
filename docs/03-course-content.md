@@ -58,7 +58,7 @@ Course
 | `o[0]` is the correct answer (quiz, story questions) | The code shuffles options and compares with `o[0]` | A wrong answer is accepted as correct |
 | 10 or 12 words per unit | `wordLesson` gives half to each vocabulary lesson | Uneven lessons, empty exercises |
 | The unit number in IDs is not its position | New units can be inserted anywhere; `assign_content_ids.py` gives them the next free number | Reused IDs would mix up saved progress |
-| Unit `cover` and `scene` and speaker `avatar` are keys from `model/ArtKeys.kt` ([08 §4](08-ui-and-design-system.md#4-pictures-of-the-app)) | The validator reports unknown keys, `ArtTest` missing pictures | — |
+| Unit `cover` and `scene` and speaker `avatar` are keys from `model/ArtKeys.kt` ([08 §4](08-ui-and-design-system.md#4-pictures-of-the-app)); the avatar fits the person (a waiter looks like a waiter) | The validator reports unknown keys, `ArtTest` missing pictures | — |
 | ≥ 4 words with a picture and no `ex` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
 | `sent.alts` lists every other natural translation of `pl`; `(a\|b)` = choice, `(a \|)` = may be left out | Typed sentences ([04](04-learning-engine.md#typed-sentences)) accept them | A correct answer is called wrong |
 | `more` uses only words and grammar taught in this or an earlier unit; every word appears in at least 3 different sentences | `python scripts/word_coverage.py` reports both, `--write` fills `w` after an edit | A review asks for something never taught |

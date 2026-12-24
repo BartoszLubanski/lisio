@@ -100,6 +100,9 @@ private val DECOR: Map<String, Pair<List<String>, List<String>>> = mapOf(
     "lake" to (listOf("fir", "tent", "tree") to listOf("fir", "bush", "tree")),
 )
 
+/** Keys of the cut-outs by the road: `files/art/decor-<key>.webp`. */
+internal val DECOR_KEYS: Set<String> get() = DECOR.values.flatMap { it.first + it.second }.toSet()
+
 /** Decorations of one topic: two large ones inside the bends, small ones at the edges and more of them on wide screens. */
 internal fun decorations(unit: Int, scene: String, side: Int, width: Dp): List<Decor> {
     val (large, small) = DECOR[scene] ?: DECOR.getValue("town")
@@ -120,7 +123,8 @@ internal fun decorations(unit: Int, scene: String, side: Int, width: Dp): List<D
         var column = 0
         while (gap + 90.dp < middle) {
             for (dir in listOf(-1, 1)) for (row in 0..2) {
-                val key = if ((row + column) % 2 == 0) large[(unit + row + column) % large.size] else small[(unit + row) % small.size]
+                val other = if (dir > 0) 1 else 0 // not the same thing on both sides, nor the one inside the bend next to it
+                val key = if ((row + column) % 2 == 0) large[(unit + row / 2 + column + 1 + other) % large.size] else small[(unit + row + other) % small.size]
                 val size = if ((row + column) % 2 == 0) 118.dp else 66.dp
                 add(beside(key, dir, gap, Road.y(row * 2) + 22.dp + (if ((column + dir) % 2 == 0) 0.dp else 40.dp), size))
             }

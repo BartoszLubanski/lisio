@@ -7,7 +7,7 @@ This chapter covers code conventions and testing.
 
 - **Kotlin official code style** (`kotlin.code.style=official` in `gradle.properties`), editor settings in [`.editorconfig`](../.editorconfig). Formatting: Android Studio → *Reformat Code*.
   Target: ktlint or Spotless in CI.
-- **Language**: everything in English (identifiers, comments, KDoc). UI strings are Polish app content and belong in resources ([08](08-ui-and-design-system.md#7-ui-strings-and-translations)).
+- **Language**: everything in English (identifiers, comments, KDoc). UI strings are Polish app content and belong in resources ([08](08-ui-and-design-system.md#8-ui-strings-and-translations)).
 - **Line length**: up to 140 characters. Existing composables have longer lines; we wrap them when touching the code.
 - **Names in the content model**: short JSON keys (`o`, `q`, `mist`, `sent`) stay for size and compatibility, but **new Kotlin code uses descriptive names** mapped with `@SerialName`:
   ```kotlin

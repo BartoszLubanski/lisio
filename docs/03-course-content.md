@@ -23,7 +23,8 @@ Course
 ├─ level: "A1"
 ├─ units: [CourseUnit]                 order = order on the path
 │  ├─ sec?: "A1.1 · Pierwsze kroki"    section header, only in the first unit of a section
-│  ├─ title, desc, icon (key from `ArtKeys.UNIT_ICONS`, e.g. "wave")
+│  ├─ title, desc, cover (key from `ArtKeys.COVERS`, e.g. "greetings")
+│  ├─ scene?                           key from `ArtKeys.SCENES`, only in the first unit of a section
 │  ├─ words: [Word]                    10 or 12 (two lessons take half each)
 │  │  └─ en, pl, img, alts?, ex?       alts = accepted answer variants (hi ↔ hello); ex = {en, pl} example for words that need context (because)
 │  ├─ sent: [Sentence]                 10 sentences (lessons take ranges 0–3, 3–6, 5–9); alts? = other correct translations
@@ -57,7 +58,7 @@ Course
 | `o[0]` is the correct answer (quiz, story questions) | The code shuffles options and compares with `o[0]` | A wrong answer is accepted as correct |
 | 10 or 12 words per unit | `wordLesson` gives half to each vocabulary lesson | Uneven lessons, empty exercises |
 | The unit number in IDs is not its position | New units can be inserted anywhere; `assign_content_ids.py` gives them the next free number | Reused IDs would mix up saved progress |
-| Unit `icon` and speaker `avatar` are keys from `model/ArtKeys.kt` (drawn in `ui/ContentArt.kt`, #101); no emoji | The validator reports unknown keys | — |
+| Unit `cover` and `scene` and speaker `avatar` are keys from `model/ArtKeys.kt` ([08 §4](08-ui-and-design-system.md#4-pictures-of-the-app)) | The validator reports unknown keys, `ArtTest` missing pictures | — |
 | ≥ 4 words with a picture and no `ex` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
 | `sent.alts` lists every other natural translation of `pl`; `(a\|b)` = choice, `(a \|)` = may be left out | Typed sentences ([04](04-learning-engine.md#typed-sentences)) accept them | A correct answer is called wrong |
 | `more` uses only words and grammar taught in this or an earlier unit; every word appears in at least 3 different sentences | `python scripts/word_coverage.py` reports both, `--write` fills `w` after an edit | A review asks for something never taught |

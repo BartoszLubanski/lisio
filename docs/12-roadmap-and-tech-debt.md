@@ -161,7 +161,7 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Reminders after a phone restart ([07 §2](07-platforms.md#known-android-gaps)) | S | ⬜ |
 | R8 + release build test | S | ⬜ |
 | Icon, screenshots, store listing, privacy policy, Data safety form | M | ⬜ |
-| Accessibility: button descriptions, `Muted` contrast ([08 §6](08-ui-and-design-system.md#6-accessibility-missing-today-to-do)) | M | ⬜ |
+| Accessibility: button descriptions, `Muted` contrast ([08 §7](08-ui-and-design-system.md#7-accessibility-missing-today-to-do)) | M | ⬜ |
 | Automated releases from CI (signed AAB → a Google Play testing track) | M | ⬜ |
 | Closed testing on Google Play → production | — | ⬜ |
 

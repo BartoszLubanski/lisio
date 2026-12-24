@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -176,6 +177,12 @@ val PAGE_WIDTH = 760.dp
 
 /** Takes the whole width up to [PAGE_WIDTH], in the middle of wider windows. */
 fun Modifier.pageWidth(): Modifier = fillMaxWidth().wrapContentWidth().widthIn(max = PAGE_WIDTH).fillMaxWidth()
+
+/** Room for the system bars on a screen with a sheet of buttons at the bottom; the sheet itself takes [aboveSystemBar], so its colour reaches the edge. */
+fun Modifier.belowSystemBar(): Modifier = composed { windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)) }
+
+/** Room for the navigation bar and the keyboard inside a bottom sheet of buttons. */
+fun Modifier.aboveSystemBar(): Modifier = composed { windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) }
 
 /** Heading and lead text of a [PicturePage]. */
 @Composable

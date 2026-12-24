@@ -84,6 +84,7 @@ Components with pictures ([`ui/Illustrated.kt`](../composeApp/src/commonMain/kot
 | `StatGrid` | two or three numbers with labels; fewer columns when the text is large |
 | `ChoiceChip` | one of several settings |
 | `Modifier.pageWidth()` | keeps cards and text at most 760 dp wide and in the middle |
+| `Modifier.belowSystemBar()` + `Modifier.aboveSystemBar()` | screens with a sheet of buttons at the bottom: the screen leaves room for the status bar, the sheet itself for the navigation bar and the keyboard, so its colour reaches the edge |
 
 ## 4. Pictures of the app
 

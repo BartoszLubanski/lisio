@@ -100,7 +100,7 @@ fun LessonScreen(app: AppController, lc: LessonController) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(lc.stepId) { runCatching { focus.requestFocus() } }
     Column(
-        Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()
+        Modifier.fillMaxSize().background(C.Ground).belowSystemBar()
             .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && handleLessonKey(e.key, lc, footer) }
             .focusRequester(focus).focusable(),
     ) {
@@ -163,9 +163,9 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
     val scope = rememberCoroutineScope()
     var mnemonic by remember(lc.stepId, fb) { mutableStateOf<String?>(null) }
     var loading by remember(lc.stepId, fb) { mutableStateOf(false) }
-    if (fb == null && footer.hidden) return
+    if (fb == null && footer.hidden) { Spacer(Modifier.aboveSystemBar()); return }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(bg)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(bg).aboveSystemBar()
             .padding(end = if (LocalWide.current) SIDE_PANEL else 0.dp).pageWidth()
             .padding(horizontal = if (LocalWide.current) 32.dp else 18.dp).padding(top = if (fb == null) 14.dp else 18.dp, bottom = 14.dp),
     ) {

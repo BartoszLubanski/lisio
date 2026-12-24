@@ -150,7 +150,7 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
     val q = s.questions[s.idx]
     var given by remember(s.idx) { mutableStateOf("") }
     fun submit() { if (given.isNotBlank()) { app.platform.tts.stop(); s.answer(given) } }
-    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().background(C.Ground).belowSystemBar()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconAction(LisIcons.Close, stringResource(Res.string.cd_close), onClick = onClose)
             Spacer(Modifier.width(12.dp))
@@ -186,7 +186,7 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
             Spacer(Modifier.height(20.dp))
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(C.Surface).pageWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(C.Surface).aboveSystemBar().pageWidth().padding(horizontal = 18.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GhostBtn(stringResource(Res.string.placement_dont_know), Modifier.weight(1f)) { app.platform.tts.stop(); s.answer("") }
             Btn3D(stringResource(Res.string.common_next), Modifier.weight(1.6f), enabled = given.isNotBlank()) { submit() }

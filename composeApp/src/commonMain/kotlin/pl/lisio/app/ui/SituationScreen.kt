@@ -115,7 +115,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
         Unit
     }
 
-    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().background(C.Ground).belowSystemBar()) {
         ScreenHeader(s.title, ::leave)
         Column(Modifier.weight(1f).verticalScroll(scroll).pageWidth().padding(18.dp)) {
             Text(s.scene, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 14.dp))
@@ -161,7 +161,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
             }
         }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(C.Surface).pageWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(C.Surface).aboveSystemBar().pageWidth().padding(horizontal = 18.dp, vertical = 14.dp),
         ) {
             when {
                 session.finished -> Btn3D(stringResource(Res.string.situation_finish, xp), Modifier.fillMaxWidth(), onClick = ::leave)

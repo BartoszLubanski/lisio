@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.*
 
@@ -91,7 +92,7 @@ fun LearnSidePanel(app: AppController) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(Res.string.session_review), fontWeight = FontWeight.Black, fontSize = 16.sp)
-                    Text(stringResource(Res.string.train_review_due, due), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(pluralStringResource(Res.plurals.train_review_due, due, due), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
                 LisIcon(LisIcons.ChevronRight, C.Muted)
             }
@@ -110,15 +111,18 @@ fun LearnSidePanel(app: AppController) {
     }
 }
 
+/** Width of the panel next to a lesson. */
+internal val SIDE_PANEL = 320.dp
+
 /** Right column of a lesson: this lesson's numbers and the keyboard shortcuts. */
 @Composable
 fun LessonSidePanel(app: AppController, lc: LessonController) {
-    Column(Modifier.width(320.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 6.dp, end = 24.dp, bottom = 16.dp)) {
+    Column(Modifier.width(SIDE_PANEL).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 6.dp, end = 24.dp, bottom = 16.dp)) {
         SectionCard {
             Text(stringResource(Res.string.wide_this_lesson), fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.padding(bottom = 8.dp))
             StatLine(stringResource(Res.string.wide_task), stringResource(Res.string.session_header_count, minOf(lc.correct + 1, lc.total), lc.total))
             val answered = lc.correct + lc.mistakes
-            if (answered > 0) StatLine(stringResource(Res.string.done_stat_accuracy), "${lc.correct * 100 / answered}%", C.OkDeep)
+            if (answered > 0) StatLine(stringResource(Res.string.done_stat_accuracy).replaceFirstChar { it.uppercase() }, "${lc.correct * 100 / answered}%", C.OkDeep)
             if (lc.heartsOn) StatLine(stringResource(Res.string.wide_hearts), "${lc.hearts}", C.BadText)
         }
         if (app.showKeyHints) ShortcutsCard()

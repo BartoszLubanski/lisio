@@ -3,6 +3,8 @@ package pl.lisio.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,19 +49,17 @@ fun OnboardingScreen(app: AppController) {
         if (course != app.courseInfo.id) app.switchCourse(course)
     }
 
-    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().padding(horizontal = 24.dp, vertical = 20.dp)) {
-        if (step > 0) {
-            val index = steps.indexOf(step)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 16.dp)) {
-                IconAction(LisIcons.ChevronLeft, stringResource(Res.string.cd_previous)) { step = steps.getOrNull(index - 1) ?: 0 }
-                Spacer(Modifier.width(8.dp))
-                ProgressBar((index + 1f) / steps.size, Modifier.weight(1f), color = C.Primary, height = 10.dp)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(Res.string.onb_step, index + 1, steps.size), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-            }
+    if (step == 0) { Welcome { step = steps.first() }; return }
+    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().wrapContentWidth().widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+        val index = steps.indexOf(step)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 16.dp)) {
+            IconAction(LisIcons.ChevronLeft, stringResource(Res.string.cd_previous)) { step = steps.getOrNull(index - 1) ?: 0 }
+            Spacer(Modifier.width(8.dp))
+            ProgressBar((index + 1f) / steps.size, Modifier.weight(1f), height = 10.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(Res.string.onb_step, index + 1, steps.size), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
         }
         when (step) {
-            0 -> Welcome { step = steps.first() }
             1 -> StepPage(stringResource(Res.string.course_pick_title), stringResource(Res.string.course_pick_sub), Res.string.onb_next, { step = 2 }) {
                 courses.forEach { info ->
                     Choice(selected = course == info.id, onClick = { course = info.id }) {
@@ -85,17 +85,10 @@ fun OnboardingScreen(app: AppController) {
             }
             else -> StepPage(stringResource(Res.string.onb_reminder_title), stringResource(Res.string.onb_reminder_text), Res.string.onb_reminder_on, { finish(true) },
                 secondary = Res.string.onb_not_now, onSecondary = { finish(false) }) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(8 to Res.string.onb_time_morning, 12 to Res.string.onb_time_noon, 18 to Res.string.onb_time_after_work, 21 to Res.string.onb_time_evening).forEach { (h, label) ->
-                        val on = hour == h
-                        Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (on) C.PrimaryLight else C.Surface)
-                                .border(2.dp, if (on) C.Primary else C.Line, RoundedCornerShape(14.dp)).clickable { hour = h }.padding(vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text("$h:00", fontWeight = FontWeight.Black, fontSize = 16.sp, color = if (on) C.PrimaryDeep else C.Text)
-                            Text(stringResource(label), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, color = if (on) C.PrimaryDeep else C.Muted)
-                        }
+                listOf(8 to Res.string.onb_time_morning, 12 to Res.string.onb_time_noon, 18 to Res.string.onb_time_after_work, 21 to Res.string.onb_time_evening).forEach { (h, label) ->
+                    Choice(selected = hour == h, onClick = { hour = h }) {
+                        Text(stringResource(label), Modifier.weight(1f), fontWeight = FontWeight.Black, fontSize = 17.sp)
+                        Text("$h:00", color = if (hour == h) C.PrimaryDeep else C.Muted, fontWeight = FontWeight.Black, fontSize = 15.sp)
                     }
                 }
             }
@@ -104,17 +97,19 @@ fun OnboardingScreen(app: AppController) {
 }
 
 @Composable
-private fun ColumnScope.Welcome(onStart: () -> Unit) {
-    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(260.dp).clip(CircleShape).background(C.PrimaryLight), contentAlignment = Alignment.Center) { Fox(150.dp) }
-        Bubble("Hello", C.Blue, Color.White, Modifier.align(Alignment.TopStart).padding(top = 40.dp))
-        Bubble("¡Hola!", C.Ok, Color.White, Modifier.align(Alignment.TopEnd).padding(top = 70.dp))
-        Bubble("Cześć", C.Gold, C.Ink, Modifier.align(Alignment.BottomEnd).padding(bottom = 60.dp))
+private fun Welcome(onStart: () -> Unit) {
+    PicturePage(
+        "scene-town", share = .5f,
+        mark = { Box(Modifier.size(92.dp).clip(CircleShape).background(C.Ground).padding(5.dp).clip(CircleShape).background(C.PrimaryLight), contentAlignment = Alignment.Center) { Fox(62.dp) } },
+        overlay = {
+            Bubble("Hello", C.Blue, Color.White, Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 24.dp, top = 20.dp))
+            Bubble("¡Hola!", C.Ok, Color.White, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 24.dp, top = 44.dp))
+        },
+        buttons = { Btn3D(stringResource(Res.string.onb_start), Modifier.fillMaxWidth(), onClick = onStart) },
+    ) {
+        Spacer(Modifier.height(4.dp))
+        PageHeading(stringResource(Res.string.onb_welcome_title), stringResource(Res.string.onb_welcome_text))
     }
-    Text(stringResource(Res.string.onb_welcome_title), fontWeight = FontWeight.Black, fontSize = 30.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-    Text(stringResource(Res.string.onb_welcome_text), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp))
-    Btn3D(stringResource(Res.string.onb_start), Modifier.fillMaxWidth(), onClick = onStart)
 }
 
 @Composable
@@ -135,7 +130,7 @@ private fun ColumnScope.StepPage(
             Text(sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
     }
-    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     Btn3D(stringResource(button), Modifier.fillMaxWidth(), onClick = onNext)
     if (secondary != null) Text(stringResource(secondary), Modifier.fillMaxWidth().clickable(onClick = onSecondary).padding(14.dp),
         color = C.Muted, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)

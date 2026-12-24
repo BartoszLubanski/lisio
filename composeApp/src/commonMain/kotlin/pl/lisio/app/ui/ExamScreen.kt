@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -127,24 +128,20 @@ fun ExamScreen(app: AppController, s: ExamSession) {
 private fun ExamIntro(app: AppController, s: ExamSession) {
     val final = s.section == null
     val blocked = final && !app.platform.tts.available
-    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().padding(24.dp)) {
-        IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { app.goHome() }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Fox(110.dp, happy = true)
-            Text(examTitle(app, s.section), fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
-            Text(stringResource(if (final) Res.string.exam_final_intro else Res.string.exam_section_intro, s.questions.size, Exam.PASS_TOTAL, Exam.PASS_SKILL),
-                color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
-            SectionCard {
-                s.questions.groupBy { it.skill }.forEach { (skill, qs) ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                        Text(stringResource(skill.label), Modifier.weight(1f), fontWeight = FontWeight.ExtraBold)
-                        Text("${qs.size}", color = C.Muted, fontWeight = FontWeight.Black)
-                    }
+    PicturePage(
+        ScreenArt.EXAM, onClose = { app.goHome() },
+        buttons = { Btn3D(stringResource(Res.string.exam_start), Modifier.fillMaxWidth(), enabled = !blocked) { s.started = true } },
+    ) {
+        PageHeading(examTitle(app, s.section), stringResource(if (final) Res.string.exam_final_intro else Res.string.exam_section_intro, s.questions.size, Exam.PASS_TOTAL, Exam.PASS_SKILL))
+        SectionCard {
+            s.questions.groupBy { it.skill }.forEach { (skill, qs) ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                    Text(stringResource(skill.label), Modifier.weight(1f), fontWeight = FontWeight.ExtraBold)
+                    Text("${qs.size}", color = C.Muted, fontWeight = FontWeight.Black)
                 }
             }
-            if (blocked) Text(stringResource(Res.string.exam_needs_voice), color = C.BadText, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
-        Btn3D(stringResource(Res.string.exam_start), Modifier.fillMaxWidth(), enabled = !blocked) { s.started = true }
+        if (blocked) Text(stringResource(Res.string.exam_needs_voice), color = C.BadText, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
 }
 
@@ -163,8 +160,9 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
         }
         // each question starts at the top, but the text stays in place between questions about the same task
         val scroll = remember(q.task?.id ?: s.idx) { androidx.compose.foundation.ScrollState(0) }
-        Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 18.dp, vertical = 6.dp)) {
-            Tag(stringResource(q.skill.label).uppercase())
+        Column(Modifier.weight(1f).verticalScroll(scroll).pageWidth().padding(horizontal = 18.dp, vertical = 6.dp)) {
+            Tag(stringResource(q.skill.label))
+            Spacer(Modifier.height(4.dp))
             q.task?.let { t -> if (t.skill == Exam.LISTEN) DialoguePlayer(app, s, t) else ReadingText(t); Spacer(Modifier.height(18.dp)) }
             when {
                 q.grammar != null -> {
@@ -180,13 +178,16 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
             if (q.typed) OutlinedTextField(
                 value = given, onValueChange = { given = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
                 placeholder = { Text(stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id))) },
-                textStyle = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold),
+                textStyle = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold), shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Line),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
             ) else OptionList(q.options, q.options.indexOf(given), locked = false) { given = q.options[it] }
             Spacer(Modifier.height(20.dp))
         }
-        Row(Modifier.fillMaxWidth().background(C.Surface).padding(horizontal = 18.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(C.Surface).pageWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GhostBtn(stringResource(Res.string.placement_dont_know), Modifier.weight(1f)) { app.platform.tts.stop(); s.answer("") }
             Btn3D(stringResource(Res.string.common_next), Modifier.weight(1.6f), enabled = given.isNotBlank()) { submit() }
         }
@@ -250,7 +251,7 @@ private fun DialoguePlayer(app: AppController, s: ExamSession, t: ExamTask) {
         }
         Btn3D(
             if (line >= 0) stringResource(Res.string.exam_playing) else stringResource(Res.string.exam_play, MAX_PLAYS - played),
-            Modifier.fillMaxWidth(), color = C.Blue, shadow = C.BlueDark, enabled = line < 0 && played < MAX_PLAYS,
+            Modifier.fillMaxWidth(), color = C.Ok, shadow = C.OkDark, enabled = line < 0 && played < MAX_PLAYS,
         ) { s.plays[t.id] = played + 1 }
     }
 }
@@ -258,45 +259,44 @@ private fun DialoguePlayer(app: AppController, s: ExamSession, t: ExamTask) {
 @Composable
 private fun ExamResult(app: AppController, s: ExamSession, score: ExamScore) {
     val final = s.section == null
-    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().padding(horizontal = 24.dp, vertical = 16.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Fox(100.dp, happy = score.passed)
-            Text(stringResource(if (score.passed) Res.string.exam_passed else Res.string.exam_failed), fontSize = 28.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
-            Text("${score.percent}%", fontSize = 44.sp, fontWeight = FontWeight.Black, color = if (score.passed) C.OkText else C.BadText)
-            Text(
-                stringResource(
-                    when { score.passed && final -> Res.string.exam_final_passed_text; score.passed -> Res.string.exam_section_passed_text; else -> Res.string.exam_failed_text },
-                    app.st.level,
-                ),
-                color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp, textAlign = TextAlign.Center,
-            )
-            SectionCard {
-                score.skills.forEach { (skill, r) ->
-                    Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                        Text(stringResource(skill.label), Modifier.weight(1f), fontWeight = FontWeight.ExtraBold)
-                        Text("${r.ok}/${r.total}", color = C.Muted, fontWeight = FontWeight.Black)
-                    }
-                    Spacer(Modifier.height(5.dp))
-                    ProgressBar(r.percent / 100f, Modifier.fillMaxWidth(), color = if (r.percent >= Exam.PASS_TOTAL) C.Ok else if (r.percent >= Exam.PASS_SKILL) C.Gold else C.Bad, height = 8.dp)
+    PicturePage(
+        if (score.passed) ScreenArt.PASSED else ScreenArt.EXAM,
+        buttons = {
+            if (!score.passed) Btn3D(stringResource(Res.string.exam_again), Modifier.fillMaxWidth()) { app.startExam(s.section) }
+            GhostBtn(stringResource(Res.string.done_back_to_path), Modifier.fillMaxWidth()) { app.goHome() }
+        },
+    ) {
+        Text("${score.percent}%", fontSize = 48.sp, lineHeight = 52.sp, fontWeight = FontWeight.Black, color = if (score.passed) C.OkText else C.BadText)
+        PageHeading(
+            stringResource(if (score.passed) Res.string.exam_passed else Res.string.exam_failed),
+            stringResource(
+                when { score.passed && final -> Res.string.exam_final_passed_text; score.passed -> Res.string.exam_section_passed_text; else -> Res.string.exam_failed_text },
+                app.st.level,
+            ),
+        )
+        SectionCard {
+            score.skills.forEach { (skill, r) ->
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                    Text(stringResource(skill.label), Modifier.weight(1f), fontWeight = FontWeight.ExtraBold)
+                    Text("${r.ok}/${r.total}", color = C.Muted, fontWeight = FontWeight.Black)
                 }
+                Spacer(Modifier.height(5.dp))
+                ProgressBar(r.percent / 100f, Modifier.fillMaxWidth(), color = if (r.percent >= Exam.PASS_TOTAL) C.Ok else if (r.percent >= Exam.PASS_SKILL) C.Gold else C.Bad, height = 8.dp)
             }
-            val wrong = s.answers.filter { !it.ok }
-            if (wrong.isNotEmpty()) SectionCard {
-                Text(stringResource(Res.string.exam_mistakes), fontWeight = FontWeight.Black, fontSize = 17.sp)
-                wrong.forEach { a ->
-                    val q = a.question
-                    Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                        q.unit?.let { Text(app.course!!.units[it].title, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-                        Text(q.prompt.ifEmpty { q.audio.orEmpty() }, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                        if (a.given.isNotBlank()) Text(stringResource(Res.string.feedback_yours, a.given), color = C.BadText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text(q.answer, color = C.OkText, fontWeight = FontWeight.Black, fontSize = 15.sp)
-                    }
+        }
+        val wrong = s.answers.filter { !it.ok }
+        if (wrong.isNotEmpty()) SectionCard {
+            Text(stringResource(Res.string.exam_mistakes), fontWeight = FontWeight.Black, fontSize = 17.sp)
+            wrong.forEach { a ->
+                val q = a.question
+                Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                    q.unit?.let { Text(app.course!!.units[it].title, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                    Text(q.prompt.ifEmpty { q.audio.orEmpty() }, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                    if (a.given.isNotBlank()) Text(stringResource(Res.string.feedback_yours, a.given), color = C.BadText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(q.answer, color = C.OkText, fontWeight = FontWeight.Black, fontSize = 15.sp)
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
-        if (!score.passed) { Btn3D(stringResource(Res.string.exam_again), Modifier.fillMaxWidth()) { app.startExam(s.section) }; Spacer(Modifier.height(10.dp)) }
-        GhostBtn(stringResource(Res.string.done_back_to_path), Modifier.fillMaxWidth()) { app.goHome() }
     }
 }
 

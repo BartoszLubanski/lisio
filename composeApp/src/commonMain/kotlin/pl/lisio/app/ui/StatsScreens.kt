@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -58,16 +59,15 @@ fun StatsScreen(app: AppController) {
     val rates = Stats.accuracyByCategory(st, since)
     val acc = pl.lisio.app.logic.Journal.accuracy(st, today, days).percent
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
-        Header(stringResource(Res.string.stats_screen_title), onBack = { app.screen = Screen.Home }) {
-            Row(Modifier.clip(CircleShape).background(C.Soft).padding(3.dp)) {
+        Header(stringResource(Res.string.stats_screen_title), onBack = { app.screen = Screen.Home })
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 20.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth().clip(CircleShape).background(C.Soft).padding(4.dp)) {
                 listOf(false to Res.string.stats_week, true to Res.string.stats_month).forEach { (m, label) ->
                     val on = month == m
-                    Text(stringResource(label), Modifier.clip(CircleShape).background(if (on) C.Surface else Color.Transparent).clickable { month = m }
-                        .padding(horizontal = 14.dp, vertical = 7.dp), fontWeight = FontWeight.Black, fontSize = 13.sp, color = if (on) C.Text else C.Muted)
+                    Text(stringResource(label), Modifier.weight(1f).clip(CircleShape).background(if (on) C.Surface else Color.Transparent).clickable { month = m }.padding(vertical = 10.dp),
+                        textAlign = TextAlign.Center, fontWeight = FontWeight.Black, fontSize = 14.sp, color = if (on) C.Text else C.Muted)
                 }
             }
-        }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(if (month) Res.string.stats_xp_month else Res.string.stats_xp_week), fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.weight(1f))
@@ -77,17 +77,17 @@ fun StatsScreen(app: AppController) {
                 Text("$xp XP", color = C.PrimaryText, fontWeight = FontWeight.Black, fontSize = 28.sp, modifier = Modifier.padding(bottom = 10.dp))
                 XpChart(series, st.goal, today, showLabels = !month)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Tile(formatTime(secs), stringResource(Res.string.stats_time), C.Blue, Modifier.weight(1f))
-                val words = st.mem.keys.count { pl.lisio.app.logic.Memory.kindOf(it) == 'w' }
-                Tile("$words", pluralStringResource(Res.plurals.moment_stat_words, words), C.Ok, Modifier.weight(1f))
-                Tile(acc?.let { "$it%" } ?: "–", stringResource(Res.string.done_stat_accuracy), C.Pink, Modifier.weight(1f))
-            }
+            val words = st.mem.keys.count { pl.lisio.app.logic.Memory.kindOf(it) == 'w' }
+            StatGrid(listOf(
+                Stat(formatTime(secs), stringResource(Res.string.stats_time), C.BlueText),
+                Stat("$words", pluralStringResource(Res.plurals.moment_stat_words, words), C.OkText),
+                Stat(acc?.let { "$it%" } ?: "–", stringResource(Res.string.done_stat_accuracy), C.PrimaryText),
+            ))
             if (rates.isNotEmpty()) SectionCard {
                 Text(stringResource(Res.string.stats_by_exercise), fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.padding(bottom = 8.dp))
                 rates.forEach { (cat, rate) ->
                     val pct = rate.percent ?: 0
-                    val color = when { pct >= 85 -> C.Ok; pct >= 70 -> C.Blue; else -> C.Orange }
+                    val color = when { pct >= 85 -> C.Ok; pct >= 70 -> C.Teal; else -> C.Gold }
                     Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(CATEGORY_NAMES.getValue(cat)), Modifier.width(96.dp), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                         ProgressBar(pct / 100f, Modifier.weight(1f), color = color, height = 10.dp)
@@ -125,14 +125,6 @@ private val CATEGORY_NAMES = mapOf(
 private fun formatTime(secs: Int): String {
     val m = secs / 60
     return if (m >= 60) "${m / 60} h ${(m % 60).toString().padStart(2, '0')}" else "$m min"
-}
-
-@Composable
-private fun Tile(value: String, label: String, color: Color, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(18.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(18.dp)).padding(12.dp)) {
-        Text(value, color = color, fontWeight = FontWeight.Black, fontSize = 20.sp, maxLines = 1)
-        Text(label, color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, maxLines = 1)
-    }
 }
 
 /** Bar chart of XP per day with a dashed-looking goal line; today in the primary colour. */
@@ -208,7 +200,7 @@ val BADGES = mapOf(
 
 @Composable
 fun BadgeIcon(look: BadgeLook, unlocked: Boolean, size: androidx.compose.ui.unit.Dp = 56.dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(size / 3)).background(if (unlocked) look.color else C.Line), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(CircleShape).background(if (unlocked) look.color else C.Line), contentAlignment = Alignment.Center) {
         LisIcon(look.icon, if (unlocked) Color.White else C.Muted, size * 0.5f)
     }
 }
@@ -220,38 +212,44 @@ fun AchievementsScreen(app: AppController) {
     val newest = st.achievements.maxByOrNull { it.value }?.key
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         Header(stringResource(Res.string.ach_title), stringResource(Res.string.ach_count, got, Achievements.all.size), onBack = { app.screen = Screen.Home })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             newest?.let { id -> BADGES[id]?.let { look ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(C.Ink).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(C.GoldLight).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     BadgeIcon(look, true, 60.dp)
                     Spacer(Modifier.width(14.dp))
                     Column {
-                        Text(stringResource(Res.string.ach_latest), color = C.Gold, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.6.sp)
-                        Text(stringResource(look.name), color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
-                        Text(stringResource(look.desc), color = Color(0xFFCFCBDA), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Tag(stringResource(Res.string.ach_latest), C.GoldDeep)
+                        Text(stringResource(look.name), color = C.Text, fontWeight = FontWeight.Black, fontSize = 19.sp)
+                        Text(stringResource(look.desc), color = C.GoldDeep, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     }
                 }
             } }
-            Achievements.all.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { d ->
-                        val look = BADGES.getValue(d.id)
-                        val unlocked = d.id in st.achievements
-                        Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (unlocked) C.Surface else C.Soft).border(1.dp, C.Line, RoundedCornerShape(18.dp))
-                                .padding(horizontal = 6.dp, vertical = 12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            BadgeIcon(look, unlocked)
-                            Text(stringResource(look.name), fontWeight = FontWeight.Black, fontSize = 13.sp, textAlign = TextAlign.Center, color = if (unlocked) C.Text else C.Muted, maxLines = 2)
-                            Text(stringResource(look.desc), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2)
-                            if (!unlocked) ProgressBar(Achievements.progress(st, d), Modifier.fillMaxWidth(0.8f).padding(top = 2.dp), color = look.color, height = 6.dp)
-                        }
-                    }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                }
+            BoxWithConstraints {
+                val columns = (maxWidth / LocalDensity.current.fontScale / 104.dp).toInt().coerceIn(2, 5)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { Achievements.all.chunked(columns).forEach { row -> BadgeRow(app, row, columns) } }
             }
         }
+    }
+}
+
+@Composable
+private fun BadgeRow(app: AppController, row: List<Achievements.Def>, columns: Int) {
+    Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        row.forEach { d ->
+            val look = BADGES.getValue(d.id)
+            val unlocked = d.id in app.st.achievements
+            val shape = RoundedCornerShape(22.dp)
+            Column(
+                Modifier.weight(1f).fillMaxHeight().clip(shape).background(if (unlocked) C.Surface else C.Soft).border(1.dp, C.Line, shape).padding(horizontal = 8.dp, vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                BadgeIcon(look, unlocked)
+                Text(stringResource(look.name), fontWeight = FontWeight.Black, fontSize = fixedSp(14f, 1.3f), lineHeight = fixedSp(18f, 1.3f), textAlign = TextAlign.Center, color = if (unlocked) C.Text else C.Muted)
+                Text(stringResource(look.desc), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
+                if (!unlocked) { Spacer(Modifier.weight(1f)); ProgressBar(Achievements.progress(app.st, d), Modifier.fillMaxWidth(0.8f), height = 6.dp) }
+            }
+        }
+        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 
@@ -260,20 +258,16 @@ fun AchievementsScreen(app: AppController) {
 fun AchievementUnlockedScreen(app: AppController, id: String, onContinue: () -> kotlin.Unit) {
     val look = BADGES[id] ?: run { LaunchedEffect(id) { onContinue() }; return }
     val next = Achievements.all.firstOrNull { it.id !in app.st.achievements }?.let { BADGES[it.id] }
-    Column(Modifier.fillMaxSize().background(C.Ink).safeDrawingPadding().padding(horizontal = 24.dp, vertical = 24.dp)) {
-        Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
-            Box(Modifier.size(240.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(200.dp).clip(CircleShape).background(Color(0xFF2A2539)), contentAlignment = Alignment.Center) { BadgeIcon(look, true, 120.dp) }
-                Fox(76.dp, happy = true, modifier = Modifier.align(Alignment.BottomEnd))
-            }
-            Text(stringResource(Res.string.ach_new), color = C.Gold, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.8.sp)
-            Text(stringResource(look.name), color = Color.White, fontWeight = FontWeight.Black, fontSize = 32.sp, textAlign = TextAlign.Center)
-            Text(
-                stringResource(look.desc) + (next?.let { " " + stringResource(Res.string.ach_next, stringResource(it.name)) } ?: ""),
-                color = Color(0xFFCFCBDA), fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center,
-            )
-        }
-        Btn3D(stringResource(Res.string.ach_great), Modifier.fillMaxWidth(), color = C.Gold, shadow = C.GoldDark, textColor = C.Ink, onClick = onContinue)
+    PicturePage(
+        ScreenArt.PASSED, share = .45f,
+        mark = { Box(Modifier.clip(CircleShape).background(C.Ground).padding(5.dp)) { BadgeIcon(look, true, 72.dp) } },
+        buttons = { Btn3D(stringResource(Res.string.ach_great), Modifier.fillMaxWidth(), onClick = onContinue) },
+    ) {
+        Tag(stringResource(Res.string.ach_new), C.GoldDeep)
+        PageHeading(
+            stringResource(look.name),
+            stringResource(look.desc) + (next?.let { " " + stringResource(Res.string.ach_next, stringResource(it.name)) } ?: ""),
+        )
     }
 }
 

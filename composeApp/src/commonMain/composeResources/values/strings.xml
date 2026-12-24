@@ -69,7 +69,7 @@
     <string name="common_understood">Rozumiem</string>
     <string name="common_super">Super!</string>
 <string name="common_level_wip">Ten poziom jest w przygotowaniu</string>
-    <string name="common_unit_tag">CZĘŚĆ %1$d · %2$s</string>
+    <string name="common_unit_tag">Część %1$d · %2$s</string>
 
     <!-- tabs -->
     <string name="tab_learn">Nauka</string>
@@ -156,7 +156,7 @@
     <string name="toast_postponed">Odłożone. Zadania czekają w Treningu, zrób je przed końcem poziomu.</string>
     <string name="toast_exam_locked">Egzamin otworzy się po nadrobieniu odłożonych zadań: %1$d</string>
     <string name="session_frequent_mistake">Częsty błąd</string>
-    <string name="frequent_mistake_label">TEN BŁĄD WRACA</string>
+    <string name="frequent_mistake_label">Ten błąd wraca</string>
     <string name="frequent_mistake_start">Poćwicz</string>
     <string name="ex_mistake_pick">Która wersja jest poprawna?</string>
     <string name="mistake_article_missing">Brakujący rodzajnik</string>
@@ -293,12 +293,20 @@
         <item quantity="many">%1$d poznanych</item>
         <item quantity="other">%1$d poznanych</item>
     </plurals>
-    <string name="train_strength_legend">Mocne %1$d · Dobre %2$d · Słabną %3$d · Do powtórki %4$d</string>
-    <string name="train_review_due">%1$d do powtórki – system wie, co zaraz zapomnisz</string>
-    <string name="train_review_none">Nic nie czeka – poćwicz najsłabsze elementy</string>
+    <string name="memory_strong">Mocne %1$d</string>
+    <string name="memory_good">Dobre %1$d</string>
+    <string name="memory_fading">Słabną %1$d</string>
+    <string name="memory_due">Do powtórki %1$d</string>
+    <plurals name="train_review_due">
+        <item quantity="one">%1$d element czeka na powtórkę, zanim zacznie się zacierać.</item>
+        <item quantity="few">%1$d elementy czekają na powtórkę, zanim zaczną się zacierać.</item>
+        <item quantity="many">%1$d elementów czeka na powtórkę, zanim zaczną się zacierać.</item>
+        <item quantity="other">%1$d elementu czeka na powtórkę, zanim zacznie się zacierać.</item>
+    </plurals>
+    <string name="train_review_start">Powtórz teraz</string>
     <string name="train_mistakes_title">Popraw błędy</string>
     <string name="train_mistakes_count">%1$d do poprawienia</string>
-<string name="train_mistakes_none">Brak błędów do poprawy</string>
+    <string name="train_mistakes_none">Brak błędów do poprawy</string>
     <string name="train_pairs_sub">Pary słów trudne dla Polaków: %1$s…</string>
     <string name="train_listen_sub">Rozumienie ze słuchu i dyktando</string>
     <string name="train_speak_mic">Mów do mikrofonu – aplikacja sprawdzi wymowę</string>
@@ -446,23 +454,23 @@
     <string name="feedback_say_again">Powtórz zdanie jeszcze raz na głos – wróci w powtórce.</string>
 
     <!-- exercise tags (labels above a task) -->
-    <string name="tag_new_word">NOWE SŁOWO</string>
-    <string name="tag_warm_up">ROZGRZEWKA</string>
-    <string name="tag_grammar_from_unit">GRAMATYKA Z CZĘŚCI „%1$s”</string>
-    <string name="tag_from_unit">Z CZĘŚCI „%1$s”</string>
+    <string name="tag_new_word">Nowe słowo</string>
+    <string name="tag_warm_up">Rozgrzewka</string>
+    <string name="tag_grammar_from_unit">Gramatyka z części „%1$s”</string>
+    <string name="tag_from_unit">Z części „%1$s”</string>
     <string name="tag_grammar_topic">%1$s</string>
-    <string name="tag_story_sentence">ZDANIE Z HISTORYJKI</string>
-    <string name="tag_test">TEST · CZĘŚĆ %1$d</string>
-    <string name="tag_word">SŁÓWKO</string>
-    <string name="tag_listening">SŁUCHANIE</string>
-    <string name="tag_match">PARY</string>
-    <string name="tag_common_mistake">CZĘSTY BŁĄD</string>
-    <string name="tag_fun_fact">CIEKAWOSTKA</string>
-    <string name="tag_speak">MÓWIENIE</string>
-    <string name="tag_check_yourself">SPRAWDŹ SIĘ</string>
-    <string name="tag_story">HISTORYJKA · %1$s</string>
-    <string name="tag_story_question">PYTANIE DO HISTORYJKI</string>
-    <string name="tag_pronunciation">WYMOWA · %1$s</string>
+    <string name="tag_story_sentence">Zdanie z historyjki</string>
+    <string name="tag_test">Test · część %1$d</string>
+    <string name="tag_word">Słówko</string>
+    <string name="tag_listening">Słuchanie</string>
+    <string name="tag_match">Pary</string>
+    <string name="tag_common_mistake">Częsty błąd</string>
+    <string name="tag_fun_fact">Ciekawostka</string>
+    <string name="tag_speak">Mówienie</string>
+    <string name="tag_check_yourself">Sprawdź się</string>
+    <string name="tag_story">Historyjka · %1$s</string>
+    <string name="tag_story_question">Pytanie do historyjki</string>
+    <string name="tag_pronunciation">Wymowa · %1$s</string>
 
     <!-- exercises -->
     <string name="ex_pick_title">Co to jest?</string>
@@ -539,7 +547,7 @@
 
     <!-- placement test (#82) -->
     <string name="placement_dont_know">Nie wiem</string>
-    <string name="placement_result_label">TWÓJ WYNIK</string>
+    <string name="placement_result_label">Twój wynik</string>
     <string name="placement_point_passed">Wcześniejsze części są zaliczone</string>
     <string name="placement_point_reviews">Słówka z nich trafiły do powtórek</string>
     <string name="placement_point_back">Do pominiętych części wrócisz w każdej chwili</string>
@@ -570,8 +578,10 @@
 <item quantity="many">Seria: %1$d dni</item>
 <item quantity="other">Seria: %1$d dni</item>
     </plurals>
-    <string name="done_stat_accuracy">TRAFNOŚĆ</string>
-    <string name="done_stat_time">CZAS</string>
+    <string name="done_stat_xp">punkty</string>
+    <string name="done_new_words">Nowe słowa</string>
+    <string name="done_stat_accuracy">trafność</string>
+    <string name="done_stat_time">czas</string>
     <string name="check_title">Sprawdzian: %1$s</string>
     <string name="check_text">8 krótkich zadań z pamięci. Zobacz, co zostało po kilku dniach.</string>
     <string name="check_start">Zrób sprawdzian</string>
@@ -628,7 +638,7 @@
     <string name="moment_freezes_have">Masz %1$d z %2$d ochron serii. Ochrona ratuje serię, gdy opuścisz dzień.</string>
     <string name="moment_streak_saved_title">Seria uratowana</string>
     <string name="moment_do_today">Zrób dzisiejszą lekcję</string>
-    <string name="moment_course_tag">%1$s %2$s UKOŃCZONY</string>
+    <string name="moment_course_tag">%1$s %2$s ukończony</string>
     <string name="moment_course_title">Brawo!</string>
     <string name="moment_course_text">Wszystkie części (%1$d) za Tobą. Teraz powtórki pomogą Ci tego nie zapomnieć.</string>
     <string name="moment_course_next">Zacznij %1$s</string>
@@ -637,10 +647,9 @@
     <string name="hearts_retry_sub">Zacznij tę lekcję od początku</string>
     <string name="hearts_turn_off">Wyłącz serca i kontynuuj</string>
     <string name="hearts_turn_off_sub">Błędy nie będą przerywać lekcji. Zmienisz to w profilu.</string>
-    <string name="session_header_review">POWTÓRKA DNIA</string>
-    <string name="session_header_mistakes">POPRAW BŁĘDY</string>
+    <string name="session_header_review">Powtórka dnia</string>
+    <string name="session_header_mistakes">Popraw błędy</string>
     <string name="session_header_count">%1$d z %2$d</string>
-    <string name="session_header_no_hearts">bez serc</string>
     <string name="review_done_title">Powtórka zrobiona</string>
     <string name="review_done_mistakes">Błędy poprawione</string>
     <string name="review_done_tomorrow_none">Na jutro nic nie czeka. Możesz poznać nowe słowa.</string>
@@ -705,7 +714,7 @@
     </plurals>
     <!-- Word detail and course map (#88) -->
     <string name="word_listen">Posłuchaj</string>
-    <string name="word_memory">PAMIĘĆ</string>
+    <string name="word_memory">Pamięć</string>
     <string name="word_skill_recognise">Rozpoznawanie</string>
     <string name="word_skill_write">Pisanie</string>
     <string name="word_skill_hear">Rozumienie ze słuchu</string>
@@ -714,8 +723,8 @@
     <string name="word_memory_line">Następna powtórka %1$s · %2$d poprawnych z %3$d</string>
     <string name="word_next_today">dziś</string>
     <string name="word_next_tomorrow">jutro</string>
-    <string name="word_examples">PRZYKŁADY</string>
-    <string name="word_same_unit">SŁOWA Z TEJ CZĘŚCI</string>
+    <string name="word_examples">Przykłady</string>
+    <string name="word_same_unit">Słowa z tej części</string>
     <string name="strength_new">Nowe</string>
     <string name="strength_review">Do powtórki</string>
     <string name="strength_fading">Słabnie</string>
@@ -760,8 +769,8 @@
     <string name="stats_link_sub">%1$d XP w tym tygodniu · trafność, czas, kalendarz</string>
     <string name="ach_title">Osiągnięcia</string>
     <string name="ach_count">%1$d z %2$d zdobytych</string>
-    <string name="ach_latest">OSTATNIO ZDOBYTE</string>
-    <string name="ach_new">NOWA ODZNAKA</string>
+    <string name="ach_latest">Ostatnio zdobyte</string>
+    <string name="ach_new">Nowa odznaka</string>
     <string name="ach_next">Następna: %1$s.</string>
     <string name="ach_great">Super</string>
     <string name="ach_first_lesson">Pierwszy krok</string>

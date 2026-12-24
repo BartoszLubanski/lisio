@@ -16,9 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,6 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.Skill
 import pl.lisio.app.logic.WordInfo
+import pl.lisio.app.model.Word
 import pl.lisio.app.resources.*
 
 /** Back arrow, title and optional subtitle at the top of a secondary screen. */
@@ -44,17 +47,43 @@ private fun BackHeader(title: String, sub: String? = null, onBack: () -> kotlin.
 
 @Composable
 private fun Label(text: String) {
-    Text(text, color = C.Muted, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.6.sp)
+    Text(text, fontWeight = FontWeight.Black, fontSize = 17.sp)
+}
+
+/** Picture next to the word; under each other when the word would not fit in one piece. */
+@Composable
+private fun WordHeading(w: Word, debug: Boolean) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val longest = w.en.split(' ').maxOf { it.length }
+    val letter = with(LocalDensity.current) { 30.sp.toDp() } * .62f
+    val beside = maxWidth - 160.dp >= letter * longest
+    val size = 30.sp * minOf(1f, maxWidth / (letter * longest))
+    val align = if (beside) TextAlign.Start else TextAlign.Center
+    val texts: @Composable (Modifier) -> kotlin.Unit = { modifier ->
+        Column(modifier) {
+            Text(w.en, Modifier.fillMaxWidth(), fontWeight = FontWeight.Black, fontSize = size, lineHeight = size * 1.13f, textAlign = align)
+            if (w.alts.isNotEmpty()) Text(w.alts.joinToString(" · "), Modifier.fillMaxWidth(), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = align)
+            Text(w.pl, Modifier.fillMaxWidth().padding(top = 4.dp), color = C.PrimaryDeep, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = align)
+        }
+    }
+    if (beside) Row(verticalAlignment = Alignment.CenterVertically) {
+        WordPicture(w.img, Modifier.size(144.dp), corner = 26.dp, debug = debug)
+        Spacer(Modifier.width(16.dp))
+        texts(Modifier.weight(1f))
+    } else Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        WordPicture(w.img, Modifier.size(168.dp), corner = 26.dp, debug = debug)
+        texts(Modifier)
+    }
 }
 
 /** One skill of the word: name, strength in words and as a short bar (#118). */
 @Composable
 private fun SkillRow(label: String, strength: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Text(stringResource(if (strength == 0) Res.string.word_skill_none else STRENGTH_NAMES[strength]),
-            color = strengthColor(strength), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f).padding(end = 10.dp)) {
+            Text(label, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(stringResource(if (strength == 0) Res.string.word_skill_none else STRENGTH_NAMES[strength]),
+                color = strengthText(strength), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+        }
         Row(Modifier.width(72.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             repeat(4) { i -> Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(if (i < strength) strengthColor(strength) else C.Line)) }
         }
@@ -76,19 +105,11 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
     val back = { app.screen = Screen.Home }
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         BackHeader(unit.title, onBack = back)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                WordPicture(w.img, Modifier.size(132.dp), corner = 24.dp, debug = app.platform.debugBuild)
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(w.en, fontWeight = FontWeight.Black, fontSize = 30.sp, lineHeight = 34.sp)
-                    if (w.alts.isNotEmpty()) Text(w.alts.joinToString(" · "), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(w.pl, color = C.PrimaryDeep, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, modifier = Modifier.padding(top = 4.dp))
-                }
-            }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            WordHeading(w, app.platform.debugBuild)
             if (tts) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Btn3D(stringResource(Res.string.word_listen), Modifier.weight(1f), color = C.Blue, shadow = C.BlueDark) { app.platform.tts.speak(w.en) }
-                Btn3D("0,5×", Modifier.width(96.dp), color = C.BlueLight, shadow = C.BlueLine, textColor = C.BlueDeep) {
+                Btn3D(stringResource(Res.string.word_listen), Modifier.weight(1f), color = C.Ok, shadow = C.OkDark) { app.platform.tts.speak(w.en) }
+                Btn3D("0,5×", Modifier.width(96.dp), color = C.OkLight, shadow = C.Line, textColor = C.OkDeep) {
                     app.platform.tts.speak(w.en, slow = true)
                 }
             }
@@ -96,7 +117,7 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Label(stringResource(Res.string.word_memory))
                     Spacer(Modifier.weight(1f))
-                    Text(stringResource(STRENGTH_NAMES[strength]), color = strengthColor(strength), fontWeight = FontWeight.Black, fontSize = 13.sp)
+                    Text(stringResource(STRENGTH_NAMES[strength]), color = strengthText(strength), fontWeight = FontWeight.Black, fontSize = 13.sp)
                 }
                 Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     repeat(4) { i -> Box(Modifier.weight(1f).height(10.dp).clip(CircleShape).background(if (i < strength) strengthColor(strength) else C.Line)) }
@@ -129,24 +150,15 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                             Text(highlight(s.en, w.en), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                             Text(s.pl, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
-                        if (tts) LisIcon(LisIcons.Speaker, C.Blue, 20.dp, stringResource(Res.string.cd_listen))
+                        if (tts) LisIcon(LisIcons.Speaker, C.OkText, 20.dp, stringResource(Res.string.cd_listen))
                     }
                 }
             }
-            val others = unit.words.indices.filter { it != wi }.take(4)
-            if (others.isNotEmpty()) {
+            val others = unit.words.indices.filter { it != wi }
+            if (others.isNotEmpty()) SectionCard {
                 Label(stringResource(Res.string.word_same_unit))
-                others.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { oi ->
-                            val o = unit.words[oi]
-                            Text("${o.en} · ${o.pl}", Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(12.dp))
-                                .clickable { app.screen = Screen.WordDetail(ui, oi) }.padding(horizontal = 12.dp, vertical = 9.dp),
-                                fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1)
-                        }
-                        if (row.size == 1) Spacer(Modifier.weight(1f))
-                    }
-                }
+                Spacer(Modifier.height(10.dp))
+                WordStrip(app, others.map { unit.words[it] }) { app.screen = Screen.WordDetail(ui, unit.words.indexOf(it)) }
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -155,7 +167,7 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
 
 private val STRENGTH_NAMES = listOf(Res.string.strength_new, Res.string.strength_review, Res.string.strength_fading, Res.string.strength_good, Res.string.strength_strong)
 @Composable
-private fun strengthColor(s: Int) = when (s) { 1 -> C.BadText; 2 -> C.GoldDeep; 3 -> C.BlueText; 4 -> C.OkText; else -> C.Muted }
+private fun strengthText(s: Int) = when (s) { 1 -> C.PrimaryText; 2 -> C.GoldDeep; 3 -> C.OkText; 4 -> C.OkText; else -> C.Muted }
 
 /** The sentence with the word in bold. */
 @Composable

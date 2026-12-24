@@ -45,7 +45,7 @@ fun ReaderScreen(app: AppController, ui: Int) {
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         ScreenHeader(g.topic) { app.platform.tts.stop(); app.screen = Screen.Home }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
-            Tag(stringResource(Res.string.common_unit_tag, ui + 1, u.title.uppercase()))
+            Tag(stringResource(Res.string.common_unit_tag, ui + 1, u.title))
             Title(g.topic)
             g.cards.forEachIndexed { i, c ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
@@ -236,7 +236,7 @@ fun WriteScreen(app: AppController, ui: Int) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconAction(LisIcons.ChevronLeft, stringResource(Res.string.cd_previous), C.Primary, enabled = unitIdx > 0) { unitIdx-- }
-                Box(Modifier.weight(1f)) { Tag(stringResource(Res.string.common_unit_tag, unitIdx + 1, u.title.uppercase())) }
+                Box(Modifier.weight(1f)) { Tag(stringResource(Res.string.common_unit_tag, unitIdx + 1, u.title)) }
                 IconAction(LisIcons.ChevronRight, stringResource(Res.string.cd_next), C.Primary, enabled = unitIdx < course.units.size - 1) { unitIdx++ }
             }
             Spacer(Modifier.height(6.dp))

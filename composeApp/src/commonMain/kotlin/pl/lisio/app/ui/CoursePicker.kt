@@ -21,23 +21,17 @@ import pl.lisio.app.resources.*
 /** First-run choice of the target language (shown only when more than one course is available, ADR-0012). */
 @Composable
 fun CoursePickerScreen(app: AppController) {
-    Column(
-        Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-    ) {
-        Fox(96.dp)
-        Title(stringResource(Res.string.course_pick_title))
-        Text(stringResource(Res.string.course_pick_sub), color = C.Muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = 20.dp))
+    PicturePage("countries", buttons = {}) {
+        PageHeading(stringResource(Res.string.course_pick_title), stringResource(Res.string.course_pick_sub))
         CourseChoices(app)
     }
 }
 
-/** Badge colour per language (flag-inspired, white text passes contrast). */
+/** Badge colour per language (white text passes contrast). */
 @Composable
 private fun badgeColor(id: String) = when (id) {
-    "en" -> Color(0xFF1F3A8A)
-    "es" -> Color(0xFFB4232F)
+    "en" -> C.Blue
+    "es" -> C.Primary
     else -> C.Ink
 }
 
@@ -49,7 +43,7 @@ fun CourseChoices(app: AppController) {
             val current = info.id == app.courseInfo.id
             OptionCard(Modifier.fillMaxWidth(), selected = current && app.st.courseChosen, onClick = { app.switchCourse(info.id) }) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(badgeColor(info.id)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(48.dp).clip(CircleShape).background(badgeColor(info.id)), contentAlignment = Alignment.Center) {
                         Text(info.id.uppercase(), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
                     }
                     Spacer(Modifier.width(14.dp))
@@ -57,7 +51,7 @@ fun CourseChoices(app: AppController) {
                         Text(LanguageNames.name(info.id), fontWeight = FontWeight.Black, fontSize = 18.sp)
                         Text(stringResource(Res.string.course_levels, info.levels.joinToString(", ") { it.level }), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
-                    if (!info.visible) { Pill(stringResource(Res.string.course_beta), C.PrimaryLight, C.Primary); Spacer(Modifier.width(8.dp)) }
+                    if (!info.visible) { Pill(stringResource(Res.string.course_beta), C.PrimaryLight, C.PrimaryDeep); Spacer(Modifier.width(8.dp)) }
                     if (current && app.st.courseChosen) Box(Modifier.size(28.dp).clip(CircleShape).background(C.Primary), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Check, Color.White, 16.dp) }
                     else Box(Modifier.size(28.dp).clip(CircleShape).border(2.dp, C.Line, CircleShape))
                 }

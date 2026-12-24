@@ -205,188 +205,6 @@ internal fun SoonBox(icon: ImageVector, title: String, text: String, extra: @Com
     }
 }
 
-// ============================ PRACTICE ============================
-@Composable
-private fun TrainTab(app: AppController) {
-    val course = app.course
-    if (course == null) { Text(stringResource(Res.string.common_level_wip), color = C.Muted); return }
-    val st = app.st
-    val now = app.now()
-    val wordKeys = Memory.levelKeys(st, course).filter { Memory.kindOf(it) == 'w' }
-    val cnt = IntArray(5)
-    wordKeys.forEach { cnt[Memory.strength(st, it, now)]++ }
-    val tot = maxOf(1, wordKeys.size)
-    Title(stringResource(Res.string.train_title))
-    SectionCard {
-        Row { Text(stringResource(Res.string.train_memory), fontWeight = FontWeight.Black); Spacer(Modifier.weight(1f)); Text(pluralStringResource(Res.plurals.train_known, wordKeys.size, wordKeys.size), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp) }
-        Spacer(Modifier.height(10.dp))
-        val colors = mapOf(4 to C.Ok, 3 to C.Teal, 2 to C.Orange, 1 to C.Bad)
-        Row(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(99.dp)).background(C.Line)) {
-            listOf(4, 3, 2, 1).forEach { s -> if (cnt[s] > 0) Box(Modifier.weight(cnt[s].toFloat() / tot).fillMaxHeight().background(colors.getValue(s))) }
-            val rest = tot - (1..4).sumOf { cnt[it] }
-            if (rest > 0 || wordKeys.isEmpty()) Box(Modifier.weight(maxOf(rest, 1).toFloat() / tot).fillMaxHeight())
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(Res.string.train_strength_legend, cnt[4], cnt[3], cnt[2], cnt[1]), fontSize = 12.5.sp, color = C.Muted, fontWeight = FontWeight.ExtraBold)
-    }
-    val due = app.dueCount()
-    val mis = app.mistakeCount()
-    when {
-        due > 0 -> ReviewCard(stringResource(Res.string.session_review), stringResource(Res.string.train_review_due, due), due) { app.startSession(SessionKind.REVIEW) }
-        wordKeys.isEmpty() -> {
-            EmptyState(stringResource(Res.string.empty_review_new_title), stringResource(Res.string.empty_review_new_text),
-                stringResource(Res.string.empty_start_first)) { app.startPlan(app.plan()) }
-            Spacer(Modifier.height(12.dp))
-        }
-        else -> {
-            val tomorrow = app.dueByTomorrow()
-            EmptyState(stringResource(Res.string.empty_review_title),
-                if (tomorrow > 0) pluralStringResource(Res.plurals.empty_review_tomorrow, tomorrow, tomorrow) else stringResource(Res.string.empty_review_text))
-            Spacer(Modifier.height(12.dp))
-        }
-    }
-    CatchUpCard(app)
-    FrequentMistakeCard(app)
-    val tiles = buildList {
-        add(PracticeTile(LisIcons.Close, C.Bad, C.BadLight, stringResource(Res.string.train_mistakes_title), if (mis > 0) stringResource(Res.string.train_mistakes_count, mis) else stringResource(Res.string.train_mistakes_none)) { app.startSession(SessionKind.MISTAKES) })
-        if (app.audioOn) add(PracticeTile(LisIcons.Headphones, C.Blue, C.BlueLight, stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub)) { app.startSession(SessionKind.LISTEN) })
-        if (st.speak) add(PracticeTile(LisIcons.Mic, C.Ok, C.OkLight, stringResource(Res.string.session_speak), stringResource(if (app.micOn) Res.string.train_speak_mic else Res.string.train_speak_self)) { app.startSession(SessionKind.SPEAK) })
-        add(PracticeTile(LisIcons.Shuffle, C.GoldDark, C.GoldLight, stringResource(Res.string.session_grammar), stringResource(Res.string.train_grammar_sub)) { app.startSession(SessionKind.GRAMMAR) })
-    }
-    tiles.chunked(2).forEach { row ->
-        Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            row.forEach { t -> PracticeTileView(t, Modifier.weight(1f)) }
-            if (row.size == 1) Spacer(Modifier.weight(1f))
-        }
-    }
-    // pronunciation pairs are optional per course (ADR-0012); examples come from the course content
-    val pairExamples = course.pairs.flatMap { it.pairs }.take(2).joinToString(", ") { "${it.a}/${it.b}" }
-    if (app.audioOn && pairExamples.isNotEmpty()) TrainCard(LisIcons.Eye, Color(0xFF6A4FD8), stringResource(Res.string.session_pairs), stringResource(Res.string.train_pairs_sub, pairExamples), 0) { app.startSession(SessionKind.PAIRS) }
-    if (app.aiEnabled) {
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(Res.string.train_ai_header), fontWeight = FontWeight.Black, fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(bottom = 8.dp))
-        val fo = app.firstOpen()?.first ?: 0
-        TrainCard(LisIcons.Chat, C.Primary, stringResource(Res.string.train_chat_title), stringResource(Res.string.train_chat_sub, course.units[fo].role?.pl ?: course.units[fo].title), 0) { app.screen = Screen.Chat(fo) }
-        TrainCard(LisIcons.Pencil, C.Primary, stringResource(Res.string.train_write_title), course.units[fo].write?.p ?: stringResource(Res.string.train_write_default), 0) { app.screen = Screen.Write(fo) }
-        if (!app.ai.configured) Text(stringResource(Res.string.train_ai_key_needed), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-    }
-    Spacer(Modifier.height(12.dp))
-    WhyItWorks()
-}
-
-/** Mistake type that keeps coming back: what it is about and a short practice (#115). */
-@Composable
-private fun FrequentMistakeCard(app: AppController) {
-    val type = app.frequentMistake() ?: return
-    SectionCard {
-        Text(stringResource(Res.string.frequent_mistake_label), color = C.BadText, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 0.8.sp)
-        Text(stringResource(type.title), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(top = 2.dp))
-        Text(mistakeTip(type, app.lang).resolve(), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
-        GhostBtn(stringResource(Res.string.frequent_mistake_start), Modifier.fillMaxWidth()) { app.startSession(SessionKind.FREQUENT_MISTAKE) }
-    }
-}
-
-/** Listening and speaking tasks put off in lessons: they have to be done before the level is finished (#113). */
-@Composable
-private fun CatchUpCard(app: AppController) {
-    val listen = app.postponed(QuietSkill.LISTEN)
-    val speak = app.postponed(QuietSkill.SPEAK)
-    if (listen + speak == 0) return
-    SectionCard {
-        Text(stringResource(Res.string.catch_up_title), fontWeight = FontWeight.Black, fontSize = 17.sp)
-        Text(stringResource(Res.string.catch_up_text, app.st.level), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
-        if (listen > 0) CatchUpRow(LisIcons.Headphones, C.Blue, stringResource(Res.string.catch_up_listen), listen) { app.startSession(SessionKind.CATCH_UP_LISTEN) }
-        if (speak > 0) CatchUpRow(LisIcons.Mic, C.Ok, stringResource(Res.string.catch_up_speak), speak) { app.startSession(SessionKind.CATCH_UP_SPEAK) }
-    }
-}
-
-@Composable
-private fun CatchUpRow(icon: ImageVector, tint: Color, label: String, count: Int, onClick: () -> kotlin.Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        LisIcon(icon, tint, 24.dp)
-        Spacer(Modifier.width(12.dp))
-        Text(label, Modifier.weight(1f), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-        Pill("$count", C.PrimaryLight, C.PrimaryDeep)
-        Spacer(Modifier.width(8.dp))
-        LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp)
-    }
-}
-
-@Composable
-private fun TrainCard(icon: ImageVector, tint: Color, title: String, sub: String, badge: Int, onClick: () -> kotlin.Unit) {
-    SectionCard(onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBox(icon, tint, tint.copy(alpha = 0.12f))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.Black, fontSize = 17.sp)
-                Text(sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            }
-            if (badge > 0) Pill(if (badge > 99) "99+" else "$badge", C.Bad) else LisIcon(LisIcons.ChevronRight, C.Muted)
-        }
-    }
-}
-
-private class PracticeTile(val icon: ImageVector, val tint: Color, val bg: Color, val title: String, val sub: String, val onClick: () -> kotlin.Unit)
-
-@Composable
-private fun IconBox(icon: ImageVector, tint: Color, bg: Color) {
-    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(bg), contentAlignment = Alignment.Center) { LisIcon(icon, tint, 22.dp) }
-}
-
-@Composable
-private fun PracticeTileView(t: PracticeTile, modifier: Modifier) {
-    Column(
-        modifier.clip(RoundedCornerShape(18.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(18.dp)).clickable(onClick = t.onClick).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        IconBox(t.icon, t.tint, t.bg)
-        Text(t.title, fontWeight = FontWeight.Black, fontSize = 15.sp)
-        Text(t.sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-    }
-}
-
-/** The main practice action: daily review in the primary colour. */
-@Composable
-private fun ReviewCard(title: String, sub: String, due: Int, onClick: () -> kotlin.Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp)).background(C.Primary).clickable(onClick = onClick).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconBox(LisIcons.Refresh, Color.White, Color.White.copy(alpha = 0.18f))
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
-            Text(sub, color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        }
-        if (due > 0) Pill(if (due > 99) "99+" else "$due", Color.White, C.Primary)
-    }
-}
-
-@Composable
-private fun WhyItWorks() {
-    var open by remember { mutableStateOf(false) }
-    SectionCard(onClick = { open = !open }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.why_title), fontWeight = FontWeight.Black, fontSize = 16.sp, modifier = Modifier.weight(1f))
-            LisIcon(if (open) LisIcons.ChevronUp else LisIcons.ChevronDown, C.Muted, 20.dp)
-        }
-        if (open) {
-            val items = listOf(
-                Res.string.why_spacing_title to Res.string.why_spacing_text,
-                Res.string.why_retrieval_title to Res.string.why_retrieval_text,
-                Res.string.why_production_title to Res.string.why_production_text,
-                Res.string.why_interleaving_title to Res.string.why_interleaving_text,
-                Res.string.why_context_title to Res.string.why_context_text,
-            )
-            items.forEach { (h, t) ->
-                Text(stringResource(h), fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 10.dp))
-                Text(stringResource(t), fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
-            }
-        }
-    }
-}
-
 // ============================ GRAMMAR / WORDS ============================
 @Composable
 private fun GrammarTab(app: AppController) {
@@ -433,7 +251,7 @@ private fun WordsTab(app: AppController) {
     Title(stringResource(Res.string.words_title, st.level))
     Text(stringResource(Res.string.words_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
     if (course.units.indices.none { ui -> course.units[ui].words.indices.any { st.mem[Memory.keyWord(course, ui, it)] != null } }) {
-        EmptyState(stringResource(Res.string.empty_words_title), stringResource(Res.string.empty_words_text), stringResource(Res.string.empty_start_first)) {
+        PictureCard("in-class", stringResource(Res.string.empty_words_title), stringResource(Res.string.empty_words_text), stringResource(Res.string.empty_start_first)) {
             app.startPlan(app.plan())
         }
         Spacer(Modifier.height(12.dp))
@@ -504,23 +322,17 @@ private fun ProfileTab(app: AppController) {
         Spacer(Modifier.width(12.dp))
         Title(stringResource(Res.string.profile_title))
     }
-    val stats = listOf(
-        Triple(C.Primary, st.streak, Res.plurals.profile_stat_streak), Triple(C.Blue, st.xp, Res.plurals.profile_stat_xp),
-        Triple(C.Text, st.lessons, Res.plurals.profile_stat_lessons), Triple(C.Text, st.sessions, Res.plurals.profile_stat_sessions),
-        Triple(C.Ok, st.mem.keys.count { Memory.kindOf(it) == 'w' }, Res.plurals.profile_stat_words),
-        Triple(C.Text, st.done.count { it.endsWith("#0") }, Res.plurals.profile_stat_grammar),
-    )
-    stats.chunked(3).forEach { row ->
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-            row.forEach { (color, value, label) ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
-                    Text("$value", fontWeight = FontWeight.Black, fontSize = 20.sp, color = color)
-                    Text(pluralStringResource(label, value), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                }
-            }
-        }
-    }
-    Spacer(Modifier.height(10.dp))
+    val words = st.mem.keys.count { Memory.kindOf(it) == 'w' }
+    val grammar = st.done.count { it.endsWith("#0") }
+    StatGrid(listOf(
+        Stat("${st.streak}", pluralStringResource(Res.plurals.profile_stat_streak, st.streak), C.PrimaryText),
+        Stat("${st.xp}", pluralStringResource(Res.plurals.profile_stat_xp, st.xp), C.BlueText),
+        Stat("$words", pluralStringResource(Res.plurals.profile_stat_words, words), C.OkText),
+        Stat("${st.lessons}", pluralStringResource(Res.plurals.profile_stat_lessons, st.lessons), C.Text),
+        Stat("${st.sessions}", pluralStringResource(Res.plurals.profile_stat_sessions, st.sessions), C.Text),
+        Stat("$grammar", pluralStringResource(Res.plurals.profile_stat_grammar, grammar), C.Text),
+    ))
+    Spacer(Modifier.height(12.dp))
     if (st.lessons == 0 && st.streak == 0) {
         SectionCard {
             Text(stringResource(Res.string.empty_profile_week), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 10.dp))
@@ -548,12 +360,9 @@ private fun ProfileTab(app: AppController) {
         SettingRow(stringResource(Res.string.profile_reminder), if (app.platform.reminders.available) stringResource(Res.string.profile_reminder_at, st.reminderHour) else stringResource(Res.string.profile_reminder_unavailable), st.reminder) { v ->
             app.store.update { reminder = v }; app.applyReminder(reminderTitle, reminderBody)
         }
-        if (st.reminder) Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (st.reminder) FlowRow(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(8, 12, 16, 17, 18, 19, 20).forEach { h ->
-                val on = st.reminderHour == h
-                Text("$h:00", Modifier.clip(RoundedCornerShape(10.dp)).border(2.dp, if (on) C.Primary else C.Line, RoundedCornerShape(10.dp))
-                    .clickable { app.store.update { reminderHour = h }; app.applyReminder(reminderTitle, reminderBody) }.padding(horizontal = 10.dp, vertical = 6.dp),
-                    fontWeight = FontWeight.ExtraBold, color = if (on) C.PrimaryText else C.Text)
+                ChoiceChip("$h:00", st.reminderHour == h) { app.store.update { reminderHour = h }; app.applyReminder(reminderTitle, reminderBody) }
             }
         }
         SettingRow(stringResource(Res.string.profile_test_mode), stringResource(Res.string.profile_test_mode_sub), st.unlockAll) { v -> app.store.update { unlockAll = v } }
@@ -607,8 +416,8 @@ private fun LearningStats(app: AppController) {
                 color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp),
             )
         }
-        Row(Modifier.padding(top = 4.dp)) {
-            Text(stringResource(Res.string.stats_new_today, app.newToday(), st.newPerDay), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        FlowRow(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(Res.string.stats_new_today, app.newToday(), st.newPerDay), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
             Text(stringResource(Res.string.stats_freezes, st.freezes, Streak.MAX_FREEZES), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
         }
         Text(stringResource(Res.string.stats_freeze_info, Streak.FREEZE_EVERY),
@@ -618,16 +427,11 @@ private fun LearningStats(app: AppController) {
 
 @Composable
 private fun ChoiceRow(title: String, sub: String?, options: List<Int>, value: Int, onPick: (Int) -> kotlin.Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.ExtraBold)
-            sub?.let { Text(it, color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
-        }
-        options.forEach { o ->
-            val on = value == o
-            Text("$o", Modifier.padding(start = 6.dp).clip(RoundedCornerShape(10.dp)).border(2.dp, if (on) C.Primary else C.Line, RoundedCornerShape(10.dp))
-                .background(if (on) C.PrimaryLight else C.Surface).clickable { onPick(o) }.padding(horizontal = 10.dp, vertical = 6.dp),
-                fontWeight = FontWeight.ExtraBold, color = if (on) C.PrimaryText else C.Text)
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(title, fontWeight = FontWeight.ExtraBold)
+        sub?.let { Text(it, color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+        FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { o -> ChoiceChip("$o", value == o) { onPick(o) } }
         }
     }
 }
@@ -635,16 +439,11 @@ private fun ChoiceRow(title: String, sub: String?, options: List<Int>, value: In
 /** Theme: follow the system, or always light / dark (#86). */
 @Composable
 private fun ThemeRow(value: String, onPick: (String) -> kotlin.Unit) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Text(stringResource(Res.string.profile_theme), fontWeight = FontWeight.ExtraBold)
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(ThemeMode.SYSTEM to Res.string.profile_theme_system, ThemeMode.LIGHT to Res.string.profile_theme_light, ThemeMode.DARK to Res.string.profile_theme_dark)
-                .forEach { (mode, label) ->
-                    val on = value == mode
-                    Text(stringResource(label), Modifier.clip(RoundedCornerShape(10.dp)).border(2.dp, if (on) C.Primary else C.Line, RoundedCornerShape(10.dp))
-                        .background(if (on) C.PrimaryLight else C.Surface).clickable { onPick(mode) }.padding(horizontal = 12.dp, vertical = 6.dp),
-                        fontWeight = FontWeight.ExtraBold, color = if (on) C.PrimaryDeep else C.Text)
-                }
+                .forEach { (mode, label) -> ChoiceChip(stringResource(label), value == mode) { onPick(mode) } }
         }
     }
 }
@@ -652,9 +451,9 @@ private fun ThemeRow(value: String, onPick: (String) -> kotlin.Unit) {
 @Composable
 private fun SettingRow(title: String, sub: String?, value: Boolean, onChange: (Boolean) -> kotlin.Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, fontWeight = FontWeight.ExtraBold)
-            sub?.let { Text(it, color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+            sub?.let { Text(it, color = C.Muted, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold) }
         }
         Switch(value, onChange, colors = SwitchDefaults.colors(checkedTrackColor = C.Ok))
     }

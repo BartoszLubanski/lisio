@@ -62,7 +62,7 @@ fun ReaderScreen(app: AppController, ui: Int) {
             }
             // common mistake box: red header, wrong form struck through, correct form in green
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.dp, C.BadLight, RoundedCornerShape(16.dp))) {
-                Text(stringResource(Res.string.reader_mistake).uppercase(), Modifier.fillMaxWidth().background(C.BadLight).padding(horizontal = 12.dp, vertical = 8.dp),
+                Text(stringResource(Res.string.reader_mistake), Modifier.fillMaxWidth().background(C.BadLight).padding(horizontal = 12.dp, vertical = 8.dp),
                     color = C.BadDeep, fontWeight = FontWeight.Black, fontSize = 13.sp, letterSpacing = 0.5.sp)
                 Column(Modifier.fillMaxWidth().background(C.Surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(g.mist.bad, color = C.BadDeep, fontWeight = FontWeight.ExtraBold, textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough)

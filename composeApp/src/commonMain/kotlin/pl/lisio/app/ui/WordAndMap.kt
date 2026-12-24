@@ -203,7 +203,7 @@ fun CourseMapScreen(app: AppController) {
             course.units.forEachIndexed { ui, u ->
                 u.sec?.let { sec ->
                     Row(Modifier.padding(top = if (ui == 0) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Label(sec.uppercase())
+                        Label(sec)
                         Spacer(Modifier.width(8.dp))
                         Box(Modifier.weight(1f).height(1.dp).background(C.Line))
                     }

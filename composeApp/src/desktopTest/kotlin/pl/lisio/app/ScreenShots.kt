@@ -26,7 +26,7 @@ import kotlin.test.assertNotNull
 
 /** Draws screens with the real course off-screen; the pictures land in `composeApp/build/screens`. */
 abstract class ScreenShots {
-    private class FakeServices(private val heard: String? = null) : PlatformServices {
+    protected class FakeServices(private val heard: String? = null) : PlatformServices {
         override val name = "Test"
         override val tts = object : Tts {
             override val available = true

@@ -3,12 +3,15 @@ package pl.lisio.app
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.test.Test
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.platform.*
 import pl.lisio.app.ui.*
-import kotlin.test.Test
-import kotlin.test.assertNotNull
 
 /** The same screens at real window sizes, from a small phone to a desktop, in both themes and with a larger font (#144, #145). */
 class DeviceScreensTest : ScreenShots() {
@@ -99,5 +102,12 @@ class DeviceScreensTest : ScreenShots() {
         course.sections.forEachIndexed { i, units ->
             for (x in listOf(a, b)) { x.pathFocus = units.first; device("section-${i + 1}", Device.S24, x.st.theme) { HomeScreen(x) } }
         }
+    }
+
+    /** The frame around the screens must not squeeze their pictures into a phone-like column. */
+    @Test fun appFillsAWideWindow() {
+        shot("app-welcome-wide", width = Device.WIDE.w, height = Device.WIDE.h) { App(FakeServices()) }
+        val picture = ImageIO.read(File(out, "app-welcome-wide.png"))
+        assertNotEquals(picture.getRGB(Device.WIDE.w - 10, 300), picture.getRGB(10, 300), "only the ground at both edges")
     }
 }

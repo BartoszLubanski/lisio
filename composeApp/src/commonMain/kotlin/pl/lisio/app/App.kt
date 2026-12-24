@@ -50,16 +50,14 @@ fun App(platform: PlatformServices) {
         }
     }
     LisTheme(store.state.theme) {
-        // Home fills every window, because the landscape of the path does (#144); from WIDE_BREAKPOINT Home and the lesson
-        // use the two-column layout (#87); other screens stay centered with a phone-like maximum width
+        // Screens fill the window, because their pictures do (#144, #145), and keep their own content readable;
+        // from WIDE_BREAKPOINT Home and the lesson use two columns (#87)
         BoxWithConstraints(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.TopCenter) {
         val wide = maxWidth >= WIDE_BREAKPOINT
         val c = course?.takeIf { it.language == info.id }
         val app = c?.let { remember(it) { AppController(platform, store, info, it) } }
-        val fullWidth = app != null && app.st.onboarded && !app.needsCoursePick && !app.streakSaved &&
-            (app.screen == Screen.Home || wide && app.screen == Screen.Lesson)
         CompositionLocalProvider(LocalWide provides wide) {
-        Box(Modifier.fillMaxHeight().widthIn(max = if (fullWidth) MAX_WIDE_WIDTH else MAX_CONTENT_WIDTH)) {
+        Box(Modifier.fillMaxHeight().widthIn(max = if (app == null || app.screen.isText) MAX_CONTENT_WIDTH else MAX_WIDE_WIDTH)) {
         if (c == null) {
             Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {
                 if (loadError != null) Text(loadError ?: "", fontSize = 16.sp, textAlign = TextAlign.Center) else HomeSkeleton()
@@ -80,6 +78,9 @@ fun App(platform: PlatformServices) {
 
 private val MAX_CONTENT_WIDTH = 640.dp
 private val MAX_WIDE_WIDTH = 1600.dp
+
+/** Long texts and lists that keep a phone-like width in the middle of the window. */
+private val Screen.isText get() = this is Screen.Reader || this is Screen.Chat || this is Screen.Write || this == Screen.CourseMap
 
 @Composable
 private fun Root(app: AppController) {

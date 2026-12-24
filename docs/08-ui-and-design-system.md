@@ -2,15 +2,19 @@
 
 ## 1. Visual style
 
-- **Friendly and light**: lots of white, rounded cards (14–16 dp), vivid unit colors, line icons and flat illustrations (no emoji, #101).
+- **Warm and illustrated** (#144): the app looks like the pictures in it: a cream ground, burnt orange, teal and muted blue, soft
+  shapes. Pictures are the main decoration; icons stay small and functional (no emoji, #101).
+- **The path is a landscape**: a road leads through hills, trees and houses, and every section has its own scene.
+- **One picture per topic**: a cover marks the topic on the path, in the topic card and in the word and grammar lists, so it is
+  recognized everywhere.
 - **"3D" buttons** with a shadow underneath that "press down" when tapped.
-- **Mascot**: the fox 🦊 (loading screen, the `FoxBubble` speech bubble with prompts).
-- **Typography**: system fonts (no custom fonts), strong weights (`Black`, `ExtraBold`) in headings and buttons.
+- **Mascot**: the fox (loading screen, the `FoxBubble` speech bubble with prompts).
+- **Typography**: Nunito with strong weights (`Black`, `ExtraBold`) in headings and buttons.
 - **Light and dark theme** (#86): follows the system by default; Profile → "Motyw" can force light or dark (`AppState.theme`).
 
 ## 2. Colors (`object C`, [`ui/Theme.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Theme.kt))
 
-Palette from the redesign (#67, mockups in the "Lisio – redesign ekranów" canvas). The tokens live in `LisColors`
+Palette taken from the illustrations (#144). The tokens live in `LisColors`
 (`LightColors`, `DarkColors`), provided by `LisTheme` through `LocalLisColors`; `C.Xxx` reads the current theme, so it can only be
 used inside composables. The values below are the light theme.
 
@@ -24,22 +28,23 @@ Rules (dark theme, #86):
 
 | Role | Token | Value | Used for |
 |---|---|---|---|
-| Ground | `Ground` | #FBF8F4 | screen background (warm off-white); cards stay white |
-| Primary (fox orange) | `Primary` / `PrimaryDark` / `PrimaryLight` | #C4501A / #8F3A12 / #FCEBDD | buttons, accents, bold text in content |
-| Success | `Ok` / `OkDark` / `OkLight` | #0F7A6C / #0A564C / #DDF3EE | correct answer, progress |
-| Error | `Bad` / `BadDark` / `BadLight` | #C2364B / #8C2132 / #FBE3E7 | wrong answer, hearts |
-| Text | `Text` / `Muted` | #1F1B2D / #6B6680 | body text / secondary descriptions |
-| Lines | `Line` | #ECE6DE | borders, disabled |
-| Reward | `Gold` / `GoldDark` / `Orange` | #F2B43A / #B9851F / #FFB020 | XP, streak |
-| Fun fact | `FunBg` / `FunBorder` | #FFF6DB / #FFE08A | the "💡 Fun fact" box |
-| Extra | `Teal`, `Blue` (#2F6FD6), `Pink`, `Soft` (#F7F3EE) | | exercise type tags, backgrounds |
-| Units | `UnitColors[8]` | cycle of 8 colors | unit card color on the path |
+| Ground | `Ground` / `Surface` / `Soft` | #F7F0E4 / #FFFDF8 / #F3EADB | screen background, cards, quiet areas |
+| Primary (fox orange) | `Primary` / `PrimaryDark` / `PrimaryLight` | #C4501A / #8F3A12 / #FBE7D8 | buttons, accents, bold text in content |
+| Success | `Ok` / `OkDark` / `OkLight` | #0F7A6C / #0A564C / #DCEEE7 | correct answer, progress, listening |
+| Error | `Bad` / `BadDark` / `BadLight` | #B83A48 / #842431 / #F9E1DF | wrong answer, hearts |
+| Text | `Text` / `Muted` | #26233A / #625C70 | body text / secondary descriptions |
+| Lines | `Line` | #E8DDCB | borders, disabled, empty progress |
+| Reward | `Gold` / `GoldDark` / `GoldLight` | #F2B43A / #B9851F / #FCEFCB | XP, streak, badges |
+| Fun fact | `FunBg` / `FunBorder` | #FCEFCB / #EFD58E | the "Fun fact" box, hints |
+| Extra | `Blue`, `Teal`, `Pink` | #3D6A9E, #7FB7A4, #C9607A | information, memory strength, exercise labels |
+
+The colors of the landscape are in `ui/Landscape.kt` and are used only there.
 
 Typography: **Nunito** (variable font, `composeResources/font/nunito.ttf`, SIL OFL; license bundled in `files/licenses/nunito-ofl.txt`),
 set on every Material text style in `LisTheme`, so plain `Text` uses it.
 
 Icons: line icons in `ui/LisIcons.kt` (24 × 24 grid, 2 px round stroke, #68), drawn with `LisIcon`; icon-only buttons use
-`IconAction` / `SpeakerButton` with a Polish accessibility label (`cd_*` strings). No emoji in the UI: unit icons (`UnitIcons`) and story avatars (`Avatars`) are drawn in `ui/ContentArt.kt`; word pictures move from emoji to illustrations in #102. `NoEmojiTest` checks strings and UI code.
+`IconAction` / `SpeakerButton` with a Polish accessibility label (`cd_*` strings). No emoji in the UI; `NoEmojiTest` checks strings and UI code. Topics and sections have pictures ([§4](#4-pictures-of-the-app)), story avatars are drawn in `ui/ContentArt.kt`.
 
 Mascot: `Fox(size, happy)` in `ui/LisFox.kt` (#69), a vector fox head with a normal and a happy (closed eyes) variant;
 used on the loading screen, course picker, profile, speech bubbles and the lesson result screen.
@@ -55,7 +60,7 @@ Android status and navigation bar icons follow the app theme (`PlatformSystemBar
 | `OptionCard` | answer option (states: normal / selected / correct / wrong) |
 | `ProgressBar` | lesson progress, daily goal |
 | `StrengthBars` | item memory strength (0–4 bars) |
-| `Tag` | exercise type label above the task ("🗣️ SAY IT OUT LOUD") |
+| `Tag` | exercise type label above the task ("Mówienie") |
 | `Title` | task prompt |
 | `RichText` | content with allowed HTML ([03](03-course-content.md#allowed-html-in-content-fields)) |
 | `SpeakerButton` | plays text-to-speech |
@@ -64,46 +69,68 @@ Android status and navigation bar icons follow the app theme (`PlatformSystemBar
 | `SectionCard` | section card on tab screens |
 | `FunBox`, `ExampleList`, `OptionList`, `ListenButtons` | in `LessonScreen.kt`, also used in `AiScreens.kt`; to be moved to components |
 
-## 4. Screen map
+Components with pictures ([`ui/Art.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Art.kt)):
+
+| Component | Purpose |
+|---|---|
+| `TopicCover`, `SectionScene`, `PathDecor` | cover of a topic, scene of a section, cut-outs by the road |
+
+## 4. Pictures of the app
+
+| Kind | File in `composeResources/files/art` | Keys |
+|---|---|---|
+| Topic cover | `<key>.webp`, 800 × 444 | `ArtKeys.COVERS`, set in the content (`cover`) |
+| Section scene | `scene-<key>.webp`, 1152 × 640 | `ArtKeys.SCENES`, set in the content (`scene`) |
+| By the road | `decor-<key>.webp`, cut-out, 360 px | `DECOR_KEYS` in `ui/Landscape.kt` |
+
+- All of them are bundled with the app. `art/covers.tsv` is their catalog: key, kind, accepted variant (0 = not checked yet), description.
+- New picture: add a row with 0, run `python art/gen/covers.py generate --only <key>`, check the variants against
+  [`art/STYLE.md`](../art/STYLE.md), write the number of the best one in the row and run `python art/gen/covers.py export`.
+- `ArtTest` fails when a key has no picture, a file is not used, or a picture has not been checked.
+- Pictures carry no information that is missing in the text, so screen readers skip them.
+
+## 5. Screen map
 
 UI names are given in English; in the app they are Polish.
 
 ```
 App
 ├─ HomeScreen (tabs in the bottom bar)
-│  ├─ 🏠 Learn      "Learn" card (daily planner), unit and lesson path, levels, placement test
-│  ├─ 🏋️ Practice   practice sessions, AI role-plays, "Write about yourself", "why it works"
-│  ├─ 📘 Grammar    topic list → ReaderScreen
-│  ├─ 📖 Words      dictionary with memory strength
-│  └─ 🦊 Profile    statistics, "Learning effectiveness", settings (goal, new item limit, hearts), reminders, API key, reset
+│  ├─ Learn      landscape path (PathScreen), topic card and level sheet (Sheets), bar with the next step
+│  ├─ Practice   daily review, tasks to catch up on, memory strength, practice sessions, AI role-plays
+│  ├─ Grammar    topic list → ReaderScreen
+│  ├─ Words      dictionary with memory strength → WordDetailScreen
+│  └─ Profile    statistics, "Learning effectiveness", settings (goal, new item limit, hearts), reminders, API key, reset
 ├─ LessonScreen     lesson step + footer (Check / feedback / Next)
 ├─ DoneScreen       result: XP, accuracy, time, "Now you can…"
+├─ ExamScreen       section tests and the final exam
+├─ SituationScreen  real-life conversation
 ├─ ReaderScreen     the unit's grammar to read
 ├─ ChatScreen       AI role-play
 └─ WriteScreen      "Write about yourself" with AI feedback
 ```
 
-## 5. UI rules
+## 6. UI rules
 
 1. **A screen composable takes state and events**, not a controller: `XxxScreen(state, onEvent)`. This makes `@Preview` work (target, see [02](02-architecture.md#presentation-pattern-unidirectional-data-flow-udf)).
 2. **A new visual element used in ≥ 2 places** goes to the components instead of being copied.
 3. **Spacing** on a 2/4/8/12/16/18/26 dp grid, as in the current code. No new values without a reason.
-4. **No emoji as icons**: use `LisIcons` / `ContentArt`, with text next to them or an accessibility description.
+4. **No emoji as icons**: use `LisIcons`, with text next to them or an accessibility description.
 5. **Animations** are short (150–300 ms) and never block answering.
 6. **Sound** can always be turned off (settings `sound`, `audio`).
-7. **Every new screen works in a wide window and with a keyboard** (desktop and web, [§8](#8-large-screens-keyboard-and-web)).
+7. **Every new screen works in a wide window and with a keyboard** (desktop and web, [§9](#9-screen-sizes-keyboard-and-web)).
 
-## 6. Accessibility (missing today, to do)
+## 7. Accessibility (missing today, to do)
 
 | Requirement | Status | Action |
 |---|---|---|
-| Screen reader descriptions | no `contentDescription`/`semantics` | add to emoji-only buttons (🔊, ✕, microphone) and to `OptionCard` (state: selected/correct) |
+| Screen reader descriptions | no `contentDescription`/`semantics` | add to `OptionCard` (state: selected/correct) |
 | Text scaling | sizes in `sp` ✅ | check the layout at 200% |
 | Contrast | `Muted` too light | see above |
 | Touch target ≥ 48 dp | to check | review small elements (`MiniChip`, `Pill`) |
 | Information not only by color | correct/wrong answers have ✓/✗ and text ✅ | keep |
 
-## 7. UI strings and translations
+## 8. UI strings and translations
 
 UI strings live in `composeResources/values/strings.xml` and are used through `stringResource(Res.string.xxx)`.
 All screens are migrated (#6, #15); `ui/*.kt` has no Polish literals.
@@ -117,9 +144,18 @@ Course content stays in JSON, not in `strings.xml`.
 - Code outside composables (controllers, click handlers) returns `UiText` (`ui/UiText.kt`), which the UI resolves.
   The learning engine returns typed values (e.g. `ExTag`, `SessionKind`) that the UI maps to strings.
 
-## 8. Large screens, keyboard and web
+## 9. Screen sizes, keyboard and web
 
-Applies to desktop and web ([ADR-0010](adr/0010-target-platforms.md)), and to tablets as well.
+Every screen is checked at real sizes, in both themes and with a larger font. `ScreensTest` draws them to `composeApp/build/screens`:
+
+| Device | Window in dp | What to look for |
+|---|---|---|
+| Small phone | 320 × 568, also with font 1.5 | no word broken in the middle, buttons reachable |
+| Galaxy S24 | 360 × 780 | the path takes at least 60% of the height |
+| Large phone, small and big tablet | 412 × 915, 600 × 960, 800 × 1280 | cards not stretched, pictures not tiny |
+| Desktop, tablet on its side | 1280 × 800 | content in the middle, two columns |
+
+Rules for wide windows, desktop and web ([ADR-0010](adr/0010-target-platforms.md)):
 
 | Rule | How |
 |---|---|

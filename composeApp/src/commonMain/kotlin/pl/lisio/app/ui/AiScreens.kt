@@ -189,7 +189,7 @@ fun ChatScreen(app: AppController, ui: Int) {
                 SpeakerButton(52.dp, LisIcons.Send, stringResource(Res.string.cd_send)) { send(input) }
             }
             if (turns >= 3) Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-                Btn3D(stringResource(if (turns >= maxTurns) Res.string.chat_finish_and_rate else Res.string.chat_finish), Modifier.fillMaxWidth(), color = C.Ok, shadow = C.OkDark, upper = false, enabled = !busy) { finish() }
+                Btn3D(stringResource(if (turns >= maxTurns) Res.string.chat_finish_and_rate else Res.string.chat_finish), Modifier.fillMaxWidth(), color = C.Ok, shadow = C.OkDark, enabled = !busy) { finish() }
             }
         } else Box(Modifier.padding(12.dp)) {
             Btn3D(stringResource(Res.string.chat_done), Modifier.fillMaxWidth()) { app.screen = Screen.Home }
@@ -245,7 +245,7 @@ fun WriteScreen(app: AppController, ui: Int) {
             OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().heightIn(min = 140.dp), placeholder = { Text(stringResource(Res.string.write_placeholder)) })
             Spacer(Modifier.height(12.dp))
             if (app.ai.configured) {
-                Btn3D(stringResource(if (busy) Res.string.write_checking else Res.string.write_check_ai), Modifier.fillMaxWidth(), enabled = text.isNotBlank() && !busy, upper = false) {
+                Btn3D(stringResource(if (busy) Res.string.write_checking else Res.string.write_check_ai), Modifier.fillMaxWidth(), enabled = text.isNotBlank() && !busy) {
                     busy = true
                     app.store.update { writes[wkey] = text }
                     scope.launch {
@@ -256,7 +256,7 @@ fun WriteScreen(app: AppController, ui: Int) {
                     }
                 }
             } else {
-                Btn3D(stringResource(Res.string.write_compare), Modifier.fillMaxWidth(), enabled = text.isNotBlank(), upper = false) {
+                Btn3D(stringResource(Res.string.write_compare), Modifier.fillMaxWidth(), enabled = text.isNotBlank()) {
                     app.store.update { writes[wkey] = text }; showExample = true
                 }
                 Text(stringResource(Res.string.write_ai_hint), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))

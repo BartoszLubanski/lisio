@@ -82,7 +82,7 @@ private fun Shortcut(key: String, label: String) {
 /** Right column of the Learn tab: next step with the daily goal, reviews, level progress. */
 @Composable
 fun LearnSidePanel(app: AppController) {
-    Column(Modifier.width(340.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 16.dp, end = 24.dp, bottom = 16.dp)) {
+    Column(Modifier.width(356.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 16.dp, top = 16.dp, end = 24.dp, bottom = 16.dp)) {
         PlanCards(app)
         val due = app.dueCount()
         if (due > 0) SectionCard(onClick = { app.startSession(pl.lisio.app.logic.SessionKind.REVIEW) }) {

@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.Font
 import pl.lisio.app.resources.Res
 import pl.lisio.app.resources.nunito
@@ -39,34 +41,35 @@ data class LisColors(
     val funBg: Color, val funBorder: Color,
 )
 
+/** The colours come from the pictures: warm sand, terracotta, sage, dusty teal and denim (#144). */
 val LightColors = LisColors(
     dark = false,
-    ground = Color(0xFFFBF8F4), surface = Color.White, soft = Color(0xFFF7F3EE), line = Color(0xFFECE6DE),
-    text = Color(0xFF1F1B2D), muted = Color(0xFF6B6680), ink = Color(0xFF1F1B2D),
-    primary = Color(0xFFC4501A), primaryDark = Color(0xFF8F3A12), primaryLight = Color(0xFFFCEBDD), primarySoft = Color(0xFFF4D3BC),
-    primaryText = Color(0xFFB4481A), primaryDeep = Color(0xFF8F3A12),
-    ok = Color(0xFF0F7A6C), okDark = Color(0xFF0A564C), okLight = Color(0xFFDDF3EE), okText = Color(0xFF0F7A6C), okDeep = Color(0xFF0A564C),
-    bad = Color(0xFFC2364B), badDark = Color(0xFF8C2132), badLight = Color(0xFFFBE3E7), badText = Color(0xFFB02F43), badDeep = Color(0xFF8C2132),
-    blue = Color(0xFF2F6FD6), blueDark = Color(0xFF1F4E9E), blueLight = Color(0xFFE8EFFB), blueLine = Color(0xFFD3E0F6),
-    blueText = Color(0xFF2B64C2), blueDeep = Color(0xFF1F3A6E),
-    gold = Color(0xFFF2B43A), goldDark = Color(0xFFB9851F), goldLight = Color(0xFFFFF4D6), goldDeep = Color(0xFF6B4A00),
-    orange = Color(0xFFFFB020), teal = Color(0xFF1CB0A0), pink = Color(0xFFE84A8A),
-    funBg = Color(0xFFFFF6DB), funBorder = Color(0xFFFFE08A),
+    ground = Color(0xFFF7F0E4), surface = Color(0xFFFFFDF8), soft = Color(0xFFF3EADB), line = Color(0xFFE8DDCB),
+    text = Color(0xFF26233A), muted = Color(0xFF625C70), ink = Color(0xFF26233A),
+    primary = Color(0xFFC4501A), primaryDark = Color(0xFF8F3A12), primaryLight = Color(0xFFFBE7D8), primarySoft = Color(0xFFF1CDB4),
+    primaryText = Color(0xFFA23F10), primaryDeep = Color(0xFF8F3A12),
+    ok = Color(0xFF0F7A6C), okDark = Color(0xFF0A564C), okLight = Color(0xFFDCEEE7), okText = Color(0xFF0F7A6C), okDeep = Color(0xFF0A564C),
+    bad = Color(0xFFB83A48), badDark = Color(0xFF842431), badLight = Color(0xFFF9E1DF), badText = Color(0xFFA83040), badDeep = Color(0xFF842431),
+    blue = Color(0xFF3D6A9E), blueDark = Color(0xFF294A70), blueLight = Color(0xFFE3EBF3), blueLine = Color(0xFFC8D7E6),
+    blueText = Color(0xFF335C8C), blueDeep = Color(0xFF24446A),
+    gold = Color(0xFFF2B43A), goldDark = Color(0xFFB9851F), goldLight = Color(0xFFFCEFCB), goldDeep = Color(0xFF75500A),
+    orange = Color(0xFFF2B43A), teal = Color(0xFF7FB7A4), pink = Color(0xFFC9607A),
+    funBg = Color(0xFFFCEFCB), funBorder = Color(0xFFEFD58E),
 )
 
 val DarkColors = LisColors(
     dark = true,
-    ground = Color(0xFF15121C), surface = Color(0xFF211D2B), soft = Color(0xFF1B1824), line = Color(0xFF353046),
-    text = Color(0xFFF3EFF8), muted = Color(0xFFABA5BE), ink = Color(0xFF2A2539),
-    primary = Color(0xFFC4501A), primaryDark = Color(0xFF7A3010), primaryLight = Color(0xFF3B2419), primarySoft = Color(0xFF5A3220),
+    ground = Color(0xFF1A1728), surface = Color(0xFF2A2540), soft = Color(0xFF221E34), line = Color(0xFF433C5C),
+    text = Color(0xFFF3EFF8), muted = Color(0xFFBDB7CE), ink = Color(0xFF38324E),
+    primary = Color(0xFFC4501A), primaryDark = Color(0xFF7A3010), primaryLight = Color(0xFF4A2B1E), primarySoft = Color(0xFF5A3220),
     primaryText = Color(0xFFF2905E), primaryDeep = Color(0xFFF7B08C),
-    ok = Color(0xFF0F7A6C), okDark = Color(0xFF07463E), okLight = Color(0xFF12302B), okText = Color(0xFF4FD1BA), okDeep = Color(0xFF86E3D2),
-    bad = Color(0xFFC2364B), badDark = Color(0xFF7A1C2B), badLight = Color(0xFF3A1B24), badText = Color(0xFFF57D90), badDeep = Color(0xFFF8A9B5),
-    blue = Color(0xFF2F6FD6), blueDark = Color(0xFF1B3F80), blueLight = Color(0xFF1A2640), blueLine = Color(0xFF2B3B5E),
-    blueText = Color(0xFF86AEF5), blueDeep = Color(0xFFA9C5F8),
-    gold = Color(0xFFF2B43A), goldDark = Color(0xFF9A6E14), goldLight = Color(0xFF33290F), goldDeep = Color(0xFFF2C76E),
-    orange = Color(0xFFFFB020), teal = Color(0xFF2CC2B1), pink = Color(0xFFE84A8A),
-    funBg = Color(0xFF332A12), funBorder = Color(0xFF6B5420),
+    ok = Color(0xFF0F7A6C), okDark = Color(0xFF07463E), okLight = Color(0xFF183B38), okText = Color(0xFF4FD1BA), okDeep = Color(0xFF86E3D2),
+    bad = Color(0xFFB83A48), badDark = Color(0xFF7A1C2B), badLight = Color(0xFF45222F), badText = Color(0xFFF78C9C), badDeep = Color(0xFFF8A9B5),
+    blue = Color(0xFF3D6A9E), blueDark = Color(0xFF25446A), blueLight = Color(0xFF263350), blueLine = Color(0xFF3A4A6C),
+    blueText = Color(0xFF93B8E4), blueDeep = Color(0xFFB0CBEC),
+    gold = Color(0xFFF2B43A), goldDark = Color(0xFF9A6E14), goldLight = Color(0xFF40351C), goldDeep = Color(0xFFF2C76E),
+    orange = Color(0xFFF2B43A), teal = Color(0xFF7FB7A4), pink = Color(0xFFD9748C),
+    funBg = Color(0xFF40351C), funBorder = Color(0xFF6B5420),
 )
 
 val LocalLisColors = staticCompositionLocalOf { LightColors }
@@ -116,12 +119,6 @@ object C {
     val FunBorder: Color @Composable @ReadOnlyComposable get() = LocalLisColors.current.funBorder
     val IsDark: Boolean @Composable @ReadOnlyComposable get() = LocalLisColors.current.dark
 
-    /** Unit accents (fills with white text); the same in both themes. */
-    val UnitColors = listOf(
-        Color(0xFF14897C), Color(0xFFC4501A), Color(0xFFB8561C), Color(0xFFC23A73),
-        Color(0xFF2F6FD6), Color(0xFF1E8A45), Color(0xFFA86A0C), Color(0xFF8A4CC7),
-    )
-
     /** A fill colour used as text: lightened in the dark theme so it stays readable on dark backgrounds. */
     @Composable @ReadOnlyComposable
     fun readable(color: Color): Color = if (LocalLisColors.current.dark) lerp(color, Color.White, 0.45f) else color
@@ -140,14 +137,15 @@ private fun lisTypography(): Typography {
     val family = nunito()
     val base = Typography()
     return Typography(
-        displayLarge = base.displayLarge.copy(fontFamily = family), displayMedium = base.displayMedium.copy(fontFamily = family),
-        displaySmall = base.displaySmall.copy(fontFamily = family), headlineLarge = base.headlineLarge.copy(fontFamily = family),
-        headlineMedium = base.headlineMedium.copy(fontFamily = family), headlineSmall = base.headlineSmall.copy(fontFamily = family),
-        titleLarge = base.titleLarge.copy(fontFamily = family), titleMedium = base.titleMedium.copy(fontFamily = family),
-        titleSmall = base.titleSmall.copy(fontFamily = family), bodyLarge = base.bodyLarge.copy(fontFamily = family),
-        bodyMedium = base.bodyMedium.copy(fontFamily = family), bodySmall = base.bodySmall.copy(fontFamily = family),
-        labelLarge = base.labelLarge.copy(fontFamily = family), labelMedium = base.labelMedium.copy(fontFamily = family),
-        labelSmall = base.labelSmall.copy(fontFamily = family),
+        displayLarge = base.displayLarge.copy(fontFamily = family, letterSpacing = 0.sp), displayMedium = base.displayMedium.copy(fontFamily = family, letterSpacing = 0.sp),
+        displaySmall = base.displaySmall.copy(fontFamily = family, letterSpacing = 0.sp), headlineLarge = base.headlineLarge.copy(fontFamily = family, letterSpacing = 0.sp),
+        headlineMedium = base.headlineMedium.copy(fontFamily = family, letterSpacing = 0.sp), headlineSmall = base.headlineSmall.copy(fontFamily = family, letterSpacing = 0.sp),
+        titleLarge = base.titleLarge.copy(fontFamily = family, letterSpacing = 0.sp), titleMedium = base.titleMedium.copy(fontFamily = family, letterSpacing = 0.sp),
+        titleSmall = base.titleSmall.copy(fontFamily = family, letterSpacing = 0.sp), // plain Text uses this one: the line height follows the size the text sets
+        bodyLarge = base.bodyLarge.copy(fontFamily = family, letterSpacing = 0.sp, lineHeight = 1.36.em),
+        bodyMedium = base.bodyMedium.copy(fontFamily = family, letterSpacing = 0.sp), bodySmall = base.bodySmall.copy(fontFamily = family, letterSpacing = 0.sp),
+        labelLarge = base.labelLarge.copy(fontFamily = family, letterSpacing = 0.sp), labelMedium = base.labelMedium.copy(fontFamily = family, letterSpacing = 0.sp),
+        labelSmall = base.labelSmall.copy(fontFamily = family, letterSpacing = 0.sp),
     )
 }
 

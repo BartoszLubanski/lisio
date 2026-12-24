@@ -105,6 +105,9 @@ class AppController(
     /** Unit the Learn path should scroll to (set by the course map, cleared after scrolling). */
     var pathFocus by mutableStateOf<Int?>(null)
 
+    /** Topic shown in the sheet over the path: unit and, when a lesson was tapped, its number. */
+    var topic by mutableStateOf<Pair<Int, Int?>?>(null)
+
     init {
         applyCourseLanguage()
         store.rollDay()

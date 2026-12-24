@@ -166,7 +166,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
                 session.result == null -> Btn3D(stringResource(Res.string.common_check), Modifier.fillMaxWidth(), enabled = input.text.isNotBlank(), onClick = send)
                 else -> {
                     if (session.result is Assessment.Understood || session.result is Assessment.Unknown) {
-                        Btn3D(stringResource(Res.string.situation_again), Modifier.fillMaxWidth(), color = C.Surface, shadow = C.Line, textColor = C.Text, upper = false) { session.retry() }
+                        Btn3D(stringResource(Res.string.situation_again), Modifier.fillMaxWidth(), color = C.Surface, shadow = C.Line, textColor = C.Text) { session.retry() }
                         Spacer(Modifier.height(8.dp))
                     }
                     Btn3D(stringResource(Res.string.common_next), Modifier.fillMaxWidth(), color = C.Ok, shadow = C.OkDark, onClick = next)

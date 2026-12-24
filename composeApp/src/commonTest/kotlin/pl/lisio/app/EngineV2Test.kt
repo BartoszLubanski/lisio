@@ -273,7 +273,7 @@ class EngineV2Test {
             units = List(units) { ui ->
                 CourseUnit(
                     id = "en.u${nn(ui + 1)}.unit$ui",
-                    title = "Unit $ui", desc = "", icon = "wave",
+                    title = "Unit $ui", desc = "", cover = "greetings",
                     words = List(10) { i -> Word("word$ui$i", "słowo$ui$i", id = "en.w.word$ui$i", img = "pic$i") },
                     sent = List(10) { i -> Sentence("I see word$ui$i today.", "Widzę słowo$ui$i dziś.", "en.s.u${nn(ui + 1)}.${nn(i + 1)}") },
                     gram = Grammar(

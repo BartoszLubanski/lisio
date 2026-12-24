@@ -87,8 +87,8 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                 }
             }
             if (tts) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Btn3D(stringResource(Res.string.word_listen), Modifier.weight(1f), color = C.Blue, shadow = C.BlueDark, upper = false) { app.platform.tts.speak(w.en) }
-                Btn3D("0,5×", Modifier.width(96.dp), color = C.BlueLight, shadow = C.BlueLine, textColor = C.BlueDeep, upper = false) {
+                Btn3D(stringResource(Res.string.word_listen), Modifier.weight(1f), color = C.Blue, shadow = C.BlueDark) { app.platform.tts.speak(w.en) }
+                Btn3D("0,5×", Modifier.width(96.dp), color = C.BlueLight, shadow = C.BlueLine, textColor = C.BlueDeep) {
                     app.platform.tts.speak(w.en, slow = true)
                 }
             }
@@ -200,17 +200,14 @@ fun CourseMapScreen(app: AppController) {
                 val current = fo?.first == ui
                 val locked = !app.available(ui, 0)
                 val lessonsDone = (0 until LESSONS_PER_UNIT).count { app.isDone(ui, it) }
-                val accent = C.UnitColors[ui % C.UnitColors.size]
+                val shape = RoundedCornerShape(20.dp)
                 Row(
-                    Modifier.fillMaxWidth().alpha(if (locked) 0.55f else 1f).clip(RoundedCornerShape(18.dp)).background(C.Surface)
-                        .border(if (current) 2.dp else 1.dp, if (current) accent else C.Line, RoundedCornerShape(18.dp))
+                    Modifier.fillMaxWidth().clip(shape).background(C.Surface).border(if (current) 2.dp else 1.dp, if (current) C.Primary else C.Line, shape)
                         .clickable(enabled = !locked) { app.pathFocus = ui; app.tab = Tab.Learn; app.screen = Screen.Home }
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                        .padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(if (current) accent else if (done) C.OkLight else C.Soft), contentAlignment = Alignment.Center) {
-                        UnitIcon(u.icon, if (current) Color.White else C.Text, 24.dp)
-                    }
+                    TopicCover(u.cover, Modifier.size(84.dp, 58.dp).alpha(if (locked) 0.6f else 1f), corner = 13.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("${ui + 1} · ${u.title}", fontWeight = FontWeight.Black, fontSize = 16.sp)
@@ -224,9 +221,9 @@ fun CourseMapScreen(app: AppController) {
                         )
                     }
                     when {
-                        done -> LisIcon(LisIcons.Check, C.Ok, 22.dp, stringResource(Res.string.map_cd_done))
+                        done -> DoneMark(28.dp)
                         locked -> LisIcon(LisIcons.Lock, C.Muted, 20.dp, stringResource(Res.string.map_cd_locked))
-                        current || lessonsDone > 0 -> Pill("${lessonsDone * 100 / LESSONS_PER_UNIT}%", accent.copy(alpha = 0.15f), C.Text)
+                        current || lessonsDone > 0 -> Pill("${lessonsDone * 100 / LESSONS_PER_UNIT}%", C.PrimaryLight, C.PrimaryDeep)
                     }
                 }
             }

@@ -52,9 +52,12 @@ data class ExamLine(val who: String = "", val en: String)
 data class CourseUnit(
     val id: String = "",
     val sec: String? = null,
+    /** Scene of the section that starts here, a key from [ArtKeys.SCENES]; set together with [sec]. */
+    val scene: String? = null,
     val title: String,
     val desc: String,
-    val icon: String,
+    /** Picture of the topic, a key from [ArtKeys.COVERS]. */
+    val cover: String,
     val words: List<Word>,
     val sent: List<Sentence>,
     /** Extra sentences built from taught words; reviews ask for a word inside them (#117). */

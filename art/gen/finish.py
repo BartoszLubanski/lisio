@@ -23,6 +23,7 @@ dist = np.abs(rgb - back).max(2)
 if back.min() > 0.93 and not keep_pale:  # white: also drop the pale, unsaturated ground shadow FLUX likes to add (never bluish)
     mx, mn = rgb.max(2), rgb.min(2)
     bg_like = (mx > 0.72) & ((mx - mn) / np.maximum(mx, 1e-6) < 0.16) & (rgb[..., 2] <= rgb[..., 0] + 0.02)
+    bg_like |= dist < 0.05  # the background itself may be slightly bluish
 else:  # only pixels that match the background colour
     bg_like = dist < (0.03 if keep_pale else 0.07)
     if not keep_pale:  # a ground shadow is the same background colour, only darker

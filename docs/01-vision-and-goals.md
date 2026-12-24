@@ -49,15 +49,15 @@ Consequences:
 ## Scope
 
 ### Done (MVP, level A1)
-- 22 A1 units in 4 sections, each with 6 lessons: grammar, new words I and II, sentences, review, story.
-- 13 exercise types: picture, choice, typing, dictation, sentence choice, gap fill, sentence building (also by ear), speaking, matching, grammar quiz, story question, minimal pairs.
+- English A1 (48 units in 6 sections, section tests, final exam) and Spanish A1 (22 units in 4 sections), each unit with 6 lessons: grammar, new words I and II, sentences, review, story.
+- Exercise types: picture, choice, typing words and whole sentences, dictation, sentence choice, gap fill, sentence building (also by ear), speaking, matching, grammar quiz, story question, minimal pairs.
 - Spaced repetition, warm-up before lessons, practice sessions (daily review, mistakes, listening, speaking, grammar, pronunciation).
 - Placement test, "Now you can…" lists (can-do), XP, day streak, daily goal, hearts.
 - Daily reminders.
 - AI (role-play conversations, "Write about yourself" feedback, mnemonics): **the code exists, but the features are postponed** and will be hidden in releases.
 
 ### Planned
-- Desktop and web from the same code ([ADR-0010](adr/0010-target-platforms.md)).
+- Web from the same code (desktop already works) ([ADR-0010](adr/0010-target-platforms.md)).
 - An optional account and progress sync across devices ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
 - Downloadable content packs ([03](03-course-content.md#46-word-pictures)).
 

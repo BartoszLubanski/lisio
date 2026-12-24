@@ -38,14 +38,15 @@ a cap for recognition-only practice and a daily planner that sends the learner t
 AI features (role-plays, writing feedback, mnemonics) call the Claude API. They are **postponed** and will be hidden in releases. The app works fully offline.
 An optional account and progress sync across devices are planned ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
 
-## Project status (2026-11-21)
+## Project status (2026-12-24)
 
-- ✅ Android: builds and runs (`assembleDebug`), 32 tests pass, CI on every pull request.
+- ✅ Android and desktop: build and run, covered by unit and screen tests.
+- ✅ English A1 (48 units, section tests, final exam) and Spanish A1 (22 units) ([03](03-course-content.md)). No language teacher has reviewed the texts yet.
 - ✅ Learning engine v2 ([04](04-learning-engine.md)).
 - ✅ Git repository with an agreed workflow ([CONTRIBUTING.md](../CONTRIBUTING.md)) and agent guidance ([CLAUDE.md](../CLAUDE.md)).
 - ⚠️ iOS: Kotlin code is ready, but there is no Xcode project in the repository ([07](07-platforms.md#3-ios)).
-- ⏳ Desktop and web: planned (roadmap stages 2 and 4); the Kotlin and Compose upgrade comes first.
-- ⏸️ AI: postponed. Until then the AI features will be hidden in releases ([06](06-ai.md)).
+- ⏳ Web: planned (roadmap stage 4).
+- ⏸️ AI: postponed. Until then the AI features are hidden in releases ([06](06-ai.md)).
 - ⚠️ Test mode (all lessons unlocked) is on by default.
 
 ## Wiki maintenance rules

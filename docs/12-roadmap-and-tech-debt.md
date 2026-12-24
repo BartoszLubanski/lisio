@@ -34,8 +34,9 @@ Internal testing on Google Play can start any time after stage 1, regardless of 
 | CI: tests + `assembleDebug` + docs link check on every pull request (#5) | S | ✅ |
 | Documentation in English (#4) | L | 🟨 |
 | README as a portfolio landing page: screenshots/GIF, architecture in a few sentences, how to run, wiki link | S | 🟨 |
-| Pre-push hook with tests, build and link check; GitHub CI paused (#27) | S | ✅ |
-| Make the repository public; re-enable CI; branch protection with required CI checks | S | ⬜ |
+| Pre-push hook with tests, build and link check (#27) | S | ✅ |
+| Repository public; CI for Android, desktop, iOS and docs; Dependabot (#134) | S | ✅ |
+| Branch protection: pull request and the "All checks" job required on `main` | S | ⬜ |
 | GitHub Project board (needs the `project` token scope) | S | ⬜ |
 | Content validation test ([03 §4.4](03-course-content.md#44-validation)): `ContentValidator` on the real content (#21) | M | ✅ |
 | `ExerciseFactory` tests with `Random(seed)` for all units and lessons (`CourseContentTest`) | M | ✅ |

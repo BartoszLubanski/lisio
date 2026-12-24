@@ -66,7 +66,7 @@ pl.lisio.app
 | UI | selected screens: lesson, result | `androidInstrumentedTest` or Compose Multiplatform tests | `compose.uiTest` | critical paths |
 | Manual | iOS, microphone, notifications, TTS | devices | checklist in [10](10-build-and-release.md#6-release-checklist) | before every release |
 
-Today (32 tests), run by the pre-push hook before every push:
+Today (32 tests), run by the pre-push hook before every push and by CI on every pull request:
 - [`LogicTest.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/LogicTest.kt) (5): normalization, tokens, speech scoring, boxes, HTML parser;
 - [`EngineV2Test.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt) (24): grades and the recognition cap, saved state (also in the pre-v2 format), answer log, streak and freezes, planner, placement test, new words and interleaving in the generator (on a synthetic course);
 - [`CourseContentTest.kt`](../composeApp/src/androidUnitTest/kotlin/pl/lisio/app/CourseContentTest.kt) (3, JVM): the generator on the real `a1.json` (every lesson of every unit, 5 random seeds; options contain the correct answer), placement test questions, practice sessions.

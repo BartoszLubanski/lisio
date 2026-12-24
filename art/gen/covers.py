@@ -39,6 +39,9 @@ SIGNS = ", flags, signs, shop signs, numbers, digits, empty picture frames"
 SIZE = {"cover": (1152, 640), "scene": (1152, 640), "decor": (640, 640), "avatar": (640, 640)}
 EXPORT = {"cover": (800, 444), "scene": (1152, 640), "avatar": (256, 256)}
 
+# background seen through a cut-out: a point in every gap, see finish.py
+HOLES = {"decor-bench": ["--hole=320,223", "--hole=320,305"], "decor-suitcase": ["--hole=320,95"]}
+
 
 def rows() -> list[list[str]]:
     return [line.split("\t") for line in TSV.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -72,7 +75,7 @@ def export() -> None:
         if seed == "0" or not src.exists():  # candidates are not in git; pictures exported earlier stay as they are
             continue
         if kind == "decor":
-            subprocess.run([sys.executable, str(Path(__file__).with_name("finish.py")), str(src), str(APP / f"{key}.webp"), "360"], check=True)
+            subprocess.run([sys.executable, str(Path(__file__).with_name("finish.py")), str(src), str(APP / f"{key}.webp"), "360", *HOLES.get(key, [])], check=True)
         else:
             Image.open(src).convert("RGB").resize(EXPORT[kind], Image.LANCZOS).save(APP / f"{key}.webp", quality=84, method=6)
     files = list(APP.glob("*.webp"))

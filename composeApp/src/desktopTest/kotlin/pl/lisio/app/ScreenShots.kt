@@ -53,12 +53,15 @@ abstract class ScreenShots {
         override val storage = object : KeyValueStore {
             override fun getString(key: String) = saved[key]
             override fun putString(key: String, value: String): Boolean { if (!diskFull) saved[key] = value; return writesLater || !diskFull }
+            override fun remove(key: String) { saved.remove(key) }
             override fun flush() = !diskFull
         }
+        /** Hour of the scheduled reminder, null = none. */
+        var reminder: Int? = null
         override val reminders = object : Reminders {
             override val available = false
-            override fun schedule(hour: Int, title: String, body: String) {}
-            override fun cancel() {}
+            override fun schedule(hour: Int, title: String, body: String) { reminder = hour }
+            override fun cancel() { reminder = null }
         }
         override val debugBuild = false
         override fun beep(ok: Boolean) {}

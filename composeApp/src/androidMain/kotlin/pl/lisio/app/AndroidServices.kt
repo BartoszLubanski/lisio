@@ -191,6 +191,7 @@ private class PrefsStore(ctx: Context) : KeyValueStore {
     override fun getString(key: String): String? = prefs.getString(key, null)
     /** Written in the background without an answer; [flush] says whether it worked. */
     override fun putString(key: String, value: String): Boolean { prefs.edit().putString(key, value).apply(); return true }
+    override fun remove(key: String) { prefs.edit().remove(key).apply() }
     /** Also writes what an earlier `apply` could not. */
     override fun flush(): Boolean = prefs.edit().commit()
 }

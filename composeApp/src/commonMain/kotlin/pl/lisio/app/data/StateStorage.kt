@@ -52,6 +52,7 @@ object StateStorage {
     const val KEY_UNREADABLE = "lisio-state-unreadable"
     /** Places for copies of corrupted progress; an older copy is not overwritten while there is a free place. */
     val unreadableKeys = listOf(KEY_UNREADABLE, "$KEY_UNREADABLE-2", "$KEY_UNREADABLE-3")
+    private const val SECRET = "apiKey"
     fun backupKey(fromVersion: Int) = "lisio-state-backup-v$fromVersion"
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -72,7 +73,7 @@ object StateStorage {
             val obj = json.parseToJsonElement(raw).jsonObject
             val from = StateMigrations.versionOf(obj)
             if (from > target) return LoadedState(AppState(), LoadProblem.NEWER_VERSION)
-            if (from < target) storage.putString(backupKey(from), raw)
+            if (from < target) keepBackup(storage, from, target, raw, obj)
             val migrated = StateMigrations.migrate(obj, steps, target)
             LoadedState(json.decodeFromJsonElement(AppState.serializer(), migrated))
         } catch (e: Exception) {
@@ -80,6 +81,16 @@ object StateStorage {
             LoadedState(AppState(), LoadProblem.CORRUPTED)
         }
     }
+
+    /** Only the newest backup is kept, and never the API key: it can be removed in the settings, a copy cannot. */
+    private fun keepBackup(storage: KeyValueStore, from: Int, target: Int, raw: String, obj: JsonObject) {
+        val kept = storage.putString(backupKey(from), if (SECRET in obj) JsonObject(obj - SECRET).toString() else raw)
+        if (kept) (1 until target).filter { it != from }.forEach { storage.remove(backupKey(it)) }
+    }
+
+    /** Removes every copy of earlier progress. */
+    fun removeCopies(storage: KeyValueStore) =
+        ((1 until StateMigrations.CURRENT).map(::backupKey) + unreadableKeys).forEach(storage::remove)
 
     private fun keepUnreadable(storage: KeyValueStore, raw: String) {
         val copies = unreadableKeys.associateWith { storage.getString(it) }

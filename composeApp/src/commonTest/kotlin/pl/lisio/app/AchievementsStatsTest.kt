@@ -79,5 +79,6 @@ class AchievementsStatsTest {
         val map = mutableMapOf(*entries)
         override fun getString(key: String) = map[key]
         override fun putString(key: String, value: String): Boolean { map[key] = value; return true }
+        override fun remove(key: String) { map.remove(key) }
     }
 }

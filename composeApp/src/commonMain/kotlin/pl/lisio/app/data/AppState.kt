@@ -183,13 +183,17 @@ class Store(private val platform: PlatformServices) {
         save()
     }
 
+    /** Removes the progress with all its copies and starts with the onboarding, which asks for the goal and the reminder again. Settings stay. */
     fun reset() {
         val keep = state
         state = AppState(
             course = keep.course, unlockAll = keep.unlockAll, goal = keep.goal, apiKey = keep.apiKey,
             newPerDay = keep.newPerDay, hearts = keep.hearts,
+            audio = keep.audio, sound = keep.sound, speak = keep.speak, useMic = keep.useMic, theme = keep.theme,
         )
         save()
+        StateStorage.removeCopies(platform.storage)
+        platform.reminders.cancel()
     }
 
     /** Local calendar days between [time] and now: 0 = today, 1 = yesterday. */

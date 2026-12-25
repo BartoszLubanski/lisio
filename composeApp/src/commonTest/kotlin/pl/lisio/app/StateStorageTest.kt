@@ -17,6 +17,7 @@ class StateStorageTest {
         val map = mutableMapOf(*entries)
         override fun getString(key: String) = map[key]
         override fun putString(key: String, value: String): Boolean { map[key] = value; return true }
+        override fun remove(key: String) { map.remove(key) }
     }
 
     /** A realistic state saved before versioning (no schemaVersion field). */
@@ -77,6 +78,15 @@ class StateStorageTest {
         assertEquals(50, r.state.goal)
         assertEquals(3, r.state.schemaVersion)
         assertEquals(v1, storage.map[StateStorage.backupKey(1)])
+    }
+
+    @Test
+    fun onlyTheNewestBackupStaysAndWithoutTheApiKey() {
+        val v4 = """{"schemaVersion":4,"apiKey":"secret","xp":7}"""
+        val storage = MapStorage(StateStorage.KEY to v4, StateStorage.backupKey(1) to v1, StateStorage.backupKey(3) to "{}")
+        assertEquals("secret", StateStorage.load(storage).state.apiKey)
+        assertEquals(setOf(StateStorage.KEY, StateStorage.backupKey(4)), storage.map.keys.toSet())
+        assertEquals("""{"schemaVersion":4,"xp":7}""", storage.map[StateStorage.backupKey(4)])
     }
 
     @Test

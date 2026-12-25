@@ -70,6 +70,11 @@ class FileKeyValueStore(private val dir: File) : KeyValueStore {
         false
     }
 
+    override fun remove(key: String) {
+        val file = fileFor(key)
+        listOf(file, File(dir, file.name + ".tmp")).forEach { it.delete() }
+    }
+
     /** In one step, so there is always one complete file. Another program (antivirus, backup) may hold the old one for a moment. */
     private fun replace(tmp: Path, target: Path) {
         for (attempt in 1..ATTEMPTS) {

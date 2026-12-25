@@ -16,6 +16,7 @@ import kotlin.math.sin
  * Text-to-speech through the system voices, without extra libraries:
  * Windows – System.Speech via PowerShell, macOS – `say`, Linux – `espeak-ng`.
  * The text is passed on stdin or as a separate argument, never through a shell.
+ * On Windows both directions are UTF-8 on purpose: the console has its own code page, and "año" would arrive as "a├▒o" (#166).
  * The voice for the current language is looked up in the background; until then [status] is CHECKING.
  */
 class DesktopTts : Tts {
@@ -82,11 +83,12 @@ class DesktopTts : Tts {
         thread(isDaemon = true, name = "lisio-tts") {
             runCatching {
                 val p = when (os) {
-                    Os.WINDOWS -> ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_SPEAK)
+                    Os.WINDOWS -> ProcessBuilder(powerShell(WINDOWS_SPEAK))
                         .also { it.environment()["LISIO_VOICE"] = v; it.environment()["LISIO_RATE"] = if (slow) "-5" else "0" }
                         .start().also { proc -> proc.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(text) } }
-                    Os.MAC -> ProcessBuilder("say", "-v", v, "-r", if (slow) "110" else "175", text).start()
-                    Os.LINUX -> ProcessBuilder("espeak-ng", "-v", v, "-s", if (slow) "110" else "160", text).start()
+                    // the space keeps a text that starts with "-" from being read as an option
+                    Os.MAC -> ProcessBuilder("say", "-v", v, "-r", if (slow) "110" else "175", " $text").start()
+                    Os.LINUX -> ProcessBuilder("espeak-ng", "-v", v, "-s", if (slow) "110" else "160", " $text").start()
                 }
                 current = p
                 p.waitFor()
@@ -104,7 +106,7 @@ class DesktopTts : Tts {
     private fun findVoice(tag: String): String? {
         val lang = tag.substringBefore('-')
         return when (os) {
-            Os.WINDOWS -> run("powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_VOICES)
+            Os.WINDOWS -> run(*powerShell(WINDOWS_VOICES).toTypedArray())
                 .lines().map { it.trim().split('|') }.filter { it.size == 2 }
                 .let { voices -> voices.firstOrNull { it[1].equals(tag, true) } ?: voices.firstOrNull { it[1].startsWith("$lang-", true) } }
                 ?.get(0)
@@ -123,16 +125,28 @@ class DesktopTts : Tts {
         return out
     }
 
-    private companion object {
-        const val WINDOWS_VOICES =
+    internal companion object {
+        /** Everything from stdin. `[Console]::In` would read it with the code page of the console. */
+        const val READ_UTF8 = "(New-Object System.IO.StreamReader([Console]::OpenStandardInput(), [Text.Encoding]::UTF8)).ReadToEnd()"
+
+        /** Writes the lines in `$lines` to stdout. */
+        const val WRITE_UTF8 = "\$bytes = [Text.Encoding]::UTF8.GetBytes(\$lines -join [char]10); [Console]::OpenStandardOutput().Write(\$bytes, 0, \$bytes.Length)"
+
+        /** With the full path, so no other program of this name is started. */
+        fun powerShell(command: String): List<String> {
+            val windows = System.getenv("SystemRoot") ?: "C:\\Windows"
+            return listOf("$windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command)
+        }
+
+        private const val WINDOWS_VOICES =
             "Add-Type -AssemblyName System.Speech; " +
-                "(New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | " +
-                "Where-Object { \$_.Enabled } | ForEach-Object { \$_.VoiceInfo.Name + '|' + \$_.VoiceInfo.Culture.Name }"
-        const val WINDOWS_SPEAK =
+                "\$lines = (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | " +
+                "Where-Object { \$_.Enabled } | ForEach-Object { \$_.VoiceInfo.Name + '|' + \$_.VoiceInfo.Culture.Name }; " + WRITE_UTF8
+        private const val WINDOWS_SPEAK =
             "Add-Type -AssemblyName System.Speech; " +
                 "\$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; " +
                 "\$s.SelectVoice(\$env:LISIO_VOICE); \$s.Rate = [int]\$env:LISIO_RATE; " +
-                "\$s.Speak([Console]::In.ReadToEnd())"
+                "\$s.Speak($READ_UTF8)"
     }
 }
 

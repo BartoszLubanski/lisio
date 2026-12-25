@@ -55,6 +55,9 @@ State saved before version 2 used positions (`w|A1|0|3`, `A1|0|2`) and is migrat
 
 - `Store.save()` serializes the **whole** `AppState` and saves it synchronously (Android: `apply()`, i.e. the disk write happens in the background).
 - Saving happens after every answer with a key, after finishing a lesson and after changing settings.
+- `KeyValueStore.putString` says whether the value was saved. When it was not (full disk, file held by another program), `Store.saveFailed` is set, the learner gets one message, and every next save tries again (#167).
+  Android writes later and reports a problem only in `flush()`, which runs when the app goes to the background. iOS reports nothing.
+- Desktop writes a temporary file, forces it to the disk and replaces the old one in one step, so there is always one complete file.
 - After saving, `Store.version` increases. Screens read this value so Compose recomposes them.
 - A read error (corrupted JSON, incompatible shape) ends in a **silent `AppState()`, i.e. lost progress**.
 

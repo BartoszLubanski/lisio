@@ -40,7 +40,8 @@ class IosServices : PlatformServices {
     override val storage: KeyValueStore = object : KeyValueStore {
         private val d = NSUserDefaults.standardUserDefaults
         override fun getString(key: String): String? = d.stringForKey(key)
-        override fun putString(key: String, value: String) { d.setObject(value, forKey = key) }
+        /** `NSUserDefaults` does not report a failed write. */
+        override fun putString(key: String, value: String): Boolean { d.setObject(value, forKey = key); return true }
     }
     override val reminders: Reminders = IosReminders()
 

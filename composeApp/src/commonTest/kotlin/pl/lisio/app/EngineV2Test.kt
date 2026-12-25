@@ -99,7 +99,7 @@ class EngineV2Test {
         val old = """{"level":"A1","done":["A1|0|0"],"mem":{"w|A1|0|0":{"b":3,"due":5,"last":1,"n":4,"bad":1,"lastOk":true}},"xp":40,"streak":2}"""
         val storage = object : pl.lisio.app.platform.KeyValueStore {
             override fun getString(key: String) = if (key == pl.lisio.app.data.StateStorage.KEY) old else null
-            override fun putString(key: String, value: String) {}
+            override fun putString(key: String, value: String): Boolean { return true }
         }
         val st = pl.lisio.app.data.StateStorage.load(storage).state
         val hello = "en.w.hello" // word 0 of unit 0 in a1.json (migration 1→2)

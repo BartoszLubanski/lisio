@@ -46,10 +46,14 @@ abstract class ScreenShots {
             override fun listen(onResult: (List<String>?) -> kotlin.Unit) = onResult(heard?.let(::listOf))
             override fun cancel() {}
         }
+        val saved = mutableMapOf<String, String>()
+        /** Nothing can be saved; [writesLater] = the store answers like Android, where only `flush` tells. */
+        var diskFull = false
+        var writesLater = false
         override val storage = object : KeyValueStore {
-            val data = mutableMapOf<String, String>()
-            override fun getString(key: String) = data[key]
-            override fun putString(key: String, value: String) { data[key] = value }
+            override fun getString(key: String) = saved[key]
+            override fun putString(key: String, value: String): Boolean { if (!diskFull) saved[key] = value; return writesLater || !diskFull }
+            override fun flush() = !diskFull
         }
         override val reminders = object : Reminders {
             override val available = false

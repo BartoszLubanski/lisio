@@ -6,6 +6,11 @@ import pl.lisio.app.platform.Reminders
 import pl.lisio.app.platform.SpeechInput
 import pl.lisio.app.platform.Tts
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.util.TimeZone
 
 /**
@@ -54,14 +59,29 @@ class FileKeyValueStore(private val dir: File) : KeyValueStore {
 
     override fun getString(key: String): String? = fileFor(key).takeIf { it.exists() }?.readText()
 
-    override fun putString(key: String, value: String) {
+    override fun putString(key: String, value: String): Boolean = try {
         dir.mkdirs()
         val target = fileFor(key)
         val tmp = File(dir, target.name + ".tmp")
-        tmp.writeText(value)
-        if (!tmp.renameTo(target)) {
-            target.delete()
-            tmp.renameTo(target)
+        FileOutputStream(tmp).use { it.write(value.encodeToByteArray()); it.fd.sync() } // on the disk before it replaces the good file
+        replace(tmp.toPath(), target.toPath())
+        true
+    } catch (_: IOException) {
+        false
+    }
+
+    /** In one step, so there is always one complete file. Another program (antivirus, backup) may hold the old one for a moment. */
+    private fun replace(tmp: Path, target: Path) {
+        for (attempt in 1..ATTEMPTS) {
+            try {
+                Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                return
+            } catch (e: IOException) {
+                if (attempt == ATTEMPTS) throw e
+                Thread.sleep(20L * attempt)
+            }
         }
     }
+
+    private companion object { const val ATTEMPTS = 3 }
 }

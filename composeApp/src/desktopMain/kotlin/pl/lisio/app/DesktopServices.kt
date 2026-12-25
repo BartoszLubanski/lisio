@@ -30,7 +30,7 @@ class DesktopServices(dataDir: File = defaultDataDir()) : PlatformServices {
     override val storage: KeyValueStore = FileKeyValueStore(dataDir)
     override val reminders: Reminders = object : Reminders {
         override val available = false
-        override fun schedule(hour: Int, title: String, body: String) {}
+        override fun schedule(hour: Int, title: String, body: String, onResult: (allowed: Boolean) -> kotlin.Unit) {}
         override fun cancel() {}
     }
     override val debugBuild: Boolean = System.getProperty("lisio.debug") == "true"

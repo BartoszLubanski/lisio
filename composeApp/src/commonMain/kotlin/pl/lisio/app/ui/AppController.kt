@@ -393,10 +393,15 @@ class AppController(
         noticeSavedStreak()
     }
 
-    /** Schedules or cancels the daily reminder. The UI passes the resolved notification texts. */
+    /** Schedules or cancels the daily reminder. The UI passes the resolved notification texts. Without the permission the switch goes back to off (#173). */
     fun applyReminder(title: String, body: String) {
-        if (st.reminder && platform.reminders.available) {
-            platform.reminders.schedule(st.reminderHour, title, body)
-        } else platform.reminders.cancel()
+        if (!st.reminder || !platform.reminders.available) { platform.reminders.cancel(); return }
+        platform.reminders.schedule(st.reminderHour, title, body) { allowed ->
+            if (!allowed) {
+                platform.reminders.cancel()
+                store.update { reminder = false }
+                showToast(text(Res.string.toast_reminder_not_allowed))
+            }
+        }
     }
 }

@@ -28,6 +28,8 @@ import pl.lisio.app.platform.PlatformServices
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.Res
 import pl.lisio.app.resources.app_load_error
+import pl.lisio.app.resources.reminder_body
+import pl.lisio.app.resources.reminder_title
 import pl.lisio.app.resources.toast_save_failed
 import pl.lisio.app.ui.*
 
@@ -77,6 +79,12 @@ fun App(platform: PlatformServices) {
             LifecycleResumeEffect(app) {
                 app.onResume()
                 onPauseOrDispose {}
+            }
+            // the system may have lost the alarm, and the permission may be gone: the switch must tell the truth (#173)
+            val reminderTitle = stringResource(Res.string.reminder_title)
+            val reminderBody = stringResource(Res.string.reminder_body)
+            LaunchedEffect(reminderTitle, reminderBody) {
+                if (app.st.reminder && reminderTitle.isNotEmpty() && reminderBody.isNotEmpty()) app.applyReminder(reminderTitle, reminderBody)
             }
             when {
                 !app.st.onboarded -> OnboardingScreen(app)

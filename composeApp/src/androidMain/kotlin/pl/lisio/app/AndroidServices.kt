@@ -27,7 +27,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import pl.lisio.app.platform.*
 import pl.lisio.app.shared.R
-import java.util.Calendar
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
 
@@ -199,35 +200,78 @@ private class PrefsStore(ctx: Context) : KeyValueStore {
 private class AndroidReminders(private val activity: ComponentActivity, private val requestPermission: RequestPermission) : Reminders {
     override val available = true
 
-    override fun schedule(hour: Int, title: String, body: String) {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) requestPermission(Manifest.permission.POST_NOTIFICATIONS) {}
+    override fun schedule(hour: Int, title: String, body: String, onResult: (allowed: Boolean) -> kotlin.Unit) {
         val ctx = activity.applicationContext
-        ctx.getSharedPreferences("lisio", Context.MODE_PRIVATE).edit()
-            .putString("rem_title", title).putString("rem_body", body).apply()
-        val cal = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0)
-            if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
+        fun finish() {
+            val allowed = NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+            if (allowed) ReminderAlarm.start(ctx, hour, title, body)
+            onResult(allowed)
         }
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        am.setInexactRepeating(AlarmManager.RTC_WAKEUP, cal.timeInMillis, AlarmManager.INTERVAL_DAY, pending(ctx))
+        val ask = Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (ask) requestPermission(Manifest.permission.POST_NOTIFICATIONS) { finish() } else finish()
     }
 
-    override fun cancel() {
-        val ctx = activity.applicationContext
-        (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending(ctx))
+    override fun cancel() = ReminderAlarm.stop(activity.applicationContext)
+}
+
+/** The next time the clock in [zone] shows [hour]:00, always after [now]. */
+internal fun nextReminder(now: Long, hour: Int, zone: ZoneId): Long {
+    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    return generateSequence(today) { it.plusDays(1) }.map { it.atTime(hour, 0).atZone(zone).toInstant().toEpochMilli() }.first { it > now }
+}
+
+/**
+ * One alarm for the next reminder; every alarm sets the following one, so the hour is local in every time zone and after a clock change.
+ * What is needed for that is saved outside the app state, because Android starts [ReminderReceiver] and [ReminderRestoreReceiver] without the app.
+ */
+private object ReminderAlarm {
+    private const val HOUR = "rem_hour"
+    private const val TITLE = "rem_title"
+    private const val BODY = "rem_body"
+
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("lisio", Context.MODE_PRIVATE)
+    private fun alarms(ctx: Context) = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+    fun start(ctx: Context, hour: Int, title: String, body: String) {
+        prefs(ctx).edit().putInt(HOUR, hour).putString(TITLE, title).putString(BODY, body).apply()
+        setNext(ctx)
     }
+
+    fun stop(ctx: Context) {
+        prefs(ctx).edit().remove(HOUR).apply()
+        alarms(ctx).cancel(pending(ctx))
+    }
+
+    /** Does nothing when the reminder is off. */
+    fun setNext(ctx: Context) {
+        val hour = prefs(ctx).getInt(HOUR, -1).takeIf { it in 0..23 } ?: return
+        alarms(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextReminder(System.currentTimeMillis(), hour, ZoneId.systemDefault()), pending(ctx))
+    }
+
+    fun title(ctx: Context): String = prefs(ctx).getString(TITLE, null) ?: "Czas na naukę z Lisio!"
+    fun body(ctx: Context): String = prefs(ctx).getString(BODY, null) ?: "Twoje słówka czekają na powtórkę."
 
     private fun pending(ctx: Context) = PendingIntent.getBroadcast(
         ctx, 1, Intent(ctx, ReminderReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 }
 
-/** Shows the daily reminder notification. */
+/** Android forgets alarms after a restart, and a fixed time is wrong after a change of the clock or the time zone: sets the reminder again. */
+class ReminderRestoreReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent?) {
+        if (intent?.action in ACTIONS) ReminderAlarm.setNext(context)
+    }
+
+    private companion object {
+        val ACTIONS = setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)
+    }
+}
+
+/** Shows the daily reminder notification and sets the next one. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        val prefs = context.getSharedPreferences("lisio", Context.MODE_PRIVATE)
+        ReminderAlarm.setNext(context)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Przypomnienia o nauce", NotificationManager.IMPORTANCE_DEFAULT))
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
@@ -235,8 +279,8 @@ class ReminderReceiver : BroadcastReceiver() {
         }
         val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(prefs.getString("rem_title", "Czas na naukę z Lisio! 🦊"))
-            .setContentText(prefs.getString("rem_body", "Twoje słówka czekają na powtórkę."))
+            .setContentTitle(ReminderAlarm.title(context))
+            .setContentText(ReminderAlarm.body(context))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

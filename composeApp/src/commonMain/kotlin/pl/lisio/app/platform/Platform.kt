@@ -89,7 +89,7 @@ interface KeyValueStore {
 
 interface Reminders {
     val available: Boolean
-    /** Schedules a daily reminder at the given hour (0–23). */
-    fun schedule(hour: Int, title: String, body: String)
+    /** Schedules a daily reminder at the given hour (0–23) and asks for the permission when needed. [onResult] gets false when notifications are not allowed. */
+    fun schedule(hour: Int, title: String, body: String, onResult: (allowed: Boolean) -> kotlin.Unit)
     fun cancel()
 }

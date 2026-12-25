@@ -58,9 +58,14 @@ abstract class ScreenShots {
         }
         /** Hour of the scheduled reminder, null = none. */
         var reminder: Int? = null
+        var remindersAvailable = false
+        var notificationsAllowed = true
         override val reminders = object : Reminders {
-            override val available = false
-            override fun schedule(hour: Int, title: String, body: String) { reminder = hour }
+            override val available get() = remindersAvailable
+            override fun schedule(hour: Int, title: String, body: String, onResult: (allowed: Boolean) -> kotlin.Unit) {
+                if (notificationsAllowed) reminder = hour
+                onResult(notificationsAllowed)
+            }
             override fun cancel() { reminder = null }
         }
         override val debugBuild = false

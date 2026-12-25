@@ -20,13 +20,18 @@ class PluralTextsTest {
 
     @Test
     fun everyCountedTextHasThreeFormsWithTheSameArguments() {
-        val arrays = Regex("""<string-array name="(\w+)">(.*?)</string-array>""", RegexOption.DOT_MATCHES_ALL).findAll(strings).toList()
-        assertTrue(arrays.isNotEmpty())
-        for (a in arrays) {
-            val items = Regex("""<item>(.*?)</item>""", RegexOption.DOT_MATCHES_ALL).findAll(a.groupValues[2]).map { it.groupValues[1] }.toList()
-            assertEquals(3, items.size, "${a.groupValues[1]} needs the forms one, few and many")
+        val arrays = Regex("""<string-array name="(\w+)">(.*?)</string-array>""", RegexOption.DOT_MATCHES_ALL).findAll(strings)
+            .associate { it.groupValues[1] to it.groupValues[2] }
+        // other arrays, such as the steps of an instruction, may have any length
+        val counted = Regex("""\b(?:polishPlural|plural)\(\s*Res\.array\.(\w+)""")
+            .findAll(file("commonMain/kotlin").walk().filter { it.extension == "kt" }.joinToString("\n") { it.readText() })
+            .map { it.groupValues[1] }.toSortedSet()
+        assertTrue(counted.isNotEmpty())
+        for (name in counted) {
+            val items = Regex("""<item>(.*?)</item>""", RegexOption.DOT_MATCHES_ALL).findAll(arrays.getValue(name)).map { it.groupValues[1] }.toList()
+            assertEquals(3, items.size, "$name needs the forms one, few and many")
             val arguments = items.map { text -> Regex("""%\d+\$[ds]""").findAll(text).map { it.value }.toSortedSet() }
-            assertEquals(1, arguments.distinct().size, "${a.groupValues[1]}: every form needs the same arguments")
+            assertEquals(1, arguments.distinct().size, "$name: every form needs the same arguments")
         }
     }
 }

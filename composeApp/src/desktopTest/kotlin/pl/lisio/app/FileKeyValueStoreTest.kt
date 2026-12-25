@@ -26,6 +26,19 @@ class FileKeyValueStoreTest {
         } finally { dir.deleteRecursively() }
     }
 
+    @Test fun removedKeyLeavesNoFile() {
+        val dir = Files.createTempDirectory("lisio-store").toFile()
+        try {
+            val store = FileKeyValueStore(dir)
+            store.putString("k", "one")
+            File(dir, "k.json.tmp").writeText("left by a crash")
+            store.remove("k")
+            store.remove("missing")
+            assertNull(store.getString("k"))
+            assertEquals(0, dir.list()!!.size)
+        } finally { dir.deleteRecursively() }
+    }
+
     @Test fun failedWriteIsReportedAndTheNextOneWorks() {
         val dir = Files.createTempDirectory("lisio-store").toFile()
         try {

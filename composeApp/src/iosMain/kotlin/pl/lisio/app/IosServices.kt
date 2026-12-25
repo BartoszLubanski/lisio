@@ -42,6 +42,7 @@ class IosServices : PlatformServices {
         override fun getString(key: String): String? = d.stringForKey(key)
         /** `NSUserDefaults` does not report a failed write. */
         override fun putString(key: String, value: String): Boolean { d.setObject(value, forKey = key); return true }
+        override fun remove(key: String) { d.removeObjectForKey(key) }
     }
     override val reminders: Reminders = IosReminders()
 

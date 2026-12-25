@@ -35,6 +35,7 @@ object LisIcons {
     val Grammar = stroke("Grammar", "M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z")
     val Words = stroke("Words", "M6 5h11v15H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z", "M8 3h10a2 2 0 0 1 2 2v12")
     val Profile = stroke("Profile", "M12 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8z", "M4 21a8 8 0 0 1 16 0")
+    val Timer = stroke("Timer", "M12 5a8 8 0 1 0 0 16a8 8 0 0 0 0-16M12 9v4l3 2M10 2h4")
     val Flame = stroke("Flame", "M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 4")
     val Gem = stroke("Gem", "M6 3h12l3 6-9 12L3 9zM3 9h18")
     val Snow = stroke("Snow", "M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9")

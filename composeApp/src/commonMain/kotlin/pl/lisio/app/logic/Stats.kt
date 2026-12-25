@@ -6,7 +6,7 @@ import pl.lisio.app.data.AppState
 object Stats {
     /** Exercise groups shown in "accuracy by exercise". */
     enum class Category(val codes: Set<String>) {
-        CHOICE(setOf("pick", "mc", "mcs", "fill", "gq", "sq", "match")),
+        CHOICE(setOf("pick", "mc", "mcs", "fill", "gq", "sq", "match", SpeedRound.CODE)),
         LISTENING(setOf("dict", "listen", "pair")),
         TYPING(setOf("type", "build", "write", "gw")),
         SPEAKING(setOf("speak")),

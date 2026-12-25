@@ -200,6 +200,7 @@ Consequences:
 - **After a mistake**, a correct answer in the same lesson does not restore the box (the condition counts from the last answer).
 - **Repeating within one session** does not extend the interval.
 
+`Memory.recogniseQuickly(st, key, ok, now)` is the lighter rule of the speed round (§8).
 `Memory.mark(st, key, ok, now)` is a shortcut (GOOD/AGAIN, recall). `Memory.seed(...)` adds an item without overwriting existing memory (placement test).
 
 ### Recall estimate
@@ -291,6 +292,14 @@ offered again the next day, and lessons and the exam do not wait for it. Units s
 | Frequent mistake | up to 8 written tasks for the mistake type that keeps coming back |
 | Catch up: listening / speaking | up to 10 postponed tasks, oldest first, in the skipped form |
 | Placement test | see below |
+
+**Speed round (`SpeedRound`, `SpeedSession`, #90).** Not a `SessionKind`, because it has a clock instead of a queue: 60 seconds to pick the meaning of as many words as possible.
+It trains fluency, so only known words appear (box ≥ 1 and the last answer right; at least 12 of them are needed), each one once before any comes back.
+
+- A right answer trains only the recognition skill. The review keeps its date, because it may ask to write the word.
+- A wrong answer makes the word due now and shows it among the mistakes, but the box stays: a slip under time pressure is weak evidence.
+- The clock waits while an answer is shown, while the app asks about leaving and while it is in the background.
+- No hearts. One point for two right answers, at most 10; without a point the day does not count for the streak. The record is kept per course.
 
 ### Section tests and the final exam (`Exam`, `ui/ExamScreen.kt`)
 

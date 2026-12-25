@@ -36,7 +36,7 @@ import pl.lisio.app.resources.*
 // plus the sheet asking before leaving, empty states and the loading skeleton.
 
 @Composable
-private fun InfoCard(bg: Color, fg: Color, icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+internal fun InfoCard(bg: Color, fg: Color, icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(bg).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         LisIcon(icon, fg, 28.dp)
         Spacer(Modifier.width(12.dp))
@@ -186,6 +186,7 @@ fun LeaveSheet(app: AppController) {
             text = if (remaining > 0) polishPlural(Res.array.lesson_quit_left, remaining, remaining, minutes) else stringResource(Res.string.lesson_quit_text)
             goOn = Res.string.lesson_quit_continue; leave = Res.string.lesson_quit_confirm
         }
+        is SpeedSession -> { text = stringResource(Res.string.speed_quit_text); goOn = Res.string.speed_quit_continue; leave = Res.string.speed_quit_confirm }
         is ExamSession -> { text = stringResource(Res.string.exam_quit_text); goOn = Res.string.exam_quit_continue; leave = Res.string.exam_quit_confirm }
         else -> { text = stringResource(Res.string.situation_quit_text); goOn = Res.string.situation_quit_continue; leave = Res.string.situation_quit_confirm }
     }

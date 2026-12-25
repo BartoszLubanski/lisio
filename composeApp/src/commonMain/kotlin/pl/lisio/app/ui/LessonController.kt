@@ -54,6 +54,8 @@ data class LessonResult(
     val art: String = ScreenArt.PASSED,
     /** Words met for the first time in this lesson. */
     val words: List<Word> = emptyList(),
+    /** Set after a speed round, which has its own result screen (#90). */
+    val speed: SpeedResult? = null,
 )
 
 data class Feedback(

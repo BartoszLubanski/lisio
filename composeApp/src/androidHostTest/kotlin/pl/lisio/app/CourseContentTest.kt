@@ -11,6 +11,7 @@ import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.WordInfo
 import pl.lisio.app.logic.expandChoices
+import pl.lisio.app.logic.SpeedRound
 import pl.lisio.app.model.ContentValidator
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
@@ -47,6 +48,19 @@ class CourseContentTest {
             ContentValidator.warnings(course).forEach { println("content warning (${course.name}): $it") }
             val problems = ContentValidator.validate(course)
             assertTrue(problems.isEmpty(), "${course.name}:" + System.lineSeparator() + problems.joinToString(System.lineSeparator()))
+        }
+    }
+
+    /** Speed round (#90): four different meanings, one of them right, and no other word that means the same. */
+    @Test fun speedRoundQuestionsHaveOneRightAnswer() {
+        fun parts(pl: String) = pl.lowercase().split(',').map { it.substringBefore('(').trim() }.toSet()
+        courses.forEach { course ->
+            course.units.flatMap { it.words }.forEach { w ->
+                val q = SpeedRound.question(course, w.id, Random(7))
+                assertEquals(4, q.options.toSet().size, "${course.name} ${w.en}: ${q.options}")
+                assertEquals(w.pl, q.options[q.right])
+                assertEquals(1, q.options.count { parts(it).intersect(parts(w.pl)).isNotEmpty() }, "${course.name} ${w.en}: ${q.options}")
+            }
         }
     }
 

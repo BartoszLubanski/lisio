@@ -166,6 +166,24 @@
     <string name="session_listen">Trening słuchu</string>
     <string name="session_speak">Trening mówienia</string>
     <string name="session_grammar">Gramatyka mieszana</string>
+    <string name="session_speed">Szybka runda</string>
+    <string name="train_speed_sub">Ile znaczeń wskażesz w minutę?</string>
+    <string name="train_speed_locked">Od %1$d poznanych słówek</string>
+    <string name="toast_speed_locked">Szybka runda otworzy się, gdy poznasz %1$d słówek</string>
+    <string name="speed_intro">Masz %1$d sekund. Wskaż znaczenia tylu słów, ile zdążysz. Będą to tylko słowa, które już znasz.</string>
+    <string name="speed_rules">Nie tracisz serc. Błąd zeruje serię, a słowo wróci w powtórce.</string>
+    <string name="speed_best">Twój rekord: %1$d</string>
+    <string name="speed_right">Dobrze: %1$d</string>
+    <string name="speed_streak">Seria: %1$d</string>
+    <string name="speed_time">%1$d s</string>
+    <string name="speed_record_first">To twój pierwszy rekord. Następnym razem spróbuj go pobić!</string>
+    <string name="speed_record_new">Nowy rekord! Poprzedni: %1$d</string>
+    <string name="speed_stat_streak">najdłuższa seria</string>
+    <string name="speed_missed">Te słowa wrócą w powtórce</string>
+    <string name="speed_again">Jeszcze raz</string>
+    <string name="speed_quit_text">Wynik tej rundy przepadnie. Czas stoi, dopóki nie zdecydujesz.</string>
+    <string name="speed_quit_continue">Graj dalej</string>
+    <string name="speed_quit_confirm">Zakończ rundę</string>
     <string name="session_pairs">Trening wymowy</string>
     <string name="session_catch_up_listen">Nadrabianie słuchania</string>
     <string name="session_catch_up_speak">Nadrabianie mówienia</string>
@@ -702,6 +720,11 @@
         <item>poznane słowo</item>
         <item>poznane słowa</item>
         <item>poznanych słów</item>
+    </string-array>
+    <string-array name="speed_done_title">
+        <item>%1$d dobra odpowiedź</item>
+        <item>%1$d dobre odpowiedzi</item>
+        <item>%1$d dobrych odpowiedzi</item>
     </string-array>
     <string-array name="lesson_quit_left">
         <item>Zostało tylko %1$d zadanie, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>

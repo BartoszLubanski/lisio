@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pl.lisio.app.ai.ClaudeClient
+import pl.lisio.app.data.DayStat
 import pl.lisio.app.data.LoadProblem
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Achievements
@@ -18,6 +19,7 @@ import pl.lisio.app.logic.PlacementTest
 import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
+import pl.lisio.app.logic.SpeedRound
 import pl.lisio.app.logic.Mastery
 import pl.lisio.app.logic.MistakeType
 import pl.lisio.app.logic.Mistakes
@@ -43,6 +45,7 @@ sealed class Screen {
     data object Exam : Screen()
     /** Real-life situation, see [AppController.situation]. */
     data object RealLife : Screen()
+    data object Speed : Screen()
     data object CourseMap : Screen()
     data object Stats : Screen()
     data object Achievements : Screen()
@@ -297,11 +300,54 @@ class AppController(
         screen = Screen.Lesson
     }
 
+    var speed by mutableStateOf<SpeedSession?>(null)
+        private set
+
+    val speedReady: Boolean get() = course?.let { SpeedRound.known(st, it).size >= SpeedRound.MIN_WORDS } == true
+
+    fun startSpeedRound() {
+        val c = course ?: return
+        if (!speedReady) { showToast(text(Res.string.toast_speed_locked, SpeedRound.MIN_WORDS)); return }
+        speed = SpeedSession(c, SpeedRound.known(st, c))
+        screen = Screen.Speed
+    }
+
+    fun answerSpeedRound(s: SpeedSession, option: Int) {
+        val key = s.question.word.id
+        val ok = s.pick(option) ?: return
+        SpeedRound.answer(st, key, ok, now(), store.today())
+        if (st.sound) platform.beep(ok)
+        store.save()
+    }
+
+    /** The minute is over: points, the record and the result screen. Without an answer there is nothing to reward. */
+    fun finishSpeedRound(s: SpeedSession) {
+        if (s.answered == 0) { goHome(); return }
+        val before = st.progress.speedBest
+        st.progress.speedBest = maxOf(before, s.right)
+        st.sessions++
+        st.days.getOrPut(store.today()) { DayStat() }.seconds += SpeedRound.SECONDS
+        val xp = SpeedRound.xp(s.right)
+        val r = if (xp > 0) store.addXp(xp) else null // guessing for a minute does not keep the streak
+        if (r?.freezeEarned == true) showToast(text(Res.string.toast_freeze_earned))
+        val unlocked = Achievements.check(st, now()).map { it.id }
+        store.save()
+        speed = null
+        screen = Screen.Done(
+            LessonResult(
+                text(Res.string.session_speed), text(Res.string.session_speed), xp, s.right * 100 / s.answered, SpeedRound.SECONDS,
+                goalHit = r?.goalHit == true, achievements = unlocked, art = ScreenArt.SPEED,
+                speed = SpeedResult(s.right, s.bestStreak, before, s.missed.toList()),
+            ),
+        )
+    }
+
     /** The lesson, test or conversation on the screen whose answers would be lost by leaving it now. */
     private val unfinished: Any? get() = when (screen) {
         Screen.Lesson -> lesson
         Screen.Exam -> exam?.takeIf { it.started && it.score == null }
         Screen.RealLife -> situation?.takeIf { s -> !s.finished && s.lines.any { it.mine } }
+        Screen.Speed -> speed?.takeIf { it.started && !it.finished }
         else -> null
     }
 

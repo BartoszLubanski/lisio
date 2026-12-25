@@ -20,6 +20,7 @@ import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.SessionKind
+import pl.lisio.app.logic.SpeedRound
 import pl.lisio.app.model.Course
 import pl.lisio.app.resources.*
 
@@ -124,7 +125,7 @@ private fun CatchUpRow(art: String, label: String, count: Int, onClick: () -> ko
     }
 }
 
-private class PracticeTile(val kind: SessionKind, val title: String, val sub: String, val onClick: () -> kotlin.Unit)
+private class PracticeTile(val art: String, val title: String, val sub: String, val onClick: () -> kotlin.Unit)
 
 @Composable
 private fun practiceTiles(app: AppController, course: Course): List<PracticeTile> {
@@ -132,10 +133,12 @@ private fun practiceTiles(app: AppController, course: Course): List<PracticeTile
     // pronunciation pairs are optional per course (ADR-0012); examples come from the course content
     val pairs = course.pairs.flatMap { it.pairs }.take(2).joinToString(", ") { "${it.a}/${it.b}" }
     @Composable
-    fun tile(kind: SessionKind, title: String, sub: String) = PracticeTile(kind, title, sub) { app.startSession(kind) }
+    fun tile(kind: SessionKind, title: String, sub: String) = PracticeTile(ScreenArt.of(kind), title, sub) { app.startSession(kind) }
     return buildList {
         add(tile(SessionKind.MISTAKES, stringResource(Res.string.train_mistakes_title),
             if (mistakes > 0) stringResource(Res.string.train_mistakes_count, mistakes) else stringResource(Res.string.train_mistakes_none)))
+        add(PracticeTile(ScreenArt.SPEED, stringResource(Res.string.session_speed),
+            if (app.speedReady) stringResource(Res.string.train_speed_sub) else stringResource(Res.string.train_speed_locked, SpeedRound.MIN_WORDS)) { app.startSpeedRound() })
         if (app.audioOn) add(tile(SessionKind.LISTEN, stringResource(Res.string.session_listen), stringResource(Res.string.train_listen_sub)))
         if (app.st.speak) add(tile(SessionKind.SPEAK, stringResource(Res.string.session_speak), stringResource(if (app.micOn) Res.string.train_speak_mic else Res.string.train_speak_self)))
         add(tile(SessionKind.GRAMMAR, stringResource(Res.string.session_grammar), stringResource(Res.string.train_grammar_sub)))
@@ -169,10 +172,10 @@ private fun PracticeTileView(t: PracticeTile, modifier: Modifier, wide: Boolean)
         }
     }
     if (wide) Row(frame, verticalAlignment = Alignment.CenterVertically) {
-        TopicCover(ScreenArt.of(t.kind), Modifier.width(118.dp).heightIn(min = 92.dp).fillMaxHeight(), corner = 0.dp)
+        TopicCover(t.art, Modifier.width(118.dp).heightIn(min = 92.dp).fillMaxHeight(), corner = 0.dp)
         texts(Modifier.weight(1f))
     } else Column(frame) {
-        TopicCover(ScreenArt.of(t.kind), Modifier.fillMaxWidth().height(104.dp), corner = 0.dp)
+        TopicCover(t.art, Modifier.fillMaxWidth().height(104.dp), corner = 0.dp)
         texts(Modifier.fillMaxWidth())
     }
 }

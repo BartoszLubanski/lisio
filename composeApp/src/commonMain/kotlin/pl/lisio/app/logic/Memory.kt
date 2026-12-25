@@ -100,6 +100,23 @@ object Memory {
         return AnswerOutcome(wasNew = existing == null, wasReview = wasReview, boxBefore = before, boxAfter = m.b)
     }
 
+    /**
+     * Recognising a known word against the clock ([SpeedRound]). A right answer trains only that skill: the review keeps its date,
+     * because it may ask for more than recognition. A wrong one brings the word back now, but haste does not cost it the box.
+     */
+    fun recogniseQuickly(st: AppState, key: String, ok: Boolean, now: Long): AnswerOutcome {
+        val m = st.mem.getValue(key)
+        m.n++
+        if (!ok) {
+            m.bad++
+            m.due = now
+            m.last = now
+            m.lastOk = false
+        }
+        answerSkill(m, Skill.RECOGNISE, if (ok) Grade.GOOD else Grade.AGAIN, now)
+        return AnswerOutcome(wasNew = false, wasReview = false, boxBefore = m.b, boxAfter = m.b)
+    }
+
     private fun answerSkill(m: Mem, skill: Skill, grade: Grade, now: Long) {
         val s = m.s.getOrPut(skill.code) { SkillMem() }
         when (grade) {

@@ -12,6 +12,7 @@ import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.quietKey
 import pl.lisio.app.logic.quietSkill
 import pl.lisio.app.logic.Achievements
+import pl.lisio.app.logic.EarlierMistake
 import pl.lisio.app.logic.Effort
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.ExTag
@@ -54,6 +55,8 @@ data class LessonResult(
     val art: String = ScreenArt.PASSED,
     /** Words met for the first time in this lesson. */
     val words: List<Word> = emptyList(),
+    /** Known words by strength (0–4) before and after a review; null when nothing changed (#96). */
+    val memory: Pair<List<Int>, List<Int>>? = null,
     /** Set after a speed round, which has its own result screen (#90). */
     val speed: SpeedResult? = null,
 )
@@ -105,6 +108,13 @@ class LessonController(
     private val failed = mutableSetOf<Ex>() // tasks answered wrong at least once
     private val start = app.now()
 
+    /** Mistakes session (#96): the earlier wrong answer to the current task; not shown again when the task comes back at the end. */
+    private val earlier: Map<Ex, EarlierMistake> = app.course?.takeIf { (mode as? LessonMode.Session)?.kind == SessionKind.MISTAKES }
+        ?.let { c -> steps.mapNotNull { ex -> EarlierMistake.of(app.st, ex, c)?.let { ex to it } }.toMap() }.orEmpty()
+    val earlierMistake: EarlierMistake? get() = earlier[current]?.takeIf { idx < firstRound }
+    private val firstRound = steps.size
+    private val memoryBefore = app.wordStrengths()
+
     private val placement: PlacementTest? get() = (mode as? LessonMode.Placement)?.test
     private val isPlacement get() = placement != null
     private val isCheck get() = mode is LessonMode.Check
@@ -120,12 +130,33 @@ class LessonController(
     val progress: Float get() = correct.toFloat() / maxOf(total, placement?.expectedQuestions ?: 0, 1)
 
     /** Saves an answer to the item's memory and the answer log. */
-    fun mark(key: String?, grade: Grade, effort: Effort, code: String, mistake: MistakeType? = null) {
+    fun mark(key: String?, grade: Grade, effort: Effort, code: String, mistake: MistakeType? = null, given: String? = null) {
         if (key == null) return
         val now = app.now()
         val outcome = Memory.answer(app.st, key, grade, effort, now, Skill.ofExercise(code))
-        Journal.record(app.st, key, code, grade, outcome, now, app.store.today(), mistake)
+        Journal.record(app.st, key, code, grade, outcome, now, app.store.today(), mistake, given)
         app.store.save()
+    }
+
+    /** The current flashcard shows its answer. */
+    var turned by mutableStateOf(false)
+        private set
+
+    fun turnCard() {
+        val ex = current as? Ex.Flash ?: return
+        turned = true
+        if (app.audioOn) app.platform.tts.speak(ex.w.en)
+    }
+
+    /**
+     * Flashcard (#96): the learner has seen the answer and rated themself. An honest "no" costs no heart, the card only
+     * comes back at the end of the session.
+     */
+    fun rate(grade: Grade) {
+        val ex = (current as? Ex.Flash)?.takeIf { turned } ?: return
+        mark(ex.key, grade, ex.effort, ex.code)
+        if (grade == Grade.AGAIN) { mistakes++; combo = 0; failed += ex; queue.add(ex) } else { correct++; combo++ }
+        advance()
     }
 
     /** A single pair in the matching exercise (recognition). */
@@ -138,6 +169,7 @@ class LessonController(
      * Submits an answer.
      * soft = a mistake costs no heart and the task does not come back (stories, speaking self-assessment).
      * mistake = recognised type of the mistake; it goes to the answer log.
+     * given = the learner's answer for the log; differs from yours when the feedback does not repeat it (choices).
      * grade = grade for memory; defaults to GOOD when correct and AGAIN when wrong. HARD = correct with effort.
      */
     fun submit(
@@ -152,13 +184,14 @@ class LessonController(
         markKey: Boolean = true,
         grade: Grade? = null,
         mistake: MistakeType? = null,
+        given: String? = yours,
     ) {
         val ex = current
         val g = grade ?: if (ok) Grade.GOOD else Grade.AGAIN
         // first encounter with a word = a guess (pretest): no penalty for a mistake, the feedback teaches.
         // Sentences and grammar questions come after the words / rule were introduced, so mistakes there are a real signal.
         val firstTime = ex.key?.let { Memory.kindOf(it) == 'w' && it !in app.st.mem } == true
-        if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.code, mistake)
+        if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.code, mistake, given)
         ex.extraSentence?.let { app.st.met += it }
         if (ok && !storyText) Postponed.settle(app.st, ex)
         if (app.st.sound) app.platform.beep(ok)
@@ -258,6 +291,7 @@ class LessonController(
 
     private fun advance() {
         if (correct >= total || idx + 1 >= queue.size) { finish(); return }
+        turned = false
         idx++
         stepId++
     }
@@ -361,6 +395,7 @@ class LessonController(
             LessonResult(
                 title, subtitle, xp, acc, secs, cando, candoConfirmed, placement, kind,
                 tasks = tasks, firstTry = (tasks - failed.size).coerceAtLeast(0), goalHit = r.goalHit, courseDone = courseDone, achievements = unlocked,
+                memory = (memoryBefore to app.wordStrengths()).takeIf { (a, b) -> kind != ResultKind.LESSON && a != b },
                 art = ScreenArt.of(app, mode), words = queue.mapNotNull { newWord(it) }.distinct(),
             ),
         )

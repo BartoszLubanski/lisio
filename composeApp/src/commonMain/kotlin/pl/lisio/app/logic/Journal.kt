@@ -11,12 +11,15 @@ import pl.lisio.app.data.DayStat
 object Journal {
     const val LOG_MAX = 1000
     const val DAYS_MAX = 90
+    /** Longer wrong answers are cut, so the log stays small. */
+    const val ANSWER_MAX = 80
 
     /** Target accuracy range for due reviews (about 85% = optimal difficulty). */
     val TARGET_REVIEW_ACCURACY = 0.80..0.90
 
-    fun record(st: AppState, key: String, code: String, grade: Grade, outcome: AnswerOutcome, now: Long, day: Long, mistake: MistakeType? = null) {
-        st.log.add(Ans(key, code, grade.ordinal, outcome.wasReview, outcome.boxBefore, now, mistake?.code))
+    fun record(st: AppState, key: String, code: String, grade: Grade, outcome: AnswerOutcome, now: Long, day: Long, mistake: MistakeType? = null, given: String? = null) {
+        val wrong = given?.trim()?.take(ANSWER_MAX)?.takeIf { grade == Grade.AGAIN && it.isNotEmpty() }
+        st.log.add(Ans(key, code, grade.ordinal, outcome.wasReview, outcome.boxBefore, now, mistake?.code, wrong))
         if (st.log.size > LOG_MAX) st.log.subList(0, st.log.size - LOG_MAX).clear()
 
         val d = st.days.getOrPut(day) { DayStat() }

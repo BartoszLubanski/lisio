@@ -34,7 +34,7 @@ internal fun TrainTab(app: AppController) {
     Title(stringResource(Res.string.train_title))
     ReviewCard(app, started = words.isNotEmpty())
     CatchUpCard(app)
-    if (words.isNotEmpty()) MemoryCard(words.map { Memory.strength(app.st, it, now) })
+    if (words.isNotEmpty()) MemoryCard(app.wordStrengths())
     FrequentMistakeCard(app)
     PracticeTiles(practiceTiles(app, course))
     if (app.aiEnabled) AiCards(app, course)
@@ -62,27 +62,52 @@ private fun ReviewCard(app: AppController, started: Boolean) {
     }
 }
 
-/** Known words split by how well they are remembered. */
+private val STRENGTH_LABELS = listOf(4 to Res.string.memory_strong, 3 to Res.string.memory_good, 2 to Res.string.memory_fading, 1 to Res.string.memory_due)
+
+/** Known words split by how well they are remembered; [strengths] as in [AppController.wordStrengths]. */
 @Composable
 private fun MemoryCard(strengths: List<Int>) {
-    val parts = listOf(
-        Triple(4, Res.string.memory_strong, strengthColor(4)), Triple(3, Res.string.memory_good, strengthColor(3)),
-        Triple(2, Res.string.memory_fading, strengthColor(2)), Triple(1, Res.string.memory_due, strengthColor(1)),
-    ).map { (s, label, color) -> Triple(strengths.count { it == s }, label, color) }
+    val all = strengths.sum()
     SectionCard {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Res.string.train_memory), fontWeight = FontWeight.Black, fontSize = 17.sp)
-            Text(polishPlural(Res.array.train_known, strengths.size, strengths.size), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(polishPlural(Res.array.train_known, all, all), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
-        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).height(14.dp).clip(CircleShape).background(C.Line), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            parts.forEach { (count, _, color) -> if (count > 0) Box(Modifier.weight(count.toFloat()).fillMaxHeight().background(color)) }
+        MemoryBar(strengths, Modifier.padding(vertical = 12.dp))
+        MemoryLegend(STRENGTH_LABELS.map { (s, label) -> s to stringResource(label, "${strengths[s]}") })
+    }
+}
+
+/** What a review changed (#96): the bar before and now, and the differences in numbers. */
+@Composable
+internal fun MemoryChange(before: List<Int>, after: List<Int>) {
+    SectionCard {
+        Text(stringResource(Res.string.train_memory), fontWeight = FontWeight.Black, fontSize = 17.sp)
+        listOf(Res.string.memory_before to before, Res.string.memory_now to after).forEach { (label, strengths) ->
+            Text(stringResource(label), Modifier.padding(top = 10.dp, bottom = 4.dp), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+            MemoryBar(strengths)
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            parts.forEach { (count, label, color) ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(color))
-                    Text(stringResource(label, count), Modifier.padding(start = 6.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                }
+        Spacer(Modifier.height(12.dp))
+        MemoryLegend(STRENGTH_LABELS.mapNotNull { (s, label) ->
+            (after[s] - before[s]).takeIf { it != 0 }?.let { d -> s to stringResource(label, if (d > 0) "+$d" else "−${-d}") }
+        })
+    }
+}
+
+@Composable
+private fun MemoryBar(strengths: List<Int>, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().height(14.dp).clip(CircleShape).background(C.Line), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        STRENGTH_LABELS.forEach { (s, _) -> if (strengths[s] > 0) Box(Modifier.weight(strengths[s].toFloat()).fillMaxHeight().background(strengthColor(s))) }
+    }
+}
+
+@Composable
+private fun MemoryLegend(items: List<Pair<Int, String>>) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        items.forEach { (s, label) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(strengthColor(s)))
+                Text(label, Modifier.padding(start = 6.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
     }

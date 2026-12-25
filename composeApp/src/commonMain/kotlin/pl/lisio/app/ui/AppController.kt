@@ -187,6 +187,11 @@ class AppController(
     fun dueCount(): Int = course?.let { Memory.dueKeys(st, it, now()).size } ?: 0
     /** Items of the current level due within the next 24 hours (for "next review tomorrow"). */
     fun dueByTomorrow(): Int = course?.let { c -> Memory.levelKeys(st, c).count { st.mem.getValue(it).due <= now() + 86_400_000L } } ?: 0
+    /** Known words of the course counted by strength: index 0 = new … 4 = strong, see [Memory.strength]. */
+    fun wordStrengths(): List<Int> {
+        val all = course?.let { c -> Memory.levelKeys(st, c).filter { Memory.kindOf(it) == 'w' }.map { Memory.strength(st, it, now()) } }.orEmpty()
+        return List(5) { s -> all.count { it == s } }
+    }
     fun mistakeCount(): Int = course?.let { Memory.mistakeKeys(st, it).size } ?: 0
     fun learnedCount(): Int = course?.let { Memory.levelKeys(st, it).size } ?: 0
     fun newToday(): Int = Journal.newToday(st, store.today())
@@ -315,7 +320,7 @@ class AppController(
     fun answerSpeedRound(s: SpeedSession, option: Int) {
         val key = s.question.word.id
         val ok = s.pick(option) ?: return
-        SpeedRound.answer(st, key, ok, now(), store.today())
+        SpeedRound.answer(st, key, ok, now(), store.today(), given = s.question.options[option])
         if (st.sound) platform.beep(ok)
         store.save()
     }

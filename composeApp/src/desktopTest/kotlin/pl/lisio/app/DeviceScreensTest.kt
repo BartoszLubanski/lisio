@@ -9,7 +9,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import pl.lisio.app.data.Mem
+import pl.lisio.app.logic.AnswerOutcome
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.Grade
+import pl.lisio.app.logic.Journal
+import pl.lisio.app.logic.MistakeType
+import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.platform.*
 import pl.lisio.app.ui.*
@@ -122,6 +128,72 @@ class DeviceScreensTest : ScreenShots() {
         fresh.startSpeedRound()
         kotlin.test.assertNull(fresh.speed, "nothing to play with yet")
         assertNotNull(fresh.toast)
+    }
+
+    /** Answers right until the task [wanted] is on the screen. */
+    private fun until(lc: LessonController, wanted: (Ex) -> Boolean) {
+        repeat(30) {
+            if (wanted(lc.current)) return
+            if (lc.current is Ex.Flash) { lc.turnCard(); lc.rate(Grade.GOOD) } else answer(lc, true)
+        }
+        error("the task did not come up")
+    }
+
+    /** Review with flashcards (#96): the card, the answer with ratings, an honest "no" that costs no heart, the result. */
+    @Test fun flashcards() {
+        fun review(a: AppController): LessonController {
+            a.st.log.clear()
+            a.st.mem.values.forEach { it.due = a.now() + 9 * Memory.DAY }
+            course.units[2].words.forEach { a.st.mem[it.id] = Mem(b = 3, due = 0, last = a.now() - 5 * Memory.DAY, lastOk = true) }
+            a.startSession(SessionKind.REVIEW)
+            return assertNotNull(a.lesson).also { lc -> until(lc) { it is Ex.Flash } }
+        }
+        everywhere("flash-front") { a -> LessonScreen(a, androidx.compose.runtime.remember { review(a) }) }
+        everywhere("flash-back") { a -> LessonScreen(a, androidx.compose.runtime.remember { review(a).also { it.turnCard() } }) }
+
+        val a = busy(ThemeMode.LIGHT)
+        val lc = review(a)
+        val card = lc.current as Ex.Flash
+        val done = lc.correct
+        lc.rate(Grade.EASY)
+        assertEquals(card, lc.current, "no rating before the answer was seen")
+        lc.turnCard()
+        lc.rate(Grade.AGAIN)
+        assertEquals(5, lc.hearts)
+        assertEquals(done, lc.correct)
+        until(lc) { it == card }
+        lc.turnCard()
+        shot("flash-again", width = Device.S24.w, height = Device.S24.h) { LessonScreen(a, lc) }
+        lc.rate(Grade.GOOD)
+        val result = (a.screen as Screen.Done).result
+        assertEquals(result.tasks - 1, result.firstTry)
+        val (before, after) = assertNotNull(result.memory)
+        assertEquals(before.sum(), after.sum())
+        kotlin.test.assertTrue(after[4] > before[4])
+        everywhere("done-review-memory") { DoneScreen(it, result.copy(goalHit = false, achievements = emptyList())) }
+    }
+
+    /** Mistakes session (#96): the earlier answer above the task, only until it is answered. */
+    @Test fun earlierMistake() {
+        fun mistakes(a: AppController): LessonController {
+            a.st.mem.values.forEach { it.lastOk = true }
+            val s = course.units[8].sent[0]
+            a.st.mem[s.id] = Mem(b = 1, last = a.now(), lastOk = false)
+            val outcome = AnswerOutcome(wasNew = false, wasReview = false, boxBefore = 2, boxAfter = 1)
+            Journal.record(a.st, s.id, "write", Grade.AGAIN, outcome, a.now() - Memory.DAY, 0, MistakeType.ARTICLE_MISSING, s.en.replace(" the ", " ").replace(" a ", " ") + " yes")
+            a.startSession(SessionKind.MISTAKES)
+            return assertNotNull(a.lesson)
+        }
+        everywhere("mistake-earlier") { a -> LessonScreen(a, androidx.compose.runtime.remember { mistakes(a) }) }
+        val a = busy(ThemeMode.LIGHT)
+        val lc = mistakes(a)
+        val task = lc.current
+        assertNotNull(lc.earlierMistake)
+        lc.submit(false, answer = "x", yours = "y")
+        assertNotNull(lc.earlierMistake, "the task does not jump when the feedback comes up")
+        lc.next()
+        until(lc) { it == task }
+        kotlin.test.assertNull(lc.earlierMistake)
     }
 
     /** Every section has its own landscape. */

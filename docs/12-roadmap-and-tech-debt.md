@@ -158,7 +158,7 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 |---|---|---|
 | **Decision: age group.** Recommendation: 13+ / adults ([01](01-vision-and-goals.md#who-it-is-for)) | S | ⬜ |
 | `unlockAll = false` by default; test mode only in debug builds | S | ⬜ |
-| Reminders after a phone restart ([07 §2](07-platforms.md#known-android-gaps)) | S | ⬜ |
+| Reminders after a phone restart ([07 §2](07-platforms.md#known-android-gaps)) | S | ✅ #173 |
 | R8 + release build test | S | ⬜ |
 | Icon, screenshots, store listing, privacy policy, Data safety form | M | ⬜ |
 | Accessibility: button descriptions, `Muted` contrast ([08 §7](08-ui-and-design-system.md#7-accessibility-missing-today-to-do)) | M | ⬜ |
@@ -246,7 +246,7 @@ Every item has an owner stage in the roadmap. New debt is added here (or as a `t
 | D17 | Answer log only in `AppState` (1,000 entries, whole state saved on every answer) | `data/AppState.kt`, `logic/Journal.kt` | 🟡 short history, save cost | 3 |
 | D18 | Shared components inside a screen file (`FunBox`, `OptionList`…) | `ui/LessonScreen.kt` | 🟡 | 3 |
 | D5 | Test mode on by default | `AppState.unlockAll = true` | 🟠 no progression for users | 6 |
-| D6 | Reminders do not survive a phone restart | `AndroidServices.kt` (`AndroidReminders`) | 🟠 | 6 |
+| D6 | ~~Reminders do not survive a phone restart~~ restored since #173 | `AndroidServices.kt` (`ReminderRestoreReceiver`) | ✅ paid | 6 |
 | D14 | ~~`Tts.available` is always `true` on Android~~ real voice status since #109 | `AndroidServices.kt` (`AndroidTts`) | ✅ paid | 6 |
 | D16 | No accessibility (descriptions, contrast) | `ui/Components.kt`, `ui/Theme.kt` | 🟠 stores, users | 6 |
 | D13 | No Xcode project | `iosApp/` | 🟠 iOS cannot be built without manual work | 7 |

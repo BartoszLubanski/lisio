@@ -21,6 +21,8 @@ import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNUserNotificationCenter
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 import pl.lisio.app.platform.*
 
 /**
@@ -91,8 +93,9 @@ private class IosReminders : Reminders {
     private val center = UNUserNotificationCenter.currentNotificationCenter()
     override val available = true
 
-    override fun schedule(hour: Int, title: String, body: String) {
+    override fun schedule(hour: Int, title: String, body: String, onResult: (allowed: Boolean) -> kotlin.Unit) {
         center.requestAuthorizationWithOptions(UNAuthorizationOptionAlert or UNAuthorizationOptionSound) { granted, _ ->
+            dispatch_async(dispatch_get_main_queue()) { onResult(granted) } // iOS answers on its own thread
             if (!granted) return@requestAuthorizationWithOptions
             val content = UNMutableNotificationContent()
             content.setTitle(title)

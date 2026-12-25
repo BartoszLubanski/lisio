@@ -257,6 +257,7 @@
 <string name="toast_freeze_earned">Zdobywasz ochronę serii – jeden opuszczony dzień nie przerwie serii</string>
 <string name="toast_saved">Zapisano</string>
 <string name="toast_state_corrupted">Nie udało się wczytać postępu. Kopia danych została zachowana.</string>
+    <string name="toast_reminder_not_allowed">Przypomnienia wymagają zgody na powiadomienia. Możesz ją włączyć w ustawieniach telefonu.</string>
     <string name="toast_save_failed">Nie udało się zapisać postępu. Sprawdź wolne miejsce na urządzeniu.</string>
 
     <!-- reminder notification -->

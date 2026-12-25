@@ -12,7 +12,7 @@ The only exception is `PlatformBackHandler`, done with `expect/actual` because i
 | Text-to-speech | `Tts`: `status`, `available`, `setLanguage(tag)`, `refresh()`, `openVoiceSettings()`, `guide`, `speak(text, slow, pitch)`, `speaking`, `stop()` (language from the course `LanguageProfile`) | reading words, sentences, stories (different voices via `pitch`) |
 | Speech recognition | `SpeechInput`: `available`, `listen(onResult)`, `cancel()` | "Say it out loud" exercise, speaking practice |
 | Storage | `KeyValueStore`: `getString`, `putString` | saving `AppState` |
-| Reminders | `Reminders`: `available`, `schedule(hour, title, body)`, `cancel()` | daily notification |
+| Reminders | `Reminders`: `available`, `schedule(hour, title, body, onResult)`, `cancel()` | daily notification |
 | Sound | `beep(ok)` | short signal after an answer |
 | Time | `nowMillis()`, `tzOffsetMillis()` | reviews, day streak |
 
@@ -38,7 +38,7 @@ The class name `pl.lisio.app.ReminderReceiver` must not change: alarms set by an
 | Text-to-speech | `TextToSpeech`, locale of the course (`en-US` with fallback `UK`, `es-ES`), rate 0.95 / 0.55 | `setLanguage` alone is not enough: Google's engine accepts languages whose voice is not downloaded and then stays silent, so a voice with the `notInstalled` feature also counts as `MISSING_DATA`. `openVoiceSettings()` opens the engine's download screen, or the system text-to-speech settings (#41, #109) |
 | Speech | `SpeechRecognizer`, course locale (`EXTRA_LANGUAGE`), up to 5 results | asks for `RECORD_AUDIO` on first use via the `RequestPermission` function that `MainActivity` passes in |
 | Storage | `SharedPreferences("lisio")` | |
-| Reminders | `AlarmManager.setInexactRepeating` + `ReminderReceiver` → `NotificationCompat` (channel `reminders`) | asks for `POST_NOTIFICATIONS` (API 33+) |
+| Reminders | `AlarmManager.setAndAllowWhileIdle` + `ReminderReceiver` → `NotificationCompat` (channel `reminders`) | one alarm at a time, each sets the next one, so the hour stays local; `ReminderRestoreReceiver` sets it again after a restart, an app update and a change of the clock or time zone (#173); asks for `POST_NOTIFICATIONS` (API 33+), refused = the switch goes back to off |
 | Sound | `ToneGenerator` | |
 
 ### Permissions
@@ -48,6 +48,7 @@ The class name `pl.lisio.app.ReminderReceiver` must not change: alarms set by an
 | `INTERNET` | AI | — (normal) |
 | `RECORD_AUDIO` | speech recognition | on the first tap of the microphone |
 | `POST_NOTIFICATIONS` | reminders (API 33+) | when reminders are turned on |
+| `RECEIVE_BOOT_COMPLETED` | reminders after a phone restart | — (normal) |
 
 The `<queries>` section declares the TTS and speech recognition services, because Android 11+ does not see them otherwise.
 
@@ -55,7 +56,7 @@ The `<queries>` section declares the TTS and speech recognition services, becaus
 
 | # | Problem | Solution |
 |---|---|---|
-| 1 | **Reminders disappear after a phone restart** (`AlarmManager` alarms do not survive a reboot) | a `BOOT_COMPLETED` receiver that restores the alarm, or WorkManager (`PeriodicWorkRequest`) |
+| 1 | ~~Reminders disappear after a phone restart~~ | ✅ `ReminderRestoreReceiver` (#173) |
 | 2 | `AndroidServices` holds a reference to the activity | safe today thanks to `configChanges` in the manifest; target: services on `applicationContext`; permission requests already come through a separate function |
 | 3 | The TTS engine is never shut down (`shutdown`) | shut it down in `onDestroy` |
 | 4 | `allowBackup="true"` includes the API key | backup rules, see [05](05-data-and-state.md#5-local-data-privacy) |

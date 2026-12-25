@@ -112,6 +112,14 @@ fun StreakSavedScreen(app: AppController) {
     }
 }
 
+/** Shown instead of the app when a newer version saved the progress: an empty course would look like lost progress (#170). */
+@Composable
+fun UpdateAppScreen() {
+    PicturePage(ScreenArt.REVIEW, mark = { PageMark(LisIcons.Refresh, C.Primary) }, buttons = {}) {
+        PageHeading(stringResource(Res.string.update_title), stringResource(Res.string.update_text))
+    }
+}
+
 @Composable
 fun CourseCompleteScreen(app: AppController, onContinue: () -> kotlin.Unit) {
     val c = app.course

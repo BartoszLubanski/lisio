@@ -38,7 +38,10 @@ object StateMigrations {
     }
 }
 
-/** Why saved progress could not be loaded. The raw data is kept under [StateStorage.KEY_UNREADABLE]. */
+/**
+ * Why saved progress could not be loaded. [CORRUPTED]: a copy of the raw data is kept, see [StateStorage.unreadableKeys].
+ * [NEWER_VERSION]: the record stays as it is and must not be written, so the newer app finds everything after an update.
+ */
 enum class LoadProblem { CORRUPTED, NEWER_VERSION }
 
 class LoadedState(val state: AppState, val problem: LoadProblem? = null)
@@ -47,6 +50,8 @@ class LoadedState(val state: AppState, val problem: LoadProblem? = null)
 object StateStorage {
     const val KEY = "lisio-state-v1"
     const val KEY_UNREADABLE = "lisio-state-unreadable"
+    /** Places for copies of corrupted progress; an older copy is not overwritten while there is a free place. */
+    val unreadableKeys = listOf(KEY_UNREADABLE, "$KEY_UNREADABLE-2", "$KEY_UNREADABLE-3")
     fun backupKey(fromVersion: Int) = "lisio-state-backup-v$fromVersion"
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -54,9 +59,8 @@ object StateStorage {
     fun encode(state: AppState): String = json.encodeToString(AppState.serializer(), state)
 
     /**
-     * Loads the state. Before a migration the raw JSON is copied to [backupKey]. If the state cannot be read
-     * (corrupted, or saved by a newer app version), the raw JSON is copied to [KEY_UNREADABLE] and a fresh
-     * state is returned together with the [LoadProblem], so the app can tell the learner.
+     * Loads the state. Before a migration the raw JSON is copied to [backupKey]. If the state cannot be read,
+     * a fresh one is returned together with the [LoadProblem], so the app can tell the learner.
      */
     fun load(
         storage: KeyValueStore,
@@ -67,17 +71,18 @@ object StateStorage {
         return try {
             val obj = json.parseToJsonElement(raw).jsonObject
             val from = StateMigrations.versionOf(obj)
-            if (from > target) return keepUnreadable(storage, raw, LoadProblem.NEWER_VERSION)
+            if (from > target) return LoadedState(AppState(), LoadProblem.NEWER_VERSION)
             if (from < target) storage.putString(backupKey(from), raw)
             val migrated = StateMigrations.migrate(obj, steps, target)
             LoadedState(json.decodeFromJsonElement(AppState.serializer(), migrated))
         } catch (e: Exception) {
-            keepUnreadable(storage, raw, LoadProblem.CORRUPTED)
+            keepUnreadable(storage, raw)
+            LoadedState(AppState(), LoadProblem.CORRUPTED)
         }
     }
 
-    private fun keepUnreadable(storage: KeyValueStore, raw: String, problem: LoadProblem): LoadedState {
-        storage.putString(KEY_UNREADABLE, raw)
-        return LoadedState(AppState(), problem)
+    private fun keepUnreadable(storage: KeyValueStore, raw: String) {
+        val copies = unreadableKeys.associateWith { storage.getString(it) }
+        if (raw !in copies.values) storage.putString(unreadableKeys.firstOrNull { copies[it] == null } ?: unreadableKeys.last(), raw)
     }
 }

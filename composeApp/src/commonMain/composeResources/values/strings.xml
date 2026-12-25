@@ -257,7 +257,6 @@
 <string name="toast_freeze_earned">Zdobywasz ochronę serii – jeden opuszczony dzień nie przerwie serii</string>
 <string name="toast_saved">Zapisano</string>
 <string name="toast_state_corrupted">Nie udało się wczytać postępu. Kopia danych została zachowana.</string>
-<string name="toast_state_newer">Postęp zapisała nowsza wersja Lisio. Zaktualizuj aplikację – kopia danych została zachowana.</string>
     <string name="toast_save_failed">Nie udało się zapisać postępu. Sprawdź wolne miejsce na urządzeniu.</string>
 
     <!-- reminder notification -->
@@ -694,6 +693,8 @@
     <string name="moment_keep_learning">Ucz się dalej</string>
     <string name="moment_enough_today">Na dziś wystarczy</string>
     <string name="moment_freezes_have">Masz %1$d z %2$d ochron serii. Ochrona ratuje serię, gdy opuścisz dzień.</string>
+    <string name="update_title">Zaktualizuj Lisio</string>
+    <string name="update_text">Twoje postępy zapisała nowsza wersja aplikacji. Nic nie zginęło: po aktualizacji wszystko będzie na swoim miejscu.</string>
     <string name="moment_streak_saved_title">Seria uratowana</string>
     <string name="moment_do_today">Zrób dzisiejszą lekcję</string>
     <string name="moment_course_tag">%1$s %2$s ukończony</string>

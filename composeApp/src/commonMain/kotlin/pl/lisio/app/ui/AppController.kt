@@ -117,11 +117,7 @@ class AppController(
     init {
         applyCourseLanguage()
         store.rollDay()
-        when (store.consumeLoadProblem()) {
-            LoadProblem.CORRUPTED -> toast = text(Res.string.toast_state_corrupted)
-            LoadProblem.NEWER_VERSION -> toast = text(Res.string.toast_state_newer)
-            null -> {}
-        }
+        if (store.consumeLoadProblem() == LoadProblem.CORRUPTED) toast = text(Res.string.toast_state_corrupted)
         // achievements reached before they existed are added silently; new ones are celebrated after a lesson
         if (Achievements.check(store.state, now()).isNotEmpty()) store.save()
         noticeSavedStreak()

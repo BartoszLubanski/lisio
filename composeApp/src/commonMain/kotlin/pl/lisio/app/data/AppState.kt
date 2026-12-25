@@ -151,6 +151,9 @@ class Store(private val platform: PlatformServices) {
     var loadProblem: LoadProblem? = loaded.problem
         private set
 
+    /** A newer app version saved the progress: nothing is written over it, and the app only asks for an update (#170). */
+    val needsUpdate: Boolean = loaded.problem == LoadProblem.NEWER_VERSION
+
     /** Returns the load problem once, so it is not reported again after a course switch. */
     fun consumeLoadProblem(): LoadProblem? = loadProblem.also { loadProblem = null }
 
@@ -163,7 +166,7 @@ class Store(private val platform: PlatformServices) {
         private set
 
     fun save() {
-        saveFailed = !worked { platform.storage.putString(StateStorage.KEY, StateStorage.encode(state)) }
+        if (!needsUpdate) saveFailed = !worked { platform.storage.putString(StateStorage.KEY, StateStorage.encode(state)) }
         version++
     }
 

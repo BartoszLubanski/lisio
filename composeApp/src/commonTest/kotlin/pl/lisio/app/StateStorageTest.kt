@@ -95,7 +95,18 @@ class StateStorageTest {
         val r = StateStorage.load(storage)
         assertEquals(LoadProblem.NEWER_VERSION, r.problem)
         assertEquals(AppState(), r.state)
-        assertEquals(raw, storage.map[StateStorage.KEY_UNREADABLE])
+        assertEquals(mapOf(StateStorage.KEY to raw), storage.map.toMap(), "nothing is written")
+    }
+
+    @Test
+    fun everyCorruptedStateIsKeptWhileThereIsRoom() {
+        val storage = MapStorage()
+        fun open(raw: String) { storage.map[StateStorage.KEY] = raw; StateStorage.load(storage) }
+        fun copies() = StateStorage.unreadableKeys.map { storage.map[it] }
+        open("{first"); open("{first"); open("{second")
+        assertEquals(listOf<String?>("{first", "{second", null), copies(), "the same data is kept once")
+        open("{third"); open("{fourth")
+        assertEquals(listOf<String?>("{first", "{second", "{fourth"), copies(), "the oldest copies stay")
     }
 
     @Test

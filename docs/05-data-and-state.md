@@ -59,7 +59,7 @@ State saved before version 2 used positions (`w|A1|0|3`, `A1|0|2`) and is migrat
   Android writes later and reports a problem only in `flush()`, which runs when the app goes to the background. iOS reports nothing.
 - Desktop writes a temporary file, forces it to the disk and replaces the old one in one step, so there is always one complete file.
 - After saving, `Store.version` increases. Screens read this value so Compose recomposes them.
-- A read error (corrupted JSON, incompatible shape) ends in a **silent `AppState()`, i.e. lost progress**.
+- A read error never loses progress silently, see [§4](#4-migrations).
 
 ## 2. Problems and risks
 
@@ -141,8 +141,9 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
    A released step is never changed; a format change adds a step and raises `StateMigrations.CURRENT`.
    A new field with a default is not such a change: older states load without a step (`Ans.a`, `CourseProgress.speedBest`).
 3. Before migrating, the raw state is copied to `lisio-state-backup-v<n>` (kept; the key-value store has no delete yet).
-4. Loading **never silently resets the state**. If the state is corrupted, a step is missing, or it was saved by a newer
-   app version, the raw JSON is copied to `lisio-state-unreadable`, the app starts with a fresh state and shows a message.
+4. Loading **never silently resets the state**. If the state is corrupted or a step is missing, the raw JSON is copied to
+   `lisio-state-unreadable` (then `-2` and `-3`, so an older copy stays), the app starts with a fresh state and shows a message.
+   If a **newer app version** saved it, the record is not touched at all: `Store.needsUpdate` stops every write and the app shows only `UpdateAppScreen` (#170).
 5. Every migration has a test: a saved sample JSON of the old version → expected result (`StateStorageTest`).
 
 ### Planned migrations

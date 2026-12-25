@@ -1,5 +1,12 @@
 package pl.lisio.app
 
+import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.resources.Res
+import pl.lisio.app.resources.already_open_close
+import pl.lisio.app.resources.already_open_here
+import pl.lisio.app.resources.already_open_tab_text
+import pl.lisio.app.resources.already_open_text
+import pl.lisio.app.ui.AlreadyOpenScreen
 import pl.lisio.app.ui.ThemeMode
 import java.nio.file.Files
 import kotlin.test.Test
@@ -29,7 +36,13 @@ class InstanceLockTest : ScreenShots() {
     }
 
     @Test fun messageFitsItsWindow() {
-        shot("already-open", width = 440, height = 300) { AlreadyOpenScreen {} }
-        shot("already-open-font", ThemeMode.DARK, width = 440, height = 300, font = 1.3f) { AlreadyOpenScreen {} }
+        shot("already-open", width = 440, height = 300) { AlreadyOpenScreen(stringResource(Res.string.already_open_text), stringResource(Res.string.already_open_close)) {} }
+        shot("already-open-font", ThemeMode.DARK, width = 440, height = 300, font = 1.3f) { AlreadyOpenScreen(stringResource(Res.string.already_open_text), stringResource(Res.string.already_open_close)) {} }
+    }
+
+    @Test fun messageOfTheBrowserFitsPhones() {
+        for (d in listOf(Device.SMALL, Device.S24)) shot("already-open-tab-${d.w}", width = d.w, height = d.h, font = 1.3f) {
+            AlreadyOpenScreen(stringResource(Res.string.already_open_tab_text), stringResource(Res.string.already_open_here)) {}
+        }
     }
 }

@@ -1,7 +1,7 @@
 package pl.lisio.app.platform
 
 /**
- * Platform-dependent services. Each platform (Android, iOS) provides its own implementation
+ * Platform-dependent services. Each platform (Android, iOS, desktop, web) provides its own implementation
  * and passes it to App(), so all logic and UI stay in common code.
  */
 interface PlatformServices {
@@ -24,6 +24,9 @@ interface PlatformServices {
 
     /** True in debug builds. Features that are not ready for release (e.g. AI, ADR-0006) are shown only then. */
     val debugBuild: Boolean
+
+    /** A hardware keyboard is the norm here, so its shortcuts are worth showing. */
+    val hasKeyboard: Boolean get() = false
 
     /** Short sound after an answer. */
     fun beep(ok: Boolean)
@@ -49,7 +52,7 @@ enum class VoiceStatus {
 }
 
 /** Which written steps for adding a voice fit this device. */
-enum class VoiceGuide { ANDROID, IOS, WINDOWS, MACOS, LINUX }
+enum class VoiceGuide { ANDROID, IOS, WINDOWS, MACOS, LINUX, WEB }
 
 interface Tts {
     /** Backed by Compose state, so the screens follow it when a voice is installed or the check ends. */
@@ -57,6 +60,8 @@ interface Tts {
     /** False when the device has no voice for the current language; exercises then use their non-audio variants. */
     val available: Boolean get() = !status.missing
     val guide: VoiceGuide
+    /** There is probably a system screen to open, see [openVoiceSettings]. */
+    val opensVoiceSettings: Boolean get() = guide == VoiceGuide.ANDROID
     /** Looks for a missing voice again; called whenever the learner comes back to the app. */
     fun refresh()
     /** Opens the system screen where a voice can be downloaded. False when there is none to open; show the [guide] then. */

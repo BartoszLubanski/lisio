@@ -8,31 +8,15 @@ import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.platform.Reminders
 import pl.lisio.app.platform.SpeechInput
 import pl.lisio.app.platform.Tts
-import pl.lisio.app.platform.VoiceGuide
-import pl.lisio.app.platform.VoiceStatus
 
 /**
  * Browser implementation of the platform services. Progress is saved in the `localStorage` of the browser.
- * Voice, recognition and sounds are still to be added (#199); a page cannot send daily reminders on its own.
+ * A page cannot send daily reminders on its own.
  */
 class WebServices : PlatformServices {
     override val name = "Web"
-    override val tts: Tts = object : Tts {
-        override val status = VoiceStatus.NOT_SUPPORTED
-        override val guide = VoiceGuide.WINDOWS
-        override val speaking = false
-        override fun refresh() {}
-        override fun openVoiceSettings() = false
-        override fun setLanguage(tag: String) {}
-        override fun speak(text: String, slow: Boolean, pitch: Float) {}
-        override fun stop() {}
-    }
-    override val stt: SpeechInput = object : SpeechInput {
-        override val available = false
-        override fun setLanguage(tag: String) {}
-        override fun listen(onResult: (List<String>?) -> kotlin.Unit) = onResult(null)
-        override fun cancel() {}
-    }
+    override val tts: Tts = WebTts()
+    override val stt: SpeechInput = WebSpeechInput()
     override val storage: KeyValueStore = LocalStorage("lisio/")
     override val secrets: KeyValueStore = LocalStorage("lisio-secrets/")
     override val reminders: Reminders = object : Reminders {
@@ -43,19 +27,45 @@ class WebServices : PlatformServices {
     /** The address decides, so a published page is always a release. */
     override val debugBuild: Boolean = isLocalDebug()
 
-    override fun beep(ok: Boolean) {}
+    /** With a mouse and hover there is a keyboard as well; a phone or tablet has neither. */
+    override val hasKeyboard: Boolean = jsHasMouse()
+
+    override fun beep(ok: Boolean) = jsBeep(ok)
     override fun nowMillis(): Long = jsNow().toLong()
     override fun tzOffsetMillis(): Long = jsTimeZoneOffsetMinutes() * -60_000L
 }
 
-/** `localStorage` with a [prefix], because every page of the same address shares it. */
+/** `localStorage` with a [prefix], because every page of the same address shares it. Only the tab that owns the progress changes it ([OneTab]). */
 class LocalStorage(private val prefix: String) : KeyValueStore {
     override fun getString(key: String): String? = jsGetItem(prefix + key)
 
     /** False when the storage is full or the browser forbids it (some private windows). */
-    override fun putString(key: String, value: String): Boolean = jsSetItem(prefix + key, value)
+    override fun putString(key: String, value: String): Boolean = !OneTab.maySave() || jsSetItem(prefix + key, value)
 
-    override fun remove(key: String) = jsRemoveItem(prefix + key)
+    override fun remove(key: String) { if (OneTab.maySave()) jsRemoveItem(prefix + key) }
+}
+
+private fun jsHasMouse(): Boolean = js("matchMedia('(hover: hover) and (pointer: fine)').matches")
+
+/** The same tones as on desktop: a rising one for a correct answer, a low one for a mistake. Browsers allow sound only after a click, and an answer is one. */
+private fun jsBeep(ok: Boolean) {
+    js("""{
+        try {
+            const audio = window.lisioAudio || (window.lisioAudio = new AudioContext());
+            audio.resume();
+            const ms = ok ? 90 : 220;
+            (ok ? [660, 880] : [220]).forEach((frequency, i) => {
+                const start = audio.currentTime + i * ms / 1000, end = start + ms / 1000;
+                const tone = audio.createOscillator(), volume = audio.createGain();
+                tone.frequency.value = frequency;
+                volume.gain.setValueAtTime(0.25, start);
+                volume.gain.linearRampToValueAtTime(0, end);
+                tone.connect(volume).connect(audio.destination);
+                tone.start(start);
+                tone.stop(end);
+            });
+        } catch (e) { }
+    }""")
 }
 
 private fun jsNow(): Double = js("Date.now()")

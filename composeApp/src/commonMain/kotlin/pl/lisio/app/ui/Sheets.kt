@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.resources.*
 
 // Sheets that slide up over the path (#144): a topic with its lessons, and the course and level.
@@ -31,6 +32,7 @@ import pl.lisio.app.resources.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun Sheet(onClose: () -> kotlin.Unit, content: @Composable ColumnScope.() -> kotlin.Unit) {
+    PlatformBackHandler(enabled = true, onClose) // Android closes a sheet on its own, a browser does not (#199)
     ModalBottomSheet(
         onDismissRequest = onClose, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), containerColor = C.Surface, contentColor = C.Text, dragHandle = null,

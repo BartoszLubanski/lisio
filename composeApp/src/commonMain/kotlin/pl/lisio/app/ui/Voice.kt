@@ -91,7 +91,7 @@ fun VoiceSheet(app: AppController) {
 @Composable
 internal fun ColumnScope.VoiceCard(app: AppController, onClose: () -> kotlin.Unit) {
     val tts = app.platform.tts
-    var canOpen by remember { mutableStateOf(tts.guide == VoiceGuide.ANDROID) }
+    var canOpen by remember { mutableStateOf(tts.opensVoiceSettings) }
     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(56.dp).clip(CircleShape).background(C.BlueLight), contentAlignment = Alignment.Center) { LisIcon(LisIcons.SpeakerOff, C.BlueText, 30.dp) }
         Text(missingVoice(app), fontWeight = FontWeight.Black, fontSize = 24.sp, lineHeight = 29.sp)
@@ -123,4 +123,5 @@ private val VoiceGuide.steps: StringArrayResource
         VoiceGuide.WINDOWS -> Res.array.voice_steps_windows
         VoiceGuide.MACOS -> Res.array.voice_steps_macos
         VoiceGuide.LINUX -> Res.array.voice_steps_linux
+        VoiceGuide.WEB -> Res.array.voice_steps_web
     }

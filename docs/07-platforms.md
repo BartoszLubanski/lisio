@@ -20,11 +20,12 @@ Why these versions and when they change: [ADR-0014](adr/0014-minimum-system-vers
 
 | Service | Interface | Used for |
 |---|---|---|
-| Text-to-speech | `Tts`: `status`, `available`, `setLanguage(tag)`, `refresh()`, `openVoiceSettings()`, `guide`, `speak(text, slow, pitch)`, `speaking`, `stop()` (language from the course `LanguageProfile`) | reading words, sentences, stories (different voices via `pitch`) |
+| Text-to-speech | `Tts`: `status`, `available`, `setLanguage(tag)`, `refresh()`, `openVoiceSettings()`, `opensVoiceSettings`, `guide`, `speak(text, slow, pitch)`, `speaking`, `stop()` (language from the course `LanguageProfile`) | reading words, sentences, stories (different voices via `pitch`) |
 | Speech recognition | `SpeechInput`: `available`, `listen(onResult)`, `cancel()` | "Say it out loud" exercise, speaking practice |
 | Storage | `KeyValueStore`: `getString`, `putString` | saving `AppState` |
 | Reminders | `Reminders`: `available`, `schedule(hour, title, body, onResult)`, `cancel()` | daily notification |
 | Sound | `beep(ok)` | short signal after an answer |
+| Keyboard | `hasKeyboard` | showing the shortcuts of a lesson |
 | Time | `nowMillis()`, `tzOffsetMillis()` | reviews, day streak |
 
 **Rule:** if a service is not available, `available = false` and the common code switches the exercise to a variant without it
@@ -127,7 +128,12 @@ Target `wasmJs`, source set `wasmJsMain` (#198), roadmap stage 4, [ADR-0010](adr
 | Page | `index.html` loads `importmap-loader.js` and `Lisio-composeApp.mjs`, `main.kt` draws the app with `ComposeViewport` | all paths are relative, so the app also works in a folder of a site |
 | Build | `browser(bundler = KotlinBrowserBundler.NONE)`: no webpack | experimental in Kotlin 2.5. The build downloads Node.js and Binaryen, and two npm packages that kotlinx-datetime and Ktor ask for; their checksums are in `kotlin-js-store/wasm/package-lock.json` |
 | Storage | `localStorage`, keys start with `lisio/`, secrets with `lisio-secrets/` | written at once; a full or forbidden storage is reported like a full disk |
-| Voice, speech recognition, sounds, back button | not yet (#199) | the exercises use their variants without a voice |
+| One tab | `OneTab`: a Web Lock held by the tab that uses the progress; a second tab shows "Lisio jest już otwarte" with a button that takes the learning over | the owner also leaves its number under `lisio-tab`, and only the owner may save: an old tab coming back to the front would otherwise save yesterday's progress before it notices |
+| Text-to-speech | `WebTts`: `speechSynthesis`, voices of the system and the browser's own; `bestVoice` (tested in `commonTest`) picks one by country, then quality, and never one of another language | the list of voices loads in the background, `CHECKING` lasts at most 3 s; the steps are text and suggest Chrome or Edge, which have their own voices |
+| Speech recognition | `WebSpeechInput`: `SpeechRecognition` where the browser has it | Firefox has none; when the browser refuses it or has no connection, `available` turns false and the exercises use self-assessment |
+| Sound | `jsBeep`: the same tones as on desktop, Web Audio | |
+| Back | `WebBack`: while a screen or a sheet can be closed, one more entry of the page is kept in the history, and leaving it means "back"; Esc does the same | on Home, back leaves the page |
+| Keyboard | shortcuts are shown when the device has a mouse (`hasKeyboard`) | |
 | Reminders | `available = false` | a page cannot wake itself up; the onboarding skips the question |
 | `debugBuild` | only on `localhost` with `?debug` in the address | a published page always behaves like a release |
 

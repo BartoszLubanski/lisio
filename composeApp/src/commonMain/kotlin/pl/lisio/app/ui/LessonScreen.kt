@@ -1,5 +1,6 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -40,6 +41,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -175,7 +180,8 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
             .padding(end = if (LocalWide.current) SIDE_PANEL else 0.dp).pageWidth()
             .padding(horizontal = if (LocalWide.current) 32.dp else 18.dp).padding(top = if (fb == null) 14.dp else 18.dp, bottom = 14.dp),
     ) {
-        if (fb != null) {
+        // always there, also without a result: a screen reader reads out what changes inside it
+        Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) { if (fb != null) {
             val accent = when { fb.ok -> C.OkDeep; learnNew -> C.PrimaryDeep; else -> C.BadDeep }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LisIcon(when { fb.ok -> LisIcons.Check; learnNew -> LisIcons.Star; else -> LisIcons.Close }, accent, 22.dp)
@@ -194,6 +200,8 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
                     Text(it, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Text)
                 }
             }
+        } }
+        if (fb != null) {
             val w = fb.mnemonicWord
             // the picture again; a word that needs context comes with the sentence its picture shows
             if (w != null && w.img.isNotEmpty()) Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -209,7 +217,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
                 if (mnemonic == null) Text(
                     if (loading) stringResource(Res.string.feedback_mnemonic_loading) else stringResource(Res.string.feedback_mnemonic_ask, w.en),
                     color = C.PrimaryText, fontWeight = FontWeight.Black, fontSize = 15.sp,
-                    modifier = Modifier.padding(top = 8.dp).clickable(enabled = !loading) {
+                    modifier = Modifier.padding(top = 8.dp).clickable(role = Role.Button, enabled = !loading) {
                         loading = true
                         scope.launch {
                             mnemonic = try { app.ai.send(Prompts.TEACHER, listOf(ChatMsg("user", Prompts.mnemonic(w.en, w.pl))), 200) } catch (e: Exception) { e.message ?: "" }
@@ -374,7 +382,7 @@ private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer
                         val i = r * 2 + c
                         val state = optionState(locked, right = w == ex.w, selected = sel == i)
                         OptionCard(Modifier.width(side), selected = sel == i, state = state, radius = 22.dp, line = if (sel == i || state == OptState.Right) 4.dp else 1.dp, onClick = if (locked) null else ({ sel = i })) {
-                            WordPicture(w.img, Modifier.fillMaxWidth().padding(6.dp), corner = 16.dp, debug = app.platform.debugBuild)
+                            WordPicture(w.img, Modifier.fillMaxWidth().padding(6.dp).semantics { contentDescription = w.pl }, corner = 16.dp, debug = app.platform.debugBuild)
                             if (state != OptState.Normal || sel == i) OptionMark(state, Modifier.align(Alignment.TopEnd).padding(12.dp))
                             if (app.showKeyHints) KeyHint(i, sel == i, Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(7.dp)).background(C.Surface))
                         }
@@ -419,7 +427,8 @@ internal fun optionState(locked: Boolean, right: Boolean, selected: Boolean) = w
 internal fun OptionMark(state: OptState, modifier: Modifier = Modifier) {
     val fill = when (state) { OptState.Right -> C.Ok; OptState.Wrong -> C.Bad; else -> C.Primary }
     Box(modifier.size(26.dp).clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
-        LisIcon(if (state == OptState.Wrong) LisIcons.Close else LisIcons.Check, Color.White, 17.dp)
+        val description = when (state) { OptState.Right -> stringResource(Res.string.cd_right); OptState.Wrong -> stringResource(Res.string.cd_wrong); else -> null }
+        LisIcon(if (state == OptState.Wrong) LisIcons.Close else LisIcons.Check, Color.White, 17.dp, description)
     }
 }
 
@@ -537,7 +546,7 @@ internal fun AnswerField(
         extras.forEach { ch ->
             Box(
                 Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(12.dp))
-                    .clickable { onChange(insertAtCursor(input, ch)) },
+                    .clickable(role = Role.Button) { onChange(insertAtCursor(input, ch)) },
                 contentAlignment = Alignment.Center,
             ) { Text("$ch", fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text) }
         }
@@ -653,7 +662,7 @@ internal fun HintLine(text: String, modifier: Modifier = Modifier) {
 @Composable
 private fun SkipLink(label: StringResource, onClick: () -> kotlin.Unit) {
     Text(
-        stringResource(label), Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(12.dp),
+        stringResource(label), Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick).padding(12.dp),
         color = C.Muted, fontWeight = FontWeight.Black, fontSize = 14.sp, textAlign = TextAlign.Center,
     )
 }
@@ -828,13 +837,13 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
             MicButton(listening) { listen() }
             heard?.let { HintLine(stringResource(Res.string.ex_speak_heard_retry, it), Modifier.padding(bottom = 12.dp)) }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                if (!ex.shadow) Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable { app.platform.tts.speak(ex.s.en) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!ex.shadow) Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.platform.tts.speak(ex.s.en) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     LisIcon(LisIcons.Speaker, C.OkText, 20.dp, null)
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(Res.string.ex_speak_listen_model), color = C.OkText, fontWeight = FontWeight.Black)
                 }
                 Spacer(Modifier.weight(1f))
-                Text(stringResource(Res.string.ex_speak_self_assess), Modifier.clip(RoundedCornerShape(12.dp)).clickable { app.platform.stt.cancel(); stage = "self" }.padding(8.dp),
+                Text(stringResource(Res.string.ex_speak_self_assess), Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.platform.stt.cancel(); stage = "self" }.padding(8.dp),
                     color = C.Muted, fontWeight = FontWeight.Black)
             }
         }
@@ -888,7 +897,7 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
 private fun ShadowText(app: AppController, s: Sentence, heard: String?, open: Boolean) {
     var asked by remember { mutableStateOf(false) }
     if (!open && !asked && heard == null) {
-        Text(stringResource(Res.string.ex_shadow_show_text), Modifier.fillMaxWidth().padding(vertical = 10.dp).clip(RoundedCornerShape(12.dp)).clickable { asked = true }.padding(8.dp),
+        Text(stringResource(Res.string.ex_shadow_show_text), Modifier.fillMaxWidth().padding(vertical = 10.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { asked = true }.padding(8.dp),
             color = C.BlueText, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
         return
     }
@@ -914,7 +923,7 @@ private fun MicButton(listening: Boolean, onClick: () -> kotlin.Unit) {
         if (listening) PulseRing()
         Box(
             Modifier.size(112.dp).clip(CircleShape).background(if (listening) C.Bad else C.Primary)
-                .clickable(enabled = !listening, onClickLabel = description, onClick = onClick),
+                .clickable(role = Role.Button, enabled = !listening, onClickLabel = description, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) { LisIcon(if (listening) LisIcons.Stop else LisIcons.Mic, Color.White, 52.dp, description) }
     }
@@ -995,7 +1004,7 @@ private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foot
     val explained = lastWrong
     if (explained != null) {
         val (l, r) = explained
-        HintLine(stringResource(Res.string.ex_match_wrong, l.en, l.pl, r.pl, r.en))
+        HintLine(stringResource(Res.string.ex_match_wrong, l.en, l.pl, r.pl, r.en), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     } else Text(stringResource(Res.string.ex_match_hint), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 }
@@ -1029,7 +1038,7 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean, shown
                 Column(
                     Modifier.widthIn(max = 270.dp).clip(RoundedCornerShape(16.dp)).background(if (right) C.PrimaryLight else C.Surface)
                         .border(1.dp, C.Line, RoundedCornerShape(16.dp))
-                        .clickable { if (i < shown) tr = !tr; app.platform.tts.speak(ln.en, pitch = sp.pitch) }
+                        .clickable(role = Role.Button) { if (i < shown) tr = !tr; app.platform.tts.speak(ln.en, pitch = sp.pitch) }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Text(sp.name, fontSize = 11.sp, color = C.Muted, fontWeight = FontWeight.Black)

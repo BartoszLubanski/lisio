@@ -1,5 +1,6 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -230,7 +231,7 @@ fun SpeedRoundDone(app: AppController, r: LessonResult, speed: SpeedResult) {
         if (speed.missed.isNotEmpty()) SectionCard {
             Text(stringResource(Res.string.speed_missed), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
             speed.missed.forEach { w ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { app.platform.tts.speak(w.en) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.platform.tts.speak(w.en) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     LisIcon(LisIcons.Speaker, C.BlueText, 20.dp)
                     Text(w.en, Modifier.weight(1f).padding(start = 10.dp), fontWeight = FontWeight.Black, fontSize = 16.sp)
                     Text(w.pl, Modifier.weight(1f), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.End)

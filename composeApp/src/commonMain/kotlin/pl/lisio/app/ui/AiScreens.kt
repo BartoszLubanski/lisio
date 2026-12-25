@@ -1,5 +1,6 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -207,7 +208,7 @@ private fun ChatBubble(app: AppController, m: ChatMsg) {
         Column(Modifier.widthIn(max = 280.dp)) {
             Text(main, Modifier.clip(RoundedCornerShape(16.dp)).background(if (mine) C.PrimaryLight else C.Surface)
                 .border(2.dp, if (mine) C.Line else C.Line, RoundedCornerShape(16.dp))
-                .clickable(enabled = !mine) { app.platform.tts.speak(main) }.padding(horizontal = 12.dp, vertical = 9.dp),
+                .clickable(role = Role.Button, enabled = !mine) { app.platform.tts.speak(main) }.padding(horizontal = 12.dp, vertical = 9.dp),
                 fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
             if (fix.isNotBlank()) Row(Modifier.padding(top = 4.dp).clip(RoundedCornerShape(12.dp)).background(C.FunBg).padding(10.dp)) {
                 LisIcon(LisIcons.Pencil, C.GoldDeep, 18.dp)
@@ -269,7 +270,7 @@ fun WriteScreen(app: AppController, ui: Int) {
                 Spacer(Modifier.height(16.dp))
                 SectionCard {
                     Text(stringResource(Res.string.write_example), fontWeight = FontWeight.Black)
-                    Text(task.ex, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = C.OkDeep, modifier = Modifier.padding(vertical = 8.dp).clickable { app.platform.tts.speak(task.ex) })
+                    Text(task.ex, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = C.OkDeep, modifier = Modifier.padding(vertical = 8.dp).clickable(role = Role.Button) { app.platform.tts.speak(task.ex) })
                     Text(stringResource(Res.string.write_self_check), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }

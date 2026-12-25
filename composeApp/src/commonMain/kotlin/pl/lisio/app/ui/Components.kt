@@ -16,7 +16,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -34,6 +41,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.Res
 import pl.lisio.app.resources.cd_listen
+import pl.lisio.app.resources.cd_strength
 import pl.lisio.app.resources.cd_listen_slow
 import pl.lisio.app.logic.RichBlock
 import pl.lisio.app.logic.Span
@@ -67,7 +75,7 @@ fun Btn3D(
         Box(
             Modifier.fillMaxWidth().padding(bottom = drop).clip(RoundedCornerShape(16.dp)).background(bg)
                 .then(if (outline != null) Modifier.border(1.dp, outline, RoundedCornerShape(16.dp)) else Modifier)
-                .clickable(interactionSource = src, indication = null, enabled = enabled, onClick = onClick)
+                .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
                 .padding(vertical = if (compact) 10.dp else 14.dp, horizontal = if (compact) 18.dp else 12.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -80,11 +88,14 @@ fun Btn3D(
 fun GhostBtn(text: String, modifier: Modifier = Modifier, onClick: () -> kotlin.Unit) =
     Btn3D(text, modifier, color = C.Surface, shadow = C.Line, textColor = C.Text, outline = C.Line, onClick = onClick)
 
-/** Bordered card button (answer options, tiles). */
+/**
+ * Bordered card button (answer options, tiles). For screen readers (#187) [selected] is null for a card that is not one of the
+ * options to choose from. "Right" and "wrong" come from [OptionMark]: as a state of the card both would be read out before the result.
+ */
 @Composable
 fun OptionCard(
     modifier: Modifier = Modifier,
-    selected: Boolean = false,
+    selected: Boolean? = null,
     state: OptState = OptState.Normal,
     radius: Dp = 18.dp,
     line: Dp = 2.dp,
@@ -95,13 +106,17 @@ fun OptionCard(
         state == OptState.Right -> C.Ok to C.OkLight
         state == OptState.Wrong -> C.Bad to C.BadLight
         state == OptState.Gone -> C.Line to C.Soft
-        selected -> C.Primary to C.PrimaryLight
+        selected == true -> C.Primary to C.PrimaryLight
         else -> C.Line to C.Surface
     }
     val shape = RoundedCornerShape(radius)
+    val spoken = if (state == OptState.Gone) Modifier.clearAndSetSemantics {} else Modifier.semantics(mergeDescendants = true) {
+        if (selected != null) { role = Role.RadioButton; this.selected = selected } else if (onClick != null) role = Role.Button
+    }
     Box(
         modifier
             .padding(bottom = 3.dp)
+            .then(spoken)
             .clip(shape)
             .background(bg)
             .border(line, border, shape)
@@ -114,8 +129,9 @@ enum class OptState { Normal, Right, Wrong, Gone }
 
 @Composable
 fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, color: Color = C.Ok, height: Dp = 16.dp) {
-    Box(modifier.height(height).clip(RoundedCornerShape(99.dp)).background(C.Line)) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0f, 1f)).clip(RoundedCornerShape(99.dp)).background(color))
+    val done = fraction.coerceIn(0f, 1f)
+    Box(modifier.height(height).semantics { progressBarRangeInfo = ProgressBarRangeInfo(done, 0f..1f) }.clip(RoundedCornerShape(99.dp)).background(C.Line)) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(done).clip(RoundedCornerShape(99.dp)).background(color))
     }
 }
 
@@ -125,7 +141,8 @@ fun strengthColor(level: Int): Color = when (level) { 1 -> C.Primary; 2 -> C.Gol
 
 @Composable
 fun StrengthBars(level: Int) {
-    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    val description = stringResource(Res.string.cd_strength, level)
+    Row(Modifier.semantics { contentDescription = description }, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         listOf(5, 8, 12, 16).forEachIndexed { i, h ->
             Box(Modifier.width(5.dp).height(h.dp).clip(RoundedCornerShape(2.dp)).background(strengthColor(if (i < level) level else 0)))
         }
@@ -140,7 +157,7 @@ fun Tag(text: String, color: Color = C.PrimaryText) {
 
 @Composable
 fun Title(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier = modifier.padding(top = 4.dp, bottom = 16.dp), fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text, lineHeight = 31.sp)
+    Text(text, modifier = modifier.semantics { heading() }.padding(top = 4.dp, bottom = 16.dp), fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text, lineHeight = 31.sp)
 }
 
 fun spansToAnnotated(spans: List<Span>, boldColor: Color): AnnotatedString = buildAnnotatedString {
@@ -178,7 +195,7 @@ fun RichText(html: String, fontSize: Int = 16, boldColor: Color = C.PrimaryDeep)
 @Composable
 fun SpeakerButton(size: Dp = 52.dp, icon: ImageVector = LisIcons.Speaker, description: String = stringResource(Res.string.cd_listen), onClick: () -> kotlin.Unit) {
     Box(
-        Modifier.size(size).clip(CircleShape).background(C.Ok).clickable(onClickLabel = description, onClick = onClick),
+        Modifier.size(size).clip(CircleShape).background(C.Ok).clickable(onClickLabel = description, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { LisIcon(icon, Color.White, size * 0.5f, description) }
 }
@@ -188,7 +205,7 @@ fun SpeakerButton(size: Dp = 52.dp, icon: ImageVector = LisIcons.Speaker, descri
 fun SlowButton(onClick: () -> kotlin.Unit) {
     val description = stringResource(Res.string.cd_listen_slow)
     Box(
-        Modifier.size(62.dp).clip(CircleShape).background(C.OkLight).clickable(onClickLabel = description, onClick = onClick).semantics { contentDescription = description },
+        Modifier.size(62.dp).clip(CircleShape).background(C.OkLight).clickable(onClickLabel = description, role = Role.Button, onClick = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) { Text("0,5×", color = C.OkDeep, fontWeight = FontWeight.Black, fontSize = fixedSp(17f), maxLines = 1) }
 }
@@ -197,7 +214,7 @@ fun SlowButton(onClick: () -> kotlin.Unit) {
 @Composable
 fun IconAction(icon: ImageVector, description: String, tint: Color = C.Muted, enabled: Boolean = true, onClick: () -> kotlin.Unit) {
     Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, onClickLabel = description, onClick = onClick),
+        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, onClickLabel = description, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { LisIcon(icon, if (enabled) tint else C.Line, 24.dp, description) }
 }
@@ -226,7 +243,7 @@ fun SectionCard(modifier: Modifier = Modifier, onClick: (() -> kotlin.Unit)? = n
     val shape = RoundedCornerShape(24.dp)
     Column(
         modifier.fillMaxWidth().padding(bottom = 12.dp).clip(shape).background(C.Surface).border(1.dp, C.Line, shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(16.dp),
         content = content,
     )

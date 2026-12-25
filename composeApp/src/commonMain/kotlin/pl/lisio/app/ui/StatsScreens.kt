@@ -1,5 +1,7 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -63,7 +65,7 @@ fun StatsScreen(app: AppController) {
             Row(Modifier.fillMaxWidth().clip(CircleShape).background(C.Soft).padding(4.dp)) {
                 listOf(false to Res.string.stats_week, true to Res.string.stats_month).forEach { (m, label) ->
                     val on = month == m
-                    Text(stringResource(label), Modifier.weight(1f).clip(CircleShape).background(if (on) C.Surface else Color.Transparent).clickable { month = m }.padding(vertical = 10.dp),
+                    Text(stringResource(label), Modifier.weight(1f).clip(CircleShape).background(if (on) C.Surface else Color.Transparent).selectable(on, role = Role.Tab) { month = m }.padding(vertical = 10.dp),
                         textAlign = TextAlign.Center, fontWeight = FontWeight.Black, fontSize = 14.sp, color = if (on) C.Text else C.Muted)
                 }
             }
@@ -101,7 +103,7 @@ fun StatsScreen(app: AppController) {
                     Text(stringResource(Res.string.stats_weakest, stringResource(CATEGORY_NAMES.getValue(weak)).lowercase()), Modifier.weight(1f),
                         color = C.GoldDeep, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                     val kind = when (weak) { Stats.Category.LISTENING -> SessionKind.LISTEN; Stats.Category.SPEAKING -> SessionKind.SPEAK; else -> SessionKind.REVIEW }
-                    Text(stringResource(Res.string.stats_practice), Modifier.clip(RoundedCornerShape(10.dp)).clickable { app.startSession(kind) }.padding(8.dp),
+                    Text(stringResource(Res.string.stats_practice), Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { app.startSession(kind) }.padding(8.dp),
                         color = C.PrimaryDeep, fontWeight = FontWeight.Black, fontSize = 13.sp)
                 }
             }

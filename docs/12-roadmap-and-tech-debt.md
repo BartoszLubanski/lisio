@@ -161,7 +161,7 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Reminders after a phone restart ([07 §2](07-platforms.md#known-android-gaps)) | S | ✅ #173 |
 | R8 + release build test | S | ⬜ |
 | Icon, screenshots, store listing, privacy policy, Data safety form | M | ⬜ |
-| Accessibility: button descriptions, `Muted` contrast ([08 §7](08-ui-and-design-system.md#7-accessibility-missing-today-to-do)) | M | ⬜ |
+| Accessibility: screen reader, contrast ([08 §7](08-ui-and-design-system.md#7-accessibility)) | M | ✅ #187 |
 | Automated releases from CI (signed AAB → a Google Play testing track) | M | ⬜ |
 | Closed testing on Google Play → production | — | ⬜ |
 
@@ -248,7 +248,7 @@ Every item has an owner stage in the roadmap. New debt is added here (or as a `t
 | D5 | Test mode on by default | `AppState.unlockAll = true` | 🟠 no progression for users | 6 |
 | D6 | ~~Reminders do not survive a phone restart~~ restored since #173 | `AndroidServices.kt` (`ReminderRestoreReceiver`) | ✅ paid | 6 |
 | D14 | ~~`Tts.available` is always `true` on Android~~ real voice status since #109 | `AndroidServices.kt` (`AndroidTts`) | ✅ paid | 6 |
-| D16 | No accessibility (descriptions, contrast) | `ui/Components.kt`, `ui/Theme.kt` | 🟠 stores, users | 6 |
+| D16 | Screen readers say texts in the target language with a Polish voice, the layout at 200% text size is not checked on every screen | `ui/*` | 🟢 | 6 |
 | D13 | No Xcode project | `iosApp/` | 🟠 iOS cannot be built without manual work | 7 |
 | D12 | 13 `catch (Exception)` blocks, many empty | whole project | 🟡 hidden errors | ongoing |
 | D19 | Boxes earned in v1 through recognition alone remain (they even out in reviews) | `AppState.mem` | 🟡 temporarily inflated strength for testers | — |

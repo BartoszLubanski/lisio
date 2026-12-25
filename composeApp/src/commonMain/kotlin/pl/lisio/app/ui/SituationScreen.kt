@@ -1,5 +1,6 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -160,7 +161,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
                         }
                         if (!session.hintShown) Text(
                             stringResource(Res.string.situation_hint), color = C.PrimaryText, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
-                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { session.hintShown = true }.padding(horizontal = 10.dp, vertical = 12.dp),
+                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { session.hintShown = true }.padding(horizontal = 10.dp, vertical = 12.dp),
                         )
                     }
                 }
@@ -192,7 +193,7 @@ private fun Bubble(line: SituationLine, avatar: String, onClick: () -> kotlin.Un
         Text(
             line.text, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = C.Text,
             modifier = Modifier.widthIn(max = 270.dp).clip(shape).background(if (line.mine) C.PrimaryLight else C.Surface).border(1.dp, C.Line, shape)
-                .clickable(onClickLabel = stringResource(Res.string.cd_listen), onClick = onClick).padding(horizontal = 13.dp, vertical = 10.dp),
+                .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.cd_listen), onClick = onClick).padding(horizontal = 13.dp, vertical = 10.dp),
         )
     }
 }
@@ -211,7 +212,7 @@ private fun ResultCard(result: Assessment, model: String, onListen: () -> kotlin
         Text(stringResource(message), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 21.sp, color = if (accepted) C.OkDeep else C.GoldDeep)
         if (result != Assessment.Good) {
             Text(stringResource(Res.string.situation_model), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
-            Text(model, fontWeight = FontWeight.Black, fontSize = 18.sp, color = C.Text, modifier = Modifier.clickable(onClick = onListen).padding(vertical = 4.dp))
+            Text(model, fontWeight = FontWeight.Black, fontSize = 18.sp, color = C.Text, modifier = Modifier.clickable(role = Role.Button, onClick = onListen).padding(vertical = 4.dp))
         }
     }
 }

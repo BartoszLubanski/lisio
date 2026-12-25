@@ -12,6 +12,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -134,14 +137,13 @@ internal fun Root(app: AppController) {
         val msg = app.toast
         val words = msg?.resolve() ?: ""
         LaunchedEffect(msg, words) { if (msg != null) { delay(maxOf(2200L, words.length * READING_MS)); app.toast = null } }
-        AnimatedVisibility(
-            visible = msg != null, enter = fadeIn(), exit = fadeOut(),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 130.dp),
-        ) {
-            Text(
-                words, color = Color.White, fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF33334A)).padding(horizontal = 16.dp, vertical = 10.dp),
-            )
+        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 130.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+            AnimatedVisibility(visible = msg != null, enter = fadeIn(), exit = fadeOut()) {
+                Text(
+                    words, color = Color.White, fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF33334A)).padding(horizontal = 16.dp, vertical = 10.dp),
+                )
+            }
         }
     }
 }

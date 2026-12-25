@@ -37,7 +37,8 @@ fun OnboardingScreen(app: AppController) {
     val reminderTitle = stringResource(Res.string.reminder_title)
     val reminderBody = stringResource(Res.string.reminder_body)
     val courses = app.availableCourses
-    val steps = if (courses.size > 1) listOf(1, 2, 3) else listOf(2, 3) // step ids after the welcome screen
+    // step ids after the welcome screen; desktop and web have no reminders, so there is nothing to ask about (#198)
+    val steps = listOfNotNull(1.takeIf { courses.size > 1 }, 2, 3.takeIf { app.platform.reminders.available })
 
     fun finish(reminder: Boolean) {
         app.store.update {
@@ -69,7 +70,7 @@ fun OnboardingScreen(app: AppController) {
                     }
                 }
             }
-            2 -> StepPage(stringResource(Res.string.onb_goal_title), stringResource(Res.string.onb_goal_hint), Res.string.onb_next, { step = 3 }) {
+            2 -> StepPage(stringResource(Res.string.onb_goal_title), stringResource(Res.string.onb_goal_hint), Res.string.onb_next, { if (3 in steps) step = 3 else finish(false) }) {
                 listOf(
                     Triple(10, Res.string.onb_goal_casual, Res.string.onb_goal_casual_sub),
                     Triple(20, Res.string.onb_goal_regular, Res.string.onb_goal_regular_sub),

@@ -1,7 +1,6 @@
 package pl.lisio.app
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,7 +9,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
 import kotlinx.serialization.json.Json
@@ -79,13 +77,12 @@ abstract class ScreenShots {
 
     /** Renders [content] until resources and entry animations settle and saves the picture. */
     protected fun shot(name: String, theme: String = ThemeMode.LIGHT, width: Int = 420, height: Int = 900, font: Float = 1f, click: Offset? = null, midway: (() -> kotlin.Unit)? = null, content: @Composable () -> kotlin.Unit) {
-        val scene = ImageComposeScene(width, height, Density(1f, font)) { LisTheme(theme) { Box(Modifier.fillMaxSize().background(C.Ground)) { content() } } }
+        val scene = TestScene(width, height, Density(1f, font)) { LisTheme(theme) { Box(Modifier.fillMaxSize().background(C.Ground)) { content() } } }
         try {
             var image = scene.render(0)
             click?.let {
                 for (frame in 1..25) { Thread.sleep(6); scene.render(frame * 1_000_000L) } // texts load first
-                scene.sendPointerEvent(PointerEventType.Press, it)
-                scene.sendPointerEvent(PointerEventType.Release, it)
+                scene.click(it)
             }
             midway?.let {
                 for (frame in 1..25) { Thread.sleep(6); scene.render(frame * 1_000_000L) }

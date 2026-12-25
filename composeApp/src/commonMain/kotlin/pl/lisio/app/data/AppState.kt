@@ -2,6 +2,7 @@ package pl.lisio.app.data
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import pl.lisio.app.logic.Streak
@@ -157,10 +158,22 @@ class Store(private val platform: PlatformServices) {
     var version by mutableIntStateOf(0)
         private set
 
+    /** True while the newest progress is not saved: the learner is told once, and every next save tries again (#167). */
+    var saveFailed by mutableStateOf(false)
+        private set
+
     fun save() {
-        try { platform.storage.putString(StateStorage.KEY, StateStorage.encode(state)) } catch (_: Exception) {}
+        saveFailed = !worked { platform.storage.putString(StateStorage.KEY, StateStorage.encode(state)) }
         version++
     }
+
+    /** Call when the app goes to the background: the last chance to save, and Android tells only here that writing failed. */
+    fun flush() {
+        if (saveFailed) save()
+        if (!worked { platform.storage.flush() }) saveFailed = true
+    }
+
+    private inline fun worked(write: () -> Boolean): Boolean = try { write() } catch (_: Exception) { false }
 
     inline fun update(block: AppState.() -> kotlin.Unit) {
         state.block()

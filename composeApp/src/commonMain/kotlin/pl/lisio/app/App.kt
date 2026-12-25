@@ -28,6 +28,7 @@ import pl.lisio.app.platform.PlatformServices
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.Res
 import pl.lisio.app.resources.app_load_error
+import pl.lisio.app.resources.toast_save_failed
 import pl.lisio.app.ui.*
 
 private val courseJson = Json { ignoreUnknownKeys = true }
@@ -53,7 +54,7 @@ fun App(platform: PlatformServices) {
     // the learner may come back from the system settings with a new voice (#109)
     LifecycleResumeEffect(platform) {
         platform.tts.refresh()
-        onPauseOrDispose {}
+        onPauseOrDispose { store.flush() }
     }
     LisTheme(store.state.theme) {
         // Screens fill the window, because their pictures do (#144, #145), and keep their own content readable;
@@ -86,6 +87,8 @@ fun App(platform: PlatformServices) {
     }
 }
 
+/** Time to read one character of a message. */
+private const val READING_MS = 60L
 private val MAX_CONTENT_WIDTH = 640.dp
 private val MAX_WIDE_WIDTH = 1600.dp
 
@@ -113,15 +116,18 @@ internal fun Root(app: AppController) {
         }
         LeaveSheet(app)
         if (app.voiceHelp) VoiceSheet(app)
+        val saveFailed = app.store.saveFailed
+        LaunchedEffect(saveFailed) { if (saveFailed) app.showToast(text(Res.string.toast_save_failed)) }
         // toast message
         val msg = app.toast
-        LaunchedEffect(msg) { if (msg != null) { delay(2200); app.toast = null } }
+        val words = msg?.resolve() ?: ""
+        LaunchedEffect(msg, words) { if (msg != null) { delay(maxOf(2200L, words.length * READING_MS)); app.toast = null } }
         AnimatedVisibility(
             visible = msg != null, enter = fadeIn(), exit = fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 130.dp),
         ) {
             Text(
-                msg?.resolve() ?: "", color = Color.White, fontWeight = FontWeight.ExtraBold,
+                words, color = Color.White, fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF33334A)).padding(horizontal = 16.dp, vertical = 10.dp),
             )
         }

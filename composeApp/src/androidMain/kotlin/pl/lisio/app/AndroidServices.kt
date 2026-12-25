@@ -189,7 +189,10 @@ private class AndroidStt(private val activity: ComponentActivity, private val re
 private class PrefsStore(ctx: Context) : KeyValueStore {
     private val prefs = ctx.getSharedPreferences("lisio", Context.MODE_PRIVATE)
     override fun getString(key: String): String? = prefs.getString(key, null)
-    override fun putString(key: String, value: String) { prefs.edit().putString(key, value).apply() }
+    /** Written in the background without an answer; [flush] says whether it worked. */
+    override fun putString(key: String, value: String): Boolean { prefs.edit().putString(key, value).apply(); return true }
+    /** Also writes what an earlier `apply` could not. */
+    override fun flush(): Boolean = prefs.edit().commit()
 }
 
 private class AndroidReminders(private val activity: ComponentActivity, private val requestPermission: RequestPermission) : Reminders {

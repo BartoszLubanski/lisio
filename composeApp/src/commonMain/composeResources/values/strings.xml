@@ -258,6 +258,7 @@
 <string name="toast_saved">Zapisano</string>
 <string name="toast_state_corrupted">Nie udało się wczytać postępu. Kopia danych została zachowana.</string>
 <string name="toast_state_newer">Postęp zapisała nowsza wersja Lisio. Zaktualizuj aplikację – kopia danych została zachowana.</string>
+    <string name="toast_save_failed">Nie udało się zapisać postępu. Sprawdź wolne miejsce na urządzeniu.</string>
 
     <!-- reminder notification -->
 <string name="reminder_title">Czas na naukę z Lisio!</string>

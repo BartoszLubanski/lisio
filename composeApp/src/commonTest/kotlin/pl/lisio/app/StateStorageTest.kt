@@ -16,7 +16,7 @@ class StateStorageTest {
     private class MapStorage(vararg entries: Pair<String, String>) : KeyValueStore {
         val map = mutableMapOf(*entries)
         override fun getString(key: String) = map[key]
-        override fun putString(key: String, value: String) { map[key] = value }
+        override fun putString(key: String, value: String): Boolean { map[key] = value; return true }
     }
 
     /** A realistic state saved before versioning (no schemaVersion field). */

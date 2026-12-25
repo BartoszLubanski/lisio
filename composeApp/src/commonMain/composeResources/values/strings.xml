@@ -87,6 +87,10 @@
     <string name="cd_mic">Mikrofon: naciśnij i powiedz zdanie</string>
     <string name="cd_speak">Mów do mikrofonu</string>
     <string name="cd_send">Wyślij</string>
+    <!-- read out by screen readers (#187) -->
+    <string name="cd_right">Dobra odpowiedź</string>
+    <string name="cd_wrong">Zła odpowiedź</string>
+    <string name="cd_strength">Siła pamięci: %1$d z 4</string>
     <string name="cd_previous">Poprzednia</string>
     <string name="cd_next">Następna</string>
 

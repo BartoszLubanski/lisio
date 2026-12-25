@@ -8,6 +8,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -20,6 +21,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -189,7 +193,7 @@ fun Modifier.aboveSystemBar(): Modifier = composed { windowInsetsPadding(WindowI
 @Composable
 fun PageHeading(title: String, text: String?, color: Color = C.Text) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Black, color = color, textAlign = TextAlign.Center)
+        Text(title, Modifier.semantics { heading() }, fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Black, color = color, textAlign = TextAlign.Center)
         if (text != null) Text(text, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
     }
 }
@@ -199,7 +203,7 @@ fun PageHeading(title: String, text: String?, color: Color = C.Text) {
 fun WordStrip(app: AppController, words: List<Word>, onClick: (Word) -> kotlin.Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         words.forEach { w ->
-            Column(Modifier.width(84.dp).clip(RoundedCornerShape(16.dp)).clickable { onClick(w) }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.width(84.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { onClick(w) }, horizontalAlignment = Alignment.CenterHorizontally) {
                 WordPicture(w.img, Modifier.size(84.dp), corner = 16.dp, debug = app.platform.debugBuild)
                 Text(w.en, Modifier.padding(top = 5.dp, bottom = 4.dp), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
             }
@@ -241,7 +245,7 @@ fun ChoiceChip(text: String, selected: Boolean, onClick: () -> kotlin.Unit) {
     val shape = RoundedCornerShape(14.dp)
     Text(
         text, Modifier.clip(shape).background(if (selected) C.PrimaryLight else C.Surface).border(if (selected) 2.dp else 1.dp, if (selected) C.Primary else C.Line, shape)
-            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp),
+            .selectable(selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp),
         fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = if (selected) C.PrimaryDeep else C.Text,
     )
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -229,7 +230,7 @@ private fun GrammarTab(app: AppController) {
         val shape = RoundedCornerShape(20.dp)
         Row(
             Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(shape).background(C.Surface).border(1.dp, C.Line, shape)
-                .clickable { app.screen = Screen.Reader(ui) }.padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
+                .clickable(role = Role.Button) { app.screen = Screen.Reader(ui) }.padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TopicCover(u.cover, Modifier.size(84.dp, 60.dp), corner = 13.dp)
@@ -295,7 +296,7 @@ private fun WordsTab(app: AppController) {
             if (expanded) shown.forEach { wi ->
                 val w = u.words[wi]
                 val s = Memory.strength(st, Memory.keyWord(course, ui, wi), now)
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { app.screen = Screen.WordDetail(ui, wi) }.padding(vertical = 8.dp),
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.screen = Screen.WordDetail(ui, wi) }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     WordPicture(w.img, Modifier.size(60.dp), corner = 14.dp, debug = app.platform.debugBuild)
                     Spacer(Modifier.width(12.dp))
@@ -458,6 +459,6 @@ private fun SettingRow(title: String, sub: String?, value: Boolean, onChange: (B
             Text(title, fontWeight = FontWeight.ExtraBold)
             sub?.let { Text(it, color = C.Muted, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold) }
         }
-        Switch(value, onChange, colors = SwitchDefaults.colors(checkedTrackColor = C.Ok))
+        Switch(value, onChange, Modifier.semantics { contentDescription = title }, colors = SwitchDefaults.colors(checkedTrackColor = C.Ok))
     }
 }

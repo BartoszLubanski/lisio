@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Runnable
@@ -33,6 +34,12 @@ class TestScene(width: Int, height: Int, density: Density = Density(1f), content
     fun click(at: Offset) {
         scene.sendPointerEvent(PointerEventType.Press, at)
         scene.sendPointerEvent(PointerEventType.Release, at)
+    }
+
+    /** What a screen reader gets, in reading order; texts inside one button are merged like on a phone. */
+    fun spoken(): List<SemanticsNode> {
+        fun all(n: SemanticsNode): List<SemanticsNode> = listOf(n) + n.children.flatMap(::all)
+        return scene.semanticsOwners.flatMap { all(it.rootSemanticsNode) }
     }
 
     override fun close() = scene.close()

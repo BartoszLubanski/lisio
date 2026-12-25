@@ -1,5 +1,6 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -105,7 +106,7 @@ private fun Ratings(ratings: List<Flashcards.Rating>, onRate: (Grade) -> kotlin.
 @Composable
 private fun RatingButton(label: String, sub: String, bg: Color, fg: Color, modifier: Modifier, onClick: () -> kotlin.Unit) {
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(bg).border(1.dp, fg.copy(alpha = 0.35f), RoundedCornerShape(16.dp)).clickable(onClick = onClick)
+        modifier.clip(RoundedCornerShape(16.dp)).background(bg).border(1.dp, fg.copy(alpha = 0.35f), RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 56.dp).padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {

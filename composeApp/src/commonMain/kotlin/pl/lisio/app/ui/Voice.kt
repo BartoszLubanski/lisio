@@ -1,5 +1,6 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -73,7 +74,7 @@ fun SayButton(app: AppController, text: String, size: Dp = 52.dp) {
     else {
         val description = missingVoice(app)
         Box(
-            Modifier.size(size).clip(CircleShape).background(C.Soft).clickable(onClickLabel = stringResource(Res.string.voice_add)) { app.voiceHelp = true },
+            Modifier.size(size).clip(CircleShape).background(C.Soft).clickable(role = Role.Button, onClickLabel = stringResource(Res.string.voice_add)) { app.voiceHelp = true },
             contentAlignment = Alignment.Center,
         ) { LisIcon(LisIcons.SpeakerOff, C.Muted, size * 0.5f, description) }
     }

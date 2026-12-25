@@ -1,5 +1,6 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -143,7 +144,7 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                 Label(stringResource(Res.string.word_examples))
                 examples.forEachIndexed { i, s ->
                     if (i > 0) Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(C.Line))
-                    Row(Modifier.fillMaxWidth().padding(top = if (i == 0) 8.dp else 0.dp).clip(RoundedCornerShape(10.dp)).clickable(enabled = tts) { app.platform.tts.speak(s.en) },
+                    Row(Modifier.fillMaxWidth().padding(top = if (i == 0) 8.dp else 0.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, enabled = tts) { app.platform.tts.speak(s.en) },
                         verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(highlight(s.en, w.en), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
@@ -214,7 +215,7 @@ fun CourseMapScreen(app: AppController) {
                 val shape = RoundedCornerShape(20.dp)
                 Row(
                     Modifier.fillMaxWidth().clip(shape).background(C.Surface).border(if (current) 2.dp else 1.dp, if (current) C.Primary else C.Line, shape)
-                        .clickable(enabled = !locked) { app.pathFocus = ui; app.tab = Tab.Learn; app.screen = Screen.Home }
+                        .clickable(role = Role.Button, enabled = !locked) { app.pathFocus = ui; app.tab = Tab.Learn; app.screen = Screen.Home }
                         .padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

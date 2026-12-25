@@ -1,5 +1,7 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -132,7 +134,7 @@ private fun ColumnScope.StepPage(
     }
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     Btn3D(stringResource(button), Modifier.fillMaxWidth(), onClick = onNext)
-    if (secondary != null) Text(stringResource(secondary), Modifier.fillMaxWidth().clickable(onClick = onSecondary).padding(14.dp),
+    if (secondary != null) Text(stringResource(secondary), Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onSecondary).padding(14.dp),
         color = C.Muted, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
 }
 
@@ -140,7 +142,7 @@ private fun ColumnScope.StepPage(
 private fun Choice(selected: Boolean, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (selected) C.PrimaryLight else C.Surface)
-            .border(2.dp, if (selected) C.Primary else C.Line, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(16.dp),
+            .border(2.dp, if (selected) C.Primary else C.Line, RoundedCornerShape(18.dp)).selectable(selected, role = Role.RadioButton, onClick = onClick).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically, content = content,
     )
 }

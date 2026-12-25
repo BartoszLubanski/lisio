@@ -1,8 +1,9 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,7 +45,7 @@ fun NavRail(app: AppController) {
             val on = app.tab == t
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (on) C.PrimaryLight else C.Surface)
-                    .clickable { app.tab = t }.padding(horizontal = 14.dp, vertical = 12.dp),
+                    .selectable(on, role = Role.Tab) { app.tab = t }.padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 LisIcon(t.icon, if (on) C.PrimaryDeep else C.Muted, 22.dp)

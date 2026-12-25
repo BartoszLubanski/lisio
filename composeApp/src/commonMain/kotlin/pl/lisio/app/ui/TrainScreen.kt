@@ -1,5 +1,6 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -147,7 +148,7 @@ private fun CatchUpCard(app: AppController) {
 
 @Composable
 private fun CatchUpRow(art: String, label: String, count: Int, onClick: () -> kotlin.Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClick).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         TopicCover(art, Modifier.size(72.dp, 48.dp), corner = 12.dp)
         Text(label, Modifier.weight(1f).padding(horizontal = 12.dp), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
         Pill("$count", C.PrimaryLight, C.PrimaryDeep)
@@ -195,7 +196,7 @@ private fun PracticeTiles(tiles: List<PracticeTile>) {
 @Composable
 private fun PracticeTileView(t: PracticeTile, modifier: Modifier, wide: Boolean) {
     val shape = RoundedCornerShape(22.dp)
-    val frame = modifier.clip(shape).background(C.Surface).border(1.dp, C.Line, shape).clickable(onClick = t.onClick)
+    val frame = modifier.clip(shape).background(C.Surface).border(1.dp, C.Line, shape).clickable(role = Role.Button, onClick = t.onClick)
     val texts: @Composable (Modifier) -> kotlin.Unit = { m ->
         Column(m.padding(horizontal = 13.dp, vertical = 11.dp)) {
             Text(t.title, fontWeight = FontWeight.Black, fontSize = 16.sp, lineHeight = 20.sp)

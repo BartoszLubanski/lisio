@@ -1,5 +1,6 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -182,7 +183,7 @@ fun OutOfHeartsScreen(app: AppController, lc: LessonController) {
 private fun HeartOption(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, highlighted: Boolean = false, onClick: () -> kotlin.Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.Surface)
-            .border(2.dp, if (highlighted) C.Ok else C.Line, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(14.dp),
+            .border(2.dp, if (highlighted) C.Ok else C.Line, RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(44.dp).clip(CircleShape).background(if (highlighted) C.OkLight else C.Soft), contentAlignment = Alignment.Center) {
@@ -225,7 +226,7 @@ fun LeaveSheet(app: AppController) {
         }
         Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn3D(stringResource(goOn), Modifier.fillMaxWidth()) { app.stay() }
-            Text(stringResource(leave), Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { app.goHome() }.padding(12.dp),
+            Text(stringResource(leave), Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.goHome() }.padding(12.dp),
                 color = C.BadDeep, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
         }
     }

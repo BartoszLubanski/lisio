@@ -136,15 +136,23 @@ App
 6. **Sound** can always be turned off (settings `sound`, `audio`).
 7. **Every new screen works in a wide window and with a keyboard** (desktop and web, [§9](#9-screen-sizes-keyboard-and-web)).
 
-## 7. Accessibility (missing today, to do)
+## 7. Accessibility
 
 | Requirement | Status | Action |
 |---|---|---|
-| Screen reader descriptions | no `contentDescription`/`semantics` | add to `OptionCard` (state: selected/correct) |
+| Screen reader (#187) | ✅ see below; `ScreenReaderTest` reads the same tree as TalkBack | listen to the texts in the target language: the reader says them with its Polish voice |
 | Text scaling | sizes in `sp` ✅ | check the layout at 200% |
-| Contrast | `Muted` too light | see above |
+| Contrast | every text color is ≥ 4.5 : 1 on its background, light and dark ✅ | keep |
 | Touch target ≥ 48 dp | to check | review small elements (`MiniChip`, `Pill`) |
+| Tasks that need hearing or speaking | can be put off (#113) ✅ | keep |
 | Information not only by color | correct/wrong answers have ✓/✗ and text ✅ | keep |
+
+Rules for new screens:
+
+- Everything to tap has a name and a kind: `clickable(role = Role.Button)`, one of several options `selectable(selected, role = Role.RadioButton)`. `ScreenReaderTest` fails without them on the main tabs.
+- `OptionCard` says that it is selected; after the check the ✓ / ✗ adds "Dobra odpowiedź" / "Zła odpowiedź" to its name. Not as a state: TalkBack reads out every new state, so both would be heard before the result. Used tiles and matched pairs are not read again.
+- A picture to choose from is named with the **Polish** word: the learner hears what a sighted learner sees, and the English answer is not given away.
+- What appears by itself (the result of a task, a short message at the bottom) is inside a `liveRegion` that is always on the screen; a region that appears together with its text is not read by every reader.
 
 ## 8. UI strings and translations
 

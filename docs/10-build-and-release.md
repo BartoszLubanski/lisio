@@ -84,13 +84,17 @@ Checks run in two places (#134):
 |---|---|---|---|
 | Android tests and build | ubuntu-latest | `testAndroidHostTest` (includes content validation) → `assembleDebug` → debug APK as an artifact | ✅ |
 | Desktop tests and screenshots | ubuntu-latest | `desktopTest` → pictures of the app screens as the `screenshots` artifact | ✅ |
-| iOS tests and framework | macos-latest | `iosSimulatorArm64Test` → `linkDebugFrameworkIosSimulatorArm64` (the Xcode build follows once the project is in the repository) | ✅ |
+| iOS tests and framework | macos-latest | `iosSimulatorArm64Test` → `linkDebugFrameworkIosSimulatorArm64` (the Xcode build follows once the project is in the repository) | off, started by hand |
 | Docs link check | ubuntu-latest | `python scripts/check_links.py` (relative links and anchors) | ✅ |
-| All checks | ubuntu-latest | green only when every job above succeeded; **the one check to require in branch protection** | ✅ |
+| All checks | ubuntu-latest | green only when every job above succeeded (iOS may be skipped); **the one check to require in branch protection** | ✅ |
 | PR title | ubuntu-latest | `#<issue> <type>(<scope>): <summary>`, separate workflow | ✅ |
 | `web` (stage 4) | ubuntu-latest | `wasmJsBrowserDistribution` → deployment to GitHub Pages (branch `main`) | planned |
 | Desktop installers | Windows, macOS, Linux | on a version tag: installers → GitHub Releases | planned |
 | `release-android` (stage 6) | ubuntu-latest | on a version tag: signed AAB → a Google Play testing track | planned |
+
+**iOS is not tested in CI at the moment (#160).** GitHub often had no macOS runner for the job, which then failed after 15 minutes without running.
+Start it by hand before a change to `iosMain` is merged (Actions → CI → Run workflow, pick the branch). `./gradlew :composeApp:compileKotlinIosSimulatorArm64`
+also works on Windows and Linux: it finds compilation errors, but runs no tests. Turning the job back on: #161.
 
 Rules for workflows: read-only permissions by default, actions pinned to commit hashes, values from pull requests (titles, branch names)
 only through environment variables, never pasted into a script. Java comes from the runner image and is not downloaded.

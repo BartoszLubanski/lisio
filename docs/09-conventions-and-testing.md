@@ -60,7 +60,7 @@ pl.lisio.app
 | Level | What | Where | Tools | Coverage goal |
 |---|---|---|---|---|
 | Domain unit tests | `Memory`/`Scheduler`, `normAnswer`, `speechScore`, `parseRich`, `ExerciseFactory`/`LessonPlanner`, `LessonEngine`, XP and streak | `commonTest` | `kotlin.test` | ≥ 80% of domain lines |
-| Content | validation of every package ([03](03-course-content.md#44-validation)) | `commonTest` / `androidUnitTest` | `kotlin.test` + JSON loading | 100% of packages |
+| Content | validation of every package ([03](03-course-content.md#44-validation)) | `commonTest` / `androidHostTest` | `kotlin.test` + JSON loading | 100% of packages |
 | Migrations | saved JSON of an old version → new | `commonTest` | `kotlin.test` | every migration |
 | ViewModels | event → state | `commonTest` | `kotlinx-coroutines-test`, fake repositories | key flows (lesson, session) |
 | UI | selected screens: lesson, result | `androidInstrumentedTest` or Compose Multiplatform tests | `compose.uiTest` | critical paths |
@@ -69,7 +69,7 @@ pl.lisio.app
 Today (32 tests), run by the pre-push hook before every push and by CI on every pull request:
 - [`LogicTest.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/LogicTest.kt) (5): normalization, tokens, speech scoring, boxes, HTML parser;
 - [`EngineV2Test.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt) (24): grades and the recognition cap, saved state (also in the pre-v2 format), answer log, streak and freezes, planner, placement test, new words and interleaving in the generator (on a synthetic course);
-- [`CourseContentTest.kt`](../composeApp/src/androidUnitTest/kotlin/pl/lisio/app/CourseContentTest.kt) (3, JVM): the generator on the real `a1.json` (every lesson of every unit, 5 random seeds; options contain the correct answer), placement test questions, practice sessions.
+- [`CourseContentTest.kt`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app/CourseContentTest.kt) (3, JVM): the generator on the real `a1.json` (every lesson of every unit, 5 random seeds; options contain the correct answer), placement test questions, practice sessions.
 
 ### Most important missing tests (in this order)
 
@@ -82,9 +82,11 @@ Today (32 tests), run by the pre-push hook before every push and by CI on every 
 - The test name describes the behavior: `@Test fun wrongAnswerReturnsExerciseToEndOfQueue()`.
 - One test, one behavior; a *given / when / then* structure (with comments when the test is longer than 10 lines).
 - Fakes (`FakePlatformServices`, `FakeClock`, `InMemoryKeyValueStore`) live in `commonTest/.../fakes/` and are shared.
+- Tests that draw a screen use [`TestScene`](../composeApp/src/desktopTest/kotlin/pl/lisio/app/TestScene.kt), never `ImageComposeScene` directly: with its default
+  dispatcher a test can wait for a text for ever (the reason is in the class comment, #151).
 - No `Thread.sleep` and no real time; time is advanced manually through `FakeClock`.
 
-Running: `./gradlew :composeApp:testDebugUnitTest` (environment details in [10](10-build-and-release.md)).
+Running: `./gradlew :composeApp:testAndroidHostTest` (environment details in [10](10-build-and-release.md)).
 
 ## 5. Git and workflow
 

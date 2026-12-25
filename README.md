@@ -64,7 +64,7 @@ system voices (install English / Spanish voices in the OS for listening exercise
 ### Web
 
 `./gradlew :composeApp:wasmJsBrowserDevelopmentRun` builds the web version and serves it at <http://localhost:8080> (Chrome 119, Firefox 120, Safari 18.2 or newer).
-The first run downloads Node.js and Binaryen. Progress is saved in the browser.
+The first run downloads Node.js and Binaryen. Progress is saved in the browser (Safari deletes it after 7 days without a visit).
 
 ### iOS (requires a Mac)
 

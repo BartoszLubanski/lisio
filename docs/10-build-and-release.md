@@ -130,7 +130,7 @@ Its titles carry no issue number. GitHub's security features are left for later 
 
 1. The production build (`wasmJsBrowserDistribution`) deployed by CI on every push to `main`.
 2. A "try it in the browser" link at the top of the README.
-3. A loading screen (fox) while the first visit downloads several MB.
+3. The loading page is ready (#200), see [07 §5](07-platforms.md#5-web).
 
 ## 6. Release checklist
 

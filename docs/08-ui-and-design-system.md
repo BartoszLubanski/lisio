@@ -190,7 +190,7 @@ Rules for wide windows, desktop and web ([ADR-0010](adr/0010-target-platforms.md
 | Keyboard in lessons | Enter = "Check" / "Next", keys 1–4 = pick an option, Esc = ask whether to leave the lesson |
 | Mouse | hover state on option cards and buttons |
 | Back | Esc on desktop, the browser back button on web (`PlatformBackHandler`); everything goes through `AppController.back()`, which asks with `LeaveSheet` before the answers of a lesson, a test or a conversation are lost |
-| Fonts on web | Compose on web draws on a canvas and does not use browser fonts. Since Compose 1.12 missing characters (Polish letters, emoji) are downloaded automatically; check on first run and bundle a font if needed |
-| Download size on web | the first visit is several MB; show a loading screen with the fox |
+| Fonts on web | Compose draws on a canvas and does not use the fonts of the system; the characters missing in Nunito come from our own `lisio_symbols.ttf`, see [07 §5](07-platforms.md#5-web) |
+| Download size on web | the first visit is several MB; the start page shows the fox and a progress bar ([07 §5](07-platforms.md#5-web)) |
 
 Word pictures ([03 §4.6](03-course-content.md#46-word-pictures)) replaced emoji, so the look is the same on every platform.

@@ -1,12 +1,25 @@
+@file:OptIn(ExperimentalWasmJsInterop::class, ExperimentalResourceApi::class)
+
 package pl.lisio.app
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.window.ComposeViewport
+import kotlin.js.ExperimentalWasmJsInterop
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.preloadFont
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.platform.WebBack
 import pl.lisio.app.resources.Res
 import pl.lisio.app.resources.already_open_here
 import pl.lisio.app.resources.already_open_tab_text
+import pl.lisio.app.resources.lisio_symbols
+import pl.lisio.app.resources.nunito
 import pl.lisio.app.ui.AlreadyOpenScreen
 
 private val services by lazy { WebServices() }
@@ -14,13 +27,49 @@ private val services by lazy { WebServices() }
 /** Draws the app into the page `index.html`. */
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
+    jsRepairTextFields()
     WebBack.start()
     OneTab.start()
-    ComposeViewport {
+    ComposeViewport("app") {
+        SymbolsFont()
+        val textFont by preloadFont(Res.font.nunito)
+        val text = stringResource(Res.string.already_open_here) // empty until the texts are loaded
+        if (OneTab.state != OneTab.State.CHECKING && textFont != null && text.isNotEmpty()) LaunchedEffect(Unit) {
+            delay(250) // the texts of the first screen arrive one by one, the message covers it until then
+            jsRemoveStart()
+        }
         when (OneTab.state) {
             OneTab.State.CHECKING -> {}
             OneTab.State.MINE -> App(services)
             OneTab.State.ELSEWHERE -> AlreadyOpenScreen(stringResource(Res.string.already_open_tab_text), stringResource(Res.string.already_open_here)) { OneTab.takeOver() }
         }
     }
+}
+
+/** The characters missing in Nunito. Compose looks here before it downloads a font from Google, which would tell Google who is learning. */
+@Composable
+private fun SymbolsFont() {
+    val fonts = LocalFontFamilyResolver.current
+    val symbols by preloadFont(Res.font.lisio_symbols)
+    LaunchedEffect(symbols) { symbols?.let { fonts.preload(FontFamily(it)) } }
+}
+
+/** The message "Wczytuję Lisio…" from `index.html`. */
+private fun jsRemoveStart() { js("{ const start = document.getElementById('start'); if (start) start.remove() }") }
+
+/**
+ * Two repairs of the text fields of Compose 1.13; check after an upgrade whether they are still needed.
+ * - Keyboards of phones must not correct a misspelled answer: "freind" would count as right. The app asks for that with
+ *   `autoCorrectEnabled = false`, but Compose writes `autocorrect="on"` for every field.
+ * - When letters are typed and deleted faster than frames are drawn, Compose puts the cursor behind the end of the text.
+ *   The browser answers with an exception that stops the whole app.
+ */
+private fun jsRepairTextFields() {
+    js("""{
+        const set = Element.prototype.setAttribute;
+        Element.prototype.setAttribute = function (name, value) { set.call(this, name, name === 'autocorrect' ? 'off' : value) };
+        const select = Selection.prototype.setBaseAndExtent;
+        const inside = (node, offset) => Math.min(offset, node.nodeType === Node.TEXT_NODE ? node.length : node.childNodes.length);
+        Selection.prototype.setBaseAndExtent = function (from, start, to, end) { select.call(this, from, inside(from, start), to, inside(to, end)) };
+    }""")
 }

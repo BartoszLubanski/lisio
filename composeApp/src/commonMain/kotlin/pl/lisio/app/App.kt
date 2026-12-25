@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -68,12 +69,10 @@ fun App(platform: PlatformServices) {
     LisTheme(store.state.theme) {
         // Screens fill the window, because their pictures do (#144, #145), and keep their own content readable;
         // from WIDE_BREAKPOINT Home and the lesson use two columns (#87)
-        BoxWithConstraints(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.TopCenter) {
-        val wide = maxWidth >= WIDE_BREAKPOINT
+        WindowFrame {
         val c = course?.takeIf { it.language == info.id }
         val app = c?.let { remember(it) { AppController(platform, store, info, it) } }
-        CompositionLocalProvider(LocalWide provides wide) {
-        Box(Modifier.fillMaxHeight().widthIn(max = if (app == null || app.screen.isText) MAX_CONTENT_WIDTH else MAX_WIDE_WIDTH)) {
+        Box(Modifier.fillMaxHeight().widthIn(max = if (app == null || app.screen.isText) MAX_CONTENT_WIDTH else Dp.Infinity)) {
         if (c == null) {
             Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {
                 if (loadError != null) Text(loadError ?: "", fontSize = 16.sp, textAlign = TextAlign.Center) else HomeSkeleton()
@@ -98,14 +97,12 @@ fun App(platform: PlatformServices) {
         }
         }
         }
-        }
     }
 }
 
 /** Time to read one character of a message. */
 private const val READING_MS = 60L
 private val MAX_CONTENT_WIDTH = 640.dp
-private val MAX_WIDE_WIDTH = 1600.dp
 
 /** Long texts and lists that keep a phone-like width in the middle of the window. */
 private val Screen.isText get() = this is Screen.Reader || this is Screen.Chat || this is Screen.Write || this == Screen.CourseMap

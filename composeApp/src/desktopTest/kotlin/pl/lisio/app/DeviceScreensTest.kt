@@ -3,6 +3,7 @@ package pl.lisio.app
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
@@ -10,6 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import pl.lisio.app.data.Mem
+import pl.lisio.app.data.Store
 import pl.lisio.app.logic.AnswerOutcome
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Grade
@@ -235,10 +237,34 @@ class DeviceScreensTest : ScreenShots() {
         kotlin.test.assertFalse(a.voiceHelp)
     }
 
-    /** The frame around the screens must not squeeze their pictures into a phone-like column. */
+    /** The frame around the screens must not squeeze them into a column with empty bars at the sides, also on a big monitor (#207). */
     @Test fun appFillsAWideWindow() {
-        shot("app-welcome-wide", width = Device.WIDE.w, height = Device.WIDE.h) { App(FakeServices()) }
-        val picture = ImageIO.read(File(out, "app-welcome-wide.png"))
-        assertNotEquals(picture.getRGB(Device.WIDE.w - 10, 300), picture.getRGB(10, 300), "only the ground at both edges")
+        val home = FakeServices().also { Store(it).update { onboarded = true; courseChosen = true } }
+        for (d in listOf(Device.WIDE, Device.FULL_HD, Device.BIG_MONITOR)) for ((name, services) in listOf("welcome" to FakeServices(), "home" to home)) {
+            shot("app-$name-${d.name.lowercase()}", width = d.w, height = d.h) { App(services) }
+            val picture = ImageIO.read(File(out, "app-$name-${d.name.lowercase()}.png"))
+            assertNotEquals(picture.getRGB(d.w - 10, d.h / 2), picture.getRGB(10, d.h / 2), "$name on $d: only the ground at both edges")
+        }
+    }
+
+    /** A window bigger than the layouts are drawn for shows them enlarged; phones, tablets and laptops keep their size (#207). */
+    @Test fun onlyBigMonitorsEnlarge() {
+        for (d in Device.entries - Device.BIG_MONITOR) assertEquals(1f, windowScale(d.w.dp, d.h.dp), "$d")
+        assertEquals(1.305f, windowScale(2560.dp, 1305.dp), .001f)
+        assertEquals(1f, windowScale(3440.dp, 900.dp), "a low window would lose lines of text")
+        assertEquals(2f, windowScale(7680.dp, 4320.dp))
+    }
+
+    /** Lesson, results and lists on a 2.5K monitor (#207). */
+    @Test fun screensOnABigMonitor() {
+        val a = busy(ThemeMode.DARK)
+        val d = Device.BIG_MONITOR
+        a.startLesson(20, 1)
+        val lc = assertNotNull(a.lesson)
+        until(lc) { it is Ex.Pick }
+        device("lesson-pick", d, ThemeMode.DARK) { LessonScreen(a, lc) }
+        a.tab = Tab.Words
+        device("tab-words", d, ThemeMode.DARK) { HomeScreen(a) }
+        device("done", d, ThemeMode.DARK) { DoneScreen(a, LessonResult(raw("Bezbłędnie!"), raw("Seria: 23 dni"), 15, 100, 252, art = "greetings", words = course.units[0].words.take(6))) }
     }
 }

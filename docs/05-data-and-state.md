@@ -144,7 +144,9 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
 4. Loading **never silently resets the state**. If the state is corrupted or a step is missing, the raw JSON is copied to
    `lisio-state-unreadable` (then `-2` and `-3`, so an older copy stays), the app starts with a fresh state and shows a message.
    If a **newer app version** saved it, the record is not touched at all: `Store.needsUpdate` stops every write and the app shows only `UpdateAppScreen` (#170).
-5. Every migration has a test: a saved sample JSON of the old version → expected result (`StateStorageTest`).
+5. Loaded values are brought into their valid range (`StateCheck`, #171): a box outside 0–7 would crash every start. When something had to be
+   corrected, the raw JSON is copied like corrupted data. Times are not corrected, because the clock of the device may be the wrong one.
+6. Every migration has a test: a saved sample JSON of the old version → expected result (`StateStorageTest`).
 
 ### Planned migrations
 

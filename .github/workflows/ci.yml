@@ -91,6 +91,27 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use the JDK 17 of the runner image
+        run: |
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+
+      # The development build finds every compilation and linking error in a fraction of the time; pages.yml makes the production one.
+      - name: Development build
+        run: ./gradlew :composeApp:wasmJsDevelopmentExecutableCompileSync --stacktrace
+
   ios:
     name: iOS tests and framework
     # Off for now (#160): GitHub often has no macOS runner, and the job then fails without running.
@@ -145,13 +166,13 @@ jobs:
   all-checks:
     name: All checks
     if: always()
-    needs: [android, desktop, ios, docs]
+    needs: [android, desktop, web, ios, docs]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Fail unless every job succeeded
         env:
-          RESULTS: ${{ needs.android.result }} ${{ needs.desktop.result }} ${{ needs.docs.result }}
+          RESULTS: ${{ needs.android.result }} ${{ needs.desktop.result }} ${{ needs.web.result }} ${{ needs.docs.result }}
           IOS: ${{ needs.ios.result }}
         run: |
           echo "Results: $RESULTS, iOS: $IOS"

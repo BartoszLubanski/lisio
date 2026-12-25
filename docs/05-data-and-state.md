@@ -9,6 +9,8 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 |---|---|---|
 | Android | `SharedPreferences` | `lisio` (private mode) |
 | iOS | `NSUserDefaults.standardUserDefaults` | the app's default domain |
+| Desktop | one file per key | [07 §4](07-platforms.md#4-desktop) |
+| Web | `localStorage` | keys start with `lisio/`; one tab at a time ([07 §5](07-platforms.md#5-web)) |
 
 ### `AppState` fields
 
@@ -160,9 +162,10 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
 
 ## 5. Local data privacy
 
-- The app itself sends nothing. Data leaves the device in three ways, and a privacy policy has to name them:
+- The app itself sends nothing. Data leaves the device in four ways, and a privacy policy has to name them:
   - **Android backup**: with backup switched on in the phone, the progress (with the learner's own texts) goes to the learner's Google account.
-  - **Microphone**: the speech service of the phone recognises the speech and may send the recording to its maker, for example Google.
+  - **Microphone**: the speech service of the phone or the browser recognises the speech and may send the recording to its maker, for example Google.
+  - **Reading aloud in a browser**: some voices of Chrome and Edge work online, so the text that is read, which comes from the course, goes to Google or Microsoft.
   - **AI** (debug builds only): texts of role-plays and "Write about yourself", after the learner deliberately uses the feature.
 - Secrets are kept apart from the progress (`PlatformServices.secrets`, #185): on Android in `lisio-secrets.xml`, which `res/xml/data_extraction_rules.xml`
   leaves out of backups and device transfer; on desktop in the `secrets` folder. On iOS they are still in `NSUserDefaults`: move them to the Keychain before AI is shown in releases.

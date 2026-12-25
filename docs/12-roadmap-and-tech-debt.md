@@ -135,9 +135,9 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Task | Size | Status |
 |---|---|---|
 | `wasmJs { browser() }` target, `wasmJsMain` source set, start page (#198) | S | ✅ |
-| `WebServices`: speech via the Web Speech API, storage in localStorage / SQLDelight in a web worker | M | ⬜ |
+| `WebServices`: speech via the Web Speech API, storage in localStorage, one tab at a time (#199) | M | ✅ |
 | Font check: Polish characters and emoji (downloaded automatically since Compose 1.12) | S | ⬜ |
-| Integration with the browser back button | S | ⬜ |
+| Integration with the browser back button (#199) | S | ✅ |
 | Deployment to GitHub Pages from CI + "try it in the browser" link in the README | S | ⬜ |
 
 ## Stage 5: Account and sync

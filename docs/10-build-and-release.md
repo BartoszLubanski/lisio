@@ -69,7 +69,7 @@ Desktop and web task names come from the Kotlin and Compose plugins; check them 
   AGP up to 9.4.1; Android Studio Panda 2 opens projects with AGP up to 9.1; AGP 9.1 needs Gradle 9.3.1 or newer; Compose 1.13 and `androidx.core` 1.20
   need AGP 9.1 and compileSdk 37. That is why Dependabot does not propose new AGP versions, and a Gradle update needs a look at Kotlin's limit.
 - An update is a separate pull request with a full manual test on Android.
-- `targetSdk` is raised before the Google Play deadline (usually every year in August).
+- `targetSdk` is raised before the Google Play deadline (usually every year in August). It is 36 now (#186), required for new apps since 2026-08-31. With every change check on an emulator with that API: system bars, keyboard, back button and back gesture, rotation, notifications.
 
 ## 4. Continuous integration
 

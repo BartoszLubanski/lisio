@@ -32,7 +32,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 
 Since v2, `Mem` (item memory) has an `f` field: the time of the first encounter. Items saved earlier have `f = 0`.
 Since schema 5, `s` keeps a box per skill (`r` recognise, `w` write, `h` hear, `s` say): `SkillMem(b, last, ok)`, [ADR-0013](adr/0013-memory-per-skill.md).
-`Ans` (log entry): `k` key, `x` exercise code, `g` grade 0/1/2 (AGAIN/HARD/GOOD), `r` due review, `b` box before, `t` time, `m` recognised mistake type (#115, null in older entries).
+`Ans` (log entry): `k` key, `x` exercise code, `g` grade 0/1/2/3 (AGAIN/HARD/GOOD/EASY), `r` due review, `b` box before, `t` time, `m` recognised mistake type (#115, null in older entries), `a` the learner's answer when it was wrong (#96, at most 80 characters, null in older entries).
 `DayStat`: `answers`, `good`, `reviews`, `reviewsOk`, `newItems`, `xp` and `seconds` (for the statistics screen, #85). Meaning of the metrics: [04 §6](04-learning-engine.md#6-answer-log-and-metrics-journal).
 
 All v2 fields have default values, so state saved before v2 loads without a migration.
@@ -136,6 +136,7 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
 1. Saved state has `schemaVersion: Int`. A missing field means version 1 (state saved before versioning).
 2. Migrations are pure steps `n → n+1` on the raw JSON (`StateMigrations.steps`), run in order on start, **before** decoding into the model.
    A released step is never changed; a format change adds a step and raises `StateMigrations.CURRENT`.
+   A new field with a default is not such a change: older states load without a step (`Ans.a`, `CourseProgress.speedBest`).
 3. Before migrating, the raw state is copied to `lisio-state-backup-v<n>` (kept; the key-value store has no delete yet).
 4. Loading **never silently resets the state**. If the state is corrupted, a step is missing, or it was saved by a newer
    app version, the raw JSON is copied to `lisio-state-unreadable`, the app starts with a fresh state and shows a message.

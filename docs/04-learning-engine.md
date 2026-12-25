@@ -76,6 +76,7 @@ Unlocking: lessons unlock in order (`AppController.available`), unless **test mo
 | `Write` | Write the whole sentence | PL → target (keyboard) | recall | sentence | tiles (`Build`) until the sentence was answered correctly once; see [typed sentences](#typed-sentences) |
 | `Speak` (`shadow=true`) | Listen and repeat at once (#120) | listening → speech | recognition | sentence | used until the sentence has been said well once; text hidden until asked for or tried; words the recognition missed are underlined; without a microphone self-assessment |
 | `Speak` | Say it out loud | PL → spoken EN | recall | sentence | score ≥ 0.8 passes, 2 attempts; without a microphone self-assessment; a mistake is "soft" |
+| `Flash` | How do you say it? (flashcard) | PL → target, self-rated | recall | word | daily review only; "no" costs no heart and the card comes back at the end, see §8 |
 | `Match` | Match the pairs | EN ↔ PL | recognition | each word separately | a mistake costs no heart; the first attempt per word is what gets recorded |
 | `Gq` | Grammar quiz | — | recognition | question | with a `why` explanation |
 | `Gw` | Grammar written: type the form, correct the sentence, make a question or a negative (#114) | — | recall | question | asked instead of `Gq` from box 1; one retry; a wrong form costs a heart, a wrong sentence is a "soft" mistake |
@@ -183,6 +184,7 @@ HARD  (with effort):     b = max(b, 1),  due = now + INTERVAL[b]            (no 
 GOOD  (correct):         if b == 0 or at least half of INTERVAL[b] passed since the LAST ANSWER:
                              b = b + 1, but not above the cap
                          due = now + INTERVAL[b]
+EASY  (flashcards only): like GOOD, but b = b + 2
 cap = RECOGNITION_CAP for recognition exercises, otherwise 7
       (a grammar question without a typed version is ONLY_CHOICE: no cap, there is nothing stronger to wait for)
 ```
@@ -284,7 +286,7 @@ offered again the next day, and lessons and the exam do not wait for it. Units s
 | Session | Item selection |
 |---|---|
 | Daily review | up to 12 due items (weakest first), topped up to 8 with the weakest items; adaptive exercises |
-| Fix mistakes | up to 12 items whose last answer was wrong, most recent first |
+| Fix mistakes | up to 12 items whose last answer was wrong, most recent first; the same thing that went wrong is asked again, next to the earlier answer |
 | Listening practice | 10 steps: alternating word dictation and listen-and-build sentences from started units |
 | Speaking practice | 8 sentences to say, from learned ones (≥ 5) or from started units |
 | Mixed grammar | 10 questions from units with a completed grammar lesson (interleaving) |
@@ -292,6 +294,20 @@ offered again the next day, and lessons and the exam do not wait for it. Units s
 | Frequent mistake | up to 8 written tasks for the mistake type that keeps coming back |
 | Catch up: listening / speaking | up to 10 postponed tasks, oldest first, in the skipped form |
 | Placement test | see below |
+
+**Flashcards in the daily review (`Flashcards`, #96).** The learner sees the Polish word, recalls the answer, turns the card and picks "Nie / Trudno / Dobrze / Łatwo"
+(AGAIN / HARD / GOOD / EASY). Each button shows when the word would come back, computed by the same function that saves the answer (`Memory.delayAfter`);
+ratings that lead to the same date as "Dobrze" are left out. A self-rating is quick but weak evidence, so:
+
+- only due words from box 2 up whose last answer was right, and at most every fourth task of a review,
+- never two cards in a row for the same word: the next time the app asks itself,
+- a card trains the recognition skill only, so writing and listening still have to be shown.
+
+**Earlier answer in "Fix mistakes" (`EarlierMistake`, #96).** The last wrong answer and the recognised mistake type stand above the task. The answer is shown only next to a task
+that asks for the same thing (a meaning, a word, a sentence, the same grammar question). It is never called wrong in red, because the app may not know every correct sentence;
+an answer the course accepts by now is not shown at all.
+
+**Result of a review.** Known words by strength before and after, with the differences ("Mocne +7").
 
 **Speed round (`SpeedRound`, `SpeedSession`, #90).** Not a `SessionKind`, because it has a clock instead of a queue: 60 seconds to pick the meaning of as many words as possible.
 It trains fluency, so only known words appear (box ≥ 1 and the last answer right; at least 12 of them are needed), each one once before any comes back.

@@ -82,13 +82,16 @@ class FooterState {
     var ready by mutableStateOf(false)
     var hidden by mutableStateOf(false)
     var cardLabel by mutableStateOf<StringResource?>(null)
+    var checkLabel by mutableStateOf(Res.string.common_check)
+    /** Replaces the footer button (flashcard ratings). */
+    var content by mutableStateOf<(@Composable () -> kotlin.Unit)?>(null)
     var onCheck: (() -> kotlin.Unit)? = null
     /** Choice exercises: selects option n (keys 1–4). */
     var onOption: ((Int) -> kotlin.Unit)? = null
 }
 
 /** Height of the exercise area between the progress bar and the footer. */
-private val LocalExerciseHeight = staticCompositionLocalOf { Dp.Infinity }
+internal val LocalExerciseHeight = staticCompositionLocalOf { Dp.Infinity }
 
 @Composable
 fun LessonScreen(app: AppController, lc: LessonController) {
@@ -118,6 +121,7 @@ fun LessonScreen(app: AppController, lc: LessonController) {
                 key(lc.stepId) {
                     Column(Modifier.widthIn(max = PAGE_WIDTH).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = if (wide) 32.dp else 18.dp, vertical = 6.dp)) {
                         lc.current.tag?.let { Tag(it.label()); Spacer(Modifier.height(4.dp)) }
+                        lc.earlierMistake?.let { EarlierMistakeNote(app, it) }
                         CompositionLocalProvider(LocalExerciseHeight provides room) { ExerciseView(app, lc, lc.current, footer, locked = lc.feedback != null) }
                         Spacer(Modifier.height(20.dp))
                     }
@@ -139,7 +143,7 @@ private fun handleLessonKey(key: Key, lc: LessonController, footer: FooterState)
         when {
             lc.feedback != null -> lc.next()
             footer.cardLabel != null -> lc.cardNext()
-            footer.ready && !footer.hidden -> footer.onCheck?.invoke()
+            footer.ready && !footer.hidden && footer.content == null -> footer.onCheck?.invoke()
             else -> return false
         }
         return true
@@ -229,7 +233,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
             if (lc.isPlacementTest) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GhostBtn(stringResource(Res.string.placement_dont_know), Modifier.weight(1f)) { lc.dontKnow() }
                 Btn3D(stringResource(Res.string.common_check), Modifier.weight(1.6f), enabled = footer.ready) { footer.onCheck?.invoke() }
-            } else Btn3D(stringResource(Res.string.common_check), Modifier.fillMaxWidth(), enabled = footer.ready) { footer.onCheck?.invoke() }
+            } else footer.content?.invoke() ?: Btn3D(stringResource(footer.checkLabel), Modifier.fillMaxWidth(), enabled = footer.ready) { footer.onCheck?.invoke() }
         }
     }
 }
@@ -240,14 +244,15 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
     when (ex) {
         is Ex.Pick -> PickEx(app, lc, ex, footer, locked)
         is Ex.Mc -> ChoiceEx(app, lc, stringResource(Res.string.ex_mc_title), ex.w.en, ex.opts.map { it.pl }, ex.opts.indexOf(ex.w), footer, locked,
-            onResult = { ok -> lc.submit(ok, answer = ex.w.en + " – " + ex.w.pl, mnemonicWord = ex.w) })
+            onResult = { i -> lc.submit(ex.opts[i] == ex.w, answer = ex.w.en + " – " + ex.w.pl, mnemonicWord = ex.w, given = ex.opts[i].pl) })
         is Ex.Mcs -> ChoiceEx(app, lc, stringResource(Res.string.ex_mcs_title), ex.s.en, ex.opts.map { it.pl }, ex.opts.indexOf(ex.s), footer, locked,
-            onResult = { ok -> lc.submit(ok, answer = ex.s.pl) })
+            onResult = { i -> lc.submit(ex.opts[i] == ex.s, answer = ex.s.pl, given = ex.opts[i].pl) })
         is Ex.Type -> TypeEx(app, lc, ex, footer, locked)
         is Ex.Fill -> FillEx(app, lc, ex, footer, locked)
         is Ex.Build -> BuildEx(app, lc, ex, footer, locked)
         is Ex.Write -> WriteEx(app, lc, ex, footer, locked)
         is Ex.Speak -> SpeakEx(app, lc, ex, footer)
+        is Ex.Flash -> FlashEx(app, lc, ex, footer)
         is Ex.Match -> MatchEx(app, lc, ex, footer)
         is Ex.Gq -> GqEx(app, lc, ex, footer, locked)
         is Ex.Gw -> GwEx(app, lc, ex, footer, locked)
@@ -379,13 +384,13 @@ private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer
     }
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
-    footer.onCheck = { lc.submit(ex.opts[sel] == ex.w, answer = ex.w.en + " – " + ex.w.pl, mnemonicWord = ex.w) }
+    footer.onCheck = { lc.submit(ex.opts[sel] == ex.w, answer = ex.w.en + " – " + ex.w.pl, mnemonicWord = ex.w, given = ex.opts[sel].pl) }
 }
 
 @Composable
 private fun ChoiceEx(
     app: AppController, lc: LessonController, title: String, en: String, opts: List<String>, right: Int,
-    footer: FooterState, locked: Boolean, onResult: (Boolean) -> kotlin.Unit,
+    footer: FooterState, locked: Boolean, onResult: (Int) -> kotlin.Unit,
 ) {
     var sel by remember { mutableStateOf(-1) }
     Title(title)
@@ -397,7 +402,7 @@ private fun ChoiceEx(
     OptionList(opts, sel, locked, app.showKeyHints, right) { sel = it }
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in opts.indices) sel = i }
-    footer.onCheck = { onResult(sel == right) }
+    footer.onCheck = { onResult(sel) }
 }
 
 /** After the check the right option is marked, and a wrong choice next to it. */
@@ -709,7 +714,11 @@ private fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, footer
     }
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in ex.opts.indices) { sel = i; app.platform.tts.speak(ex.opts[i]) } }
-    footer.onCheck = { lc.submit(ex.opts[sel].equals(ex.ans, ignoreCase = true), answer = ex.s.en, speakOnOk = ex.s.en) }
+    footer.onCheck = {
+        // an extra sentence trains a word, so only the word is remembered
+        val given = if (ex.extraSentence != null) ex.opts[sel] else ex.toks.mapIndexed { i, t -> if (i == ex.blank) ex.opts[sel] else t }.joinToString(" ")
+        lc.submit(ex.opts[sel].equals(ex.ans, ignoreCase = true), answer = ex.s.en, speakOnOk = ex.s.en, given = given)
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -727,9 +736,10 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
         FoxBubble(ex.s.pl)
     }
     hint?.let { HintLine(it.resolve(), Modifier.padding(top = 4.dp)) }
-    // answer area
+    // answer area: two rows, so the tiles stay in place; one next to an earlier mistake on a small phone, or they would not fit
+    val rows = if (lc.earlierMistake != null && LocalExerciseHeight.current < 460.dp) 60.dp else 112.dp
     FlowRow(
-        Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(vertical = 6.dp),
+        Modifier.fillMaxWidth().heightIn(min = rows).padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         chosen.forEachIndexed { k, i ->
@@ -1000,7 +1010,7 @@ private fun GqEx(app: AppController, lc: LessonController, ex: Ex.Gq, footer: Fo
     val full = if ("___" in ex.q) ex.q.replace("___", ex.ans) else ex.ans
     val speakable = isSpeakableQuestion(ex.q, app.lang)
     footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
-    footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = full, why = raw(ex.why), speakOnOk = if (speakable) full else null) }
+    footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = full, why = raw(ex.why), speakOnOk = if (speakable) full else null, given = ex.opts[sel]) }
 }
 
 /** The first [n] lines of the story; lines after [shown] can only be heard. */

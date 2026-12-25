@@ -336,10 +336,30 @@
         <item>%1$d poznane</item>
         <item>%1$d poznanych</item>
     </string-array>
-    <string name="memory_strong">Mocne %1$d</string>
-    <string name="memory_good">Dobre %1$d</string>
-    <string name="memory_fading">Słabną %1$d</string>
-    <string name="memory_due">Do powtórki %1$d</string>
+    <string name="flash_title">Jak to powiesz %1$s?</string>
+    <string name="flash_show">Pokaż odpowiedź</string>
+    <string name="flash_rate_title">Udało się przypomnieć?</string>
+    <string name="flash_also">albo: %1$s</string>
+    <string name="flash_again">Nie</string>
+    <string name="flash_hard">Trudno</string>
+    <string name="flash_good">Dobrze</string>
+    <string name="flash_easy">Łatwo</string>
+    <string name="flash_soon">za chwilę</string>
+    <string name="flash_tomorrow">jutro</string>
+    <string name="flash_days">za %1$d dni</string>
+    <string name="flash_week">za tydzień</string>
+    <string name="flash_month">za miesiąc</string>
+    <string name="flash_two_months">za 2 miesiące</string>
+    <string name="earlier_today">Twoja dzisiejsza odpowiedź:</string>
+    <string name="earlier_yesterday">Twoja wczorajsza odpowiedź:</string>
+    <string name="earlier_days">Twoja odpowiedź sprzed %1$d dni:</string>
+    <string name="earlier_type">Rodzaj błędu: %1$s</string>
+    <string name="memory_before">Przed powtórką</string>
+    <string name="memory_now">Teraz</string>
+    <string name="memory_strong">Mocne %1$s</string>
+    <string name="memory_good">Dobre %1$s</string>
+    <string name="memory_fading">Słabną %1$s</string>
+    <string name="memory_due">Do powtórki %1$s</string>
     <string-array name="train_review_due">
         <item>%1$d element czeka na powtórkę, zanim zacznie się zacierać.</item>
         <item>%1$d elementy czekają na powtórkę, zanim zaczną się zacierać.</item>

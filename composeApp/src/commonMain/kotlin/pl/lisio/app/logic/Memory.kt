@@ -14,6 +14,8 @@ enum class Grade {
     HARD,
     /** Correct: promotion if at least half of the interval has passed since the last answer. */
     GOOD,
+    /** Rated as easy by the learner (flashcards only): like [GOOD], but promoted by two boxes. */
+    EASY,
 }
 
 /** Kind of effort an exercise requires. */
@@ -72,33 +74,30 @@ object Memory {
         val existing = st.mem[key]
         val m = existing ?: Mem(f = now).also { st.mem[key] = it }
         val before = m.b
-        val elapsed = now - m.last
-        val wasReview = existing != null && m.due <= now && elapsed >= REVIEW_GAP
+        val wasReview = existing != null && m.due <= now && now - m.last >= REVIEW_GAP
         m.n++
-        when (grade) {
-            Grade.AGAIN -> {
-                m.bad++
-                m.b = m.b / 2
-                m.due = now
-                m.lastOk = false
-            }
-            Grade.HARD -> {
-                if (m.b == 0) m.b = 1
-                m.due = now + interval(m.b)
-                m.lastOk = true
-            }
-            Grade.GOOD -> {
-                val cap = if (effort == Effort.RECOGNITION) RECOGNITION_CAP else MAX_BOX
-                val eligible = m.b == 0 || elapsed >= interval(m.b) / 2
-                if (eligible && m.b < cap) m.b++
-                m.due = now + interval(m.b)
-                m.lastOk = true
-            }
-        }
+        if (grade == Grade.AGAIN) m.bad++
+        m.b = boxAfter(m, grade, effort, now)
+        m.due = if (grade == Grade.AGAIN) now else now + interval(m.b)
+        m.lastOk = grade != Grade.AGAIN
         m.last = now
         answerSkill(m, skill, grade, now)
         return AnswerOutcome(wasNew = existing == null, wasReview = wasReview, boxBefore = before, boxAfter = m.b)
     }
+
+    private fun boxAfter(m: Mem, grade: Grade, effort: Effort, now: Long): Int = when (grade) {
+        Grade.AGAIN -> m.b / 2
+        Grade.HARD -> maxOf(m.b, 1)
+        Grade.GOOD, Grade.EASY -> {
+            val cap = if (effort == Effort.RECOGNITION) RECOGNITION_CAP else MAX_BOX
+            val eligible = m.b == 0 || now - m.last >= interval(m.b) / 2
+            if (eligible && m.b < cap) minOf(cap, m.b + if (grade == Grade.EASY) 2 else 1) else m.b
+        }
+    }
+
+    /** For how long [answer] with this grade would put the item off; 0 = it is due at once. */
+    fun delayAfter(st: AppState, key: String, grade: Grade, effort: Effort, now: Long): Long =
+        if (grade == Grade.AGAIN) 0 else interval(boxAfter(st.mem[key] ?: Mem(), grade, effort, now))
 
     /**
      * Recognising a known word against the clock ([SpeedRound]). A right answer trains only that skill: the review keeps its date,
@@ -122,7 +121,7 @@ object Memory {
         when (grade) {
             Grade.AGAIN -> s.b = s.b / 2
             Grade.HARD -> if (s.b == 0) s.b = 1
-            Grade.GOOD -> if (s.b < MAX_BOX && (s.b == 0 || now - s.last >= interval(s.b) / 2)) s.b++
+            Grade.GOOD, Grade.EASY -> if (s.b < MAX_BOX && (s.b == 0 || now - s.last >= interval(s.b) / 2)) s.b++
         }
         s.last = now
         s.ok = grade != Grade.AGAIN

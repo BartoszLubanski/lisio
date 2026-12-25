@@ -31,9 +31,9 @@ object SpeedRound {
     }
 
     /** Saves an answer to the item's memory (see [Memory.recogniseQuickly]) and the answer log. */
-    fun answer(st: AppState, key: String, ok: Boolean, now: Long, day: Long) {
+    fun answer(st: AppState, key: String, ok: Boolean, now: Long, day: Long, given: String? = null) {
         val outcome = Memory.recogniseQuickly(st, key, ok, now)
-        Journal.record(st, key, CODE, if (ok) Grade.GOOD else Grade.AGAIN, outcome, now, day)
+        Journal.record(st, key, CODE, if (ok) Grade.GOOD else Grade.AGAIN, outcome, now, day, given = given)
     }
 
     fun xp(right: Int): Int = minOf(right / 2, MAX_XP)

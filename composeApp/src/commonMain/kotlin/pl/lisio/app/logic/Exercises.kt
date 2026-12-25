@@ -21,6 +21,8 @@ sealed class Ex {
     data class Write(val ui: Int, val s: Sentence, override val key: String?, override val tag: ExTag? = null) : Ex()
     /** Say the sentence: from its Polish meaning, or after the speaker ([shadow], #120). */
     data class Speak(val ui: Int, val s: Sentence, override val key: String?, override val tag: ExTag? = null, val shadow: Boolean = false) : Ex()
+    /** Flashcard: recall the word, turn the card and rate yourself (#96). */
+    data class Flash(val ui: Int, val w: Word, override val key: String, override val tag: ExTag? = null) : Ex()
     data class Match(val ui: Int, val pairs: List<Word>) : Ex()
     data class Gq(val ui: Int, val q: String, val ans: String, val opts: List<String>, val why: String, override val key: String?, override val tag: ExTag? = null, val hasTyped: Boolean = false) : Ex()
     /** Grammar written instead of chosen (#114). */
@@ -59,6 +61,7 @@ sealed class Ex {
         is Build -> if (listen) "listen" else "build"
         is Write -> "write"
         is Speak -> if (shadow) "shadow" else "speak"
+        is Flash -> Flashcards.CODE
         is Match -> "match"
         is Gq -> "gq"
         is Gw -> "gw"
@@ -71,7 +74,7 @@ sealed class Ex {
     /** Picking from options (recognition) or producing the answer (recall). */
     val effort: Effort get() = when (this) {
         is Speak -> if (shadow) Effort.RECOGNITION else Effort.RECALL // repeating at once is not remembering
-        is Type, is Build, is Write, is Gw -> Effort.RECALL
+        is Type, is Build, is Write, is Gw, is Flash -> Effort.RECALL
         is Gq -> if (hasTyped) Effort.RECOGNITION else Effort.ONLY_CHOICE
         else -> Effort.RECOGNITION
     }
@@ -388,15 +391,18 @@ class ExerciseFactory(
                 val due = keys.filter { st.mem.getValue(it).due <= now }.sortedBy { Memory.recall(st, it, now) }
                 var pick = due.take(12)
                 if (pick.size < 8) pick = pick + keys.filter { it !in pick }.sortedBy { Memory.recall(st, it, now) }.take(8 - pick.size)
-                pick.shuffled(rnd).mapNotNull { adaptive(it) }
+                val cards = Flashcards.choose(st, pick, now, rnd)
+                pick.shuffled(rnd).mapNotNull { k -> if (k in cards) Memory.parse(k, course)?.let { Ex.Flash(it.unit, u(it.unit).words[it.index], k) } else adaptive(k) }
             }
             SessionKind.MISTAKES -> Memory.mistakeKeys(st, course)
                 .sortedByDescending { st.mem.getValue(it).last }.take(12)
                 .mapNotNull { k ->
                     val r = Memory.parse(k, course) ?: return@mapNotNull null
+                    // the same thing that went wrong is asked again, so the earlier answer can stand next to the task
+                    val asked = EarlierMistake.askedFor(st, k)
                     when (r.type) {
-                        'w' -> word(if (rnd.nextBoolean()) "type" else "mc", r.unit, u(r.unit).words[r.index])
-                        's' -> sentence("build", r.unit, u(r.unit).sent[r.index])
+                        'w' -> word(if (asked == Asked.WORD || asked == null && rnd.nextBoolean()) "type" else "mc", r.unit, u(r.unit).words[r.index])
+                        's' -> sentence(if (asked == Asked.MEANING) "mcs" else "build", r.unit, u(r.unit).sent[r.index])
                         else -> grammar(r.unit, r.index)
                     }
                 }

@@ -34,11 +34,12 @@ data class SkillMem(
 data class Ans(
     val k: String,           // item key
     val x: String,           // exercise code (Ex.code)
-    val g: Int,              // grade: 0 = AGAIN, 1 = HARD, 2 = GOOD
+    val g: Int,              // grade: 0 = AGAIN, 1 = HARD, 2 = GOOD, 3 = EASY
     val r: Boolean,          // review of a due item (came back after a break)
     val b: Int,              // box before the answer
     val t: Long,             // time (ms)
     val m: String? = null,   // recognised mistake type (MistakeType.code), also when the second try was right (#115)
+    val a: String? = null,   // the learner's answer when it was wrong (#96)
 )
 
 /** Statistics for one local day. */
@@ -175,6 +176,8 @@ class Store(private val platform: PlatformServices) {
         save()
     }
 
+    /** Local calendar days between [time] and now: 0 = today, 1 = yesterday. */
+    fun daysAgo(time: Long): Int = (today() - (time + platform.tzOffsetMillis()) / DAY_MS).toInt()
     fun today(): Long = (platform.nowMillis() + platform.tzOffsetMillis()) / DAY_MS
 
     /** Call on start: resets daily XP and either saves a broken streak with a freeze or resets it. */

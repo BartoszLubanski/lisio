@@ -238,6 +238,7 @@ fun ReviewDoneScreen(app: AppController, r: LessonResult) {
     ) {
         PageHeading(stringResource(if (mistakes) Res.string.review_done_mistakes else Res.string.review_done_title), polishPlural(Res.array.review_done_sub, r.tasks, r.tasks, r.firstTry))
         ResultStats(r)
+        r.memory?.let { (before, after) -> MemoryChange(before, after) }
         InfoCard(
             C.BlueLight, C.BlueDeep, LisIcons.Refresh,
             if (tomorrow > 0) polishPlural(Res.array.review_done_tomorrow, tomorrow, tomorrow) else stringResource(Res.string.review_done_tomorrow_none),

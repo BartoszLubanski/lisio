@@ -40,8 +40,8 @@ class InstanceLockTest : ScreenShots() {
         shot("already-open-font", ThemeMode.DARK, width = 440, height = 300, font = 1.3f) { AlreadyOpenScreen(stringResource(Res.string.already_open_text), stringResource(Res.string.already_open_close)) {} }
     }
 
-    @Test fun messageOfTheBrowserFitsPhones() {
-        for (d in listOf(Device.SMALL, Device.S24)) shot("already-open-tab-${d.w}", width = d.w, height = d.h, font = 1.3f) {
+    @Test fun messageOfTheBrowserFitsPhonesAndBigMonitors() {
+        for (d in listOf(Device.SMALL, Device.S24, Device.BIG_MONITOR)) shot("already-open-tab-${d.w}", width = d.w, height = d.h, font = if (d == Device.BIG_MONITOR) 1f else 1.3f) {
             AlreadyOpenScreen(stringResource(Res.string.already_open_tab_text), stringResource(Res.string.already_open_here)) {}
         }
     }

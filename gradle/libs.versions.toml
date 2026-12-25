@@ -8,7 +8,7 @@ kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.13.0"
 ktor = "3.6.3"
 android-compileSdk = "37"
-android-minSdk = "26"
+android-minSdk = "31"
 android-targetSdk = "36"
 
 [libraries]

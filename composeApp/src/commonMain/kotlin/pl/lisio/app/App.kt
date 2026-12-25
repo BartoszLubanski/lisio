@@ -37,6 +37,10 @@ private val courseJson = Json { ignoreUnknownKeys = true }
 @Composable
 fun App(platform: PlatformServices) {
     val store = remember { Store(platform) }
+    if (store.needsUpdate) {
+        LisTheme { UpdateAppScreen() }
+        return
+    }
     store.version // reload when the selected course changes
     val info = CourseCatalog.find(store.state.course) ?: CourseCatalog.default
     val file = info.file(store.state.level) ?: info.levels.first().file

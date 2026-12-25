@@ -230,8 +230,8 @@ Every item has an owner stage in the roadmap. New debt is added here (or as a `t
 
 | # | Debt | Location in code | Risk | Stage |
 |---|---|---|---|---|
-| D1 | Position-based progress keys | `logic/Memory.kt` (`keyWord`…), `ui/AppController.kt` (`isDone`) | 🔴 lost / mixed-up progress | 1 |
-| D2 | Silent state reset on read errors | `data/AppState.kt` → `Store.load()` | 🔴 lost progress | 1 |
+| D1 | ~~Position-based progress keys~~ stable content IDs since #18 | `logic/Memory.kt` (`keyWord`…), `ui/AppController.kt` (`isDone`) | ✅ paid | 1 |
+| D2 | ~~Silent state reset on read errors~~ copies and messages since #16, #170 | `data/StateStorage.kt` | ✅ paid | 1 |
 | D20 | ~~Outdated Kotlin and Compose~~ upgraded in #20 and #151 | `gradle/libs.versions.toml` | ✅ paid | 1 |
 | D3 | API key in the app and in backups | `ai/Claude.kt`, `AppState.apiKey`, `AndroidManifest.xml` (`allowBackup`) | 🟠 debug-only once AI is hidden in releases | 1 (hide), 9 |
 | D4 | No `stop_reason` handling; small `max_tokens` with the model's default thinking | `ai/Claude.kt` (`send`) | 🟡 (AI postponed) | 9 |
@@ -247,7 +247,7 @@ Every item has an owner stage in the roadmap. New debt is added here (or as a `t
 | D18 | Shared components inside a screen file (`FunBox`, `OptionList`…) | `ui/LessonScreen.kt` | 🟡 | 3 |
 | D5 | Test mode on by default | `AppState.unlockAll = true` | 🟠 no progression for users | 6 |
 | D6 | Reminders do not survive a phone restart | `AndroidServices.kt` (`AndroidReminders`) | 🟠 | 6 |
-| D14 | `Tts.available` is always `true` on Android | `AndroidServices.kt` (`AndroidTts`) | 🟡 | 6 |
+| D14 | ~~`Tts.available` is always `true` on Android~~ real voice status since #109 | `AndroidServices.kt` (`AndroidTts`) | ✅ paid | 6 |
 | D16 | No accessibility (descriptions, contrast) | `ui/Components.kt`, `ui/Theme.kt` | 🟠 stores, users | 6 |
 | D13 | No Xcode project | `iosApp/` | 🟠 iOS cannot be built without manual work | 7 |
 | D12 | 13 `catch (Exception)` blocks, many empty | whole project | 🟡 hidden errors | ongoing |

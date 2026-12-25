@@ -78,7 +78,7 @@ fun App(platform: PlatformServices) {
         } else if (app != null) {
             LifecycleResumeEffect(app) {
                 app.onResume()
-                onPauseOrDispose {}
+                onPauseOrDispose { app.onPause() }
             }
             // the system may have lost the alarm, and the permission may be gone: the switch must tell the truth (#173)
             val reminderTitle = stringResource(Res.string.reminder_title)

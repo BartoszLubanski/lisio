@@ -33,7 +33,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 Since v2, `Mem` (item memory) has an `f` field: the time of the first encounter. Items saved earlier have `f = 0`.
 Since schema 5, `s` keeps a box per skill (`r` recognise, `w` write, `h` hear, `s` say): `SkillMem(b, last, ok)`, [ADR-0013](adr/0013-memory-per-skill.md).
 `Ans` (log entry): `k` key, `x` exercise code, `g` grade 0/1/2/3 (AGAIN/HARD/GOOD/EASY), `r` due review, `b` box before, `t` time, `m` recognised mistake type (#115, null in older entries), `a` the learner's answer when it was wrong (#96, at most 80 characters, null in older entries).
-`DayStat`: `answers`, `good`, `reviews`, `reviewsOk`, `newItems`, `xp` and `seconds` (for the statistics screen, #85). Meaning of the metrics: [04 §6](04-learning-engine.md#6-answer-log-and-metrics-journal).
+`DayStat`: `answers`, `good`, `reviews`, `reviewsOk`, `newItems`, `xp` and `seconds` (for the statistics screen, #85; time in the background does not count and one step counts for at most 2 minutes, `ActiveTime`, #165). Meaning of the metrics: [04 §6](04-learning-engine.md#6-answer-log-and-metrics-journal).
 
 All v2 fields have default values, so state saved before v2 loads without a migration.
 

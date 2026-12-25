@@ -78,7 +78,7 @@ class ExamSession(private val app: AppController, val section: Int?, val questio
             val key = a.question.key?.takeIf { it in st.mem } ?: return@forEach
             val grade = if (a.ok) Grade.GOOD else Grade.AGAIN
             val typed = a.question.typed
-            val skill = if (a.question.audio != null) Skill.HEAR else if (typed) Skill.WRITE else Skill.RECOGNISE
+            val skill = if (a.question.byEar) Skill.HEAR else if (typed) Skill.WRITE else Skill.RECOGNISE
             val outcome = Memory.answer(st, key, grade, if (typed) Effort.RECALL else Effort.RECOGNITION, now, skill)
             Journal.record(st, key, "exam", grade, outcome, now, app.store.today())
         }
@@ -190,7 +190,10 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
             Btn3D(stringResource(Res.string.common_next), Modifier.weight(1.6f), enabled = given.isNotBlank()) { submit() }
         }
     }
-    LaunchedEffect(s.idx) { if (q.audio != null && app.platform.tts.available) { delay(300); app.platform.tts.speak(q.audio) } }
+    LaunchedEffect(s.idx) {
+        // reading aloud can be switched off, a question that can only be heard still plays
+        if (q.audio != null && (app.audioOn || (q.byEar && app.platform.tts.available))) { delay(300); app.platform.tts.speak(q.audio) }
+    }
 }
 
 @Composable

@@ -126,8 +126,12 @@ class AppController(
     /** Call when the app comes to the front. The system keeps it in memory for days, so a new day often comes without a new start. */
     fun onResume() {
         store.rollDay()
+        lesson?.resume()
         noticeSavedStreak()
     }
+
+    /** Call when the app goes to the background. */
+    fun onPause() { lesson?.pause() }
 
     /** Only on Home, never over an unfinished lesson, and only while there is still today's lesson to do. */
     private fun noticeSavedStreak() {

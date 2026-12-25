@@ -31,7 +31,7 @@ It is a portfolio project built to commercial standards: a documented architectu
 - Exercises are **generated** from content files, and tests run the real courses through the generators to catch ambiguous or wrong tasks.
 - Saved progress is versioned: every format change has a migration with a test ([05](docs/05-data-and-state.md#4-migrations)).
 - Tests draw the real screens off-screen. The picture above was made by them.
-- CI builds and tests Android, desktop and iOS on every pull request ([10](docs/10-build-and-release.md#4-continuous-integration)).
+- CI builds and tests Android and desktop on every pull request; the iOS job is started by hand for now ([10](docs/10-build-and-release.md#4-continuous-integration)).
 
 ## How it is made
 

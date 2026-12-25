@@ -39,6 +39,10 @@ class SituationSession(val situation: Situation, private val partner: SituationP
     var result by mutableStateOf<Assessment?>(null)
         private set
     var hintShown by mutableStateOf(false)
+    /** What the finished conversation brought; null until then. */
+    var rewards by mutableStateOf<Rewards?>(null)
+    /** The learner has left the finished conversation and sees what it brought. */
+    var celebrating by mutableStateOf(false)
     val finished: Boolean get() = turn >= situation.turns.size
 
     suspend fun start() { if (turn < 0) advance() }
@@ -88,11 +92,14 @@ fun SituationCard(app: AppController, section: Int) {
 
 @Composable
 fun SituationScreen(app: AppController, session: SituationSession) {
+    if (session.celebrating) {
+        Celebrate(app, levelDone = false, session.rewards) { LaunchedEffect(Unit) { app.goHome() } }
+        return
+    }
     val s = session.situation
     val scope = rememberCoroutineScope()
     val scroll = rememberScrollState()
     var input by remember { mutableStateOf(TextFieldValue("")) }
-    var xp by remember { mutableStateOf(XP_SITUATION) }
     var listening by remember { mutableStateOf(false) }
     fun say(text: String, pitch: Float = s.pitch) = app.platform.tts.speak(text, pitch = pitch)
 
@@ -110,7 +117,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
     val next = {
         input = TextFieldValue("")
         app.platform.tts.stop()
-        scope.launch { session.advance(); if (session.finished) xp = app.situationFinished(s.id) }
+        scope.launch { session.advance(); if (session.finished) app.finishSituation(session) }
         Unit
     }
 
@@ -163,7 +170,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
             Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(C.Surface).aboveSystemBar().pageWidth().padding(horizontal = 18.dp, vertical = 14.dp),
         ) {
             when {
-                session.finished -> Btn3D(stringResource(Res.string.situation_finish, xp), Modifier.fillMaxWidth()) { app.goHome() }
+                session.finished -> Btn3D(stringResource(Res.string.situation_finish, session.rewards?.xp ?: XP_SITUATION), Modifier.fillMaxWidth()) { app.leaveSituation() }
                 session.result == null -> Btn3D(stringResource(Res.string.common_check), Modifier.fillMaxWidth(), enabled = input.text.isNotBlank(), onClick = send)
                 else -> {
                     if (session.result is Assessment.Understood || session.result is Assessment.Unknown) {

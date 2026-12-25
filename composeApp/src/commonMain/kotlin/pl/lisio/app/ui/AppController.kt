@@ -66,6 +66,12 @@ val LESSON_DESC = listOf(
 )
 const val LESSONS_PER_UNIT = 6
 
+/** What a finished task brought. [achievements] = ids of the new ones. */
+data class Rewards(val xp: Int, val goalHit: Boolean = false, val achievements: List<String> = emptyList()) {
+    /** There is more to show than points. */
+    val special: Boolean get() = goalHit || achievements.isNotEmpty()
+}
+
 data class LevelInfo(val id: String, val name: StringResource, val ready: Boolean)
 val LEVELS = listOf(
     LevelInfo("A1", Res.string.level_a1, true), LevelInfo("A2", Res.string.level_a2, false), LevelInfo("B1", Res.string.level_b1, false),
@@ -285,12 +291,28 @@ class AppController(
         screen = Screen.RealLife
     }
 
-    /** The conversation reached its end; repeating it later gives less. Returns the points. */
-    fun situationFinished(id: String): Int {
-        val xp = if (id in st.situations) XP_SITUATION_AGAIN else XP_SITUATION
-        store.addXp(xp)
-        store.update { situations += id; sessions++ }
-        return xp
+    /** The conversation reached its end; repeating it later gives less. A double tap is rewarded once. */
+    fun finishSituation(s: SituationSession) {
+        if (s.rewards != null) return
+        val xp = if (s.situation.id in st.situations) XP_SITUATION_AGAIN else XP_SITUATION
+        st.situations += s.situation.id
+        st.sessions++
+        s.rewards = reward(xp)
+    }
+
+    /** Leaves the conversation; when it brought more than points, that is shown first. */
+    fun leaveSituation() {
+        val s = situation
+        if (s?.rewards?.special == true && !s.celebrating) s.celebrating = true else goHome()
+    }
+
+    /** Adds the points of a finished task, unlocks achievements and saves. An earned freeze is told at once, the rest is shown by [Celebrate]. */
+    fun reward(xp: Int): Rewards {
+        val r = if (xp > 0) store.addXp(xp) else null // a task without points does not keep the streak
+        if (r?.freezeEarned == true) showToast(text(Res.string.toast_freeze_earned))
+        val unlocked = Achievements.check(st, now()).map { it.id }
+        store.save()
+        return Rewards(xp, r?.goalHit == true, unlocked)
     }
 
     fun startSession(kind: SessionKind) {
@@ -341,16 +363,12 @@ class AppController(
         st.progress.speedBest = maxOf(before, s.right)
         st.sessions++
         st.days.getOrPut(store.today()) { DayStat() }.seconds += SpeedRound.SECONDS
-        val xp = SpeedRound.xp(s.right)
-        val r = if (xp > 0) store.addXp(xp) else null // guessing for a minute does not keep the streak
-        if (r?.freezeEarned == true) showToast(text(Res.string.toast_freeze_earned))
-        val unlocked = Achievements.check(st, now()).map { it.id }
-        store.save()
+        val rewards = reward(SpeedRound.xp(s.right)) // guessing for a minute gives no points
         speed = null
         screen = Screen.Done(
             LessonResult(
-                text(Res.string.session_speed), text(Res.string.session_speed), xp, s.right * 100 / s.answered, SpeedRound.SECONDS,
-                goalHit = r?.goalHit == true, achievements = unlocked, art = ScreenArt.SPEED,
+                text(Res.string.session_speed), text(Res.string.session_speed), rewards.xp, s.right * 100 / s.answered, SpeedRound.SECONDS,
+                goalHit = rewards.goalHit, achievements = rewards.achievements, art = ScreenArt.SPEED,
                 speed = SpeedResult(s.right, s.bestStreak, before, s.missed.toList()),
             ),
         )
@@ -379,6 +397,7 @@ class AppController(
             voiceHelp -> voiceHelp = false
             leaveQuestion != null -> stay()
             unfinished != null -> leaving = unfinished
+            screen == Screen.RealLife -> leaveSituation()
             screen != Screen.Home -> goHome()
             else -> tab = Tab.Learn
         }

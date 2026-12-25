@@ -11,7 +11,6 @@ import pl.lisio.app.logic.Postponed
 import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.quietKey
 import pl.lisio.app.logic.quietSkill
-import pl.lisio.app.logic.Achievements
 import pl.lisio.app.logic.ActiveTime
 import pl.lisio.app.logic.EarlierMistake
 import pl.lisio.app.logic.Effort
@@ -385,22 +384,19 @@ class LessonController(
                 }
             }
         }
-        val r = app.store.addXp(xp)
-        if (r.goalHit && !isCheck) sub = text(Res.string.done_goal_hit)
-        if (r.freezeEarned) app.showToast(text(Res.string.toast_freeze_earned))
-        val subtitle = sub ?: plural(Res.array.done_streak, st.streak)
         val secs = time.seconds(app.now())
         st.days.getOrPut(app.store.today()) { DayStat() }.seconds += secs
         if (courseDone) st.levelsDone++
-        val unlocked = Achievements.check(st, app.now()).map { it.id }
-        app.store.save()
+        val rewards = app.reward(xp)
+        if (rewards.goalHit && !isCheck) sub = text(Res.string.done_goal_hit)
+        val subtitle = sub ?: plural(Res.array.done_streak, st.streak)
         val acc = if (isCheck) (total - failed.size) * 100 / maxOf(1, total) else (total * 100) / maxOf(1, total + mistakes)
         if (st.sound) app.platform.beep(true)
         val tasks = total
         app.screen = Screen.Done(
             LessonResult(
                 title, subtitle, xp, acc, secs, cando, candoConfirmed, placement, kind,
-                tasks = tasks, firstTry = (tasks - failed.size).coerceAtLeast(0), goalHit = r.goalHit, courseDone = courseDone, achievements = unlocked,
+                tasks = tasks, firstTry = (tasks - failed.size).coerceAtLeast(0), goalHit = rewards.goalHit, courseDone = courseDone, achievements = rewards.achievements,
                 memory = (memoryBefore to app.wordStrengths()).takeIf { (a, b) -> kind != ResultKind.LESSON && a != b },
                 art = ScreenArt.of(app, mode), words = queue.mapNotNull { newWord(it) }.distinct(),
             ),

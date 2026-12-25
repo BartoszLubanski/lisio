@@ -1117,16 +1117,11 @@ private fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx, 
 @Composable
 fun DoneScreen(app: AppController, r: LessonResult) {
     r.placement?.let { (start, units) -> PlacementResultScreen(app, r, start, units); return }
-    // moments before the result: course complete, then the daily goal
-    var moments by remember {
-        mutableStateOf(listOfNotNull("course".takeIf { r.courseDone }, "goal".takeIf { r.goalHit }) + r.achievements.map { "badge:$it" })
-    }
-    val moment = moments.firstOrNull()
-    when {
-        moment == "course" -> { CourseCompleteScreen(app) { moments = moments.drop(1) }; return }
-        moment == "goal" -> { GoalReachedScreen(app) { moments = moments.drop(1) }; return }
-        moment != null && moment.startsWith("badge:") -> { AchievementUnlockedScreen(app, moment.removePrefix("badge:")) { moments = moments.drop(1) }; return }
-    }
+    Celebrate(app, r.courseDone, Rewards(r.xp, r.goalHit, r.achievements)) { TaskResult(app, r) }
+}
+
+@Composable
+private fun TaskResult(app: AppController, r: LessonResult) {
     r.speed?.let { SpeedRoundDone(app, r, it); return }
     if (r.kind != ResultKind.LESSON) { ReviewDoneScreen(app, r); return }
     val plan = remember { app.plan() } // daily planner: suggest the next best step right away

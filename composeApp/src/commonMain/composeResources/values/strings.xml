@@ -694,6 +694,10 @@
     <string name="moment_keep_learning">Ucz się dalej</string>
     <string name="moment_enough_today">Na dziś wystarczy</string>
     <string name="moment_freezes_have">Masz %1$d z %2$d ochron serii. Ochrona ratuje serię, gdy opuścisz dzień.</string>
+    <!-- desktop: a second window (#172) -->
+    <string name="already_open_title">Lisio jest już otwarte</string>
+    <string name="already_open_text">Ucz się dalej w tamtym oknie. Dwa naraz mogłyby nadpisać Twoje postępy.</string>
+    <string name="already_open_close">Zamknij to okno</string>
     <string name="update_title">Zaktualizuj Lisio</string>
     <string name="update_text">Twoje postępy zapisała nowsza wersja aplikacji. Nic nie zginęło: po aktualizacji wszystko będzie na swoim miejscu.</string>
     <string name="moment_streak_saved_title">Seria uratowana</string>

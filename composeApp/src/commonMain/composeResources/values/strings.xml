@@ -50,6 +50,35 @@
     <string name="course_levels">Poziomy: %1$s</string>
 
     <!-- accessibility labels of icon-only buttons -->
+    <string name="voice_missing">Brak %1$s głosu</string>
+    <string name="voice_missing_text">Pobierz go, żeby słyszeć wymowę.</string>
+    <string name="voice_add">Dodaj głos</string>
+    <string name="voice_add_short">Dodaj</string>
+    <string name="voice_help_text">Bez niego to urządzenie nie przeczyta na głos słów ani zdań, a zadania ze słuchu czekają w Treningu.</string>
+    <string-array name="voice_steps_android">
+        <item>Otwórz ustawienie „Zamiana tekstu na mowę”. Samodzielnie znajdziesz je przez wyszukiwarkę w Ustawieniach.</item>
+        <item>Wybierz język, którego się uczysz, i pobierz jego głos. Gdy nie ma go na liście, zmień silnik mowy, np. na Google.</item>
+        <item>Wróć do Lisio, a lektor od razu zacznie działać.</item>
+    </string-array>
+    <string-array name="voice_steps_ios">
+        <item>Otwórz Ustawienia → Dostępność → Czytaj i mów. W starszym systemie to miejsce nazywa się Zawartość mówiona.</item>
+        <item>Wejdź w Głosy, wybierz język, którego się uczysz, i pobierz jeden z głosów.</item>
+        <item>Wróć do Lisio, a lektor od razu zacznie działać.</item>
+    </string-array>
+    <string-array name="voice_steps_windows">
+        <item>Otwórz Ustawienia → Czas i język → Mowa.</item>
+        <item>W części Zarządzaj głosami naciśnij Dodaj głosy, zaznacz język, którego się uczysz, i naciśnij Dodaj.</item>
+        <item>Po kilku minutach wróć do Lisio, a lektor zacznie działać.</item>
+    </string-array>
+    <string-array name="voice_steps_macos">
+        <item>Otwórz Ustawienia systemowe → Dostępność → Czytaj i mów. W starszym systemie to miejsce nazywa się Zawartość mówiona.</item>
+        <item>Przy pozycji Głos systemowy naciśnij przycisk informacji, wybierz język, którego się uczysz, i pobierz jeden z głosów.</item>
+        <item>Wróć do Lisio, a lektor od razu zacznie działać.</item>
+    </string-array>
+    <string-array name="voice_steps_linux">
+        <item>Zainstaluj program espeak-ng, na przykład z menedżera pakietów swojego systemu.</item>
+        <item>Wróć do Lisio, a lektor od razu zacznie działać.</item>
+    </string-array>
     <string name="cd_close">Zamknij</string>
     <string name="cd_fox">Lisek Lisio</string>
     <string name="cd_listen">Odsłuchaj</string>
@@ -106,7 +135,7 @@
     <string name="exam_section_title">Test sekcji %1$s</string>
     <string name="exam_final_intro">%1$d pytań bez podpowiedzi. Zaliczasz od %2$d% punktów i co najmniej %3$d% w każdej części. Nagrań możesz posłuchać trzy razy. Zajmie to około 25 minut.</string>
     <string name="exam_section_intro">%1$d pytań bez podpowiedzi. Zaliczasz od %2$d% punktów i co najmniej %3$d% w każdej części. Błędy trafią do powtórek.</string>
-    <string name="exam_needs_voice">Egzamin sprawdza też słuchanie, a to urządzenie nie ma głosu w tym języku. Zainstaluj głos w ustawieniach zamiany tekstu na mowę i wróć tutaj.</string>
+    <string name="exam_needs_voice">Egzamin sprawdza też słuchanie, a to urządzenie nie ma głosu w tym języku. Dodaj go i wróć tutaj.</string>
     <string name="exam_start">Zaczynam</string>
     <string name="exam_skill_vocabulary">Słownictwo</string>
     <string name="exam_skill_grammar">Gramatyka</string>

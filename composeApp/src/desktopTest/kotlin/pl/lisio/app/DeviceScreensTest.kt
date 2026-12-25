@@ -104,6 +104,36 @@ class DeviceScreensTest : ScreenShots() {
         }
     }
 
+    /** Messages about a missing voice: on Home, in the profile, in a lesson and in the exam (#109). */
+    @Test fun missingVoiceOnRealDevices() {
+        fun silent(theme: String, guide: VoiceGuide = VoiceGuide.ANDROID) = app(theme, services = FakeServices(voice = VoiceStatus.MISSING_DATA, guide = guide))
+        fun at(name: String, content: @androidx.compose.runtime.Composable (AppController) -> kotlin.Unit) {
+            for (d in Device.entries) device(name, d, ThemeMode.LIGHT) { content(silent(ThemeMode.LIGHT)) }
+            device(name, Device.S24, ThemeMode.DARK) { content(silent(ThemeMode.DARK)) }
+            device(name, Device.SMALL, ThemeMode.LIGHT, font = 1.5f) { content(silent(ThemeMode.LIGHT)) }
+        }
+        at("voice-home") { HomeScreen(it) }
+        for (guide in VoiceGuide.entries) for (d in listOf(Device.SMALL, Device.S24)) device("voice-sheet-${guide.name.lowercase()}", d, ThemeMode.LIGHT) { VoiceSheet(silent(ThemeMode.LIGHT, guide)) }
+        device("voice-sheet-android", Device.S24, ThemeMode.DARK) { VoiceSheet(silent(ThemeMode.DARK)) }
+        device("voice-sheet-android", Device.SMALL, ThemeMode.LIGHT, font = 1.5f) { VoiceSheet(silent(ThemeMode.LIGHT)) }
+        shot("voice-profile", width = 360, height = 2400) { HomeScreen(silent(ThemeMode.LIGHT).also { it.tab = Tab.Profile }) }
+        val a = silent(ThemeMode.LIGHT)
+        a.startLesson(20, 1)
+        val lc = assertNotNull(a.lesson)
+        while (lc.current !is Ex.Mc) answer(lc, true)
+        device("voice-lesson", Device.S24, ThemeMode.LIGHT) { LessonScreen(a, lc) }
+        device("voice-exam", Device.S24, ThemeMode.LIGHT) { ExamScreen(a, ExamSession(a, null, List(20) { pl.lisio.app.logic.ExamQuestion(pl.lisio.app.logic.ExamSkill.GRAMMAR, "?", "!") })) }
+    }
+
+    /** The message goes away as soon as the voice is there, without a restart (#109). */
+    @Test fun voiceMessageFollowsTheStatus() {
+        val services = FakeServices(voice = VoiceStatus.MISSING_DATA)
+        val a = app(services = services)
+        a.voiceHelp = true
+        shot("voice-installed", width = Device.S24.w, height = Device.S24.h, midway = { services.voice = VoiceStatus.READY }) { VoiceSheet(a) }
+        kotlin.test.assertFalse(a.voiceHelp)
+    }
+
     /** The frame around the screens must not squeeze their pictures into a phone-like column. */
     @Test fun appFillsAWideWindow() {
         shot("app-welcome-wide", width = Device.WIDE.w, height = Device.WIDE.h) { App(FakeServices()) }

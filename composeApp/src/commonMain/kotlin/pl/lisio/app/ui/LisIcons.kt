@@ -41,6 +41,7 @@ object LisIcons {
     val Heart = filled("Heart", "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z")
     val Close = stroke("Close", "M6 6l12 12M18 6L6 18", width = 2.4f)
     val Speaker = stroke("Speaker", "M4 10v4h4l5 4V6L8 10z", "M16 9a4 4 0 0 1 0 6", "M18.5 6.5a8 8 0 0 1 0 11")
+    val SpeakerOff = stroke("SpeakerOff", "M4 10v4h4l5 4V6L8 10z", "M16.5 9.5l5 5M21.5 9.5l-5 5")
     val Slow = stroke("Slow", "M3 17h14a4 4 0 0 0 4-4v-1a3 3 0 0 0-3-3h-1a6 6 0 0 0-12 0v8", "M7 17v2M15 17v2")
     val Mic = stroke("Mic", "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z", "M5 11a7 7 0 0 0 14 0M12 18v3")
     val Stop = filled("Stop", "M7 7h10v10H7z")

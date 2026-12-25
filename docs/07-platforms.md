@@ -9,7 +9,7 @@ The only exception is `PlatformBackHandler`, done with `expect/actual` because i
 
 | Service | Interface | Used for |
 |---|---|---|
-| Text-to-speech | `Tts`: `available`, `setLanguage(tag)`, `speak(text, slow, pitch)`, `speaking`, `stop()` (language from the course `LanguageProfile`) | reading words, sentences, stories (different voices via `pitch`) |
+| Text-to-speech | `Tts`: `status`, `available`, `setLanguage(tag)`, `refresh()`, `openVoiceSettings()`, `guide`, `speak(text, slow, pitch)`, `speaking`, `stop()` (language from the course `LanguageProfile`) | reading words, sentences, stories (different voices via `pitch`) |
 | Speech recognition | `SpeechInput`: `available`, `listen(onResult)`, `cancel()` | "Say it out loud" exercise, speaking practice |
 | Storage | `KeyValueStore`: `getString`, `putString` | saving `AppState` |
 | Reminders | `Reminders`: `available`, `schedule(hour, title, body)`, `cancel()` | daily notification |
@@ -19,13 +19,19 @@ The only exception is `PlatformBackHandler`, done with `expect/actual` because i
 **Rule:** if a service is not available, `available = false` and the common code switches the exercise to a variant without it
 (dictation → typing, speaking → self-assessment / building). The app must never get stuck on a missing service.
 
+**Missing voice (#109).** `Tts.status` is `CHECKING`, `READY`, `MISSING_DATA` (the voice has to be downloaded) or `NOT_SUPPORTED`
+(no speech engine, or it does not know the language). It is Compose state, so screens change as soon as a voice appears. For the last two
+Home shows a message that can be closed (remembered per course), the profile keeps a row with the same button, and lessons show a crossed-out
+speaker that explains what to do. The button calls `openVoiceSettings()`; where it returns `false`, the learner gets the steps for the
+platform (`guide`) as text. `App` calls `refresh()` every time the learner comes back to the app.
+
 ## 2. Android
 
 Code: [`androidMain/`](../composeApp/src/androidMain/kotlin/pl/lisio/app/), manifest: [`AndroidManifest.xml`](../composeApp/src/androidMain/AndroidManifest.xml).
 
 | Service | Implementation | Notes |
 |---|---|---|
-| Text-to-speech | `TextToSpeech`, locale of the course (`en-US` with fallback `UK`, `es-ES`), rate 0.95 / 0.55 | `available = false` when `setLanguage` reports missing voice data (#41) |
+| Text-to-speech | `TextToSpeech`, locale of the course (`en-US` with fallback `UK`, `es-ES`), rate 0.95 / 0.55 | `setLanguage` alone is not enough: Google's engine accepts languages whose voice is not downloaded and then stays silent, so a voice with the `notInstalled` feature also counts as `MISSING_DATA`. `openVoiceSettings()` opens the engine's download screen, or the system text-to-speech settings (#41, #109) |
 | Speech | `SpeechRecognizer`, course locale (`EXTRA_LANGUAGE`), up to 5 results | asks for `RECORD_AUDIO` on first use via `MainActivity.requestPermission` |
 | Storage | `SharedPreferences("lisio")` | |
 | Reminders | `AlarmManager.setInexactRepeating` + `ReminderReceiver` → `NotificationCompat` (channel `reminders`) | asks for `POST_NOTIFICATIONS` (API 33+) |
@@ -58,7 +64,7 @@ Code: [`iosMain/`](../composeApp/src/iosMain/kotlin/pl/lisio/app/), Swift: [`ios
 
 | Service | Implementation | Notes |
 |---|---|---|
-| Text-to-speech | `AVSpeechSynthesizer`, voice for the course locale, rate 0.45 / 0.3 | `available = false` without a voice for the language |
+| Text-to-speech | `AVSpeechSynthesizer`, voice for the course locale, rate 0.45 / 0.3 | `MISSING_DATA` without a voice for the language; iOS has no link to its voice settings, so the steps are text |
 | Speech | **none** (`available = false`) | speaking exercises use self-assessment |
 | Storage | `NSUserDefaults` | |
 | Reminders | `UNUserNotificationCenter`, `UNCalendarNotificationTrigger` (daily on the hour) | asks for permission when turned on |
@@ -79,7 +85,6 @@ generate an empty KMP project (kmp.jetbrains.com, "Share UI"), copy `iosApp` wit
 | 1 | No speech recognition | `SFSpeechRecognizer` + `AVAudioEngine`, `en-US`; the `NSMicrophoneUsageDescription` and `NSSpeechRecognitionUsageDescription` entries are prepared |
 | 2 | No back gesture | when upgrading Compose Multiplatform, check support for the edge swipe gesture on iOS and wire it into `PlatformBackHandler` |
 | 3 | No Xcode project | see above |
-| 4 | Text-to-speech does not check for an `en-US` voice | check `AVSpeechSynthesisVoice.voiceWithLanguage` ≠ null and set `available` |
 
 ## 4. Desktop
 
@@ -89,7 +94,7 @@ Target `jvm("desktop")`, source set `desktopMain` (#22). Run with `./gradlew :co
 |---|---|---|
 | Window | `main.kt`: `application { Window(…) }`, 480 × 860 | Esc is the back button (`DesktopBack`, `actual PlatformBackHandler`) |
 | Storage | `FileKeyValueStore`: one file per key in `%APPDATA%\Lisio`, `~/Library/Application Support/Lisio` or `~/.local/share/lisio` | written to a temporary file first (#23) |
-| Text-to-speech | `DesktopTts`: Windows System.Speech via PowerShell, macOS `say`, Linux `espeak-ng` | `available` once a voice for the course language is installed (Windows: Settings → Time & language → Speech) |
+| Text-to-speech | `DesktopTts`: Windows System.Speech via PowerShell, macOS `say`, Linux `espeak-ng` | a voice for the course language is looked up in the background, again when the window gets the focus while it is missing; the steps are text (Windows: Settings → Time & language → Speech) |
 | Sound | `Tones`: generated tones (javax.sound) | |
 | Speech recognition, reminders | not available | exercises use self-assessment |
 | Layout and keys | two-column Home and lesson from 1000 dp; other screens put a picture on the left or keep cards at most 760 dp wide, long texts 640 dp (`App.kt`, `ui/WideLayout.kt`, `ui/Illustrated.kt`); Enter = check / continue, 1–4 = options, Esc = back (`handleLessonKey`) | matching and sentence building still need the mouse |

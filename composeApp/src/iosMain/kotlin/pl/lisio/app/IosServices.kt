@@ -1,5 +1,8 @@
 package pl.lisio.app
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import platform.AVFAudio.AVSpeechBoundary
 import platform.AVFAudio.AVSpeechSynthesisVoice
 import platform.AVFAudio.AVSpeechSynthesizer
@@ -52,9 +55,21 @@ class IosServices : PlatformServices {
 private class IosTts : Tts {
     private val synth = AVSpeechSynthesizer()
     private var tag = "en-US"
-    override val available: Boolean get() = AVSpeechSynthesisVoice.voiceWithLanguage(tag) != null
+    override var status by mutableStateOf(VoiceStatus.CHECKING)
+        private set
+    override val guide = VoiceGuide.IOS
 
-    override fun setLanguage(tag: String) { this.tag = tag }
+    override fun setLanguage(tag: String) {
+        this.tag = tag
+        refresh()
+    }
+
+    override fun refresh() {
+        status = if (AVSpeechSynthesisVoice.voiceWithLanguage(tag) != null) VoiceStatus.READY else VoiceStatus.MISSING_DATA
+    }
+
+    /** iOS has no link to its voice settings. */
+    override fun openVoiceSettings() = false
 
     override fun speak(text: String, slow: Boolean, pitch: Float) {
         synth.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)

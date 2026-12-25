@@ -320,14 +320,15 @@ fun FunBox(html: String) {
 
 @Composable
 fun ExampleList(app: AppController, items: List<Pair<String, String>>) {
+    val voice = app.platform.tts.available
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { (en, pl) ->
-            OptionCard(Modifier.fillMaxWidth(), onClick = { app.platform.tts.speak(en) }) {
+            OptionCard(Modifier.fillMaxWidth(), onClick = { if (voice) app.platform.tts.speak(en) else app.voiceHelp = true }) {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (app.platform.tts.available) {
-                        Box(Modifier.size(36.dp).clip(CircleShape).background(C.OkLight), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Speaker, C.OkDeep, 19.dp) }
-                        Spacer(Modifier.width(12.dp))
+                    Box(Modifier.size(36.dp).clip(CircleShape).background(if (voice) C.OkLight else C.Soft), contentAlignment = Alignment.Center) {
+                        LisIcon(if (voice) LisIcons.Speaker else LisIcons.SpeakerOff, if (voice) C.OkDeep else C.Muted, 19.dp)
                     }
+                    Spacer(Modifier.width(12.dp))
                     Column {
                         Text(en, fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
                         Text(pl, color = C.Muted, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -348,7 +349,8 @@ private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer
     if (ex.tag == null) Tag(stringResource(Res.string.tag_word))
     Title(stringResource(Res.string.ex_pick_title))
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 18.dp)) {
-        if (app.platform.tts.available) { SpeakerButton { app.platform.tts.speak(ex.w.en) }; Spacer(Modifier.width(14.dp)) }
+        SayButton(app, ex.w.en)
+        Spacer(Modifier.width(14.dp))
         Text(ex.w.en, fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.Text)
     }
     // the size stays when the feedback sheet comes up and takes some of the room
@@ -387,7 +389,8 @@ private fun ChoiceEx(
     var sel by remember { mutableStateOf(-1) }
     Title(title)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 22.dp)) {
-        if (app.platform.tts.available) { SpeakerButton { app.platform.tts.speak(en) }; Spacer(Modifier.width(14.dp)) }
+        SayButton(app, en)
+        Spacer(Modifier.width(14.dp))
         Text(en, fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Text)
     }
     OptionList(opts, sel, locked, app.showKeyHints, right) { sel = it }
@@ -843,7 +846,7 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
         }
         "revealed" -> {
             if (!ex.shadow) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.OkLight).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                SpeakerButton { app.platform.tts.speak(ex.s.en) }
+                SayButton(app, ex.s.en)
                 Spacer(Modifier.width(12.dp))
                 Text(ex.s.en, fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text)
             }

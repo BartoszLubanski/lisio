@@ -1,6 +1,11 @@
 package pl.lisio.app
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import pl.lisio.app.platform.Tts
+import pl.lisio.app.platform.VoiceGuide
+import pl.lisio.app.platform.VoiceStatus
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import kotlin.concurrent.thread
@@ -11,7 +16,7 @@ import kotlin.math.sin
  * Text-to-speech through the system voices, without extra libraries:
  * Windows – System.Speech via PowerShell, macOS – `say`, Linux – `espeak-ng`.
  * The text is passed on stdin or as a separate argument, never through a shell.
- * [available] turns true once a voice for the current language is found (checked in the background).
+ * The voice for the current language is looked up in the background; until then [status] is CHECKING.
  */
 class DesktopTts : Tts {
     private enum class Os { WINDOWS, MAC, LINUX }
@@ -33,16 +38,39 @@ class DesktopTts : Tts {
 
     override val speaking: Boolean get() = active != 0
 
-    override val available: Boolean get() = voice != null
-
-    init { setLanguage(tag) }
+    override var status by mutableStateOf(VoiceStatus.CHECKING)
+        private set
+    override val guide = when (os) {
+        Os.WINDOWS -> VoiceGuide.WINDOWS
+        Os.MAC -> VoiceGuide.MACOS
+        Os.LINUX -> VoiceGuide.LINUX
+    }
 
     override fun setLanguage(tag: String) {
         this.tag = tag
         voice = null
+        status = VoiceStatus.CHECKING
+        probe()
+    }
+
+    /** The search starts a system program, so it runs only while a voice is missing. */
+    override fun refresh() { if (status.missing) probe() }
+
+    /** No common screen to open: the learner gets the steps as text. */
+    override fun openVoiceSettings() = false
+
+    private fun probe() {
+        val tag = tag
         thread(isDaemon = true, name = "lisio-tts-probe") {
-            val found = runCatching { findVoice(tag) }.getOrNull()
-            if (this.tag == tag) voice = found
+            val found = runCatching { findVoice(tag) }
+            if (this.tag == tag) {
+                voice = found.getOrNull()
+                status = when {
+                    found.isFailure -> VoiceStatus.NOT_SUPPORTED // the speech program is not installed
+                    voice == null -> VoiceStatus.MISSING_DATA
+                    else -> VoiceStatus.READY
+                }
+            }
         }
     }
 

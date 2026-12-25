@@ -22,6 +22,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 | Postponed tasks (#113) | `postponed: Set<"listen\|<item id>" or "speak\|<item id>">` ([04 §3](04-learning-engine.md)) | shared set, item ids carry the language |
 | Extra sentences met in reviews (#117) | `met: Set<extra sentence id>` | ids carry the language |
 | Finished real-life situations (#121) | `situations: Set<situation id>` | ids carry the language |
+| Closed "missing voice" messages (#109) | `voiceBannerClosed: Set<course code>` | one per course |
 | Mastery checks (#119) | `checks: Map<unit id, {due, passed, tries}>` | not shared between courses: unit ids carry the language |
 | Exam results (#110) | `exams: Map<"A1" or "A1#<section>", {best, passed, tries}>` per course | stage 8 |
 | Achievements (#85) | `achievements: Map<id, unlock time>`, `perfectLessons`, `levelsDone` (see `logic/Achievements.kt`) | stage 1.7 |

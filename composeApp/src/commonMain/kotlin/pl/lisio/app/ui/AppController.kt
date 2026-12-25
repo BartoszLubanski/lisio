@@ -108,6 +108,9 @@ class AppController(
     /** Topic shown in the sheet over the path: unit and, when a lesson was tapped, its number. */
     var topic by mutableStateOf<Pair<Int, Int?>?>(null)
 
+    /** The sheet that explains how to add a missing voice (#109). */
+    var voiceHelp by mutableStateOf(false)
+
     init {
         applyCourseLanguage()
         store.rollDay()
@@ -155,6 +158,9 @@ class AppController(
         platform.tts.setLanguage(lang.speechLocale)
         platform.stt.setLanguage(lang.speechLocale)
     }
+
+    /** Opens the system screen with voices, or the written steps where there is none. */
+    fun addVoice() { if (!platform.tts.openVoiceSettings()) voiceHelp = true }
 
     /** AI features are postponed (ADR-0006): visible only in debug builds, hidden in releases. */
     val aiEnabled get() = platform.debugBuild
@@ -272,7 +278,7 @@ class AppController(
 
     fun startSession(kind: SessionKind) {
         val c = course ?: return
-        if (kind == SessionKind.CATCH_UP_LISTEN && !platform.tts.available) { showToast(text(Res.string.exam_needs_voice)); return }
+        if (kind == SessionKind.CATCH_UP_LISTEN && !platform.tts.available) { voiceHelp = true; return }
         // listening is the point of this session, even when it is switched off for lessons
         val f = if (kind == SessionKind.CATCH_UP_LISTEN) ExerciseFactory(c, st, audioOn = true, now = now()) else factory(c)
         if (kind == SessionKind.PLACEMENT) {

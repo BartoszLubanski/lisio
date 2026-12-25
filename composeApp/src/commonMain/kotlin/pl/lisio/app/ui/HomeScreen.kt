@@ -58,7 +58,10 @@ fun HomeScreen(app: AppController) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(C.Line))
-            if (app.tab == Tab.Learn) NextStepBar(app)
+            if (app.tab == Tab.Learn) {
+                VoiceBanner(app, Modifier.widthIn(max = 640.dp).padding(start = 12.dp, end = 12.dp, top = 10.dp))
+                NextStepBar(app)
+            }
             BottomBar(app)
         }
     }
@@ -355,6 +358,7 @@ private fun ProfileTab(app: AppController) {
         ThemeRow(st.theme) { t -> app.store.update { theme = t } }
         SettingRow(stringResource(Res.string.profile_sounds), null, st.sound) { v -> app.store.update { sound = v } }
         SettingRow(stringResource(Res.string.profile_audio), if (app.platform.tts.available) stringResource(Res.string.profile_audio_sub) else stringResource(Res.string.profile_audio_unavailable), st.audio && app.platform.tts.available) { v -> app.store.update { audio = v } }
+        VoiceRow(app)
         SettingRow(stringResource(Res.string.profile_speak), stringResource(Res.string.profile_speak_sub), st.speak) { v -> app.store.update { speak = v } }
         SettingRow(stringResource(Res.string.profile_mic), stringResource(if (app.platform.stt.available) Res.string.profile_mic_sub else Res.string.profile_mic_unavailable), st.useMic && app.platform.stt.available) { v -> app.store.update { useMic = v } }
         SettingRow(stringResource(Res.string.profile_reminder), if (app.platform.reminders.available) stringResource(Res.string.profile_reminder_at, st.reminderHour) else stringResource(Res.string.profile_reminder_unavailable), st.reminder) { v ->

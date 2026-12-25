@@ -12,7 +12,7 @@ The only exception is `PlatformBackHandler`, done with `expect/actual` because i
 | Android | 12 (API 31) | `android-minSdk` in [`libs.versions.toml`](../gradle/libs.versions.toml) |
 | iOS | 18 | the Xcode project, once it is in the repository (#142) |
 | Windows, macOS, Linux | Windows 10, macOS 13 on Apple silicon, Ubuntu 20.04 | the minimum of Compose Multiplatform 1.13 |
-| Web (planned) | Chrome 119, Firefox 120, Safari 18.2 | the minimum of Kotlin/Wasm |
+| Web | Chrome 119, Firefox 120, Safari 18.2 | the minimum of Kotlin/Wasm |
 
 Why these versions and when they change: [ADR-0014](adr/0014-minimum-system-versions.md).
 
@@ -118,9 +118,18 @@ Target `jvm("desktop")`, source set `desktopMain` (#22). Run with `./gradlew :co
 | `debugBuild` | system property `lisio.debug=true` | false by default, so desktop behaves like a release build |
 | Tests | `./gradlew :composeApp:desktopTest` runs `commonTest` on the JVM | also run by the pre-push hook |
 
-## 5. Web (planned)
+## 5. Web
 
-Roadmap stage 4, [ADR-0010](adr/0010-target-platforms.md). Text-to-speech and speech recognition through the Web Speech API (recognition mostly in Chrome). Storage: localStorage or SQLDelight in a web worker (asynchronous only). Fonts: Polish characters and emoji are downloaded automatically since Compose 1.12. Back: integration with the browser history. Compose on Wasm is in beta.
+Target `wasmJs`, source set `wasmJsMain` (#198), roadmap stage 4, [ADR-0010](adr/0010-target-platforms.md). Run with `./gradlew :composeApp:wasmJsBrowserDevelopmentRun`. Compose on Wasm is in beta.
+
+| Element | Implementation | Notes |
+|---|---|---|
+| Page | `index.html` loads `importmap-loader.js` and `Lisio-composeApp.mjs`, `main.kt` draws the app with `ComposeViewport` | all paths are relative, so the app also works in a folder of a site |
+| Build | `browser(bundler = KotlinBrowserBundler.NONE)`: no webpack | experimental in Kotlin 2.5. The build downloads Node.js and Binaryen, and two npm packages that kotlinx-datetime and Ktor ask for; their checksums are in `kotlin-js-store/wasm/package-lock.json` |
+| Storage | `localStorage`, keys start with `lisio/`, secrets with `lisio-secrets/` | written at once; a full or forbidden storage is reported like a full disk |
+| Voice, speech recognition, sounds, back button | not yet (#199) | the exercises use their variants without a voice |
+| Reminders | `available = false` | a page cannot wake itself up; the onboarding skips the question |
+| `debugBuild` | only on `localhost` with `?debug` in the address | a published page always behaves like a release |
 
 ## 6. Adding a new platform service
 

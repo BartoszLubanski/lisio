@@ -61,6 +61,11 @@ AI conversations exist in the code and stay hidden in release builds until there
 `./gradlew :composeApp:run` opens the app in a window (Esc = back). Progress is saved in the user data folder; audio uses the
 system voices (install English / Spanish voices in the OS for listening exercises).
 
+### Web
+
+`./gradlew :composeApp:wasmJsBrowserDevelopmentRun` builds the web version and serves it at <http://localhost:8080> (Chrome 119, Firefox 120, Safari 18.2 or newer).
+The first run downloads Node.js and Binaryen. Progress is saved in the browser.
+
 ### iOS (requires a Mac)
 
 The repository contains only the Swift files (`iosApp/iosApp`), not an Xcode project. With Xcode 26.2+:
@@ -89,6 +94,7 @@ composeApp/src/    ← the shared code
 │     └─ ui/               ← Compose screens
 ├─ androidMain/   ← TTS, SpeechRecognizer, notifications (AlarmManager), SharedPreferences
 ├─ desktopMain/   ← window, system voices, file storage
+├─ wasmJsMain/    ← start page, browser storage
 └─ iosMain/       ← AVSpeechSynthesizer, notifications (UserNotifications), NSUserDefaults
 ```
 

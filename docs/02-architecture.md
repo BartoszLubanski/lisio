@@ -20,7 +20,7 @@ The decisions behind the architecture are recorded as [ADRs](adr/README.md).
 | Android | minSdk 31, targetSdk 36, compileSdk 37, JVM 17 | minimum versions of all platforms: [07](07-platforms.md#minimum-system-versions) |
 | iOS | iosArm64, iosSimulatorArm64; static framework `ComposeApp` | iosX64 (Intel simulator) dropped: Compose no longer publishes it |
 | Desktop (planned) | `jvm("desktop")`, installers from `compose.desktop` | stage 2 |
-| Web (planned) | `wasmJs { browser() }`, Compose on Wasm (beta) | stage 4 |
+| Web | `wasmJs { browser() }` without webpack, Compose on Wasm (beta) | stage 4, in progress: [07](07-platforms.md#5-web) |
 
 Versions live in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
 
@@ -53,6 +53,7 @@ composeApp/src/
 │     └─ ui/                    AppController, LessonController, screens, components, theme
 ├─ androidMain/                 AndroidServices, ReminderReceiver, permissions
 ├─ iosMain/                     MainViewController, IosServices
+├─ wasmJsMain/                  main.kt, WebServices, index.html
 ├─ commonTest/                  LogicTest, EngineV2Test
 └─ androidHostTest/             CourseContentTest (real A1 content, JVM)
 iosApp/iosApp/                  Swift files (no Xcode project)

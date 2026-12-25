@@ -93,7 +93,6 @@ private val LocalExerciseHeight = staticCompositionLocalOf { Dp.Infinity }
 @Composable
 fun LessonScreen(app: AppController, lc: LessonController) {
     if (lc.outOfHearts) { OutOfHeartsScreen(app, lc); return }
-    var confirmClose by remember { mutableStateOf(false) }
     val session = (lc.mode as? LessonMode.Session)?.kind?.takeIf { it == SessionKind.REVIEW || it == SessionKind.MISTAKES }
     Box(Modifier.fillMaxSize()) {
     val footer = remember(lc.stepId) { FooterState() }
@@ -101,12 +100,12 @@ fun LessonScreen(app: AppController, lc: LessonController) {
     LaunchedEffect(lc.stepId) { runCatching { focus.requestFocus() } }
     Column(
         Modifier.fillMaxSize().background(C.Ground).belowSystemBar()
-            .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && handleLessonKey(e.key, lc, footer) }
+            .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && app.leaveQuestion == null && handleLessonKey(e.key, lc, footer) }
             .focusRequester(focus).focusable(),
     ) {
-        if (session != null) SessionHeader(session, lc) { confirmClose = true }
+        if (session != null) SessionHeader(session, lc) { app.back() }
         else Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { confirmClose = true }
+            IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { app.back() }
             Spacer(Modifier.width(12.dp))
             ProgressBar(lc.progress, Modifier.weight(1f))
             Spacer(Modifier.width(12.dp))
@@ -128,7 +127,6 @@ fun LessonScreen(app: AppController, lc: LessonController) {
         }
         Footer(app, lc, footer)
     }
-    if (confirmClose) ExitSheet(lc.total - lc.correct, onStay = { confirmClose = false }, onQuit = { confirmClose = false; app.goHome() })
     }
 }
 

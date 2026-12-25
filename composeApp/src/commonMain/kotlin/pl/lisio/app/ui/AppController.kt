@@ -297,9 +297,40 @@ class AppController(
         screen = Screen.Lesson
     }
 
+    /** The lesson, test or conversation on the screen whose answers would be lost by leaving it now. */
+    private val unfinished: Any? get() = when (screen) {
+        Screen.Lesson -> lesson
+        Screen.Exam -> exam?.takeIf { it.started && it.score == null }
+        Screen.RealLife -> situation?.takeIf { s -> !s.finished && s.lines.any { it.mine } }
+        else -> null
+    }
+
+    /** The task the learner was asked about; compared with [unfinished], so an old question never shows up over the next task. */
+    private var leaving by mutableStateOf<Any?>(null)
+
+    /** The unfinished task the learner wants to leave: [LeaveSheet] asks whether to go on or to lose it. */
+    val leaveQuestion: Any? get() = leaving?.takeIf { it === unfinished }
+
+    val canGoBack: Boolean get() = voiceHelp || screen != Screen.Home || tab != Tab.Learn
+
+    /** The system back button, Esc and the ✕ of a task: closes the sheet on top, asks before answers are lost, otherwise goes back. */
+    fun back() {
+        when {
+            voiceHelp -> voiceHelp = false
+            leaveQuestion != null -> stay()
+            unfinished != null -> leaving = unfinished
+            screen != Screen.Home -> goHome()
+            else -> tab = Tab.Learn
+        }
+    }
+
+    /** Closes the question from [back] and goes on with the task. */
+    fun stay() { leaving = null }
+
     fun goHome() {
         platform.tts.stop()
         platform.stt.cancel()
+        leaving = null
         lesson = null
         exam = null
         screen = Screen.Home

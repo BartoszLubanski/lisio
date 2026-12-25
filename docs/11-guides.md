@@ -65,7 +65,7 @@ Example: "Pick what is missing in the picture".
 1. Add a route to `sealed class Screen` in [`ui/AppController.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/AppController.kt) (with parameters, e.g. `data class Quiz(val unit: Int)`).
 2. Add a branch in `Root()` in [`App.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/App.kt).
 3. Create `XxxScreen` in a new file in `ui/`. Navigate with `app.screen = Screen.Xxx(...)`, go back with `app.goHome()`.
-4. The Android back button works automatically (`PlatformBackHandler` returns to `Home`).
+4. The Android back button works automatically (`AppController.back()` returns to `Home`). If leaving the screen loses answers, add it to `AppController.unfinished`, so back asks first.
 5. **Recommended already** (preparing for [02 §2](02-architecture.md#2-target-architecture)): let `XxxScreen` take state and lambdas, not `AppController`.
    Wrap it in a thin `XxxRoute(app)` that maps `app` to state. Then `@Preview` works.
 

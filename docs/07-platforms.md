@@ -96,7 +96,7 @@ Target `jvm("desktop")`, source set `desktopMain` (#22). Run with `./gradlew :co
 
 | Element | Implementation | Notes |
 |---|---|---|
-| Window | `main.kt`: `application { Window(…) }`, 480 × 860 | Esc is the back button (`DesktopBack`, `actual PlatformBackHandler`) |
+| Window | `main.kt`: `application { Window(…) }`, 480 × 860 | Esc is the back button (`DesktopBack`, `actual PlatformBackHandler`); in an unfinished task it asks first (#152) |
 | Storage | `FileKeyValueStore`: one file per key in `%APPDATA%\Lisio`, `~/Library/Application Support/Lisio` or `~/.local/share/lisio` | written to a temporary file first (#23) |
 | Text-to-speech | `DesktopTts`: Windows System.Speech via PowerShell, macOS `say`, Linux `espeak-ng` | a voice for the course language is looked up in the background, again when the window gets the focus while it is missing; the steps are text (Windows: Settings → Time & language → Speech) |
 | Sound | `Tones`: generated tones (javax.sound) | |

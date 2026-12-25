@@ -199,7 +199,7 @@ Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing
 No human reviewer checks the texts, so every change goes through this list:
 
 - the English is natural and correct, and the Polish translation says the same thing (`I go to school` = "Chodzę", not "Idę"),
-- **no wrong option is acceptable English in that sentence** ("pay with a card", "I love hers"),
+- **no wrong option is acceptable in that sentence**, not even with another meaning or person ("pay with a card", "I love hers", `Me llevo la bufanda`, `¿Qué lleva hoy?` to a stranger); a hint in brackets can settle it: `(tú)`,
 - a rule stated in a card has no common exception that goes unmentioned,
 - a fun fact is well documented; legends are called legends,
 - `alts` hold only real synonyms ("jeans" is not "trousers").

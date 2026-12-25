@@ -125,17 +125,40 @@ Target `wasmJs`, source set `wasmJsMain` (#198), roadmap stage 4, [ADR-0010](adr
 
 | Element | Implementation | Notes |
 |---|---|---|
-| Page | `index.html` loads `importmap-loader.js` and `Lisio-composeApp.mjs`, `main.kt` draws the app with `ComposeViewport` | all paths are relative, so the app also works in a folder of a site |
+| Page | `index.html` loads `importmap-loader.js` and `Lisio-composeApp.mjs`, `main.kt` draws the app into `#app` with `ComposeViewport` | all paths are relative, so the app also works in a folder of a site; `translate="no"`, because a translated page would give the answers away |
+| First visit | the fox and a progress bar from `index.html`, removed by `main.kt` when the texts and the font of the first screen are ready (#200) | the same page explains in Polish that the browser is too old (no WasmGC), has no WebGL 2, or that the download failed. Its texts are in the page, because the string resources are not loaded yet |
 | Build | `browser(bundler = KotlinBrowserBundler.NONE)`: no webpack | experimental in Kotlin 2.5. The build downloads Node.js and Binaryen, and two npm packages that kotlinx-datetime and Ktor ask for; their checksums are in `kotlin-js-store/wasm/package-lock.json` |
 | Storage | `localStorage`, keys start with `lisio/`, secrets with `lisio-secrets/` | written at once; a full or forbidden storage is reported like a full disk |
 | One tab | `OneTab`: a Web Lock held by the tab that uses the progress; a second tab shows "Lisio jest już otwarte" with a button that takes the learning over | the owner also leaves its number under `lisio-tab`, and only the owner may save: an old tab coming back to the front would otherwise save yesterday's progress before it notices |
 | Text-to-speech | `WebTts`: `speechSynthesis`, voices of the system and the browser's own; `bestVoice` (tested in `commonTest`) picks one by country, then quality, and never one of another language | the list of voices loads in the background, `CHECKING` lasts at most 3 s; the steps are text and suggest Chrome or Edge, which have their own voices |
 | Speech recognition | `WebSpeechInput`: `SpeechRecognition` where the browser has it | Firefox has none; when the browser refuses it or has no connection, `available` turns false and the exercises use self-assessment |
 | Sound | `jsBeep`: the same tones as on desktop, Web Audio | |
-| Back | `WebBack`: while a screen or a sheet can be closed, one more entry of the page is kept in the history, and leaving it means "back"; Esc does the same | on Home, back leaves the page |
+| Back | `WebBack` and `PageHistory` (tested in `commonTest`): while a screen or a sheet can be closed, up to three extra entries of the page lie on top of the history, and leaving one means "back"; Esc does the same | browsers skip entries added without a touch, so one is added per touch; after three times "back" without a touch the page is left. On Home, back leaves the page at once |
+| Fonts | Nunito, and `lisio_symbols.ttf` for →, ✓ and ʌ, which Nunito does not have (`SymbolsFont` in `main.kt`) | Compose downloads missing characters from `fonts.gstatic.com`, so Google would learn who is learning. `FontCoverageTest` fails for a character without a font; draw it in `scripts/make_symbols_font.py` |
+| Text fields | `jsRepairTextFields` repairs two faults of Compose 1.13: it writes `autocorrect="on"` although the app asks for `autoCorrectEnabled = false` (the keyboard of a phone then corrected misspelled answers), and it can put the cursor behind the end of the text, which stopped the whole app | check after every upgrade of Compose whether they are still needed |
+| On-screen keyboard | `index.html` gives the app the height of the visible part of the page (`visualViewport`), so "Sprawdź" stays above the keyboard | |
 | Keyboard | shortcuts are shown when the device has a mouse (`hasKeyboard`) | |
 | Reminders | `available = false` | a page cannot wake itself up; the onboarding skips the question |
 | `debugBuild` | only on `localhost` with `?debug` in the address | a published page always behaves like a release |
+
+### First visit
+
+Measured on the production build (#200) in Chrome 147 on an Android emulator, with an empty cache and simulated connections. 16 files, **5.5 MB** compressed with gzip (15.4 MB unpacked):
+Skia 3.1 MB, the app 1.9 MB, Nunito 0.3 MB, the English course 0.1 MB. Pictures are loaded when a screen shows them.
+
+| Connection | Processor | The fox | The app |
+|---|---|---|---|
+| 100 Mbit/s, 20 ms | normal | 0.1 s | 1.6 s |
+| 20 Mbit/s, 50 ms | 4 times slower | 0.2 s | 3.9 s |
+| 5 Mbit/s, 100 ms | 4 times slower | 0.3 s | 10.6 s |
+
+### Known web gaps
+
+| # | Problem | Solution |
+|---|---|---|
+| 1 | Safari deletes the progress of a site that was not visited for 7 days | accounts and sync (stage 5); until then the README says so |
+| 2 | Not tried on real devices with Safari or Firefox | before the link goes into the README, open it on an iPhone and in Firefox |
+| 3 | Letters that arrive every 20 ms can change places (Compose 1.13); every 85 ms they are right, also on a processor slowed down four times | nobody types that fast, but programs that type for people do; try again after an upgrade |
 
 ## 6. Adding a new platform service
 

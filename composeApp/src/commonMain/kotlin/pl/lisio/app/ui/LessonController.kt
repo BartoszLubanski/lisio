@@ -339,14 +339,14 @@ class LessonController(
                     if (m.unit < c.units.size - 1) sub = text(Res.string.done_next_unit, c.units[m.unit + 1].title)
                 } else {
                     val due = app.dueCount()
-                    if (due >= 8) sub = plural(Res.plurals.done_due_waiting, due)
+                    if (due >= 8) sub = plural(Res.array.done_due_waiting, due)
                 }
             }
         }
         val r = app.store.addXp(xp)
         if (r.goalHit && !isCheck) sub = text(Res.string.done_goal_hit)
         if (r.freezeEarned) app.showToast(text(Res.string.toast_freeze_earned))
-        val subtitle = sub ?: plural(Res.plurals.done_streak, st.streak)
+        val subtitle = sub ?: plural(Res.array.done_streak, st.streak)
         val secs = ((app.now() - start) / 1000).toInt()
         st.days.getOrPut(app.store.today()) { DayStat() }.seconds += secs
         if (courseDone) st.levelsDone++

@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Achievements
 import pl.lisio.app.logic.Effort
@@ -317,14 +316,14 @@ fun ExamCard(app: AppController, section: Int?) {
                 Text(examTitle(app, section), fontWeight = FontWeight.Black, fontSize = 17.sp)
                 Text(
                     when {
-                        locked -> pluralStringResource(Res.plurals.exam_card_locked, left, left)
+                        locked -> polishPlural(Res.array.exam_card_locked, left, left)
                         rec?.passed == true -> stringResource(Res.string.exam_card_passed, rec.best)
                         rec != null -> stringResource(Res.string.exam_card_failed, rec.best, Exam.PASS_TOTAL)
                         else -> stringResource(if (section == null) Res.string.exam_card_final else Res.string.exam_card_section)
                     },
                     color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                 )
-                if (section != null && left > 0) Text(pluralStringResource(Res.plurals.catch_up_left, left, left), color = C.PrimaryText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                if (section != null && left > 0) Text(polishPlural(Res.array.catch_up_left, left, left), color = C.PrimaryText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
             LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp)
         }

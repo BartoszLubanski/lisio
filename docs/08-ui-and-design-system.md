@@ -153,7 +153,9 @@ Course content stays in JSON, not in `strings.xml`.
 
 - Key naming: `<screen>_<element>[_<variant>]`, e.g. `lesson_quit_title`, `feedback_typo`, `profile_reminder`.
 - One full sentence per key with `%1$d` / `%1$s` arguments, no concatenation.
-- Plurals go through `pluralStringResource` (`one` / `few` / `many`; `other` repeats `many`, because the plural rule follows the device language).
+- Texts with a number are a `<string-array>` with three items, the Polish forms *one*, *few*, *many* (1 element, 2 elementy, 5 elementów),
+  used through `polishPlural(Res.array.xxx, n, n)`. Do not use `<plurals>`: Compose picks the form by the language of the device,
+  so a phone set to English showed "9 zadania" (#122). `PluralTextsTest` checks this.
 - Code outside composables (controllers, click handlers) returns `UiText` (`ui/UiText.kt`), which the UI resolves.
   The learning engine returns typed values (e.g. `ExTag`, `SessionKind`) that the UI maps to strings.
 

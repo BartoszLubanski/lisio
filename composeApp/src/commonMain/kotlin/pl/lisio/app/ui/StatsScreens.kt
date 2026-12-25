@@ -22,7 +22,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Achievements
 import pl.lisio.app.logic.SessionKind
@@ -80,7 +79,7 @@ fun StatsScreen(app: AppController) {
             val words = st.mem.keys.count { pl.lisio.app.logic.Memory.kindOf(it) == 'w' }
             StatGrid(listOf(
                 Stat(formatTime(secs), stringResource(Res.string.stats_time), C.BlueText),
-                Stat("$words", pluralStringResource(Res.plurals.moment_stat_words, words), C.OkText),
+                Stat("$words", polishPlural(Res.array.moment_stat_words, words), C.OkText),
                 Stat(acc?.let { "$it%" } ?: "–", stringResource(Res.string.done_stat_accuracy), C.PrimaryText),
             ))
             if (rates.isNotEmpty()) SectionCard {
@@ -108,7 +107,7 @@ fun StatsScreen(app: AppController) {
             }
             SectionCard {
                 Text(stringResource(Res.string.stats_calendar), fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.padding(bottom = 4.dp))
-                Text(pluralStringResource(Res.plurals.moment_streak_days, st.streak, st.streak), color = C.PrimaryText, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+                Text(polishPlural(Res.array.moment_streak_days, st.streak, st.streak), color = C.PrimaryText, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
                     modifier = Modifier.padding(bottom = 10.dp))
                 StreakCalendar(Stats.activeDays(st, today, 35), today)
             }

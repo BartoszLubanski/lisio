@@ -26,7 +26,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.SessionKind
@@ -81,7 +80,7 @@ fun GoalReachedScreen(app: AppController, onContinue: () -> kotlin.Unit) {
             GhostBtn(stringResource(Res.string.moment_enough_today), Modifier.fillMaxWidth()) { app.goHome() }
         },
     ) {
-        PageHeading(pluralStringResource(Res.plurals.moment_streak_days, st.streak, st.streak), stringResource(Res.string.moment_goal_done, st.dayXp, st.goal), C.PrimaryText)
+        PageHeading(polishPlural(Res.array.moment_streak_days, st.streak, st.streak), stringResource(Res.string.moment_goal_done, st.dayXp, st.goal), C.PrimaryText)
         WeekRow(app)
         InfoCard(C.BlueLight, C.BlueDeep, LisIcons.Snow, stringResource(Res.string.moment_freezes_have, st.freezes, Streak.MAX_FREEZES))
     }
@@ -97,14 +96,14 @@ fun StreakSavedScreen(app: AppController) {
         mark = { PageMark(LisIcons.Snow, C.Blue) },
         buttons = { Btn3D(stringResource(Res.string.moment_do_today), Modifier.fillMaxWidth()) { app.streakSaved = false } },
     ) {
-        PageHeading(stringResource(Res.string.moment_streak_saved_title), pluralStringResource(Res.plurals.moment_streak_saved_text, st.streak, st.streak), C.BlueText)
+        PageHeading(stringResource(Res.string.moment_streak_saved_title), polishPlural(Res.array.moment_streak_saved_text, st.streak, st.streak), C.BlueText)
         WeekRow(app)
         SectionCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 repeat(Streak.MAX_FREEZES) { i -> LisIcon(LisIcons.Snow, if (i < st.freezes) C.BlueText else C.Line, 28.dp); Spacer(Modifier.width(4.dp)) }
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    if (st.freezes < Streak.MAX_FREEZES) pluralStringResource(Res.plurals.moment_freezes_left, toNext, st.freezes, Streak.MAX_FREEZES, toNext)
+                    if (st.freezes < Streak.MAX_FREEZES) polishPlural(Res.array.moment_freezes_left, toNext, st.freezes, Streak.MAX_FREEZES, toNext)
                     else stringResource(Res.string.moment_freezes_have, st.freezes, Streak.MAX_FREEZES),
                     color = C.Text, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
                 )
@@ -132,9 +131,9 @@ fun CourseCompleteScreen(app: AppController, onContinue: () -> kotlin.Unit) {
         Tag(stringResource(Res.string.moment_course_tag, LanguageNames.name(app.courseInfo.id), st.level), C.OkText)
         PageHeading(stringResource(Res.string.moment_course_title), stringResource(Res.string.moment_course_text, c?.units?.size ?: 0), C.PrimaryText)
         StatGrid(listOf(
-            Stat("$words", pluralStringResource(Res.plurals.moment_stat_words, words), C.OkText),
-            Stat("${st.lessons}", pluralStringResource(Res.plurals.profile_stat_lessons, st.lessons), C.BlueText),
-            Stat("${st.streak}", pluralStringResource(Res.plurals.profile_stat_streak, st.streak), C.PrimaryText),
+            Stat("$words", polishPlural(Res.array.moment_stat_words, words), C.OkText),
+            Stat("${st.lessons}", polishPlural(Res.array.profile_stat_lessons, st.lessons), C.BlueText),
+            Stat("${st.streak}", polishPlural(Res.array.profile_stat_streak, st.streak), C.PrimaryText),
         ))
     }
 }
@@ -188,7 +187,7 @@ fun ExitSheet(remaining: Int, onStay: () -> kotlin.Unit, onQuit: () -> kotlin.Un
             Text(stringResource(Res.string.lesson_quit_title), fontSize = 24.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
             val minutes = maxOf(1, (remaining * 15 + 59) / 60)
             Text(
-                if (remaining > 0) pluralStringResource(Res.plurals.lesson_quit_left, remaining, remaining, minutes) else stringResource(Res.string.lesson_quit_text),
+                if (remaining > 0) polishPlural(Res.array.lesson_quit_left, remaining, remaining, minutes) else stringResource(Res.string.lesson_quit_text),
                 color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center,
             )
             Btn3D(stringResource(Res.string.lesson_quit_continue), Modifier.fillMaxWidth(), onClick = onStay)
@@ -227,11 +226,11 @@ fun ReviewDoneScreen(app: AppController, r: LessonResult) {
         mark = { PageMark(LisIcons.Check, C.Ok) },
         buttons = { Btn3D(stringResource(Res.string.review_done_button), Modifier.fillMaxWidth()) { app.goHome(); app.tab = Tab.Train } },
     ) {
-        PageHeading(stringResource(if (mistakes) Res.string.review_done_mistakes else Res.string.review_done_title), pluralStringResource(Res.plurals.review_done_sub, r.tasks, r.tasks, r.firstTry))
+        PageHeading(stringResource(if (mistakes) Res.string.review_done_mistakes else Res.string.review_done_title), polishPlural(Res.array.review_done_sub, r.tasks, r.tasks, r.firstTry))
         ResultStats(r)
         InfoCard(
             C.BlueLight, C.BlueDeep, LisIcons.Refresh,
-            if (tomorrow > 0) pluralStringResource(Res.plurals.review_done_tomorrow, tomorrow, tomorrow) else stringResource(Res.string.review_done_tomorrow_none),
+            if (tomorrow > 0) polishPlural(Res.array.review_done_tomorrow, tomorrow, tomorrow) else stringResource(Res.string.review_done_tomorrow_none),
         )
     }
 }

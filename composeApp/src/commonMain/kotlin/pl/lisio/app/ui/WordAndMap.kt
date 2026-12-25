@@ -24,7 +24,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.Skill
@@ -129,7 +128,7 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                         val next = when (days) {
                             0 -> stringResource(Res.string.word_next_today)
                             1 -> stringResource(Res.string.word_next_tomorrow)
-                            else -> pluralStringResource(Res.plurals.word_next_days, days, days)
+                            else -> polishPlural(Res.array.word_next_days, days, days)
                         }
                         stringResource(Res.string.word_memory_line, next, (mem.n - mem.bad).coerceAtLeast(0), mem.n)
                     },
@@ -192,7 +191,7 @@ fun CourseMapScreen(app: AppController) {
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         BackHeader(
             stringResource(Res.string.map_title),
-            pluralStringResource(Res.plurals.map_sub, n, LanguageNames.name(app.courseInfo.id), app.st.level, n),
+            polishPlural(Res.array.map_sub, n, LanguageNames.name(app.courseInfo.id), app.st.level, n),
         ) { app.screen = Screen.Home }
         Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             ProgressBar(unitsDone.toFloat() / maxOf(1, n), Modifier.weight(1f), height = 10.dp)

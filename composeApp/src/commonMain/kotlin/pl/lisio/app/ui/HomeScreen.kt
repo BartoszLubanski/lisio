@@ -41,7 +41,6 @@ import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Streak
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.*
 
@@ -169,7 +168,7 @@ internal fun PlanCards(app: AppController) {
         Btn3D(step.button, Modifier.fillMaxWidth().padding(top = 14.dp)) { app.startPlan(plan) }
     }
     if (due in 1 until Planner.REVIEW_FIRST) SectionCard(onClick = { app.startSession(SessionKind.REVIEW) }) {
-        Text(pluralStringResource(Res.plurals.plan_daily_review, due, due), fontWeight = FontWeight.Black, fontSize = 15.sp)
+        Text(polishPlural(Res.array.plan_daily_review, due, due), fontWeight = FontWeight.Black, fontSize = 15.sp)
     }
 }
 
@@ -325,12 +324,12 @@ private fun ProfileTab(app: AppController) {
     val words = st.mem.keys.count { Memory.kindOf(it) == 'w' }
     val grammar = st.done.count { it.endsWith("#0") }
     StatGrid(listOf(
-        Stat("${st.streak}", pluralStringResource(Res.plurals.profile_stat_streak, st.streak), C.PrimaryText),
-        Stat("${st.xp}", pluralStringResource(Res.plurals.profile_stat_xp, st.xp), C.BlueText),
-        Stat("$words", pluralStringResource(Res.plurals.profile_stat_words, words), C.OkText),
-        Stat("${st.lessons}", pluralStringResource(Res.plurals.profile_stat_lessons, st.lessons), C.Text),
-        Stat("${st.sessions}", pluralStringResource(Res.plurals.profile_stat_sessions, st.sessions), C.Text),
-        Stat("$grammar", pluralStringResource(Res.plurals.profile_stat_grammar, grammar), C.Text),
+        Stat("${st.streak}", polishPlural(Res.array.profile_stat_streak, st.streak), C.PrimaryText),
+        Stat("${st.xp}", polishPlural(Res.array.profile_stat_xp, st.xp), C.BlueText),
+        Stat("$words", polishPlural(Res.array.profile_stat_words, words), C.OkText),
+        Stat("${st.lessons}", polishPlural(Res.array.profile_stat_lessons, st.lessons), C.Text),
+        Stat("${st.sessions}", polishPlural(Res.array.profile_stat_sessions, st.sessions), C.Text),
+        Stat("$grammar", polishPlural(Res.array.profile_stat_grammar, grammar), C.Text),
     ))
     Spacer(Modifier.height(12.dp))
     if (st.lessons == 0 && st.streak == 0) {

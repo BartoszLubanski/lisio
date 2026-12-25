@@ -6,6 +6,7 @@
   the device language, and "many" is the most common form when the device is not set to Polish.
 -->
 <resources>
+    <!-- A string-array is a text with a number. Its three items are the Polish forms: 1 element, 2 elementy, 5 elementów (polishPlural, #122). -->
     <!-- app -->
     <string name="app_load_error">Nie udało się wczytać kursu</string>
 
@@ -141,18 +142,16 @@
     <string name="catch_up_listen">Słuchanie</string>
     <string name="catch_up_speak">Mówienie</string>
     <string name="catch_up_start">Nadrabiam</string>
-    <plurals name="catch_up_left">
-        <item quantity="one">Do nadrobienia: %1$d zadanie ze słuchania lub mówienia</item>
-        <item quantity="few">Do nadrobienia: %1$d zadania ze słuchania lub mówienia</item>
-        <item quantity="many">Do nadrobienia: %1$d zadań ze słuchania lub mówienia</item>
-        <item quantity="other">Do nadrobienia: %1$d zadań ze słuchania lub mówienia</item>
-    </plurals>
-    <plurals name="exam_card_locked">
-        <item quantity="one">Najpierw nadrób %1$d odłożone zadanie</item>
-        <item quantity="few">Najpierw nadrób %1$d odłożone zadania</item>
-        <item quantity="many">Najpierw nadrób %1$d odłożonych zadań</item>
-        <item quantity="other">Najpierw nadrób %1$d odłożonych zadań</item>
-    </plurals>
+    <string-array name="catch_up_left">
+        <item>Do nadrobienia: %1$d zadanie ze słuchania lub mówienia</item>
+        <item>Do nadrobienia: %1$d zadania ze słuchania lub mówienia</item>
+        <item>Do nadrobienia: %1$d zadań ze słuchania lub mówienia</item>
+    </string-array>
+    <string-array name="exam_card_locked">
+        <item>Najpierw nadrób %1$d odłożone zadanie</item>
+        <item>Najpierw nadrób %1$d odłożone zadania</item>
+        <item>Najpierw nadrób %1$d odłożonych zadań</item>
+    </string-array>
     <string name="toast_postponed">Odłożone. Zadania czekają w Treningu, zrób je przed końcem poziomu.</string>
     <string name="toast_exam_locked">Egzamin otworzy się po nadrobieniu odłożonych zadań: %1$d</string>
     <string name="session_frequent_mistake">Częsty błąd</string>
@@ -240,12 +239,11 @@
     <!-- lesson sheet -->
     <string name="sheet_xp_replay">Powtórka: +5 XP</string>
     <string name="sheet_xp_new">+10 XP (+5 za brak błędów)</string>
-    <plurals name="sheet_new_limit">
-<item quantity="one">Dziś poznałeś już %1$d nowy element (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
-<item quantity="few">Dziś poznałeś już %1$d nowe elementy (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
-<item quantity="many">Dziś poznałeś już %1$d nowych elementów (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
-<item quantity="other">Dziś poznałeś już %1$d nowych elementów (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
-    </plurals>
+    <string-array name="sheet_new_limit">
+        <item>Dziś poznałeś już %1$d nowy element (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+        <item>Dziś poznałeś już %1$d nowe elementy (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+        <item>Dziś poznałeś już %1$d nowych elementów (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+    </string-array>
     <string name="sheet_repeat">Powtórz</string>
 <string name="sheet_grammar">Gramatyka</string>
 
@@ -256,53 +254,47 @@
     <string name="next_step_review">Powtórka</string>
     <string name="next_review_title">Najpierw powtórka</string>
     <string name="next_lesson_title">%1$s: %2$s</string>
-    <plurals name="plan_review_sub">
-        <item quantity="one">%1$d element czeka – utrwal, zanim zapomnisz</item>
-        <item quantity="few">%1$d elementy czekają – utrwal, zanim zapomnisz</item>
-        <item quantity="many">%1$d elementów czeka – utrwal, zanim zapomnisz</item>
-        <item quantity="other">%1$d elementów czeka – utrwal, zanim zapomnisz</item>
-    </plurals>
-    <plurals name="plan_lesson_warm_up">
-        <item quantity="one">Na rozgrzewkę %1$d powtórka, potem nowa lekcja</item>
-        <item quantity="few">Na rozgrzewkę %1$d powtórki, potem nowa lekcja</item>
-        <item quantity="many">Na rozgrzewkę %1$d powtórek, potem nowa lekcja</item>
-        <item quantity="other">Na rozgrzewkę %1$d powtórek, potem nowa lekcja</item>
-    </plurals>
+    <string-array name="plan_review_sub">
+        <item>%1$d element czeka – utrwal, zanim zapomnisz</item>
+        <item>%1$d elementy czekają – utrwal, zanim zapomnisz</item>
+        <item>%1$d elementów czeka – utrwal, zanim zapomnisz</item>
+    </string-array>
+    <string-array name="plan_lesson_warm_up">
+        <item>Na rozgrzewkę %1$d powtórka, potem nowa lekcja</item>
+        <item>Na rozgrzewkę %1$d powtórki, potem nowa lekcja</item>
+        <item>Na rozgrzewkę %1$d powtórek, potem nowa lekcja</item>
+    </string-array>
     <string name="plan_rest_title">Na dziś wystarczy nowego materiału</string>
-    <plurals name="plan_rest_text">
-        <item quantity="one">Poznałeś dziś %1$d nowy element. Mózg utrwala go w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
-        <item quantity="few">Poznałeś dziś %1$d nowe elementy. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
-        <item quantity="many">Poznałeś dziś %1$d nowych elementów. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
-        <item quantity="other">Poznałeś dziś %1$d nowych elementów. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
-    </plurals>
+    <string-array name="plan_rest_text">
+        <item>Poznałeś dziś %1$d nowy element. Mózg utrwala go w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
+        <item>Poznałeś dziś %1$d nowe elementy. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
+        <item>Poznałeś dziś %1$d nowych elementów. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
+    </string-array>
     <string name="plan_level_done_title">Poziom ukończony</string>
     <string name="plan_level_done_text">Powtarzaj, żeby nie zapomnieć – system podpowie, kiedy.</string>
-    <plurals name="plan_daily_review">
-<item quantity="one">Powtórka dnia: %1$d element</item>
-<item quantity="few">Powtórka dnia: %1$d elementy</item>
-<item quantity="many">Powtórka dnia: %1$d elementów</item>
-<item quantity="other">Powtórka dnia: %1$d elementów</item>
-    </plurals>
+    <string-array name="plan_daily_review">
+        <item>Powtórka dnia: %1$d element</item>
+        <item>Powtórka dnia: %1$d elementy</item>
+        <item>Powtórka dnia: %1$d elementów</item>
+    </string-array>
 
     <!-- Practice tab -->
     <string name="train_title">Trening</string>
     <string name="train_memory">Twoja pamięć słówek</string>
-    <plurals name="train_known">
-        <item quantity="one">%1$d poznane</item>
-        <item quantity="few">%1$d poznane</item>
-        <item quantity="many">%1$d poznanych</item>
-        <item quantity="other">%1$d poznanych</item>
-    </plurals>
+    <string-array name="train_known">
+        <item>%1$d poznane</item>
+        <item>%1$d poznane</item>
+        <item>%1$d poznanych</item>
+    </string-array>
     <string name="memory_strong">Mocne %1$d</string>
     <string name="memory_good">Dobre %1$d</string>
     <string name="memory_fading">Słabną %1$d</string>
     <string name="memory_due">Do powtórki %1$d</string>
-    <plurals name="train_review_due">
-        <item quantity="one">%1$d element czeka na powtórkę, zanim zacznie się zacierać.</item>
-        <item quantity="few">%1$d elementy czekają na powtórkę, zanim zaczną się zacierać.</item>
-        <item quantity="many">%1$d elementów czeka na powtórkę, zanim zaczną się zacierać.</item>
-        <item quantity="other">%1$d elementu czeka na powtórkę, zanim zacznie się zacierać.</item>
-    </plurals>
+    <string-array name="train_review_due">
+        <item>%1$d element czeka na powtórkę, zanim zacznie się zacierać.</item>
+        <item>%1$d elementy czekają na powtórkę, zanim zaczną się zacierać.</item>
+        <item>%1$d elementów czeka na powtórkę, zanim zaczną się zacierać.</item>
+    </string-array>
     <string name="train_review_start">Powtórz teraz</string>
     <string name="train_mistakes_title">Popraw błędy</string>
     <string name="train_mistakes_count">%1$d do poprawienia</string>
@@ -346,42 +338,36 @@
 
     <!-- Profile tab -->
     <string name="profile_title">Twój profil</string>
-    <plurals name="profile_stat_streak">
-        <item quantity="one">dzień z rzędu</item>
-        <item quantity="few">dni z rzędu</item>
-        <item quantity="many">dni z rzędu</item>
-        <item quantity="other">dni z rzędu</item>
-    </plurals>
-    <plurals name="profile_stat_xp">
-        <item quantity="one">punkt XP</item>
-        <item quantity="few">punkty XP</item>
-        <item quantity="many">punktów XP</item>
-        <item quantity="other">punktów XP</item>
-    </plurals>
-    <plurals name="profile_stat_lessons">
-        <item quantity="one">lekcja</item>
-        <item quantity="few">lekcje</item>
-        <item quantity="many">lekcji</item>
-        <item quantity="other">lekcji</item>
-    </plurals>
-    <plurals name="profile_stat_sessions">
-        <item quantity="one">trening</item>
-        <item quantity="few">treningi</item>
-        <item quantity="many">treningów</item>
-        <item quantity="other">treningów</item>
-    </plurals>
-    <plurals name="profile_stat_words">
-        <item quantity="one">słówko</item>
-        <item quantity="few">słówka</item>
-        <item quantity="many">słówek</item>
-        <item quantity="other">słówek</item>
-    </plurals>
-    <plurals name="profile_stat_grammar">
-        <item quantity="one">temat gramatyki</item>
-        <item quantity="few">tematy gramatyki</item>
-        <item quantity="many">tematów gramatyki</item>
-        <item quantity="other">tematów gramatyki</item>
-    </plurals>
+    <string-array name="profile_stat_streak">
+        <item>dzień z rzędu</item>
+        <item>dni z rzędu</item>
+        <item>dni z rzędu</item>
+    </string-array>
+    <string-array name="profile_stat_xp">
+        <item>punkt XP</item>
+        <item>punkty XP</item>
+        <item>punktów XP</item>
+    </string-array>
+    <string-array name="profile_stat_lessons">
+        <item>lekcja</item>
+        <item>lekcje</item>
+        <item>lekcji</item>
+    </string-array>
+    <string-array name="profile_stat_sessions">
+        <item>trening</item>
+        <item>treningi</item>
+        <item>treningów</item>
+    </string-array>
+    <string-array name="profile_stat_words">
+        <item>słówko</item>
+        <item>słówka</item>
+        <item>słówek</item>
+    </string-array>
+    <string-array name="profile_stat_grammar">
+        <item>temat gramatyki</item>
+        <item>tematy gramatyki</item>
+        <item>tematów gramatyki</item>
+    </string-array>
     <string name="profile_goal">Cel dnia (XP)</string>
     <string name="profile_new_per_day">Nowe elementy dziennie</string>
     <string name="profile_new_per_day_sub">Ile nowych słów, zdań i pytań planer proponuje na dzień</string>
@@ -565,19 +551,17 @@
     <string name="done_perfect">Bezbłędnie!</string>
     <string name="done_lesson">Lekcja ukończona!</string>
     <string name="done_next_unit">Następna część: %1$s</string>
-    <plurals name="done_due_waiting">
-<item quantity="one">%1$d element czeka na powtórkę</item>
-<item quantity="few">%1$d elementy czekają na powtórkę</item>
-<item quantity="many">%1$d elementów czeka na powtórkę</item>
-<item quantity="other">%1$d elementów czeka na powtórkę</item>
-    </plurals>
+    <string-array name="done_due_waiting">
+        <item>%1$d element czeka na powtórkę</item>
+        <item>%1$d elementy czekają na powtórkę</item>
+        <item>%1$d elementów czeka na powtórkę</item>
+    </string-array>
 <string name="done_goal_hit">Cel dnia osiągnięty!</string>
-    <plurals name="done_streak">
-<item quantity="one">Seria: %1$d dzień</item>
-<item quantity="few">Seria: %1$d dni</item>
-<item quantity="many">Seria: %1$d dni</item>
-<item quantity="other">Seria: %1$d dni</item>
-    </plurals>
+    <string-array name="done_streak">
+        <item>Seria: %1$d dzień</item>
+        <item>Seria: %1$d dni</item>
+        <item>Seria: %1$d dni</item>
+    </string-array>
     <string name="done_stat_xp">punkty</string>
     <string name="done_new_words">Nowe słowa</string>
     <string name="done_stat_accuracy">trafność</string>
@@ -664,54 +648,46 @@
     <string name="empty_profile_week">Pierwszy tydzień</string>
     <string name="empty_profile_text">Zrób dziś jedną lekcję, a zacznie się Twoja seria.</string>
     <string name="loading_progress">Wczytuję postęp…</string>
-    <plurals name="moment_streak_days">
-        <item quantity="one">%1$d dzień z rzędu</item>
-        <item quantity="few">%1$d dni z rzędu</item>
-        <item quantity="many">%1$d dni z rzędu</item>
-        <item quantity="other">%1$d dni z rzędu</item>
-    </plurals>
-    <plurals name="moment_streak_saved_text">
-        <item quantity="one">Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dzień z rzędu.</item>
-        <item quantity="few">Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dni z rzędu.</item>
-        <item quantity="many">Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dni z rzędu.</item>
-        <item quantity="other">Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dni z rzędu.</item>
-    </plurals>
-    <plurals name="moment_freezes_left">
-        <item quantity="one">Zostało %1$d z %2$d ochron. Kolejną zdobędziesz za %3$d dzień nauki.</item>
-        <item quantity="few">Zostało %1$d z %2$d ochron. Kolejną zdobędziesz za %3$d dni nauki z rzędu.</item>
-        <item quantity="many">Zostało %1$d z %2$d ochron. Kolejną zdobędziesz za %3$d dni nauki z rzędu.</item>
-        <item quantity="other">Zostało %1$d z %2$d ochron. Kolejną zdobędziesz za %3$d dni nauki z rzędu.</item>
-    </plurals>
-    <plurals name="moment_stat_words">
-        <item quantity="one">poznane słowo</item>
-        <item quantity="few">poznane słowa</item>
-        <item quantity="many">poznanych słów</item>
-        <item quantity="other">poznane słowa</item>
-    </plurals>
-    <plurals name="lesson_quit_left">
-        <item quantity="one">Zostało tylko %1$d zadanie, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
-        <item quantity="few">Zostały tylko %1$d zadania, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
-        <item quantity="many">Zostało tylko %1$d zadań, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
-        <item quantity="other">Zostały tylko %1$d zadania, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
-    </plurals>
-    <plurals name="review_done_sub">
-        <item quantity="one">%1$d zadanie · %2$d dobrze od razu</item>
-        <item quantity="few">%1$d zadania · %2$d dobrze od razu</item>
-        <item quantity="many">%1$d zadań · %2$d dobrze od razu</item>
-        <item quantity="other">%1$d zadania · %2$d dobrze od razu</item>
-    </plurals>
-    <plurals name="review_done_tomorrow">
-        <item quantity="one">Następna powtórka jutro: %1$d słowo</item>
-        <item quantity="few">Następna powtórka jutro: %1$d słowa</item>
-        <item quantity="many">Następna powtórka jutro: %1$d słów</item>
-        <item quantity="other">Następna powtórka jutro: %1$d słowa</item>
-    </plurals>
-    <plurals name="empty_review_tomorrow">
-        <item quantity="one">Słówka są teraz mocne. Kolejne %1$d do powtórki pojawi się jutro.</item>
-        <item quantity="few">Słówka są teraz mocne. Kolejne %1$d do powtórki pojawią się jutro.</item>
-        <item quantity="many">Słówka są teraz mocne. Kolejnych %1$d do powtórki pojawi się jutro.</item>
-        <item quantity="other">Słówka są teraz mocne. Kolejne %1$d do powtórki pojawią się jutro.</item>
-    </plurals>
+    <string-array name="moment_streak_days">
+        <item>%1$d dzień z rzędu</item>
+        <item>%1$d dni z rzędu</item>
+        <item>%1$d dni z rzędu</item>
+    </string-array>
+    <string-array name="moment_streak_saved_text">
+        <item>Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dzień z rzędu.</item>
+        <item>Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dni z rzędu.</item>
+        <item>Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dni z rzędu.</item>
+    </string-array>
+    <string-array name="moment_freezes_left">
+        <item>Masz %1$d z %2$d ochron serii. Kolejną zdobędziesz za %3$d dzień nauki.</item>
+        <item>Masz %1$d z %2$d ochron serii. Kolejną zdobędziesz za %3$d dni nauki z rzędu.</item>
+        <item>Masz %1$d z %2$d ochron serii. Kolejną zdobędziesz za %3$d dni nauki z rzędu.</item>
+    </string-array>
+    <string-array name="moment_stat_words">
+        <item>poznane słowo</item>
+        <item>poznane słowa</item>
+        <item>poznanych słów</item>
+    </string-array>
+    <string-array name="lesson_quit_left">
+        <item>Zostało tylko %1$d zadanie, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
+        <item>Zostały tylko %1$d zadania, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
+        <item>Zostało tylko %1$d zadań, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
+    </string-array>
+    <string-array name="review_done_sub">
+        <item>%1$d zadanie · %2$d dobrze od razu</item>
+        <item>%1$d zadania · %2$d dobrze od razu</item>
+        <item>%1$d zadań · %2$d dobrze od razu</item>
+    </string-array>
+    <string-array name="review_done_tomorrow">
+        <item>Następna powtórka jutro: %1$d słowo</item>
+        <item>Następna powtórka jutro: %1$d słowa</item>
+        <item>Następna powtórka jutro: %1$d słów</item>
+    </string-array>
+    <string-array name="empty_review_tomorrow">
+        <item>Słówka są teraz mocne. Jutro do powtórki wróci %1$d słówko.</item>
+        <item>Słówka są teraz mocne. Jutro do powtórki wrócą %1$d słówka.</item>
+        <item>Słówka są teraz mocne. Jutro do powtórki wróci %1$d słówek.</item>
+    </string-array>
     <!-- Word detail and course map (#88) -->
     <string name="word_listen">Posłuchaj</string>
     <string name="word_memory">Pamięć</string>
@@ -720,7 +696,7 @@
     <string name="word_skill_hear">Rozumienie ze słuchu</string>
     <string name="word_skill_none">jeszcze bez ćwiczeń</string>
     <string name="word_memory_new">Tego słowa jeszcze nie ćwiczyłeś. Poznasz je w lekcji tej części.</string>
-    <string name="word_memory_line">Następna powtórka %1$s · %2$d poprawnych z %3$d</string>
+    <string name="word_memory_line">Następna powtórka %1$s · dobrze %2$d z %3$d</string>
     <string name="word_next_today">dziś</string>
     <string name="word_next_tomorrow">jutro</string>
     <string name="word_examples">Przykłady</string>
@@ -737,18 +713,16 @@
     <string name="map_unit_lessons">%1$d lekcji</string>
     <string name="map_cd_done">Ukończone</string>
     <string name="map_cd_locked">Zablokowane</string>
-    <plurals name="word_next_days">
-        <item quantity="one">za %1$d dzień</item>
-        <item quantity="few">za %1$d dni</item>
-        <item quantity="many">za %1$d dni</item>
-        <item quantity="other">za %1$d dni</item>
-    </plurals>
-    <plurals name="map_sub">
-        <item quantity="one">%1$s %2$s · %3$d część</item>
-        <item quantity="few">%1$s %2$s · %3$d części</item>
-        <item quantity="many">%1$s %2$s · %3$d części</item>
-        <item quantity="other">%1$s %2$s · %3$d części</item>
-    </plurals>
+    <string-array name="word_next_days">
+        <item>za %1$d dzień</item>
+        <item>za %1$d dni</item>
+        <item>za %1$d dni</item>
+    </string-array>
+    <string-array name="map_sub">
+        <item>%1$s %2$s · %3$d część</item>
+        <item>%1$s %2$s · %3$d części</item>
+        <item>%1$s %2$s · %3$d części</item>
+    </string-array>
     <!-- Statistics and achievements (#85) -->
     <string name="stats_screen_title">Statystyki</string>
     <string name="stats_week">Tydzień</string>

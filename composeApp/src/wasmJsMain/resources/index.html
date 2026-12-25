@@ -1,13 +1,82 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" translate="no">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google" content="notranslate"> <!-- Chrome on phones offers a translation without it -->
+    <meta name="description" content="Angielski i hiszpański od podstaw, dla osób mówiących po polsku. Bez konta i bez reklam.">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F0E4">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1A1728">
     <title>Lisio</title>
-    <style>html, body { margin: 0; height: 100%; overflow: hidden; }</style>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <style>
+        html, body, #app { margin: 0; height: 100%; overflow: hidden; }
+        body { background: #F7F0E4; color: #26233A; font: 700 16px/1.5 system-ui, sans-serif; }
+        #start { position: fixed; inset: 0; background: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
+        #start img { width: 112px; height: 112px; }
+        #start p { margin: 0; max-width: 360px; }
+        #start progress { width: 200px; height: 10px; accent-color: #C4501A; }
+        #start button { font: inherit; color: #fff; background: #C4501A; border: 0; border-radius: 16px; padding: 12px 24px; }
+        @media (prefers-color-scheme: dark) { body { background: #1A1728; color: #F3EFF8; } }
+    </style>
     <!-- Both files come from the build; the map tells the browser where the modules of the libraries are, so it goes first. -->
     <script src="importmap-loader.js"></script>
-    <script type="module" src="Lisio-composeApp.mjs"></script>
 </head>
-<body></body>
+<body>
+<div id="app"></div>
+<!-- Shown until the app draws its first screen (main.kt removes it). The texts are here, because the string resources are not loaded yet. -->
+<div id="start">
+    <img src="icon.svg" alt="">
+    <p id="start-text" role="status">Wczytuję Lisio…</p>
+    <progress id="start-bar" max="100" aria-label="Wczytywanie"></progress>
+    <button id="start-again" hidden onclick="location.reload()">Spróbuj ponownie</button>
+</div>
+<noscript><style>#start { display: none; }</style><p>Lisio potrzebuje włączonej obsługi JavaScript.</p></noscript>
+<script>
+    // Old syntax on purpose: a browser that is too old has to understand this part.
+    (function () {
+        var text = document.getElementById('start-text'), bar = document.getElementById('start-bar'), again = document.getElementById('start-again');
+        function stop(message, retry) { text.textContent = message; bar.hidden = true; again.hidden = !retry; }
+
+        // The keyboard of a phone covers the page instead of making it smaller, so the app gets the height of the visible part.
+        var view = window.visualViewport;
+        if (view) view.addEventListener('resize', function () { document.getElementById('app').style.height = Math.round(view.height * view.scale) + 'px'; });
+
+        // The smallest module with a WasmGC type. Browsers that know it are exactly those that Kotlin supports.
+        var modern = typeof WebAssembly === 'object' && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]));
+        if (!modern) {
+            stop('Ta przeglądarka jest za stara na Lisio. Zaktualizuj ją albo otwórz tę stronę w nowszej: Chrome lub Edge 119, Firefox 120, Safari 18.2 (na iPhonie iOS 18.2).', false);
+            return;
+        }
+        if (!document.createElement('canvas').getContext('webgl2')) {
+            stop('Lisio potrzebuje akceleracji grafiki (WebGL 2). Włącz ją w ustawieniach przeglądarki albo otwórz tę stronę w innej.', false);
+            return;
+        }
+
+        // The bar counts the bytes of the program. The size is only roughly known here: servers do not tell the size of a compressed file.
+        var EXPECTED = 13500000, loaded = 0, load = window.fetch;
+        window.fetch = function (address) {
+            var answer = load.apply(this, arguments);
+            if (/\.wasm(\?|$)/.test(address && address.url || address)) answer.then(function (response) {
+                var reader = response.clone().body.getReader();
+                (function next() {
+                    reader.read().then(function (part) {
+                        if (part.done) return;
+                        loaded += part.value.length;
+                        bar.value = Math.min(97, 100 * loaded / EXPECTED);
+                        next();
+                    }, function () { });
+                })();
+            }, function () { });
+            return answer;
+        };
+
+        var program = document.createElement('script');
+        program.type = 'module';
+        program.textContent = "import('./Lisio-composeApp.mjs').catch(function (e) { console.error(e); lisioFailed(); })";
+        window.lisioFailed = function () { stop('Nie udało się wczytać Lisio. Sprawdź połączenie z internetem i spróbuj ponownie.', true); };
+        document.body.appendChild(program);
+    })();
+</script>
+</body>
 </html>

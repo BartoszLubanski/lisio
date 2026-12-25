@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 62">
+  <!-- The fox of the Android icon (ic_launcher_foreground.xml). -->
+  <path fill="#C4501A" d="M7,5l17,15 -9,9z"/>
+  <path fill="#3A2A22" d="M11,10l9,8 -5,5z"/>
+  <path fill="#C4501A" d="M57,5L40,20l9,9z"/>
+  <path fill="#3A2A22" d="M53,10l-9,8 5,5z"/>
+  <path fill="#E0682A" d="M6,28q4,-10 18,-10h16q14,0 18,10l1,3Q51,46 32,59Q13,46 5,31z"/>
+  <path fill="#FFF7EE" d="M5,31q10,4 19,5 4,9 8,15 4,-6 8,-15 9,-1 19,-5Q51,46 32,59Q13,46 5,31z"/>
+  <path fill="#1F1B2D" d="M28.4,54a3.6,2.6 0,1 0,7.2 0a3.6,2.6 0,1 0,-7.2 0z"/>
+  <path fill="#1F1B2D" d="M20.9,31a2.6,3.4 0,1 0,5.2 0a2.6,3.4 0,1 0,-5.2 0z"/>
+  <path fill="#1F1B2D" d="M37.9,31a2.6,3.4 0,1 0,5.2 0a2.6,3.4 0,1 0,-5.2 0z"/>
+  <path fill="#FFFFFF" d="M23.5,29.8a0.9,0.9 0,1 0,1.8 0a0.9,0.9 0,1 0,-1.8 0z"/>
+  <path fill="#FFFFFF" d="M40.5,29.8a0.9,0.9 0,1 0,1.8 0a0.9,0.9 0,1 0,-1.8 0z"/>
+</svg>

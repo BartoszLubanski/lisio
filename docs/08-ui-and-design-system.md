@@ -78,7 +78,7 @@ Components with pictures ([`ui/Illustrated.kt`](../composeApp/src/commonMain/kot
 
 | Component | Purpose |
 |---|---|
-| `PicturePage` | full-screen moment: picture, sheet with the content, buttons that stay in place; picture on the left in wide windows. Results, daily goal, badges, exam intro and result, welcome, course picker |
+| `PicturePage` | full-screen moment: picture, sheet with the content, buttons that stay in place; picture on the left in wide windows, with the buttons right below the text. Results, daily goal, badges, exam intro and result, welcome, course picker |
 | `PictureCard` | card with a picture on top: daily review, empty states |
 | `TopicCover`, `SectionScene`, `PathDecor` | cover of a topic, scene of a section, cut-outs by the road |
 | `Avatar` | round portrait of a speaker in stories, conversations and exam tasks |
@@ -179,13 +179,16 @@ Every screen is checked at real sizes, in both themes and with a larger font. `D
 | Small phone | 320 × 568, also with font 1.5 | no word broken in the middle, buttons reachable |
 | Galaxy S24 | 360 × 780 | the path takes at least 60% of the height |
 | Large phone, small and big tablet | 412 × 915, 600 × 960, 800 × 1280 | cards not stretched, pictures not tiny |
-| Desktop, tablet on its side | 1280 × 800 | content in the middle, two columns |
+| Laptop, tablet on its side | 1280 × 800 | content in the middle, two columns |
+| Browser on a full HD monitor | 1920 × 950 | menu and panel at the edges, no empty bars |
+| Browser on a 27" 2.5K monitor | 2560 × 1305 | the same, enlarged 1.3 times |
 
 Rules for wide windows, desktop and web ([ADR-0010](adr/0010-target-platforms.md)):
 
 | Rule | How |
 |---|---|
 | Content readable in a wide window | from 1000 dp (`WIDE_BREAKPOINT`, #87) Home and the lesson use two columns: `NavRail` on the left, content up to 760 dp, `LearnSidePanel` / `LessonSidePanel` on the right; other screens stay a centered column of max 760 dp (`Modifier.pageWidth`), full-screen moments put the picture on the left (`PicturePage`) |
+| Big monitors (#207) | `WindowFrame` fills the whole window. The layouts are drawn for at most 1800 × 1000 dp; a bigger window shows them enlarged, up to 2 times (`windowScale`), so texts do not get tiny. The menu stays at the left edge, the panel of Home at the right edge and the landscape fills the space between them; a lesson with its panel takes at most 1280 dp in the middle |
 | Width-dependent layout | window size classes (compact < 600 dp, medium, expanded); on expanded the bottom tab bar can become a side rail |
 | Keyboard in lessons | Enter = "Check" / "Next", keys 1–4 = pick an option, Esc = ask whether to leave the lesson |
 | Mouse | hover state on option cards and buttons |

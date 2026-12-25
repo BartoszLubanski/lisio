@@ -10,11 +10,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
@@ -25,8 +30,26 @@ import pl.lisio.app.resources.*
 /** Window width from which Home and the lesson switch to the two-column layout. */
 val WIDE_BREAKPOINT = 1000.dp
 
-/** True when the window is at least [WIDE_BREAKPOINT] wide (provided by App). */
+/** True when the window is at least [WIDE_BREAKPOINT] wide (provided by [WindowFrame]). */
 val LocalWide = staticCompositionLocalOf { false }
+
+/** Biggest window the layouts are drawn for; a bigger one shows the same layout enlarged (#207). */
+private val BIG_WINDOW = DpSize(1800.dp, 1000.dp)
+
+/** How much bigger everything gets in a window of this size: texts made for a laptop are too small on a big monitor. */
+internal fun windowScale(width: Dp, height: Dp): Float = minOf(width / BIG_WINDOW.width, height / BIG_WINDOW.height).coerceIn(1f, 2f)
+
+/** The whole window: enlarges the content on a big monitor and tells it whether the window is wide. */
+@Composable
+fun WindowFrame(content: @Composable BoxScope.() -> kotlin.Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(C.Ground)) {
+        val density = LocalDensity.current
+        val scale = windowScale(maxWidth, maxHeight)
+        CompositionLocalProvider(LocalWide provides (maxWidth / scale >= WIDE_BREAKPOINT), LocalDensity provides Density(density.density * scale, density.fontScale)) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter, content = content)
+        }
+    }
+}
 
 /** Navigation on the left instead of the bottom bar. */
 @Composable
@@ -111,6 +134,9 @@ fun LearnSidePanel(app: AppController) {
         }
     }
 }
+
+/** Widest lesson; in a wider window the task and the panel stay side by side in the middle. */
+internal val LESSON_WIDTH = 1280.dp
 
 /** Width of the panel next to a lesson. */
 internal val SIDE_PANEL = 320.dp

@@ -236,7 +236,7 @@ fun LeaveSheet(app: AppController) {
 @Composable
 fun SessionHeader(kind: SessionKind, lc: LessonController, onClose: () -> kotlin.Unit) {
     val mistakes = kind == SessionKind.MISTAKES
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.inTheMiddle(LESSON_WIDTH).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconAction(LisIcons.Close, stringResource(Res.string.cd_close), onClick = onClose)
             Text(stringResource(if (mistakes) Res.string.session_header_mistakes else Res.string.session_header_review), Modifier.weight(1f).padding(horizontal = 8.dp),

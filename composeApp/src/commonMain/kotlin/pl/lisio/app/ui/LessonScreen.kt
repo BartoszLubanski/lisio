@@ -113,7 +113,7 @@ fun LessonScreen(app: AppController, lc: LessonController) {
             .focusRequester(focus).focusable(),
     ) {
         if (session != null) SessionHeader(session, lc) { app.back() }
-        else Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        else Row(Modifier.inTheMiddle(LESSON_WIDTH).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { app.back() }
             Spacer(Modifier.width(12.dp))
             ProgressBar(lc.progress, Modifier.weight(1f))
@@ -121,7 +121,7 @@ fun LessonScreen(app: AppController, lc: LessonController) {
             if (lc.heartsOn) { LisIcon(LisIcons.Heart, C.BadText, 22.dp); Spacer(Modifier.width(4.dp)); Text("${lc.hearts}", fontWeight = FontWeight.Black, color = C.BadText, fontSize = 17.sp) }
         }
         val wide = LocalWide.current
-        Row(Modifier.weight(1f).fillMaxWidth()) {
+        Row(Modifier.weight(1f).inTheMiddle(LESSON_WIDTH)) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
                 val room = maxHeight
                 key(lc.stepId) {
@@ -177,7 +177,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
     if (fb == null && footer.hidden) { Spacer(Modifier.aboveSystemBar()); return }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(bg).aboveSystemBar()
-            .padding(end = if (LocalWide.current) SIDE_PANEL else 0.dp).pageWidth()
+            .inTheMiddle(LESSON_WIDTH).padding(end = if (LocalWide.current) SIDE_PANEL else 0.dp).pageWidth()
             .padding(horizontal = if (LocalWide.current) 32.dp else 18.dp).padding(top = if (fb == null) 14.dp else 18.dp, bottom = 14.dp),
     ) {
         // always there, also without a result: a screen reader reads out what changes inside it

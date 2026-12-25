@@ -54,7 +54,7 @@ fun TopicCover(key: String, modifier: Modifier = Modifier, corner: Dp = 14.dp) {
 
 /** Landscape at the start of a section (content field `scene`); it fades into the hills of the path at the bottom. */
 @Composable
-fun SectionScene(key: String, modifier: Modifier = Modifier) {
+fun SectionScene(key: String, modifier: Modifier = Modifier, alignment: Alignment = Alignment.BottomCenter) {
     val bitmap = rememberPicture("files/art/scene-$key.webp", artPictures).bitmap ?: return
     val filter = if (!C.IsDark) null else if (key == "lake") DUSK_NIGHT else SCENE_NIGHT
     Image(
@@ -63,7 +63,7 @@ fun SectionScene(key: String, modifier: Modifier = Modifier) {
             drawContent()
             drawRect(Brush.verticalGradient(0.72f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
         },
-        alignment = Alignment.BottomCenter, contentScale = ContentScale.Crop, colorFilter = filter,
+        alignment = alignment, contentScale = ContentScale.Crop, colorFilter = filter,
     )
 }
 

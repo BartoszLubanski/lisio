@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -62,6 +63,8 @@ private fun pathItems(course: Course, placement: Boolean): List<PathItem> = buil
 }
 
 private val SIGN_WIDTH = 480.dp
+/** Keeps the houses and trees of a landscape in a low strip instead of the ground in front of them. */
+private val HOUSES = BiasAlignment(0f, .4f)
 private val NODE = 64.dp
 private val NODE_NOW = 78.dp
 
@@ -126,10 +129,11 @@ private fun SectionStart(app: AppController, course: Course, section: Int, width
     val (number, name) = sectionName(first.sec ?: "")
     // the first landscape continues under the top bar, the next ones start like a new page
     val opening = section == 0
-    val scene = if (opening) (width * .5f).coerceIn(160.dp, 300.dp) + topInset * .6f else (width * .44f).coerceIn(140.dp, 260.dp)
+    val broad = width > 1000.dp // a big monitor: the strip is much lower than the picture
+    val scene = if (opening) (width * .5f).coerceIn(160.dp, if (broad) 380.dp else 300.dp) + topInset * .6f else (width * .44f).coerceIn(140.dp, if (broad) 340.dp else 260.dp)
     val top = if (opening) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     Box(Modifier.fillMaxWidth().hills(landscape), contentAlignment = Alignment.BottomCenter) {
-        SectionScene(first.scene ?: "town", Modifier.align(Alignment.TopCenter).fillMaxWidth().height(scene).clip(top))
+        SectionScene(first.scene ?: "town", Modifier.align(Alignment.TopCenter).fillMaxWidth().height(scene).clip(top), if (broad) HOUSES else Alignment.BottomCenter)
         val done = units.sumOf { ui -> (0 until LESSONS_PER_UNIT).count { app.isDone(ui, it) } }
         val total = units.count() * LESSONS_PER_UNIT
         Row(

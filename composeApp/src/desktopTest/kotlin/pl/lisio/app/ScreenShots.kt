@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -115,12 +114,12 @@ abstract class ScreenShots {
         } finally { scene.close() }
     }
 
-    /** Real window sizes in dp: small phone, Galaxy S24, large phone, small and large tablet, tablet held sideways or desktop. */
-    protected enum class Device(val w: Int, val h: Int) { SMALL(320, 568), S24(360, 780), LARGE(412, 915), TABLET(600, 960), BIG_TABLET(800, 1280), WIDE(1280, 800) }
+    /** Real window sizes in dp: small phone, Galaxy S24, large phone, small and large tablet, tablet held sideways or laptop, browser window on a full HD and on a 2.5K monitor (#207). */
+    protected enum class Device(val w: Int, val h: Int) { SMALL(320, 568), S24(360, 780), LARGE(412, 915), TABLET(600, 960), BIG_TABLET(800, 1280), WIDE(1280, 800), FULL_HD(1920, 950), BIG_MONITOR(2560, 1305) }
 
     protected fun device(name: String, d: Device, theme: String, font: Float = 1f, content: @Composable () -> kotlin.Unit) =
         shot("device-$name-${d.name.lowercase()}-$theme${if (font > 1f) "-font" else ""}", theme, d.w, d.h, font) {
-            CompositionLocalProvider(LocalWide provides (d.w >= WIDE_BREAKPOINT.value)) { content() }
+            WindowFrame { content() }
         }
 
     /** A learner in the middle of the course: some words are strong, some fade, some tasks were put off. */

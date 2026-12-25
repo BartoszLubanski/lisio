@@ -142,8 +142,9 @@ fun PicturePage(
                 TopicCover(art, Modifier.fillMaxSize(), corner = 0.dp)
                 overlay()
             }
-            Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = if (aside) Alignment.Center else Alignment.TopCenter) {
+            // next to the picture the buttons follow the text, so they are not far below it in a high window
+            Column(Modifier.weight(1f).fillMaxHeight(), if (aside) Arrangement.Center else Arrangement.Top, Alignment.CenterHorizontally) {
+                Box(Modifier.weight(1f, fill = !aside).fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = if (aside) Alignment.Center else Alignment.TopCenter) {
                     if (!aside) Box(Modifier.fillMaxWidth().height(pictureHeight)) {
                         TopicCover(art, Modifier.fillMaxSize(), corner = 0.dp)
                         overlay()
@@ -181,7 +182,10 @@ private val SHEET_OVERLAP = 28.dp
 val PAGE_WIDTH = 760.dp
 
 /** Takes the whole width up to [PAGE_WIDTH], in the middle of wider windows. */
-fun Modifier.pageWidth(): Modifier = fillMaxWidth().wrapContentWidth().widthIn(max = PAGE_WIDTH).fillMaxWidth()
+fun Modifier.pageWidth(): Modifier = inTheMiddle(PAGE_WIDTH)
+
+/** Takes the whole width up to [max], in the middle of wider windows. */
+internal fun Modifier.inTheMiddle(max: Dp): Modifier = fillMaxWidth().wrapContentWidth().widthIn(max = max).fillMaxWidth()
 
 /** Room for the system bars on a screen with a sheet of buttons at the bottom; the sheet itself takes [aboveSystemBar], so its colour reaches the edge. */
 fun Modifier.belowSystemBar(): Modifier = composed { windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)) }

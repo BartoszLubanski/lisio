@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.window.ComposeViewport
 import kotlin.js.ExperimentalWasmJsInterop
@@ -21,6 +22,7 @@ import pl.lisio.app.resources.already_open_tab_text
 import pl.lisio.app.resources.lisio_symbols
 import pl.lisio.app.resources.nunito
 import pl.lisio.app.ui.AlreadyOpenScreen
+import pl.lisio.app.ui.windowScale
 
 private val services by lazy { WebServices() }
 
@@ -32,6 +34,7 @@ fun main() {
     OneTab.start()
     ComposeViewport("app") {
         SymbolsFont()
+        ScreenReaderScale()
         val textFont by preloadFont(Res.font.nunito)
         val text = stringResource(Res.string.already_open_here) // empty until the texts are loaded
         if (OneTab.state != OneTab.State.CHECKING && textFont != null && text.isNotEmpty()) LaunchedEffect(Unit) {
@@ -52,6 +55,26 @@ private fun SymbolsFont() {
     val fonts = LocalFontFamilyResolver.current
     val symbols by preloadFont(Res.font.lisio_symbols)
     LaunchedEffect(symbols) { symbols?.let { fonts.preload(FontFamily(it)) } }
+}
+
+/**
+ * Compose keeps an invisible copy of the screen for screen readers. It does not know that a big monitor shows the app enlarged
+ * ([windowScale]), so without this the frame around the element being read would stand next to it.
+ */
+@Composable
+private fun ScreenReaderScale() {
+    val window = LocalWindowInfo.current.containerDpSize
+    val scale = windowScale(window.width, window.height)
+    LaunchedEffect(scale) { jsScaleScreenReaderCopy(scale.toDouble()) }
+}
+
+/** `cmp_a11y_root` is an internal name of Compose 1.13; when it changes, only the frames of screen readers are off. */
+private fun jsScaleScreenReaderCopy(scale: Double) {
+    js("""{
+        const page = Array.from(document.querySelectorAll('#app *')).find(e => e.shadowRoot);
+        const copy = page && page.shadowRoot.getElementById('cmp_a11y_root');
+        if (copy) { copy.style.transformOrigin = '0 0'; copy.style.transform = scale === 1 ? '' : 'scale(' + scale + ')' }
+    }""")
 }
 
 /** The message "Wczytuję Lisio…" from `index.html`. */

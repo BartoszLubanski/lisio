@@ -95,7 +95,6 @@ fun SituationScreen(app: AppController, session: SituationSession) {
     var xp by remember { mutableStateOf(XP_SITUATION) }
     var listening by remember { mutableStateOf(false) }
     fun say(text: String, pitch: Float = s.pitch) = app.platform.tts.speak(text, pitch = pitch)
-    fun leave() { app.platform.tts.stop(); app.platform.stt.cancel(); app.goHome() }
 
     LaunchedEffect(Unit) { session.start() }
     LaunchedEffect(session.turn) {
@@ -116,7 +115,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
     }
 
     Column(Modifier.fillMaxSize().background(C.Ground).belowSystemBar()) {
-        ScreenHeader(s.title, ::leave)
+        ScreenHeader(s.title) { app.back() }
         Column(Modifier.weight(1f).verticalScroll(scroll).pageWidth().padding(18.dp)) {
             Text(s.scene, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 14.dp))
             session.lines.forEach { l -> Bubble(l, s.avatar) { say(l.text, if (l.mine) 1f else s.pitch) } }
@@ -164,7 +163,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
             Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(C.Surface).aboveSystemBar().pageWidth().padding(horizontal = 18.dp, vertical = 14.dp),
         ) {
             when {
-                session.finished -> Btn3D(stringResource(Res.string.situation_finish, xp), Modifier.fillMaxWidth(), onClick = ::leave)
+                session.finished -> Btn3D(stringResource(Res.string.situation_finish, xp), Modifier.fillMaxWidth()) { app.goHome() }
                 session.result == null -> Btn3D(stringResource(Res.string.common_check), Modifier.fillMaxWidth(), enabled = input.text.isNotBlank(), onClick = send)
                 else -> {
                     if (session.result is Assessment.Understood || session.result is Assessment.Unknown) {

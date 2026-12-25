@@ -8,7 +8,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -26,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.SessionKind
@@ -33,7 +33,7 @@ import pl.lisio.app.logic.Streak
 import pl.lisio.app.resources.*
 
 // Full-screen moments (#84): daily goal, streak saved, course complete, out of hearts, review result,
-// plus the exit sheet, empty states and the loading skeleton.
+// plus the sheet asking before leaving, empty states and the loading skeleton.
 
 @Composable
 private fun InfoCard(bg: Color, fg: Color, icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
@@ -172,26 +172,35 @@ private fun HeartOption(icon: androidx.compose.ui.graphics.vector.ImageVector, t
     }
 }
 
-/** Bottom sheet asking whether to leave the lesson. */
+/** Bottom sheet that asks before an unfinished lesson, test or conversation is lost ([AppController.leaveQuestion]). */
 @Composable
-fun ExitSheet(remaining: Int, onStay: () -> kotlin.Unit, onQuit: () -> kotlin.Unit) {
-    Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().background(Color(0x8C1F1B2D)).clickable(MutableInteractionSource(), null, onClick = onStay))
+fun LeaveSheet(app: AppController) {
+    val task = app.leaveQuestion ?: return
+    val text: String
+    val goOn: StringResource
+    val leave: StringResource
+    when (task) {
+        is LessonController -> {
+            val remaining = task.total - task.correct
+            val minutes = maxOf(1, (remaining * 15 + 59) / 60)
+            text = if (remaining > 0) polishPlural(Res.array.lesson_quit_left, remaining, remaining, minutes) else stringResource(Res.string.lesson_quit_text)
+            goOn = Res.string.lesson_quit_continue; leave = Res.string.lesson_quit_confirm
+        }
+        is ExamSession -> { text = stringResource(Res.string.exam_quit_text); goOn = Res.string.exam_quit_continue; leave = Res.string.exam_quit_confirm }
+        else -> { text = stringResource(Res.string.situation_quit_text); goOn = Res.string.situation_quit_continue; leave = Res.string.situation_quit_confirm }
+    }
+    Sheet({ app.stay() }) {
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(C.Surface)
-                .clickable(MutableInteractionSource(), null) {}.safeDrawingPadding().padding(horizontal = 24.dp, vertical = 12.dp),
+            Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(Modifier.width(44.dp).height(5.dp).clip(CircleShape).background(C.Line))
             Box(Modifier.size(92.dp).clip(CircleShape).background(C.PrimaryLight), contentAlignment = Alignment.Center) { Fox(66.dp) }
-            Text(stringResource(Res.string.lesson_quit_title), fontSize = 24.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
-            val minutes = maxOf(1, (remaining * 15 + 59) / 60)
-            Text(
-                if (remaining > 0) polishPlural(Res.array.lesson_quit_left, remaining, remaining, minutes) else stringResource(Res.string.lesson_quit_text),
-                color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center,
-            )
-            Btn3D(stringResource(Res.string.lesson_quit_continue), Modifier.fillMaxWidth(), onClick = onStay)
-            Text(stringResource(Res.string.lesson_quit_confirm), Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onQuit).padding(12.dp),
+            Text(stringResource(Res.string.lesson_quit_title), fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+            Text(text, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
+        }
+        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Btn3D(stringResource(goOn), Modifier.fillMaxWidth()) { app.stay() }
+            Text(stringResource(leave), Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { app.goHome() }.padding(12.dp),
                 color = C.BadDeep, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
         }
     }

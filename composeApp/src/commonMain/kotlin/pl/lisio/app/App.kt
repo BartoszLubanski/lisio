@@ -89,14 +89,8 @@ private val MAX_WIDE_WIDTH = 1600.dp
 private val Screen.isText get() = this is Screen.Reader || this is Screen.Chat || this is Screen.Write || this == Screen.CourseMap
 
 @Composable
-private fun Root(app: AppController) {
-    PlatformBackHandler(enabled = app.screen != Screen.Home || app.tab != Tab.Learn) {
-        when {
-            app.screen is Screen.Lesson -> app.lesson?.let { app.goHome() }
-            app.screen != Screen.Home -> app.goHome()
-            else -> app.tab = Tab.Learn
-        }
-    }
+internal fun Root(app: AppController) {
+    PlatformBackHandler(enabled = app.canGoBack) { app.back() }
     Box(Modifier.fillMaxSize()) {
         when (val s = app.screen) {
             Screen.Home -> HomeScreen(app)
@@ -112,6 +106,7 @@ private fun Root(app: AppController) {
             Screen.Stats -> StatsScreen(app)
             Screen.Achievements -> AchievementsScreen(app)
         }
+        LeaveSheet(app)
         if (app.voiceHelp) VoiceSheet(app)
         // toast message
         val msg = app.toast

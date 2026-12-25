@@ -110,16 +110,12 @@ fun examTitle(app: AppController, section: Int?): String {
 @Composable
 fun ExamScreen(app: AppController, s: ExamSession) {
     val score = s.score
-    var confirmClose by remember(s) { mutableStateOf(false) }
     var showLevelDone by remember(s) { mutableStateOf(true) }
     when {
         score != null && s.section == null && s.firstPass && showLevelDone -> CourseCompleteScreen(app) { showLevelDone = false }
         score != null -> ExamResult(app, s, score)
         !s.started -> ExamIntro(app, s)
-        else -> Box(Modifier.fillMaxSize()) {
-            ExamQuestionView(app, s) { confirmClose = true }
-            if (confirmClose) ExitSheet(s.questions.size - s.idx, onStay = { confirmClose = false }, onQuit = { app.goHome() })
-        }
+        else -> ExamQuestionView(app, s) { app.back() }
     }
 }
 

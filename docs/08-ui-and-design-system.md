@@ -178,9 +178,9 @@ Rules for wide windows, desktop and web ([ADR-0010](adr/0010-target-platforms.md
 |---|---|
 | Content readable in a wide window | from 1000 dp (`WIDE_BREAKPOINT`, #87) Home and the lesson use two columns: `NavRail` on the left, content up to 760 dp, `LearnSidePanel` / `LessonSidePanel` on the right; other screens stay a centered column of max 760 dp (`Modifier.pageWidth`), full-screen moments put the picture on the left (`PicturePage`) |
 | Width-dependent layout | window size classes (compact < 600 dp, medium, expanded); on expanded the bottom tab bar can become a side rail |
-| Keyboard in lessons | Enter = "Check" / "Next", keys 1–4 = pick an option, Esc = close the lesson |
+| Keyboard in lessons | Enter = "Check" / "Next", keys 1–4 = pick an option, Esc = ask whether to leave the lesson |
 | Mouse | hover state on option cards and buttons |
-| Back | Esc on desktop, the browser back button on web (`PlatformBackHandler`) |
+| Back | Esc on desktop, the browser back button on web (`PlatformBackHandler`); everything goes through `AppController.back()`, which asks with `LeaveSheet` before the answers of a lesson, a test or a conversation are lost |
 | Fonts on web | Compose on web draws on a canvas and does not use browser fonts. Since Compose 1.12 missing characters (Polish letters, emoji) are downloaded automatically; check on first run and bundle a font if needed |
 | Download size on web | the first visit is several MB; show a loading screen with the fox |
 

@@ -40,9 +40,10 @@ object ScreenArt {
     const val SPEAK = "screen-speak"
     const val GRAMMAR = "screen-grammar"
     const val PAIRS = "screen-pairs"
+    const val SPEED = "screen-speed"
     const val EXAM = "screen-exam"
     const val PASSED = "screen-passed"
-    val all = setOf(REVIEW, MISTAKES, LISTEN, SPEAK, GRAMMAR, PAIRS, EXAM, PASSED)
+    val all = setOf(REVIEW, MISTAKES, LISTEN, SPEAK, GRAMMAR, PAIRS, SPEED, EXAM, PASSED)
 
     fun of(kind: SessionKind): String = when (kind) {
         SessionKind.REVIEW -> REVIEW

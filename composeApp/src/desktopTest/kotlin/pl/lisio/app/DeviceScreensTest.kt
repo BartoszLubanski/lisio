@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import pl.lisio.app.logic.Ex
@@ -93,6 +94,34 @@ class DeviceScreensTest : ScreenShots() {
         everywhere("stats") { StatsScreen(it) }
         everywhere("achievements") { a -> a.st.achievements["first_lesson"] = 1L; a.st.achievements["words_25"] = 2L; AchievementsScreen(a) }
         everywhere("word") { WordDetailScreen(it, 3, 0) }
+    }
+
+    /** The speed round (#90): rules, a question, a mistake, the result with a record and the words to review. */
+    @Test fun speedRound() {
+        fun open(a: AppController) = a.also { it.startSpeedRound() }.let { assertNotNull(it.speed) }
+        everywhere("speed-intro") { a -> SpeedRoundScreen(a, androidx.compose.runtime.remember { open(a) }) }
+        everywhere("speed-run") { a ->
+            SpeedRoundScreen(a, androidx.compose.runtime.remember { open(a).also { s -> s.started = true; repeat(3) { s.pick(s.question.right); s.tick(400) } } })
+        }
+        val a = busy(ThemeMode.LIGHT)
+        val s = open(a)
+        s.started = true
+        a.answerSpeedRound(s, s.question.right)
+        s.tick(400)
+        shot("speed-wrong", width = Device.S24.w, height = Device.S24.h, midway = { a.answerSpeedRound(s, (s.question.right + 1) % 4) }) { SpeedRoundScreen(a, s) }
+        // the longest meanings of the course
+        val long = SpeedSession(course, listOf("best friend", "colleague").map { en -> course.units.flatMap { it.words }.first { it.en == en }.id }).also { it.started = true }
+        for (d in listOf(Device.SMALL, Device.S24)) device("speed-long", d, ThemeMode.LIGHT) { SpeedRoundScreen(a, long) }
+        while (!s.finished) s.tick(1000)
+        a.finishSpeedRound(s)
+        val result = (a.screen as Screen.Done).result
+        assertEquals(1, assertNotNull(result.speed).right)
+        assertEquals(1, a.st.progress.speedBest)
+        everywhere("speed-done") { DoneScreen(it, result.copy(goalHit = false, achievements = emptyList(), speed = SpeedResult(17, 9, 14, course.units[2].words.take(3)))) }
+        val fresh = app()
+        fresh.startSpeedRound()
+        kotlin.test.assertNull(fresh.speed, "nothing to play with yet")
+        assertNotNull(fresh.toast)
     }
 
     /** Every section has its own landscape. */

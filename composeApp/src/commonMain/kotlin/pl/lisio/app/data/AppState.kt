@@ -60,6 +60,8 @@ data class CourseProgress(
     var placementDone: Boolean = false,
     /** Section tests ("A1#2") and final exams ("A1"), see [pl.lisio.app.logic.Exam]. */
     val exams: MutableMap<String, ExamRecord> = mutableMapOf(),
+    /** Most right answers in one speed round (#90). */
+    var speedBest: Int = 0,
 )
 
 /** Result history of one test: best score in percent, whether it was ever passed, number of attempts. */

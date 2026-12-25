@@ -144,13 +144,16 @@ private fun handleLessonKey(key: Key, lc: LessonController, footer: FooterState)
         }
         return true
     }
-    val option = listOf(Key.One, Key.Two, Key.Three, Key.Four).indexOf(key)
-        .takeIf { it >= 0 } ?: listOf(Key.NumPad1, Key.NumPad2, Key.NumPad3, Key.NumPad4).indexOf(key).takeIf { it >= 0 }
+    val option = optionOf(key)
     val select = footer.onOption
     if (option == null || select == null || lc.feedback != null) return false
     select(option)
     return true
 }
+
+/** Option chosen with the keys 1–4, or null for any other key. */
+internal fun optionOf(key: Key): Int? = listOf(Key.One, Key.Two, Key.Three, Key.Four).indexOf(key).takeIf { it >= 0 }
+    ?: listOf(Key.NumPad1, Key.NumPad2, Key.NumPad3, Key.NumPad4).indexOf(key).takeIf { it >= 0 }
 
 @Composable
 private fun Footer(app: AppController, lc: LessonController, footer: FooterState) {
@@ -398,7 +401,7 @@ private fun ChoiceEx(
 }
 
 /** After the check the right option is marked, and a wrong choice next to it. */
-private fun optionState(locked: Boolean, right: Boolean, selected: Boolean) = when {
+internal fun optionState(locked: Boolean, right: Boolean, selected: Boolean) = when {
     !locked -> OptState.Normal
     right -> OptState.Right
     selected -> OptState.Wrong
@@ -407,7 +410,7 @@ private fun optionState(locked: Boolean, right: Boolean, selected: Boolean) = wh
 
 /** Sign on a chosen or checked option, so the state does not depend on colour alone. */
 @Composable
-private fun OptionMark(state: OptState, modifier: Modifier = Modifier) {
+internal fun OptionMark(state: OptState, modifier: Modifier = Modifier) {
     val fill = when (state) { OptState.Right -> C.Ok; OptState.Wrong -> C.Bad; else -> C.Primary }
     Box(modifier.size(26.dp).clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
         LisIcon(if (state == OptState.Wrong) LisIcons.Close else LisIcons.Check, Color.White, 17.dp)
@@ -436,7 +439,7 @@ fun OptionList(opts: List<String>, sel: Int, locked: Boolean, keyHints: Boolean 
 
 /** Small keyboard key label (1–4) on an option. */
 @Composable
-private fun KeyHint(index: Int, selected: Boolean, modifier: Modifier = Modifier) {
+internal fun KeyHint(index: Int, selected: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier.size(24.dp).clip(RoundedCornerShape(7.dp)).border(1.dp, if (selected) C.Primary else C.Line, RoundedCornerShape(7.dp)),
         contentAlignment = Alignment.Center,
@@ -1114,6 +1117,7 @@ fun DoneScreen(app: AppController, r: LessonResult) {
         moment == "goal" -> { GoalReachedScreen(app) { moments = moments.drop(1) }; return }
         moment != null && moment.startsWith("badge:") -> { AchievementUnlockedScreen(app, moment.removePrefix("badge:")) { moments = moments.drop(1) }; return }
     }
+    r.speed?.let { SpeedRoundDone(app, r, it); return }
     if (r.kind != ResultKind.LESSON) { ReviewDoneScreen(app, r); return }
     val plan = remember { app.plan() } // daily planner: suggest the next best step right away
     val next = nextStepLabel(app, plan)

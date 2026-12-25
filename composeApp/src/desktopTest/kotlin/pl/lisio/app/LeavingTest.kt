@@ -9,6 +9,7 @@ import pl.lisio.app.ui.LessonScreen
 import pl.lisio.app.ui.Screen
 import pl.lisio.app.ui.SituationScreen
 import pl.lisio.app.ui.Tab
+import pl.lisio.app.ui.ThemeMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -95,6 +96,16 @@ class LeavingTest : ScreenShots() {
         runBlocking { done.start(); done.situation.turns.forEach { done.answer(it.model); done.advance() } }
         assertTrue(done.finished)
         goesHome(a)
+    }
+
+    @Test fun runningSpeedRoundAsks() {
+        val a = busy(ThemeMode.LIGHT)
+        a.startSpeedRound()
+        goesHome(a) // the page with the rules
+        a.startSpeedRound()
+        val s = assertNotNull(a.speed)
+        s.started = true
+        asks(a, s)
     }
 
     @Test fun otherScreensGoBackAtOnce() {

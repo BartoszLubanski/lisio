@@ -95,6 +95,7 @@ internal fun Root(app: AppController) {
         when (val s = app.screen) {
             Screen.Home -> HomeScreen(app)
             Screen.Lesson -> app.lesson?.let { LessonScreen(app, it) } ?: HomeScreen(app)
+            Screen.Speed -> app.speed?.let { SpeedRoundScreen(app, it) }
             is Screen.Done -> DoneScreen(app, s.result)
             is Screen.Reader -> ReaderScreen(app, s.unit)
             is Screen.Chat -> ChatScreen(app, s.unit)

@@ -98,7 +98,7 @@ object Exam {
         val words = course.units[ui].words
         val w = words.random(rnd)
         if (typed) return ExamQuestion(ExamSkill.VOCABULARY, w.pl, w.en, accepted = accepted(course, w), key = w.id, unit = ui)
-        val wrong = words.filter { it != w && meanings(it).intersect(meanings(w)).isEmpty() }.map { it.pl }.distinct().shuffled(rnd).take(3)
+        val wrong = otherMeanings(w, words).shuffled(rnd).take(3)
         return ExamQuestion(ExamSkill.VOCABULARY, w.en, w.pl, (wrong + w.pl).shuffled(rnd), audio = w.en, key = w.id, unit = ui)
     }
 
@@ -110,8 +110,6 @@ object Exam {
             audio = s.en.takeIf { audioOn }, key = s.id, unit = ui,
         )
     }
-
-    private fun meanings(w: Word) = w.pl.lowercase().split(',').map { it.substringBefore('(').trim() }.toSet()
 
     /**
      * Every course word that covers all Polish meanings in the question counts, so a correct synonym is never marked wrong.

@@ -29,6 +29,9 @@ data class ExamQuestion(
     val grammar: TypedGrammar? = null,
 ) {
     val typed: Boolean get() = options.isEmpty()
+
+    /** The sound is the only source. A vocabulary question also has [audio], but its word can be read. */
+    val byEar: Boolean get() = audio != null && prompt.isEmpty()
 }
 
 data class SkillScore(val ok: Int, val total: Int) {

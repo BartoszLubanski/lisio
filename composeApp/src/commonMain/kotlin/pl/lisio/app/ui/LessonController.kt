@@ -12,6 +12,7 @@ import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.quietKey
 import pl.lisio.app.logic.quietSkill
 import pl.lisio.app.logic.Achievements
+import pl.lisio.app.logic.ActiveTime
 import pl.lisio.app.logic.EarlierMistake
 import pl.lisio.app.logic.Effort
 import pl.lisio.app.logic.Ex
@@ -106,7 +107,7 @@ class LessonController(
         private set
     private var combo = 0
     private val failed = mutableSetOf<Ex>() // tasks answered wrong at least once
-    private val start = app.now()
+    private val time = ActiveTime(app.now())
 
     /** Mistakes session (#96): the earlier wrong answer to the current task; not shown again when the task comes back at the end. */
     private val earlier: Map<Ex, EarlierMistake> = app.course?.takeIf { (mode as? LessonMode.Session)?.kind == SessionKind.MISTAKES }
@@ -289,7 +290,12 @@ class LessonController(
         advance()
     }
 
+    /** The app goes to the background: the clock stands still until [resume]. */
+    fun pause() = time.pause(app.now())
+    fun resume() = time.resume(app.now())
+
     private fun advance() {
+        time.step(app.now())
         if (correct >= total || idx + 1 >= queue.size) { finish(); return }
         turned = false
         idx++
@@ -383,13 +389,13 @@ class LessonController(
         if (r.goalHit && !isCheck) sub = text(Res.string.done_goal_hit)
         if (r.freezeEarned) app.showToast(text(Res.string.toast_freeze_earned))
         val subtitle = sub ?: plural(Res.array.done_streak, st.streak)
-        val secs = ((app.now() - start) / 1000).toInt()
+        val secs = time.seconds(app.now())
         st.days.getOrPut(app.store.today()) { DayStat() }.seconds += secs
         if (courseDone) st.levelsDone++
         val unlocked = Achievements.check(st, app.now()).map { it.id }
         app.store.save()
         val acc = if (isCheck) (total - failed.size) * 100 / maxOf(1, total) else (total * 100) / maxOf(1, total + mistakes)
-        app.platform.beep(true)
+        if (st.sound) app.platform.beep(true)
         val tasks = total
         app.screen = Screen.Done(
             LessonResult(

@@ -37,7 +37,7 @@ abstract class ScreenShots {
             override fun openVoiceSettings() = false
             override val speaking = false
             override fun setLanguage(tag: String) {}
-            override fun speak(text: String, slow: Boolean, pitch: Float) {}
+            override fun speak(text: String, slow: Boolean, pitch: Float) { spoken += text }
             override fun stop() {}
         }
         override val stt = object : SpeechInput {
@@ -69,7 +69,9 @@ abstract class ScreenShots {
             override fun cancel() { reminder = null }
         }
         override val debugBuild = false
-        override fun beep(ok: Boolean) {}
+        val spoken = mutableListOf<String>()
+        var beeps = 0
+        override fun beep(ok: Boolean) { beeps++ }
         /** Moves the clock, e.g. to the next day. */
         var clockShift = 0L
         override fun nowMillis() = System.currentTimeMillis() + clockShift

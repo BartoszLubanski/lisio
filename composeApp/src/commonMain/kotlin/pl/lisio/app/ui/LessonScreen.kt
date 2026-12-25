@@ -831,11 +831,11 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
     }
     when (stage) {
         "mic", "listening" -> {
-            val listening = stage == "listening"
+            val listening = stage == "listening" && lc.feedback == null
             Text(stringResource(if (listening) Res.string.ex_speak_listening else Res.string.ex_speak_press_mic),
                 color = if (listening) C.PrimaryText else C.Muted, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             MicButton(listening) { listen() }
-            heard?.let { HintLine(stringResource(Res.string.ex_speak_heard_retry, it), Modifier.padding(bottom = 12.dp)) }
+            heard?.takeIf { lc.feedback == null }?.let { HintLine(stringResource(Res.string.ex_speak_heard_retry, it), Modifier.padding(bottom = 12.dp)) }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 if (!ex.shadow) Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.platform.tts.speak(ex.s.en) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     LisIcon(LisIcons.Speaker, C.OkText, 20.dp, null)

@@ -1,6 +1,8 @@
 package pl.lisio.app
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import pl.lisio.app.data.Mem
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Memory
@@ -220,6 +222,23 @@ class ScreensTest : ScreenShots() {
         val b = app()
         val self = open(b)
         shot("shadow-self", width = 360, height = 720) { LessonScreen(b, self) }
+    }
+
+    /** After a recognised sentence nothing asks to try again: that was shown next to "Doskonale!" (#199). */
+    @Test fun recognisedSentenceIsNotAskedForAgain() {
+        val sentence = course.units[0].sent.first()
+        val a = app(heard = sentence.en)
+        val lc = pl.lisio.app.ui.LessonController(a, listOf(Ex.Speak(0, sentence, key = sentence.id), Ex.Speak(0, sentence, key = sentence.id)), pl.lisio.app.ui.LessonMode.Lesson(0, 3, replay = false))
+        TestScene(Device.S24.w, Device.S24.h) { LessonScreen(a, lc) }.use { scene ->
+            fun settle() = repeat(8) { scene.render(it * 100_000_000L); Thread.sleep(20) }
+            fun texts() = scene.spoken().mapNotNull { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } }
+            settle()
+            val mic = scene.spoken().first { n -> n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { "ikrofon" in it || "Mów" in it } == true }
+            scene.click(mic.boundsInRoot.center)
+            settle()
+            assertNotNull(lc.feedback)
+            assertTrue(texts().none { "jeszcze raz" in it || "Słucham" in it }, "${texts()}")
+        }
     }
 
     @Test fun situationScreens() {

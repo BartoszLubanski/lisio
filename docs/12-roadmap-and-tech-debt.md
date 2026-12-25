@@ -208,7 +208,7 @@ Current state and plan: [06](06-ai.md).
 
 | Task | Size | Status |
 |---|---|---|
-| Quick fix: `effort: low`, `stop_reason` handling, exclude the key from backups | S | ⬜ |
+| Quick fix: `effort: low`, `stop_reason` handling (the key is out of backups since #185) | S | ⬜ |
 | XP for AI only once per task (today it can be farmed by repeating) | S | ⬜ |
 | Proxy server (the chosen backend's server functions), installation token, quotas ([ADR-0006](adr/0006-ai-proxy-server.md)) | L | ⬜ |
 | `AiRepository` in the app, remove the API key field | M | ⬜ |
@@ -233,7 +233,7 @@ Every item has an owner stage in the roadmap. New debt is added here (or as a `t
 | D1 | ~~Position-based progress keys~~ stable content IDs since #18 | `logic/Memory.kt` (`keyWord`…), `ui/AppController.kt` (`isDone`) | ✅ paid | 1 |
 | D2 | ~~Silent state reset on read errors~~ copies and messages since #16, #170 | `data/StateStorage.kt` | ✅ paid | 1 |
 | D20 | ~~Outdated Kotlin and Compose~~ upgraded in #20 and #151 | `gradle/libs.versions.toml` | ✅ paid | 1 |
-| D3 | API key in the app and in backups | `ai/Claude.kt`, `AppState.apiKey`, `AndroidManifest.xml` (`allowBackup`) | 🟠 debug-only once AI is hidden in releases | 1 (hide), 9 |
+| D3 | API key in the app (out of the progress and backups since #185) | `ai/Claude.kt`, `Store.apiKey` | 🟠 debug-only once AI is hidden in releases | 1 (hide), 9 |
 | D4 | No `stop_reason` handling; small `max_tokens` with the model's default thinking | `ai/Claude.kt` (`send`) | 🟡 (AI postponed) | 9 |
 | D22 | AI XP can be farmed by repeating ("Check with AI", role-play summary) | `ui/AiScreens.kt` | 🟡 (AI postponed) | 9 |
 | D7 | `AppController` as a god object; screens depend on it | `ui/AppController.kt`, all `ui/*Screen.kt` | 🟠 cost of change | 3 |

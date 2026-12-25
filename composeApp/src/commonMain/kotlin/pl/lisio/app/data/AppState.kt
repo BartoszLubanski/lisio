@@ -98,7 +98,6 @@ data class AppState(
     var unlockAll: Boolean = true,
     var reminder: Boolean = false,
     var reminderHour: Int = 18,
-    var apiKey: String = "",
     // ---- learning engine v2 ----
     val log: MutableList<Ans> = mutableListOf(),             // answer log
     val days: MutableMap<Long, DayStat> = mutableMapOf(),    // daily statistics (local day index)
@@ -132,6 +131,8 @@ data class AppState(
         set(value) { progress.placementDone = value }
 }
 
+private const val API_KEY = "api-key"
+
 /**
  * Holds the app state, persists it and notifies Compose about changes (version counter).
  */
@@ -154,6 +155,14 @@ class Store(private val platform: PlatformServices) {
     /** A newer app version saved the progress: nothing is written over it, and the app only asks for an update (#170). */
     val needsUpdate: Boolean = loaded.problem == LoadProblem.NEWER_VERSION
 
+    /** The key of the AI service. It is not a part of the progress, so it is in no copy, backup or later sync (#185). */
+    var apiKey: String
+        get() = platform.secrets.getString(API_KEY).orEmpty().also { version }
+        set(value) {
+            if (value.isBlank()) platform.secrets.remove(API_KEY) else platform.secrets.putString(API_KEY, value)
+            version++
+        }
+
     /** Returns the load problem once, so it is not reported again after a course switch. */
     fun consumeLoadProblem(): LoadProblem? = loadProblem.also { loadProblem = null }
 
@@ -164,6 +173,14 @@ class Store(private val platform: PlatformServices) {
     /** True while the newest progress is not saved: the learner is told once, and every next save tries again (#167). */
     var saveFailed by mutableStateOf(false)
         private set
+
+    init {
+        // earlier versions saved the key together with the progress; the next save writes the progress without it
+        if (loaded.secret != null) {
+            if (loaded.secret.isNotBlank() && apiKey.isEmpty()) apiKey = loaded.secret
+            save()
+        }
+    }
 
     fun save() {
         if (!needsUpdate) saveFailed = !worked { platform.storage.putString(StateStorage.KEY, StateStorage.encode(state)) }
@@ -187,7 +204,7 @@ class Store(private val platform: PlatformServices) {
     fun reset() {
         val keep = state
         state = AppState(
-            course = keep.course, unlockAll = keep.unlockAll, goal = keep.goal, apiKey = keep.apiKey,
+            course = keep.course, unlockAll = keep.unlockAll, goal = keep.goal,
             newPerDay = keep.newPerDay, hearts = keep.hearts,
             audio = keep.audio, sound = keep.sound, speak = keep.speak, useMic = keep.useMic, theme = keep.theme,
         )

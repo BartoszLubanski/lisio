@@ -56,6 +56,12 @@ abstract class ScreenShots {
             override fun remove(key: String) { saved.remove(key) }
             override fun flush() = !diskFull
         }
+        val savedSecrets = mutableMapOf<String, String>()
+        override val secrets = object : KeyValueStore {
+            override fun getString(key: String) = savedSecrets[key]
+            override fun putString(key: String, value: String): Boolean { savedSecrets[key] = value; return true }
+            override fun remove(key: String) { savedSecrets.remove(key) }
+        }
         /** Hour of the scheduled reminder, null = none. */
         var reminder: Int? = null
         var remindersAvailable = false

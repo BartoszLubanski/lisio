@@ -10,6 +10,21 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+/** A bad value in the saved progress must not crash the start (#171). */
+class DamagedProgressTest : ScreenShots() {
+    @Test fun theAppStartsWithBoxesOutOfRange() {
+        for (box in listOf(9, -1)) {
+            val services = FakeServices()
+            val word = course.units[0].words[0].id
+            services.saved[StateStorage.KEY] = """{"schemaVersion":5,"onboarded":true,"course":"xx","mem":{"$word":{"b":$box,"due":1,"last":1,"n":1,"s":{"h":{"b":$box}}}}}"""
+            val a = app(services = services)
+            a.wordStrengths()
+            assertEquals(1, a.dueCount())
+            shot("app-damaged-progress", width = Device.S24.w, height = Device.S24.h) { App(services) }
+        }
+    }
+}
+
 /** An older app must leave the progress of a newer one alone (#170). */
 class NewerVersionTest : ScreenShots() {
     private val newer = """{"schemaVersion":99,"xp":9000,"something":{"new":true}}"""

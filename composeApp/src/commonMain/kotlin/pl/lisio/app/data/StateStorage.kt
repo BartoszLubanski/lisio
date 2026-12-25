@@ -62,6 +62,7 @@ object StateStorage {
     /**
      * Loads the state. Before a migration the raw JSON is copied to [backupKey]. If the state cannot be read,
      * a fresh one is returned together with the [LoadProblem], so the app can tell the learner.
+     * Values out of range are corrected, see [StateCheck]; the raw JSON is then copied as well.
      */
     fun load(
         storage: KeyValueStore,
@@ -75,7 +76,9 @@ object StateStorage {
             if (from > target) return LoadedState(AppState(), LoadProblem.NEWER_VERSION)
             if (from < target) keepBackup(storage, from, target, raw, obj)
             val migrated = StateMigrations.migrate(obj, steps, target)
-            LoadedState(json.decodeFromJsonElement(AppState.serializer(), migrated))
+            val state = json.decodeFromJsonElement(AppState.serializer(), migrated)
+            if (StateCheck.repair(state)) keepUnreadable(storage, raw)
+            LoadedState(state)
         } catch (e: Exception) {
             keepUnreadable(storage, raw)
             LoadedState(AppState(), LoadProblem.CORRUPTED)

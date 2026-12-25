@@ -33,3 +33,4 @@ Six months later it explains **why** something is done the way it is.
 | [0011](0011-backend-accounts-and-sync.md) | Backend: accounts and sync (recommendation: Supabase) | Proposed |
 | [0012](0012-multiple-target-languages.md) | Multiple target languages (Spanish first) | Accepted |
 | [0013](0013-memory-per-skill.md) | Memory per skill inside one schedule | Accepted |
+| [0014](0014-minimum-system-versions.md) | Minimum system versions: few and recent | Accepted |

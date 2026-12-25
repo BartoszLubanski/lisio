@@ -7,7 +7,7 @@
 | Android Studio | Panda 2 (2025.3.2) or newer | AGP 9.1 needs it; Panda 3 Patch 1 is the first with full support for API 37 |
 | JDK for Gradle | **17 or 21** | CI uses 17, the JBR of Android Studio is 21 |
 | Android SDK | platform 37.0, build tools 36.0.0 | path in `local.properties` (`sdk.dir`), the file is not committed |
-| Xcode | 15+ (Mac only) | for iOS |
+| Xcode | 26.2+ (Mac only) | the App Store accepts builds from Xcode 26 on (since 2026-04-28), Firebase will need 26.2; Kotlin 2.5 supports Xcode up to 27.0 |
 
 ### ⚠️ Pitfall: JAVA_HOME in the terminal
 
@@ -70,6 +70,7 @@ Desktop and web task names come from the Kotlin and Compose plugins; check them 
   need AGP 9.1 and compileSdk 37. That is why Dependabot does not propose new AGP versions, and a Gradle update needs a look at Kotlin's limit.
 - An update is a separate pull request with a full manual test on Android.
 - `targetSdk` is raised before the Google Play deadline (usually every year in August). It is 36 now (#186), required for new apps since 2026-08-31. With every change check on an emulator with that API: system bars, keyboard, back button and back gesture, rotation, notifications.
+  At the same time look at the minimum versions ([ADR-0014](adr/0014-minimum-system-versions.md)).
 
 ## 4. Continuous integration
 

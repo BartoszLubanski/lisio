@@ -165,6 +165,6 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
   - **Microphone**: the speech service of the phone recognises the speech and may send the recording to its maker, for example Google.
   - **AI** (debug builds only): texts of role-plays and "Write about yourself", after the learner deliberately uses the feature.
 - Secrets are kept apart from the progress (`PlatformServices.secrets`, #185): on Android in `lisio-secrets.xml`, which `res/xml/data_extraction_rules.xml`
-  and `backup_rules.xml` leave out of backups and device transfer; on desktop in the `secrets` folder. On iOS they are still in `NSUserDefaults`: move them to the Keychain before AI is shown in releases.
+  leaves out of backups and device transfer; on desktop in the `secrets` folder. On iOS they are still in `NSUserDefaults`: move them to the Keychain before AI is shown in releases.
 - "Reset progress" (`Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, the API key, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone and theme. The onboarding then asks for the goal and the reminder again.
 - Before adding analytics: the age group decision ([01](01-vision-and-goals.md#who-it-is-for)), a privacy policy and the Google Play "Data safety" form.

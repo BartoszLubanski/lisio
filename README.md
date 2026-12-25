@@ -53,7 +53,7 @@ AI conversations exist in the code and stay hidden in release builds until there
 1. Install **Android Studio** Panda 2 (2025.3.2) or newer; older versions do not support the Android Gradle Plugin 9.1.
 2. *File → Open* → choose the `Lisio` folder.
 3. Wait for the Gradle sync (Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.1.1).
-4. Pick the **androidApp** configuration and run it on a phone or emulator (Android 8.0+).
+4. Pick the **androidApp** configuration and run it on a phone or emulator (Android 12+).
 5. Unit tests: `./gradlew :composeApp:testAndroidHostTest`
 
 ### Desktop (Windows, macOS, Linux)
@@ -63,13 +63,13 @@ system voices (install English / Spanish voices in the OS for listening exercise
 
 ### iOS (requires a Mac)
 
-The repository contains only the Swift files (`iosApp/iosApp`), not an Xcode project. With Xcode 15+:
+The repository contains only the Swift files (`iosApp/iosApp`), not an Xcode project. With Xcode 26.2+:
 
 1. Generate an empty project at <https://kmp.jetbrains.com> (Android + iOS, "Share UI") named **Lisio**.
 2. Copy its `iosApp` folder (with the `.xcodeproj` file) into this project and replace `ContentView.swift` /
    `iOSApp.swift` with ours.
 3. Add the entries from `iosApp/iosApp/Info.plist.additions.txt` to Info.plist.
-4. Open `iosApp/iosApp.xcodeproj` in Xcode and run.
+4. Open `iosApp/iosApp.xcodeproj` in Xcode, set the minimum deployment to iOS 18.0 and run.
 
 ## Project structure
 

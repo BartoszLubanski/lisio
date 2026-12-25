@@ -5,6 +5,17 @@ Common code talks to the system **only** through the `PlatformServices` interfac
 Each platform provides an implementation and passes it to `App(platform)`.
 The only exception is `PlatformBackHandler`, done with `expect/actual` because it is a composable.
 
+### Minimum system versions
+
+| Platform | Oldest supported | Set in |
+|---|---|---|
+| Android | 12 (API 31) | `android-minSdk` in [`libs.versions.toml`](../gradle/libs.versions.toml) |
+| iOS | 18 | the Xcode project, once it is in the repository (#142) |
+| Windows, macOS, Linux | Windows 10, macOS 13 on Apple silicon, Ubuntu 20.04 | the minimum of Compose Multiplatform 1.13 |
+| Web (planned) | Chrome 119, Firefox 120, Safari 18.2 | the minimum of Kotlin/Wasm |
+
+Why these versions and when they change: [ADR-0014](adr/0014-minimum-system-versions.md).
+
 ## 1. The `PlatformServices` contract
 
 | Service | Interface | Used for |
@@ -50,7 +61,7 @@ The class name `pl.lisio.app.ReminderReceiver` must not change: alarms set by an
 | `POST_NOTIFICATIONS` | reminders (API 33+) | when reminders are turned on |
 | `RECEIVE_BOOT_COMPLETED` | reminders after a phone restart | — (normal) |
 
-The `<queries>` section declares the TTS and speech recognition services, because Android 11+ does not see them otherwise.
+The `<queries>` section declares the TTS and speech recognition services, because Android hides them from the app otherwise.
 
 ### Known Android gaps
 

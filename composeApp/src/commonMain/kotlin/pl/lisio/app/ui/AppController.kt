@@ -313,7 +313,7 @@ class AppController(
 
     val canGoBack: Boolean get() = voiceHelp || screen != Screen.Home || tab != Tab.Learn
 
-    /** The system back button, Esc and the ✕ of a task: closes the sheet on top, asks before answers are lost, otherwise goes back. */
+    /** The system back button, Esc and the close button of a task: closes the sheet on top, asks before answers are lost, otherwise goes back. */
     fun back() {
         when {
             voiceHelp -> voiceHelp = false

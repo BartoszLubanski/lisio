@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import pl.lisio.app.logic.Achievements
 import pl.lisio.app.logic.Effort
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExamQuestion
@@ -58,6 +57,8 @@ class ExamSession(private val app: AppController, val section: Int?, val questio
         private set
     var firstPass = false
         private set
+    var rewards: Rewards? = null
+        private set
     /** How many times each listening task was played. */
     val plays = mutableStateMapOf<String, Int>()
 
@@ -84,9 +85,7 @@ class ExamSession(private val app: AppController, val section: Int?, val questio
         }
         firstPass = Exam.record(st, Exam.key(course, section), result)
         if (firstPass && section == null) st.levelsDone++
-        app.store.addXp(result.ok)
-        Achievements.check(st, now)
-        app.store.save()
+        rewards = app.reward(result.ok)
         if (st.sound) app.platform.beep(result.passed)
         score = result
     }
@@ -110,10 +109,10 @@ fun examTitle(app: AppController, section: Int?): String {
 @Composable
 fun ExamScreen(app: AppController, s: ExamSession) {
     val score = s.score
-    var showLevelDone by remember(s) { mutableStateOf(true) }
     when {
-        score != null && s.section == null && s.firstPass && showLevelDone -> CourseCompleteScreen(app) { showLevelDone = false }
-        score != null -> ExamResult(app, s, score)
+        score != null -> key(s) {
+            Celebrate(app, levelDone = s.section == null && s.firstPass, s.rewards) { ExamResult(app, s, score) }
+        }
         !s.started -> ExamIntro(app, s)
         else -> ExamQuestionView(app, s) { app.back() }
     }

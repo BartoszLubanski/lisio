@@ -236,9 +236,12 @@ class ScreensTest : ScreenShots() {
         course.tasks[1].turns.forEach { go(it.model); assertEquals(pl.lisio.app.logic.Assessment.Good, s.result); kotlinx.coroutines.runBlocking { s.advance() } }
         assertTrue(s.finished)
         shot("situation-done", width = 360, height = 720) { pl.lisio.app.ui.SituationScreen(a, s) }
-        assertEquals(15, a.situationFinished(s.situation.id))
-        assertEquals(5, a.situationFinished(s.situation.id), "a repeated conversation gives less")
+        a.finishSituation(s)
+        assertEquals(15, s.rewards?.xp)
         assertTrue(s.situation.id in a.st.situations)
+        a.startSituation(1)
+        val again = assertNotNull(a.situation).also(a::finishSituation)
+        assertEquals(5, again.rewards?.xp, "a repeated conversation gives less")
     }
 
     @Test fun wordInANewSentence() {

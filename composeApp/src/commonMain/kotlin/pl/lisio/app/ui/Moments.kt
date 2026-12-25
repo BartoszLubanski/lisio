@@ -69,6 +69,21 @@ fun WeekRow(app: AppController) {
     }
 }
 
+/** Full-screen moments before the [result] of a task, one after another: the level is finished, the daily goal is reached, new achievements. */
+@Composable
+fun Celebrate(app: AppController, levelDone: Boolean, rewards: Rewards?, result: @Composable () -> kotlin.Unit) {
+    val moments = remember {
+        buildList<@Composable (onContinue: () -> kotlin.Unit) -> kotlin.Unit> {
+            if (levelDone) add { CourseCompleteScreen(app, it) }
+            if (rewards?.goalHit == true) add { GoalReachedScreen(app, it) }
+            rewards?.achievements?.forEach { id -> add { AchievementUnlockedScreen(app, id, it) } }
+        }
+    }
+    var shown by remember { mutableStateOf(0) }
+    val moment = moments.getOrNull(shown)
+    if (moment == null) result() else key(shown) { moment { shown++ } }
+}
+
 @Composable
 fun GoalReachedScreen(app: AppController, onContinue: () -> kotlin.Unit) {
     val st = app.st

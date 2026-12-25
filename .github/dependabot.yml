@@ -17,9 +17,9 @@ updates:
         exclude-patterns: ["org.jetbrains.kotlin*", "org.jetbrains.compose*"]
         update-types: [minor, patch]
     ignore:
-      # AGP 9 needs a separate Android app module first (roadmap, stage 1)
+      # AGP must fit both the Android Studio in use and the Kotlin plugin: raised by hand (docs/10-build-and-release.md)
       - dependency-name: "com.android.*"
-        update-types: ["version-update:semver-major"]
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: github-actions
     directory: /

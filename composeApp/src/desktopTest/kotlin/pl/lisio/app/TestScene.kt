@@ -1,0 +1,39 @@
+package pl.lisio.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.unit.Density
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Runnable
+import org.jetbrains.skia.Image
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.coroutines.CoroutineContext
+
+/**
+ * An off-screen scene whose effects wait in a queue for the test thread, like they wait for the main thread in the app.
+ *
+ * Do not use [ImageComposeScene] directly: by default it runs effects with `Dispatchers.Unconfined`, and since Compose 1.13
+ * that can block the test for ever. An effect that scrolls a list draws new items at once, `stringResource` starts loading
+ * their texts and waits for them, but an unconfined task started inside another one runs only after the outer one ends.
+ */
+class TestScene(width: Int, height: Int, density: Density = Density(1f), content: @Composable () -> kotlin.Unit) : AutoCloseable {
+    private val tasks = ConcurrentLinkedQueue<Runnable>()
+    private val testThread = object : CoroutineDispatcher() {
+        override fun dispatch(context: CoroutineContext, block: Runnable) { tasks += block }
+    }
+    private val scene = ImageComposeScene(width, height, density, coroutineContext = testThread, content = content)
+
+    fun render(nanoTime: Long = 0): Image {
+        while (true) (tasks.poll() ?: break).run()
+        return scene.render(nanoTime)
+    }
+
+    fun click(at: Offset) {
+        scene.sendPointerEvent(PointerEventType.Press, at)
+        scene.sendPointerEvent(PointerEventType.Release, at)
+    }
+
+    override fun close() = scene.close()
+}

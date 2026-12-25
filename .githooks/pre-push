@@ -43,11 +43,11 @@ fi
 JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 major=$("$JAVA" -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -1)
 if [ -z "$major" ] || [ "$major" -lt 17 ] || [ "$major" -gt 21 ]; then
-    echo "pre-push: JDK 17 or 21 required (found: ${major:-none}). Gradle 8.14 does not run on JDK 25." >&2
+    echo "pre-push: JDK 17 or 21 required (found: ${major:-none}), the versions the project is tested with." >&2
     echo '  Git Bash: export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"' >&2
     exit 1
 fi
 
 echo "pre-push: unit tests and debug build"
-./gradlew -q :composeApp:testDebugUnitTest :composeApp:desktopTest :composeApp:assembleDebug
+./gradlew -q :composeApp:testAndroidHostTest :composeApp:desktopTest :androidApp:assembleDebug
 echo "pre-push: all checks passed"

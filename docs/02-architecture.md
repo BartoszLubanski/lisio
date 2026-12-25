@@ -11,26 +11,29 @@ The decisions behind the architecture are recorded as [ADRs](adr/README.md).
 
 | Area | Technology | Version |
 |---|---|---|
-| Language | Kotlin Multiplatform | 2.4.21 |
-| UI | Compose Multiplatform (Material 3) | 1.11.1 |
+| Language | Kotlin Multiplatform | 2.5.0 |
+| UI | Compose Multiplatform (Material 3) | 1.13.0 |
 | Serialization | kotlinx.serialization (JSON) | 1.13.0 |
-| Concurrency | kotlinx.coroutines | 1.9.0 |
-| HTTP | Ktor Client (OkHttp on Android, Darwin on iOS) | 3.0.3 |
-| Build | Gradle 8.14.8, AGP 8.13.2, compileSdk 36, version catalog `gradle/libs.versions.toml` | AGP 9 (needed by Compose 1.12) requires splitting the Android app into its own module |
-| Android | minSdk 26, targetSdk/compileSdk 35, JVM 17 | |
+| Concurrency | kotlinx.coroutines | 1.11.0 |
+| HTTP | Ktor Client (OkHttp on Android, Darwin on iOS) | 3.6.3 |
+| Build | Gradle 9.5.1, AGP 9.1.1, version catalog `gradle/libs.versions.toml` | how the versions depend on each other: [10](10-build-and-release.md#dependency-updates) |
+| Android | minSdk 26, targetSdk 35, compileSdk 37, JVM 17 | |
 | iOS | iosArm64, iosSimulatorArm64; static framework `ComposeApp` | iosX64 (Intel simulator) dropped: Compose no longer publishes it |
 | Desktop (planned) | `jvm("desktop")`, installers from `compose.desktop` | stage 2 |
 | Web (planned) | `wasmJs { browser() }`, Compose on Wasm (beta) | stage 4 |
-
-Kotlin and Compose are several releases behind. Upgrading them is the first step of stage 1 and a prerequisite for desktop and web ([ADR-0010](adr/0010-target-platforms.md)).
 
 Versions live in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
 
 ### Structure
 
-One Gradle module `:composeApp`, about 3,300 lines of Kotlin.
+Two Gradle modules (#151):
+
+- `:composeApp`: all the code, shared by Android, iOS and desktop. For Android it is a library (namespace `pl.lisio.app.shared`).
+- `:androidApp`: the Android application and nothing else: `MainActivity`, launcher icon, theme, `applicationId` and version.
+  AGP 9 does not allow the application plugin in a multiplatform module. The other platforms do not need such a module.
 
 ```
+androidApp/src/main/            MainActivity, launcher icon, theme, application manifest
 composeApp/src/
 ├─ commonMain/
 │  ├─ composeResources/files/en-a1.json      A1 course content (about 112 KB)
@@ -48,10 +51,10 @@ composeApp/src/
 │     ├─ ai/Claude.kt           Messages API client + ready-made prompts (Prompts)
 │     ├─ platform/              platform service interfaces (PlatformServices, Tts, ...)
 │     └─ ui/                    AppController, LessonController, screens, components, theme
-├─ androidMain/                 MainActivity, AndroidServices, ReminderReceiver
+├─ androidMain/                 AndroidServices, ReminderReceiver, permissions
 ├─ iosMain/                     MainViewController, IosServices
 ├─ commonTest/                  LogicTest, EngineV2Test
-└─ androidUnitTest/             CourseContentTest (real A1 content, JVM)
+└─ androidHostTest/             CourseContentTest (real A1 content, JVM)
 iosApp/iosApp/                  Swift files (no Xcode project)
 ```
 
@@ -242,7 +245,7 @@ We consider Koin only when `AppGraph` exceeds about 30 dependencies or Gradle mo
 
 ## 3. Gradle modules: when to split
 
-**For now we stay with a single module** organized into packages as above. Splitting costs configuration and build time, and brings nothing at 3–10k lines.
+**For now the shared code stays in a single module** organized into packages as above (`:androidApp` holds no logic). Splitting costs configuration and build time, and brings nothing at 3–10k lines.
 
 We split when **any** of these happens: the code exceeds about 15k lines; an incremental build takes more than 30 s; a second consumer of the code appears (content tool, AI server).
 Desktop and web do not need separate modules: they are additional targets of the same `:composeApp` module.
@@ -250,6 +253,7 @@ Desktop and web do not need separate modules: they are additional targets of the
 Target split:
 
 ```
+:androidApp            Android application (exists)
 :composeApp            app assembly (Android, iOS, desktop, web), AppGraph
 :core:domain           pure Kotlin (KMP, no Compose)
 :core:data             repositories, persistence, migrations

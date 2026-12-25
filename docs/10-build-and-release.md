@@ -4,16 +4,16 @@
 
 | Tool | Version | Notes |
 |---|---|---|
-| Android Studio | Ladybug or newer | with the bundled JDK (JBR) |
-| JDK for Gradle | **17 or 21** | Gradle 8.14 **does not run on JDK 25** |
-| Android SDK | platform 35 | path in `local.properties` (`sdk.dir`), the file is not committed |
+| Android Studio | Panda 2 (2025.3.2) or newer | AGP 9.1 needs it; Panda 3 Patch 1 is the first with full support for API 37 |
+| JDK for Gradle | **17 or 21** | CI uses 17, the JBR of Android Studio is 21 |
+| Android SDK | platform 37.0, build tools 36.0.0 | path in `local.properties` (`sdk.dir`), the file is not committed |
 | Xcode | 15+ (Mac only) | for iOS |
 
 ### ⚠️ Pitfall: JAVA_HOME in the terminal
 
-If a newer Java (e.g. 25) is the system default, Gradle 8.14 fails with
-`What went wrong: 25.0.4.1`. Android Studio uses its own JBR, so the problem does not occur there.
-In a terminal (PowerShell), set before building:
+A build in the terminal uses the system default Java. If that is only a runtime (JRE), the Android build fails with
+`does not provide the required capabilities: [JAVA_COMPILER]`; versions other than 17 and 21 are not tested.
+Android Studio uses its own JBR, so the problem does not occur there. In a terminal (PowerShell), set before building:
 
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
@@ -22,17 +22,27 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 Permanent fix: add `org.gradle.java.home=...` to your user-level `~/.gradle/gradle.properties` (not the project file)
 or point the `JAVA_HOME` user environment variable to the JBR / JDK 21.
 
+### ⚠️ Pitfall: antivirus that scans HTTPS (Windows)
+
+Some antivirus programs (e.g. Norton Web Shield) sign every HTTPS connection with their own certificate. Windows trusts it, Java does not, and
+Gradle then only says that a plugin or library `was not found in any of the following sources`. It fails only when something has to be downloaded.
+A JDK with the `jdk.crypto.mscapi` module can use the certificates of Windows (the JBR of Android Studio does not have it, Temurin and Azul do):
+
+```
+./gradlew -Djavax.net.ssl.trustStoreType=Windows-ROOT :androidApp:assembleDebug
+```
+
 ## 2. Main commands
 
 | Goal | Command |
 |---|---|
-| Debug APK | `./gradlew :composeApp:assembleDebug` |
-| Install on a connected device | `./gradlew :composeApp:installDebug` |
-| Logic tests (JVM) | `./gradlew :composeApp:testDebugUnitTest` |
+| Debug APK | `./gradlew :androidApp:assembleDebug` |
+| Install on a connected device | `./gradlew :androidApp:installDebug` |
+| Logic tests (JVM) | `./gradlew :composeApp:testAndroidHostTest` |
 | Logic tests (desktop JVM) | `./gradlew :composeApp:desktopTest` |
 | Run the desktop app | `./gradlew :composeApp:run` |
-| Kotlin compilation only (quick check) | `./gradlew :composeApp:compileDebugKotlinAndroid` |
-| Release (AAB for Google Play) | `./gradlew :composeApp:bundleRelease` |
+| Kotlin compilation only (quick check) | `./gradlew :composeApp:compileAndroidMain` |
+| Release (AAB for Google Play) | `./gradlew :androidApp:bundleRelease` |
 | iOS framework (Mac) | `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` |
 | Docs link check | `python scripts/check_links.py` |
 | Desktop: run (after stage 2) | `./gradlew :composeApp:run` |
@@ -47,14 +57,17 @@ Desktop and web task names come from the Kotlin and Compose plugins; check them 
 ## 3. Build configuration
 
 - Library and plugin versions live only in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml). No versions in `build.gradle.kts`.
-- `applicationId` / `namespace`: `pl.lisio.app`.
-- App version: `versionCode` and `versionName` in [`composeApp/build.gradle.kts`](../composeApp/build.gradle.kts).
+- `applicationId` / `namespace` of the application: `pl.lisio.app`; the shared library uses the namespace `pl.lisio.app.shared` (the two must differ).
+- App version: `versionCode` and `versionName` in [`androidApp/build.gradle.kts`](../androidApp/build.gradle.kts).
   Rule: `versionName = MAJOR.MINOR.PATCH`, `versionCode` increases by 1 with every store release (eventually computed in CI).
 - Compose resources: the `Res` class in the `pl.lisio.app.resources` package, always generated (`generateResClass = always`).
 
 ### Dependency updates
 
 - A quarterly version review (Kotlin, Compose Multiplatform, AGP, Ktor). Always **Kotlin and Compose Multiplatform together**, following the JetBrains compatibility table.
+- **The versions limit each other**, so "the newest of everything" does not work. State of December 2026: Kotlin 2.5.0 supports Gradle up to 9.8.1 and
+  AGP up to 9.4.1; Android Studio Panda 2 opens projects with AGP up to 9.1; AGP 9.1 needs Gradle 9.3.1 or newer; Compose 1.13 and `androidx.core` 1.20
+  need AGP 9.1 and compileSdk 37. That is why Dependabot does not propose new AGP versions, and a Gradle update needs a look at Kotlin's limit.
 - An update is a separate pull request with a full manual test on Android.
 - `targetSdk` is raised before the Google Play deadline (usually every year in August).
 
@@ -69,7 +82,7 @@ Checks run in two places (#134):
 
 | Job | Runner | Steps | Status |
 |---|---|---|---|
-| Android tests and build | ubuntu-latest | `testDebugUnitTest` (includes content validation) → `assembleDebug` → debug APK as an artifact | ✅ |
+| Android tests and build | ubuntu-latest | `testAndroidHostTest` (includes content validation) → `assembleDebug` → debug APK as an artifact | ✅ |
 | Desktop tests and screenshots | ubuntu-latest | `desktopTest` → pictures of the app screens as the `screenshots` artifact | ✅ |
 | iOS tests and framework | macos-latest | `iosSimulatorArm64Test` → `linkDebugFrameworkIosSimulatorArm64` (the Xcode build follows once the project is in the repository) | ✅ |
 | Docs link check | ubuntu-latest | `python scripts/check_links.py` (relative links and anchors) | ✅ |

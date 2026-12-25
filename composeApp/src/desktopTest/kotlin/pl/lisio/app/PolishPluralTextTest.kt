@@ -1,7 +1,5 @@
 package pl.lisio.app
 
-import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.unit.Density
 import pl.lisio.app.resources.*
 import pl.lisio.app.ui.plural
 import pl.lisio.app.ui.polishPlural
@@ -18,7 +16,7 @@ class PolishPluralTextTest {
         val before = Locale.getDefault()
         Locale.setDefault(Locale.forLanguageTag(language))
         var shown = emptyList<String>()
-        val scene = ImageComposeScene(10, 10, Density(1f)) {
+        val scene = TestScene(10, 10) {
             shown = numbers.map { polishPlural(Res.array.lesson_quit_left, it, it, 2).substringBefore(',') } +
                 numbers.map { plural(Res.array.done_due_waiting, it).resolve() }
         }

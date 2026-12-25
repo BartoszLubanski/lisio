@@ -6,5 +6,4 @@
         <item name="android:statusBarColor">@color/lis_ground_dark</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
-    <color name="lis_ground_dark">#15121C</color>
 </resources>

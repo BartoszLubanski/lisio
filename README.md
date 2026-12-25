@@ -44,17 +44,17 @@ AI conversations exist in the code and stay hidden in release builds until there
 
 ## Build and run
 
-> Building from the terminal needs JDK 17 or 21 (Gradle 8.14 does not run on JDK 25), e.g. the JBR bundled with
+> Building from the terminal needs JDK 17 or 21, e.g. the JBR bundled with
 > Android Studio: `$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"`.
 > Details: [docs/10-build-and-release.md](docs/10-build-and-release.md).
 
 ### Android
 
-1. Install **Android Studio** (Ladybug or newer) with JDK 17.
+1. Install **Android Studio** Panda 2 (2025.3.2) or newer; older versions do not support the Android Gradle Plugin 9.1.
 2. *File → Open* → choose the `Lisio` folder.
-3. Wait for the Gradle sync (Kotlin 2.4.21, Compose Multiplatform 1.11.1, AGP 8.13.2).
-4. Pick the **composeApp** configuration and run it on a phone or emulator (Android 8.0+).
-5. Unit tests: `./gradlew :composeApp:testDebugUnitTest`
+3. Wait for the Gradle sync (Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.1.1).
+4. Pick the **androidApp** configuration and run it on a phone or emulator (Android 8.0+).
+5. Unit tests: `./gradlew :composeApp:testAndroidHostTest`
 
 ### Desktop (Windows, macOS, Linux)
 
@@ -74,7 +74,8 @@ The repository contains only the Swift files (`iosApp/iosApp`), not an Xcode pro
 ## Project structure
 
 ```
-composeApp/src/
+androidApp/        ← the Android application: MainActivity, icon, theme, version
+composeApp/src/    ← the shared code
 ├─ commonMain/
 │  ├─ composeResources/files/en-a1.json   ← English A1 course (words, sentences, grammar, stories, role-plays…)
 │  ├─ composeResources/files/es-a1.json   ← Spanish A1 course (same schema)

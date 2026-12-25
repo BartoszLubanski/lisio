@@ -111,17 +111,17 @@ Rules:
 ## Testing
 
 ```
-./gradlew :composeApp:testDebugUnitTest   # unit tests
-./gradlew :composeApp:assembleDebug       # debug build
+./gradlew :composeApp:testAndroidHostTest   # unit tests
+./gradlew :androidApp:assembleDebug         # debug build
 ```
 
-Building from a terminal requires JDK 17 or 21 (Gradle 8.14 does not run on JDK 25).
+Building from a terminal requires JDK 17 or 21, the versions the project is tested with.
 See the build and release chapter of the [wiki](docs/README.md) for environment setup.
 
 ## Definition of Done
 
 A change is done when:
-- [ ] it builds (`assembleDebug`) and all tests pass (`testDebugUnitTest`),
+- [ ] it builds (`assembleDebug`) and all tests pass (`testAndroidHostTest`, `desktopTest`),
 - [ ] new domain logic has tests,
 - [ ] course content changes pass content validation,
 - [ ] changes to the saved state format include a migration and a migration test,

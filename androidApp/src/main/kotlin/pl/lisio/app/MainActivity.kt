@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var services: AndroidServices
 
     /** Requests a permission (microphone, notifications) and delivers the result to a callback. */
-    fun requestPermission(permission: String, onResult: (Boolean) -> Unit) {
+    private fun requestPermission(permission: String, onResult: (Boolean) -> Unit) {
         pendingPermission = onResult
         permissionLauncher.launch(permission)
     }
@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        services = AndroidServices(this)
+        services = AndroidServices(this, ::requestPermission)
         setContent { App(services) }
     }
 

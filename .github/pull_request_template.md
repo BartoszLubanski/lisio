@@ -10,8 +10,8 @@ Closes #
 
 ## How it was tested
 
-- [ ] `./gradlew :composeApp:testDebugUnitTest`
-- [ ] `./gradlew :composeApp:assembleDebug`
+- [ ] `./gradlew :composeApp:testAndroidHostTest`
+- [ ] `./gradlew :androidApp:assembleDebug`
 - [ ] Manual check on Android (emulator or device): <!-- which screens / flows -->
 - [ ] Manual check on iOS (only if iOS code changed)
 

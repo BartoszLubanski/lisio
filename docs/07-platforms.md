@@ -27,12 +27,16 @@ platform (`guide`) as text. `App` calls `refresh()` every time the learner comes
 
 ## 2. Android
 
-Code: [`androidMain/`](../composeApp/src/androidMain/kotlin/pl/lisio/app/), manifest: [`AndroidManifest.xml`](../composeApp/src/androidMain/AndroidManifest.xml).
+Code: [`androidMain/`](../composeApp/src/androidMain/kotlin/pl/lisio/app/) with a [manifest](../composeApp/src/androidMain/AndroidManifest.xml) of what the
+services need (permissions, queries, the reminder receiver). The application itself is a separate module, [`androidApp/`](../androidApp/src/main/), with
+`MainActivity`, the icon, the theme and its own [manifest](../androidApp/src/main/AndroidManifest.xml). The build merges both manifests.
+
+The class name `pl.lisio.app.ReminderReceiver` must not change: alarms set by an older version point to it.
 
 | Service | Implementation | Notes |
 |---|---|---|
 | Text-to-speech | `TextToSpeech`, locale of the course (`en-US` with fallback `UK`, `es-ES`), rate 0.95 / 0.55 | `setLanguage` alone is not enough: Google's engine accepts languages whose voice is not downloaded and then stays silent, so a voice with the `notInstalled` feature also counts as `MISSING_DATA`. `openVoiceSettings()` opens the engine's download screen, or the system text-to-speech settings (#41, #109) |
-| Speech | `SpeechRecognizer`, course locale (`EXTRA_LANGUAGE`), up to 5 results | asks for `RECORD_AUDIO` on first use via `MainActivity.requestPermission` |
+| Speech | `SpeechRecognizer`, course locale (`EXTRA_LANGUAGE`), up to 5 results | asks for `RECORD_AUDIO` on first use via the `RequestPermission` function that `MainActivity` passes in |
 | Storage | `SharedPreferences("lisio")` | |
 | Reminders | `AlarmManager.setInexactRepeating` + `ReminderReceiver` → `NotificationCompat` (channel `reminders`) | asks for `POST_NOTIFICATIONS` (API 33+) |
 | Sound | `ToneGenerator` | |
@@ -52,7 +56,7 @@ The `<queries>` section declares the TTS and speech recognition services, becaus
 | # | Problem | Solution |
 |---|---|---|
 | 1 | **Reminders disappear after a phone restart** (`AlarmManager` alarms do not survive a reboot) | a `BOOT_COMPLETED` receiver that restores the alarm, or WorkManager (`PeriodicWorkRequest`) |
-| 2 | `AndroidServices` holds a reference to `MainActivity` | safe today thanks to `configChanges` in the manifest; target: services on `applicationContext`, permission requests through a separate activity-bound object |
+| 2 | `AndroidServices` holds a reference to the activity | safe today thanks to `configChanges` in the manifest; target: services on `applicationContext`; permission requests already come through a separate function |
 | 3 | The TTS engine is never shut down (`shutdown`) | shut it down in `onDestroy` |
 | 4 | `allowBackup="true"` includes the API key | backup rules, see [05](05-data-and-state.md#5-local-data-privacy) |
 | 5 | Release without R8 (`isMinifyEnabled = false`) | enable minification and rules for kotlinx.serialization and Ktor before release |

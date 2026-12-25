@@ -66,7 +66,7 @@ Based on [13](13-research.md), decision [ADR-0009](adr/0009-learning-engine-v2.m
 | Task | Size | Status |
 |---|---|---|
 | Upgrade Kotlin 2.4.21, Compose Multiplatform 1.11.1, AGP 8.13.2, Gradle 8.14.8 (#20) | M | ✅ |
-| AGP 9 + separate Android app module, then Compose Multiplatform 1.12+ | M | ⬜ |
+| Android app in its own module, AGP 9.1.1, Gradle 9.5.1, Kotlin 2.5.0, Compose Multiplatform 1.13.0 (#151) | M | ✅ |
 | AI feature flag: hidden in releases (debug builds only), API key field not visible (#19) | S | ✅ |
 | UI strings in resources: lesson flow (#6), Home and AI screens (#15) | M | ✅ |
 | Stable content IDs ([ADR-0004](adr/0004-stable-content-ids.md)): a script assigning IDs in `a1.json` + validation (#17) | M | ✅ |
@@ -231,7 +231,7 @@ Every item has an owner stage in the roadmap. New debt is added here (or as a `t
 |---|---|---|---|---|
 | D1 | Position-based progress keys | `logic/Memory.kt` (`keyWord`…), `ui/AppController.kt` (`isDone`) | 🔴 lost / mixed-up progress | 1 |
 | D2 | Silent state reset on read errors | `data/AppState.kt` → `Store.load()` | 🔴 lost progress | 1 |
-| D20 | ~~Outdated Kotlin and Compose~~ upgraded in #20; Compose 1.12 waits for AGP 9 | `gradle/libs.versions.toml` | 🟠 blocks web (emoji), missing fixes | 1 |
+| D20 | ~~Outdated Kotlin and Compose~~ upgraded in #20 and #151 | `gradle/libs.versions.toml` | ✅ paid | 1 |
 | D3 | API key in the app and in backups | `ai/Claude.kt`, `AppState.apiKey`, `AndroidManifest.xml` (`allowBackup`) | 🟠 debug-only once AI is hidden in releases | 1 (hide), 9 |
 | D4 | No `stop_reason` handling; small `max_tokens` with the model's default thinking | `ai/Claude.kt` (`send`) | 🟡 (AI postponed) | 9 |
 | D22 | AI XP can be farmed by repeating ("Check with AI", role-play summary) | `ui/AiScreens.kt` | 🟡 (AI postponed) | 9 |

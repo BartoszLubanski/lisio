@@ -354,8 +354,8 @@ In lessons one wrong letter is accepted as a typo only when the answer is not an
 | XP for the placement test | 10 | same |
 | Daily goal | 20 XP by default; message when reached | `Streak.addXp` |
 | Day streak | +1 when the first XP of the day comes one day after the previous one (**independent of the daily goal**) | `Streak.addXp` |
-| Streak freeze | +1 every 7 streak days (max 2); on app start each missed day uses one freeze; with too few freezes the streak drops to 0 | `Streak.roll`, `Streak.addXp` |
-| Day | local day from `nowMillis + tzOffsetMillis` | `Store.today` |
+| Streak freeze | +1 every 7 streak days (max 2); when the app comes to the front each missed day uses one freeze; with too few freezes the streak drops to 0 | `Streak.roll`, `Streak.addXp` |
+| Day | local day from `nowMillis + tzOffsetMillis`; noticed on start, when the app comes to the front and before XP is added. A day that comes back (a flight west, a corrected clock) neither breaks nor raises the streak | `Store.today`, `Store.rollDay` |
 
 ## 10. Future directions
 

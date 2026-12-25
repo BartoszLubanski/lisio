@@ -69,6 +69,10 @@ fun App(platform: PlatformServices) {
                 if (loadError != null) Text(loadError ?: "", fontSize = 16.sp, textAlign = TextAlign.Center) else HomeSkeleton()
             }
         } else if (app != null) {
+            LifecycleResumeEffect(app) {
+                app.onResume()
+                onPauseOrDispose {}
+            }
             when {
                 !app.st.onboarded -> OnboardingScreen(app)
                 app.needsCoursePick -> CoursePickerScreen(app)

@@ -180,8 +180,9 @@ class Store(private val platform: PlatformServices) {
     fun daysAgo(time: Long): Int = (today() - (time + platform.tzOffsetMillis()) / DAY_MS).toInt()
     fun today(): Long = (platform.nowMillis() + platform.tzOffsetMillis()) / DAY_MS
 
-    /** Call on start: resets daily XP and either saves a broken streak with a freeze or resets it. */
+    /** Notices a new day: daily XP starts again, and a freeze saves a broken streak or the streak is reset. */
     fun rollDay() {
+        if (state.dayIdx == today()) return
         Streak.roll(state, today())
         save()
     }

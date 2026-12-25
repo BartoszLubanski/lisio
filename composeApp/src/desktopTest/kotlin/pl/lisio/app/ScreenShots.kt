@@ -58,7 +58,9 @@ abstract class ScreenShots {
         }
         override val debugBuild = false
         override fun beep(ok: Boolean) {}
-        override fun nowMillis() = System.currentTimeMillis()
+        /** Moves the clock, e.g. to the next day. */
+        var clockShift = 0L
+        override fun nowMillis() = System.currentTimeMillis() + clockShift
         override fun tzOffsetMillis() = 0L
     }
 

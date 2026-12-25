@@ -20,6 +20,7 @@ import java.util.TimeZone
  */
 class DesktopServices(dataDir: File = defaultDataDir()) : PlatformServices {
     override val name = "Desktop"
+    override val hasKeyboard = true
     override val tts: Tts = DesktopTts()
     override val stt: SpeechInput = object : SpeechInput {
         override val available = false

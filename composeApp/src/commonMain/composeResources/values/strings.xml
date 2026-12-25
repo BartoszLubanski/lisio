@@ -80,6 +80,11 @@
         <item>Zainstaluj program espeak-ng, na przykład z menedżera pakietów swojego systemu.</item>
         <item>Wróć do Lisio, a lektor od razu zacznie działać.</item>
     </string-array>
+    <string-array name="voice_steps_web">
+        <item>Najprościej otworzyć Lisio w przeglądarce Chrome albo Edge. Mają własne głosy, które działają po połączeniu z internetem.</item>
+        <item>Głos można też dodać w ustawieniach systemu, wśród ustawień mowy. Potem trzeba uruchomić przeglądarkę od nowa.</item>
+        <item>Postęp zostaje w tej przeglądarce, w której się uczysz, i nie przechodzi do innej.</item>
+    </string-array>
     <string name="cd_close">Zamknij</string>
     <string name="cd_fox">Lisek Lisio</string>
     <string name="cd_listen">Odsłuchaj</string>
@@ -585,14 +590,14 @@
     <string name="ex_speak_title">Powiedz to zdanie %1$s</string>
     <string name="ex_shadow_title">Posłuchaj i od razu powtórz</string>
     <string name="ex_shadow_show_text">Pokaż tekst</string>
-    <string name="ex_shadow_missed">Podkreślonych słów telefon nie rozpoznał.</string>
+    <string name="ex_shadow_missed">Podkreślone słowa nie zostały rozpoznane.</string>
     <string name="ex_shadow_self_text">Powtórz zdanie na głos, nawet cicho. Potem posłuchaj go jeszcze raz i porównaj.</string>
     <string name="ex_shadow_compare">Porównaj</string>
     <string name="ex_speak_listening">Słucham… mów teraz</string>
     <string name="ex_speak_press_mic">Naciśnij mikrofon i powiedz całe zdanie.</string>
     <string name="ex_speak_heard_retry">Usłyszałem: „%1$s”. Spróbuj jeszcze raz.</string>
     <string name="ex_speak_nothing_title">Nie usłyszałem</string>
-    <string name="ex_speak_nothing_text">Powiedz całe zdanie wyraźnie, blisko telefonu. Jeśli to się powtarza, sprawdź, czy Lisio ma dostęp do mikrofonu w ustawieniach telefonu, albo oceń się sam.</string>
+    <string name="ex_speak_nothing_text">Powiedz całe zdanie wyraźnie, blisko mikrofonu. Jeśli to się powtarza, sprawdź w ustawieniach, czy Lisio ma dostęp do mikrofonu, albo oceń się samodzielnie.</string>
     <string name="ex_speak_retry">Spróbuj jeszcze raz</string>
     <string name="ex_cant_listen">Nie mogę teraz słuchać</string>
     <string name="ex_cant_speak">Nie mogę teraz mówić</string>
@@ -706,6 +711,8 @@
     <!-- desktop: a second window (#172) -->
     <string name="already_open_title">Lisio jest już otwarte</string>
     <string name="already_open_text">Ucz się dalej w tamtym oknie. Dwa naraz mogłyby nadpisać Twoje postępy.</string>
+    <string name="already_open_tab_text">Ucz się dalej w tamtej karcie albo przenieś naukę tutaj. Dwie karty naraz mogłyby nadpisać Twoje postępy.</string>
+    <string name="already_open_here">Ucz się tutaj</string>
     <string name="already_open_close">Zamknij to okno</string>
     <string name="update_title">Zaktualizuj Lisio</string>
     <string name="update_text">Twoje postępy zapisała nowsza wersja aplikacji. Nic nie zginęło: po aktualizacji wszystko będzie na swoim miejscu.</string>

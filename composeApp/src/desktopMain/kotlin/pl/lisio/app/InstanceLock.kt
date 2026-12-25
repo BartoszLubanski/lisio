@@ -1,24 +1,5 @@
 package pl.lisio.app
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
-import pl.lisio.app.resources.Res
-import pl.lisio.app.resources.already_open_close
-import pl.lisio.app.resources.already_open_text
-import pl.lisio.app.resources.already_open_title
-import pl.lisio.app.ui.Btn3D
-import pl.lisio.app.ui.C
-import pl.lisio.app.ui.LisTheme
-import pl.lisio.app.ui.PageHeading
 import java.io.File
 import java.io.IOException
 import java.nio.channels.FileChannel
@@ -51,17 +32,5 @@ class InstanceLock private constructor(private val channel: FileChannel?) : Auto
             if (taken) channel.close()
             return if (taken) null else InstanceLock(channel)
         }
-    }
-}
-
-/** The whole window of a second Lisio. */
-@Composable
-fun AlreadyOpenScreen(onClose: () -> kotlin.Unit) = LisTheme {
-    Column(
-        Modifier.fillMaxSize().background(C.Ground).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
-    ) {
-        PageHeading(stringResource(Res.string.already_open_title), stringResource(Res.string.already_open_text))
-        Btn3D(stringResource(Res.string.already_open_close), Modifier.fillMaxWidth(), onClick = onClose)
     }
 }

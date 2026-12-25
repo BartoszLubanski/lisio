@@ -43,6 +43,7 @@ import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Streak
 import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.resources.*
 
 @Composable
@@ -383,6 +384,7 @@ private fun ProfileTab(app: AppController) {
     GhostBtn(stringResource(Res.string.profile_placement), Modifier.fillMaxWidth()) { app.startSession(SessionKind.PLACEMENT) }
     Spacer(Modifier.height(10.dp))
     GhostBtn(stringResource(Res.string.profile_reset), Modifier.fillMaxWidth()) { confirmReset = true }
+    PlatformBackHandler(enabled = confirmReset) { confirmReset = false }
     if (confirmReset) AlertDialog(
         onDismissRequest = { confirmReset = false },
         title = { Text(stringResource(Res.string.profile_reset_title)) },

@@ -25,6 +25,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 | Closed "missing voice" messages (#109) | `voiceBannerClosed: Set<course code>` | one per course |
 | Mastery checks (#119) | `checks: Map<unit id, {due, passed, tries}>` | not shared between courses: unit ids carry the language |
 | Exam results (#110) | `exams: Map<"A1" or "A1#<section>", {best, passed, tries}>` per course | stage 8 |
+| Speed round record (#90) | `speedBest: Int` per course | most right answers in one round |
 | Achievements (#85) | `achievements: Map<id, unlock time>`, `perfectLessons`, `levelsDone` (see `logic/Achievements.kt`) | stage 1.7 |
 | Answer log (engine v2) | `log: List<Ans>` (last 1,000 answers), `days: Map<day, DayStat>` (90 days) | about 70 KB with a full log |
 | Secrets | `apiKey` | ⚠️ plain text, included in Android backups (`allowBackup="true"`) |

@@ -195,6 +195,7 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Downloadable content packages (JSON + images + recordings, version and checksum) | M | ⬜ |
 | Words in new sentences: 630 extra sentences for reviews (#117) | L (content) | ✅ |
 | Real-life situations, one per section of English A1 (#121) | M | ✅ |
+| Speed round: a minute of recognising known words (#90) | M | ✅ |
 | The same situations for Spanish A1; a local AI model as the partner | M | ⬜ |
 | Longer reading texts built from known words (input) | L (content) | ⬜ |
 | Content sources per unit (YAML) + merge tool | M | ⬜ |

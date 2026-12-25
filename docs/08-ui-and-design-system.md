@@ -120,6 +120,7 @@ App
 ├─ DoneScreen       result: points, accuracy, time, new words, "Now you can…"
 ├─ ExamScreen       section tests and the final exam
 ├─ SituationScreen  real-life conversation
+├─ SpeedRoundScreen rules, a minute of questions, result with the record
 ├─ ReaderScreen     the unit's grammar to read
 ├─ ChatScreen       AI role-play
 └─ WriteScreen      "Write about yourself" with AI feedback

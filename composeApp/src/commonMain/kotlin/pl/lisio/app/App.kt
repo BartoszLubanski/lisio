@@ -44,7 +44,7 @@ private val courseJson = Json { ignoreUnknownKeys = true }
 fun App(platform: PlatformServices) {
     val store = remember { Store(platform) }
     if (store.needsUpdate) {
-        LisTheme { UpdateAppScreen() }
+        LisTheme { WindowFrame { UpdateAppScreen() } }
         return
     }
     store.version // reload when the selected course changes

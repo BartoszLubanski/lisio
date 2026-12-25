@@ -32,6 +32,15 @@ object Planner {
     /** From this many due reviews on, the planner suggests a review first. */
     const val REVIEW_FIRST = 12
 
+    /**
+     * After this many reviews in one day (about three sessions) new material gets its turn, even when more are due:
+     * hundreds can wait after a long break, and they must not block every new lesson (#183).
+     */
+    const val REVIEWS_BEFORE_NEW = 36
+
+    /** More is due than one day of reviews: the texts then do not count, they say that a little a day is enough. */
+    fun backlog(due: Int) = due > REVIEWS_BEFORE_NEW
+
     /** How many reviews fit into the warm-up before a vocabulary lesson. */
     const val WARMUP_MAX = 3
 
@@ -43,13 +52,17 @@ object Planner {
      * @param postponed listening and speaking tasks still to be done
      * @param check unit whose mastery check is waiting
      * @param next next lesson on the path (unit, lesson), or null when the level is finished
+     * @param reviewedToday reviews already done today
      */
-    fun recommend(due: Int, newToday: Int, newPerDay: Int, next: Pair<Int, Int>?, examPending: Boolean = false, postponed: Int = 0, check: Int? = null): Plan = when {
-        due >= REVIEW_FIRST -> Plan.Review(due)
+    fun recommend(
+        due: Int, newToday: Int, newPerDay: Int, next: Pair<Int, Int>?, examPending: Boolean = false, postponed: Int = 0, check: Int? = null,
+        reviewedToday: Int = 0,
+    ): Plan = when {
+        due >= REVIEW_FIRST && reviewedToday < REVIEWS_BEFORE_NEW -> Plan.Review(due)
         check != null -> Plan.Check(check)
         next != null && newToday >= newPerDay -> if (due > 0) Plan.Review(due) else Plan.Rest
         next != null -> Plan.Lesson(next.first, next.second, warmUp = if (next.second in 1..4) minOf(due, WARMUP_MAX) else 0)
-        due > 0 -> Plan.Review(due)
+        due > 0 && (reviewedToday < REVIEWS_BEFORE_NEW || (postponed == 0 && !examPending)) -> Plan.Review(due)
         postponed > 0 -> Plan.CatchUp(postponed)
         examPending -> Plan.Exam
         else -> Plan.LevelDone

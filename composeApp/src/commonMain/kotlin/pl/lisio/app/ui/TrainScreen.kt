@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Memory
+import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.SpeedRound
@@ -41,6 +42,11 @@ internal fun TrainTab(app: AppController) {
     WhyItWorks()
 }
 
+/** How much waits for a review. */
+@Composable
+internal fun dueText(due: Int): String =
+    if (Planner.backlog(due)) stringResource(Res.string.train_review_backlog, due) else polishPlural(Res.array.train_review_due, due, due)
+
 /** What waits for a review today, or why nothing does. */
 @Composable
 private fun ReviewCard(app: AppController, started: Boolean) {
@@ -48,7 +54,7 @@ private fun ReviewCard(app: AppController, started: Boolean) {
     val tomorrow = app.dueByTomorrow()
     when {
         due > 0 -> PictureCard(
-            ScreenArt.REVIEW, stringResource(Res.string.session_review), polishPlural(Res.array.train_review_due, due, due),
+            ScreenArt.REVIEW, stringResource(Res.string.session_review), dueText(due),
             stringResource(Res.string.train_review_start),
         ) { app.startSession(SessionKind.REVIEW) }
         !started -> PictureCard(

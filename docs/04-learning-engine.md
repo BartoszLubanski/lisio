@@ -259,17 +259,21 @@ The home screen has a single **"Learn"** card and the result screen a **"Next"**
 
 | Condition (in order) | Suggestion |
 |---|---|
-| due reviews ≥ 12 (`REVIEW_FIRST`) | **Review** |
+| due reviews ≥ 12 (`REVIEW_FIRST`) and fewer than 36 reviews done today (`REVIEWS_BEFORE_NEW`) | **Review** |
 | mastery check of a unit is waiting (3 days after its last lesson) | **Check** (#119) |
 | there is a next lesson, but new items today ≥ limit (`newPerDay`, 30 by default; 15/30/50 in the profile) | review if anything is due; otherwise **rest** (we suggest listening practice) |
 | there is a next lesson on the path | **Lesson** (showing how many reviews go into the warm-up) |
-| all lessons done, reviews due | **Review** |
+| all lessons done, reviews due (after 36 reviews today only when nothing below waits) | **Review** |
 | listening or speaking tasks postponed | **Catch up** |
 | final exam not passed | **Exam** |
 | level finished | "level finished" |
 
 The limit is **soft**: any lesson can still be opened on the path. The vocabulary lesson dialog then shows a note about the limit.
 A smaller "Daily review" card appears when items are due but fewer than the threshold.
+
+**After a long break (#183)** several hundred items can be due. Three review sessions a day come first, then new lessons get their turn, so the
+learner is not stuck in reviews for weeks. With more than 36 due the texts do not count what is left ("a little a day is enough"); only Practice
+shows the number. No review is dropped or moved, and the weakest items always come first.
 
 **Real-life situations (`Situations.kt`, #121).** One guided conversation per section, before the section test. The partner follows a script, the learner
 writes or says their own lines. The answer is never called wrong, because a script cannot know every correct one:

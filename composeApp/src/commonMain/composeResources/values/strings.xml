@@ -305,6 +305,11 @@
     <string name="next_step_review">Powtórka</string>
     <string name="next_review_title">Najpierw powtórka</string>
     <string name="next_lesson_title">%1$s: %2$s</string>
+    <!-- after a long break (#183) -->
+    <string name="plan_review_backlog">Zacznij od najsłabszych. Resztę nadrobisz po trochu</string>
+    <string name="train_review_backlog">Zaległe powtórki: %1$d. Wystarczy trochę dziennie, najsłabsze pójdą pierwsze.</string>
+    <string name="done_due_backlog">Najsłabsze z tych, które czekały, już za Tobą. Resztę nadrobisz po trochu.</string>
+    <string name="done_next_review_backlog">Dalej: kolejna powtórka</string>
     <string-array name="plan_review_sub">
         <item>%1$d element czeka – utrwal, zanim zapomnisz</item>
         <item>%1$d elementy czekają – utrwal, zanim zapomnisz</item>

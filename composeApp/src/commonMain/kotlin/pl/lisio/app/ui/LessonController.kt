@@ -20,6 +20,7 @@ import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.PlacementTest
+import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Skill
 import pl.lisio.app.model.Word
@@ -332,7 +333,11 @@ class LessonController(
                 courseDone = postponedBefore > 0 && levelComplete()
                 kind = when (m.kind) { SessionKind.REVIEW -> ResultKind.REVIEW; SessionKind.MISTAKES -> ResultKind.MISTAKES; else -> ResultKind.LESSON }
                 val due = app.dueCount()
-                sub = if (due > 0) text(Res.string.done_due_left, due) else text(Res.string.done_all_reviewed)
+                sub = when {
+                    Planner.backlog(due) -> text(Res.string.done_due_backlog)
+                    due > 0 -> text(Res.string.done_due_left, due)
+                    else -> text(Res.string.done_all_reviewed)
+                }
             }
             is LessonMode.Check -> {
                 xp = 10 + if (perfect) 5 else 0
@@ -380,7 +385,7 @@ class LessonController(
                     if (m.unit < c.units.size - 1) sub = text(Res.string.done_next_unit, c.units[m.unit + 1].title)
                 } else {
                     val due = app.dueCount()
-                    if (due >= 8) sub = plural(Res.array.done_due_waiting, due)
+                    if (due >= 8 && !Planner.backlog(due)) sub = plural(Res.array.done_due_waiting, due)
                 }
             }
         }

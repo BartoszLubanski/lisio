@@ -181,7 +181,7 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Exercise weight (recognition vs. recall) in memory updates | S | ✅ (v2) |
 | Daily limit of new items | S | ✅ (v2) |
 | `Scheduler` interface; FSRS experiment (on answer log data) | M | ⬜ |
-| Review length limit after a long break (avalanche of due items) | S | ⬜ |
+| Review length limit after a long break (avalanche of due items) (#183) | S | ✅ |
 | Grammar production: gap fills, "find the mistake", transformations (#114) | L | ✅ |
 | "Common mistake" as an exercise (#115) | S | ✅ |
 | Stories listening-first (text revealed afterwards) (#116) | S | ✅ |

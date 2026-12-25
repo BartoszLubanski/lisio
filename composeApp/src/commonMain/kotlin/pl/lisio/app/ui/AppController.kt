@@ -213,7 +213,7 @@ class AppController(
     fun overNewLimit(): Boolean = Planner.overNewLimit(newToday(), st.newPerDay)
 
     /** Daily planner recommendation (the "Learn" button). */
-    fun plan(): Plan = Planner.recommend(dueCount(), newToday(), st.newPerDay, firstOpen(), examPending(), postponedCount(), waitingCheck())
+    fun plan(): Plan = Planner.recommend(dueCount(), newToday(), st.newPerDay, firstOpen(), examPending(), postponedCount(), waitingCheck(), st.days[store.today()]?.reviews ?: 0)
 
     /** Unit whose mastery check is waiting (#119). */
     fun waitingCheck(): Int? = course?.let { Mastery.waiting(st, it, now()) }

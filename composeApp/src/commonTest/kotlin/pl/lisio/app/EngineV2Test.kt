@@ -163,6 +163,41 @@ class EngineV2Test {
         assertEquals(0, st.streak); assertEquals(1, st.freezes)
     }
 
+    @Test fun addingXpNoticesTheMissedDayItself() {
+        val st = AppState(streak = 30, lastDay = 50, freezes = 2)
+        Streak.addXp(st, 52, 10) // the app stayed in memory, nobody called roll (#163)
+        assertEquals(31, st.streak); assertEquals(1, st.freezes); assertEquals(1, st.freezeUsed)
+        Streak.addXp(st, 60, 10)
+        assertEquals(1, st.streak); assertEquals(1, st.freezes)
+    }
+
+    @Test fun flightWestKeepsTheStreak() {
+        val st = AppState(streak = 100, lastDay = 49)
+        Streak.addXp(st, 50, 15)
+        for (day in listOf(49L, 50L)) { // back to yesterday, then the same day once more
+            Streak.addXp(st, day, 10)
+            assertEquals(101, st.streak); assertEquals(50, st.lastDay)
+        }
+        assertEquals(25, st.dayXp, "the day that came back goes on with its points")
+        Streak.addXp(st, 51, 10)
+        assertEquals(102, st.streak); assertEquals(10, st.dayXp)
+    }
+
+    @Test fun correctedClockKeepsTheStreakAndDoesNotFreezeIt() {
+        val st = AppState(streak = 50, lastDay = 53) // the clock was three days ahead
+        Streak.addXp(st, 50, 10)
+        assertEquals(50, st.streak); assertEquals(50, st.lastDay)
+        Streak.addXp(st, 51, 10)
+        assertEquals(51, st.streak)
+    }
+
+    @Test fun goalOfADayThatComesBackIsReportedOnce() {
+        val st = AppState(goal = 20)
+        assertTrue(Streak.addXp(st, 50, 20).goalHit)
+        Streak.addXp(st, 49, 5)
+        assertFalse(Streak.addXp(st, 50, 10).goalHit)
+    }
+
     @Test fun goalHitReportedOnce() {
         val st = AppState(goal = 20)
         assertFalse(Streak.addXp(st, 1, 10).goalHit)

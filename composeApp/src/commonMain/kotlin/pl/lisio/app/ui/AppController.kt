@@ -103,7 +103,7 @@ class AppController(
     var lesson by mutableStateOf<LessonController?>(null)
     var exam by mutableStateOf<ExamSession?>(null)
     var toast by mutableStateOf<UiText?>(null)
-    /** A streak freeze saved the streak since the last start: shown as a full-screen moment. */
+    /** A streak freeze saved the streak: shown as a full-screen moment, see [noticeSavedStreak]. */
     var streakSaved by mutableStateOf(false)
     /** Unit the Learn path should scroll to (set by the course map, cleared after scrolling). */
     var pathFocus by mutableStateOf<Int?>(null)
@@ -124,11 +124,20 @@ class AppController(
         }
         // achievements reached before they existed are added silently; new ones are celebrated after a lesson
         if (Achievements.check(store.state, now()).isNotEmpty()) store.save()
-        val used = store.state.freezeUsed
-        if (used > 0) {
-            streakSaved = true
-            store.update { freezeUsed = 0 }
-        }
+        noticeSavedStreak()
+    }
+
+    /** Call when the app comes to the front. The system keeps it in memory for days, so a new day often comes without a new start. */
+    fun onResume() {
+        store.rollDay()
+        noticeSavedStreak()
+    }
+
+    /** Only on Home, never over an unfinished lesson, and only while there is still today's lesson to do. */
+    private fun noticeSavedStreak() {
+        if (st.freezeUsed == 0 || screen != Screen.Home || st.dayXp > 0) return
+        streakSaved = true
+        store.update { freezeUsed = 0 }
     }
 
     val st get() = store.state
@@ -385,6 +394,7 @@ class AppController(
         lesson = null
         exam = null
         screen = Screen.Home
+        noticeSavedStreak()
     }
 
     /** Schedules or cancels the daily reminder. The UI passes the resolved notification texts. */

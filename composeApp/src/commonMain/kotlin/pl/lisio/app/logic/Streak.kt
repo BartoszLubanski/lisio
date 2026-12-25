@@ -18,7 +18,7 @@ object Streak {
     /** Day of the week for a local day index: 0 = Monday … 6 = Sunday (day 0, 1970-01-01, was a Thursday). */
     fun weekday(day: Long): Int = (((day + 3) % 7 + 7) % 7).toInt()
 
-    /** On app start: a new day resets daily XP; missed days use up freezes or reset the streak. */
+    /** Call when the app comes to the front and before XP is added: missed days use up freezes or reset the streak. */
     fun roll(st: AppState, today: Long) {
         if (st.lastDay >= 0 && st.lastDay < today - 1) {
             val missed = (today - 1 - st.lastDay).toInt()
@@ -30,20 +30,25 @@ object Streak {
                 st.streak = 0
             }
         }
-        if (st.dayIdx != today) { st.dayIdx = today; st.dayXp = 0 }
+        if (st.dayIdx != today) {
+            st.dayIdx = today
+            st.dayXp = st.days[today]?.xp ?: 0 // 0 on a new day; a day can also come back (see addXp)
+        }
     }
 
     fun addXp(st: AppState, today: Long, amount: Int): XpResult {
-        if (st.dayIdx != today) { st.dayIdx = today; st.dayXp = 0 }
+        roll(st, today) // midnight may have passed since the app came to the front
         val before = st.dayXp
         st.xp += amount
         st.dayXp += amount
         st.days.getOrPut(today) { pl.lisio.app.data.DayStat() }.xp += amount
         var earned = false
-        if (st.lastDay != today) {
+        if (st.lastDay < today) {
             st.streak = if (st.lastDay == today - 1) st.streak + 1 else 1
             st.lastDay = today
             if (st.streak % FREEZE_EVERY == 0 && st.freezes < MAX_FREEZES) { st.freezes++; earned = true }
+        } else if (st.lastDay > today + 1) {
+            st.lastDay = today // the clock was ahead and has been corrected; one day back is a flight west and changes nothing
         }
         return XpResult(goalHit = before < st.goal && st.dayXp >= st.goal, freezeEarned = earned)
     }

@@ -1,7 +1,7 @@
 # Lisio wiki 🦊
 
 Technical and product documentation of **Lisio**, an English-learning app for Polish speakers.
-Lisio is built with Kotlin Multiplatform and Compose Multiplatform: Android and iOS today, desktop and web planned ([ADR-0010](adr/0010-target-platforms.md)).
+Lisio is built with Kotlin Multiplatform and Compose Multiplatform: Android, iOS and desktop today, web in progress ([ADR-0010](adr/0010-target-platforms.md)).
 
 It is a **portfolio and learning project** built to commercial standards: repository, CI, tests, architecture and a real release ([01](01-vision-and-goals.md#project-goal)).
 

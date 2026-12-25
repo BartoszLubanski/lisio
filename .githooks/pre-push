@@ -48,6 +48,6 @@ if [ -z "$major" ] || [ "$major" -lt 17 ] || [ "$major" -gt 21 ]; then
     exit 1
 fi
 
-echo "pre-push: unit tests and debug build"
-./gradlew -q :composeApp:testAndroidHostTest :composeApp:desktopTest :androidApp:assembleDebug
+echo "pre-push: unit tests, debug build and the code of the web version"
+./gradlew -q :composeApp:testAndroidHostTest :composeApp:desktopTest :androidApp:assembleDebug :composeApp:compileKotlinWasmJs
 echo "pre-push: all checks passed"

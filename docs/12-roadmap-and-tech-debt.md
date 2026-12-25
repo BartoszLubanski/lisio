@@ -130,11 +130,11 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 
 ## Stage 4: Web
 
-[ADR-0010](adr/0010-target-platforms.md), [07 §5](07-platforms.md#5-web-planned).
+[ADR-0010](adr/0010-target-platforms.md), [07 §5](07-platforms.md#5-web).
 
 | Task | Size | Status |
 |---|---|---|
-| `wasmJs { browser() }` target, `wasmJsMain` source set, start page | S | ⬜ |
+| `wasmJs { browser() }` target, `wasmJsMain` source set, start page (#198) | S | ✅ |
 | `WebServices`: speech via the Web Speech API, storage in localStorage / SQLDelight in a web worker | M | ⬜ |
 | Font check: Polish characters and emoji (downloaded automatically since Compose 1.12) | S | ⬜ |
 | Integration with the browser back button | S | ⬜ |

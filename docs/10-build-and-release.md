@@ -48,8 +48,9 @@ A JDK with the `jdk.crypto.mscapi` module can use the certificates of Windows (t
 | Desktop: run (after stage 2) | `./gradlew :composeApp:run` |
 | Desktop: JVM tests (after stage 2) | `./gradlew :composeApp:desktopTest` |
 | Desktop: installer for the current OS (after stage 2) | `./gradlew :composeApp:packageDistributionForCurrentOS` |
-| Web: development server (after stage 4) | `./gradlew :composeApp:wasmJsBrowserDevelopmentRun` |
-| Web: production build (after stage 4) | `./gradlew :composeApp:wasmJsBrowserDistribution` |
+| Web: development server | `./gradlew :composeApp:wasmJsBrowserDevelopmentRun` |
+| Web: production build, about 5 minutes; result in `composeApp/build/dist/wasmJs/productionExecutable` | `./gradlew :composeApp:wasmJsBrowserDistribution` |
+| Web: does the code compile | `./gradlew :composeApp:compileKotlinWasmJs` |
 
 On Windows the iOS targets are disabled; `kotlin.native.ignoreDisabledTargets=true` in `gradle.properties` hides the warning.
 Desktop and web task names come from the Kotlin and Compose plugins; check them with `./gradlew :composeApp:tasks` after adding the targets.

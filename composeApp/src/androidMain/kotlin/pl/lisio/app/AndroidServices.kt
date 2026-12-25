@@ -18,6 +18,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -25,19 +26,23 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import pl.lisio.app.platform.*
+import pl.lisio.app.shared.R
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 
-/** Android implementation of the platform services. */
-class AndroidServices(private val activity: MainActivity) : PlatformServices {
+/** Asks for a permission and delivers the answer. */
+typealias RequestPermission = (permission: String, onResult: (Boolean) -> kotlin.Unit) -> kotlin.Unit
+
+/** Android implementation of the platform services. The [activity] asks for permissions, because that needs a launcher registered before it starts. */
+class AndroidServices(activity: ComponentActivity, requestPermission: RequestPermission) : PlatformServices {
     private val ctx: Context = activity.applicationContext
     override val name = "Android"
 
     override val tts: Tts = AndroidTts(activity)
-    override val stt: SpeechInput = AndroidStt(activity)
+    override val stt: SpeechInput = AndroidStt(activity, requestPermission)
     override val storage: KeyValueStore = PrefsStore(ctx)
-    override val reminders: Reminders = AndroidReminders(activity)
+    override val reminders: Reminders = AndroidReminders(activity, requestPermission)
     override val debugBuild: Boolean = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     private val tones = try { ToneGenerator(AudioManager.STREAM_MUSIC, 40) } catch (_: Exception) { null }
@@ -71,7 +76,7 @@ internal fun chooseVoice(tag: String, check: (Locale) -> VoiceStatus): VoiceStat
     return if (VoiceStatus.MISSING_DATA in statuses) VoiceStatus.MISSING_DATA else VoiceStatus.NOT_SUPPORTED
 }
 
-private class AndroidTts(private val activity: MainActivity) : Tts {
+private class AndroidTts(private val activity: ComponentActivity) : Tts {
     @Volatile private var ready = false
     @Volatile private var tag = "en-US"
     private var engine: TextToSpeech? = null
@@ -132,7 +137,7 @@ private class AndroidTts(private val activity: MainActivity) : Tts {
     override fun stop() { if (ready) try { engine?.stop() } catch (_: Exception) {} }
 }
 
-private class AndroidStt(private val activity: MainActivity) : SpeechInput {
+private class AndroidStt(private val activity: ComponentActivity, private val requestPermission: RequestPermission) : SpeechInput {
     private var recognizer: SpeechRecognizer? = null
     private var tag = "en-US"
 
@@ -143,7 +148,7 @@ private class AndroidStt(private val activity: MainActivity) : SpeechInput {
     override fun listen(onResult: (List<String>?) -> kotlin.Unit) {
         val granted = ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (!granted) {
-            activity.requestPermission(Manifest.permission.RECORD_AUDIO) { ok -> if (ok) start(onResult) else onResult(null) }
+            requestPermission(Manifest.permission.RECORD_AUDIO) { ok -> if (ok) start(onResult) else onResult(null) }
             return
         }
         start(onResult)
@@ -187,13 +192,13 @@ private class PrefsStore(ctx: Context) : KeyValueStore {
     override fun putString(key: String, value: String) { prefs.edit().putString(key, value).apply() }
 }
 
-private class AndroidReminders(private val activity: MainActivity) : Reminders {
+private class AndroidReminders(private val activity: ComponentActivity, private val requestPermission: RequestPermission) : Reminders {
     override val available = true
 
     override fun schedule(hour: Int, title: String, body: String) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) activity.requestPermission(Manifest.permission.POST_NOTIFICATIONS) {}
+        ) requestPermission(Manifest.permission.POST_NOTIFICATIONS) {}
         val ctx = activity.applicationContext
         ctx.getSharedPreferences("lisio", Context.MODE_PRIVATE).edit()
             .putString("rem_title", title).putString("rem_body", body).apply()
@@ -221,9 +226,9 @@ class ReminderReceiver : BroadcastReceiver() {
         val prefs = context.getSharedPreferences("lisio", Context.MODE_PRIVATE)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Przypomnienia o nauce", NotificationManager.IMPORTANCE_DEFAULT))
-        val open = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+            PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
         val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(prefs.getString("rem_title", "Czas na naukę z Lisio! 🦊"))

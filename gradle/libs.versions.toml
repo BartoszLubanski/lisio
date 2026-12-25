@@ -1,13 +1,13 @@
 [versions]
-kotlin = "2.4.21"
-agp = "8.13.2"
-compose-multiplatform = "1.11.1"
+kotlin = "2.5.0"
+agp = "9.1.1"
+compose-multiplatform = "1.13.0"
 androidx-activityCompose = "1.12.4"
-androidx-core = "1.18.0"
+androidx-core = "1.20.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.13.0"
-ktor = "3.5.2"
-android-compileSdk = "36"
+ktor = "3.6.3"
+android-compileSdk = "37"
 android-minSdk = "26"
 android-targetSdk = "35"
 
@@ -25,6 +25,7 @@ kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotl
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
+androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

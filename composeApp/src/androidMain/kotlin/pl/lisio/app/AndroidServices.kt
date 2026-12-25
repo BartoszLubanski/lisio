@@ -18,6 +18,9 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -31,7 +34,7 @@ class AndroidServices(private val activity: MainActivity) : PlatformServices {
     private val ctx: Context = activity.applicationContext
     override val name = "Android"
 
-    override val tts: Tts = AndroidTts(ctx)
+    override val tts: Tts = AndroidTts(activity)
     override val stt: SpeechInput = AndroidStt(activity)
     override val storage: KeyValueStore = PrefsStore(ctx)
     override val reminders: Reminders = AndroidReminders(activity)
@@ -47,45 +50,86 @@ class AndroidServices(private val activity: MainActivity) : PlatformServices {
     override fun tzOffsetMillis(): Long = TimeZone.getDefault().getOffset(System.currentTimeMillis()).toLong()
 }
 
-private class AndroidTts(ctx: Context) : Tts {
-    @Volatile private var ready = false
-    @Volatile private var languageOk = true
-    @Volatile private var tag = "en-US"
-    private lateinit var engine: TextToSpeech
+/**
+ * Status for a [result] of [TextToSpeech.setLanguage]: 0 and more = a voice was found, maybe from another country.
+ * Google's engine finds voices that are not downloaded too; they say nothing and are only marked in their [features].
+ */
+internal fun voiceStatus(result: Int, features: Set<String>): VoiceStatus = when {
+    result >= TextToSpeech.LANG_AVAILABLE -> if (TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED in features) VoiceStatus.MISSING_DATA else VoiceStatus.READY
+    result == TextToSpeech.LANG_MISSING_DATA -> VoiceStatus.MISSING_DATA
+    else -> VoiceStatus.NOT_SUPPORTED
+}
 
-    init {
-        engine = TextToSpeech(ctx) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                applyLanguage()
-                ready = true
+/** Sets the first voice that works: the course language, then British for English. Without any, one that can be downloaded counts more than none. */
+internal fun chooseVoice(tag: String, check: (Locale) -> VoiceStatus): VoiceStatus {
+    val statuses = mutableListOf<VoiceStatus>()
+    for (locale in listOfNotNull(Locale.forLanguageTag(tag), Locale.UK.takeIf { tag.startsWith("en") })) {
+        val status = check(locale)
+        if (status == VoiceStatus.READY) return status
+        statuses += status
+    }
+    return if (VoiceStatus.MISSING_DATA in statuses) VoiceStatus.MISSING_DATA else VoiceStatus.NOT_SUPPORTED
+}
+
+private class AndroidTts(private val activity: MainActivity) : Tts {
+    @Volatile private var ready = false
+    @Volatile private var tag = "en-US"
+    private var engine: TextToSpeech? = null
+    /** Number of the newest engine: a late answer of an older one is ignored. */
+    private var starts = 0
+
+    override var status by mutableStateOf(VoiceStatus.CHECKING)
+        private set
+    override val guide = VoiceGuide.ANDROID
+
+    init { start() }
+
+    private fun start() {
+        val start = ++starts
+        ready = false
+        engine?.shutdown()
+        engine = TextToSpeech(activity.applicationContext) { result ->
+            when {
+                start != starts -> {}
+                result == TextToSpeech.SUCCESS -> { ready = true; applyLanguage() }
+                else -> status = VoiceStatus.NOT_SUPPORTED
             }
         }
     }
 
-    /** setLanguage returns >= 0 when the language is available; English falls back to the UK voice. */
     private fun applyLanguage() {
-        var ok = engine.setLanguage(Locale.forLanguageTag(tag)) >= 0
-        if (!ok && tag.startsWith("en")) ok = engine.setLanguage(Locale.UK) >= 0
-        languageOk = ok
+        val tts = engine ?: return
+        status = chooseVoice(tag) { voiceStatus(tts.setLanguage(it), tts.voice?.features.orEmpty()) }
     }
-
-    override val available: Boolean get() = languageOk
 
     override fun setLanguage(tag: String) {
         this.tag = tag
         if (ready) applyLanguage()
     }
 
-    override fun speak(text: String, slow: Boolean, pitch: Float) {
-        if (!ready) return
-        engine.setSpeechRate(if (slow) 0.55f else 0.95f)
-        engine.setPitch(pitch)
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "lis")
+    /** A new engine also picks up a changed default one (e.g. Google instead of Samsung). */
+    override fun refresh() { if (status.missing) start() }
+
+    override fun openVoiceSettings(): Boolean {
+        val install = Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
+        val settings = Intent("com.android.settings.TTS_SETTINGS")
+        val ofEngine = engine?.defaultEngine?.let { Intent(install).setPackage(it) }
+        // an engine that does not know the language has nothing to download: another one can be picked in the settings
+        val screens = if (status == VoiceStatus.NOT_SUPPORTED) listOf(settings, ofEngine, install) else listOf(ofEngine, install, settings)
+        return screens.filterNotNull().any { screen -> runCatching { activity.startActivity(screen) }.isSuccess }
     }
 
-    override val speaking: Boolean get() = ready && engine.isSpeaking
+    override fun speak(text: String, slow: Boolean, pitch: Float) {
+        val tts = engine
+        if (!ready || tts == null) return
+        tts.setSpeechRate(if (slow) 0.55f else 0.95f)
+        tts.setPitch(pitch)
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "lis")
+    }
 
-    override fun stop() { if (ready) try { engine.stop() } catch (_: Exception) {} }
+    override val speaking: Boolean get() = ready && engine?.isSpeaking == true
+
+    override fun stop() { if (ready) try { engine?.stop() } catch (_: Exception) {} }
 }
 
 private class AndroidStt(private val activity: MainActivity) : SpeechInput {

@@ -66,6 +66,8 @@ Android status and navigation bar icons follow the app theme (`PlatformSystemBar
 | `Title` | task prompt |
 | `RichText` | content with allowed HTML ([03](03-course-content.md#allowed-html-in-content-fields)) |
 | `SpeakerButton`, `SlowButton` | plays text-to-speech, also at half speed ("0,5×") |
+| `SayButton` | the speaker of a lesson task; without a voice it is crossed out and opens `VoiceSheet` (#109) |
+| `VoiceBanner`, `VoiceRow`, `VoiceSheet` | in `Voice.kt`: missing voice on Home, in the profile and the steps to add it |
 | `FoxBubble` | fox speech bubble with the text to translate |
 | `Pill` | small badge (counters) |
 | `SectionCard` | section card on tab screens |

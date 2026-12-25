@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -48,6 +49,11 @@ fun App(platform: PlatformServices) {
         } catch (e: Exception) {
             loadError = e.message ?: loadErrorFallback
         }
+    }
+    // the learner may come back from the system settings with a new voice (#109)
+    LifecycleResumeEffect(platform) {
+        platform.tts.refresh()
+        onPauseOrDispose {}
     }
     LisTheme(store.state.theme) {
         // Screens fill the window, because their pictures do (#144, #145), and keep their own content readable;
@@ -106,6 +112,7 @@ private fun Root(app: AppController) {
             Screen.Stats -> StatsScreen(app)
             Screen.Achievements -> AchievementsScreen(app)
         }
+        if (app.voiceHelp) VoiceSheet(app)
         // toast message
         val msg = app.toast
         LaunchedEffect(msg) { if (msg != null) { delay(2200); app.toast = null } }

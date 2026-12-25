@@ -109,6 +109,7 @@ data class AppState(
     val checks: MutableMap<String, UnitCheck> = mutableMapOf(), // mastery checks by unit id (#119)
     val situations: MutableSet<String> = mutableSetOf(),     // finished real-life situations by id (#121)
     val met: MutableSet<String> = mutableSetOf(),            // extra sentences already met in reviews (#117)
+    val voiceBannerClosed: MutableSet<String> = mutableSetOf(), // courses whose "missing voice" message was closed (#109)
     var theme: String = "system",                            // "system" | "light" | "dark" (#86)
     var schemaVersion: Int = StateMigrations.CURRENT,        // saved state format version (see StateMigrations)
 ) {

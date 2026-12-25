@@ -140,7 +140,10 @@ private fun ExamIntro(app: AppController, s: ExamSession) {
                 }
             }
         }
-        if (blocked) Text(stringResource(Res.string.exam_needs_voice), color = C.BadText, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        if (blocked) {
+            Text(stringResource(Res.string.exam_needs_voice), color = C.BadText, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            GhostBtn(stringResource(Res.string.voice_add), Modifier.fillMaxWidth()) { app.voiceHelp = true }
+        }
     }
 }
 

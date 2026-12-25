@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
@@ -26,10 +29,14 @@ import kotlin.test.assertNotNull
 
 /** Draws screens with the real course off-screen; the pictures land in `composeApp/build/screens`. */
 abstract class ScreenShots {
-    protected class FakeServices(private val heard: String? = null) : PlatformServices {
+    protected class FakeServices(private val heard: String? = null, voice: VoiceStatus = VoiceStatus.READY, guide: VoiceGuide = VoiceGuide.ANDROID) : PlatformServices {
         override val name = "Test"
+        var voice by mutableStateOf(voice)
         override val tts = object : Tts {
-            override val available = true
+            override val status get() = this@FakeServices.voice
+            override val guide = guide
+            override fun refresh() {}
+            override fun openVoiceSettings() = false
             override val speaking = false
             override fun setLanguage(tag: String) {}
             override fun speak(text: String, slow: Boolean, pitch: Float) {}
@@ -64,15 +71,14 @@ abstract class ScreenShots {
 
     protected val out = File(if (File("composeApp").isDirectory) "composeApp/build/screens" else "build/screens").apply { mkdirs() }
 
-    protected fun app(theme: String = ThemeMode.LIGHT, heard: String? = null): AppController {
-        val services = FakeServices(heard)
+    protected fun app(theme: String = ThemeMode.LIGHT, heard: String? = null, services: FakeServices = FakeServices(heard)): AppController {
         val store = Store(services)
         store.update { onboarded = true; this.theme = theme }
         return AppController(services, store, CourseCatalog.default, course)
     }
 
     /** Renders [content] until resources and entry animations settle and saves the picture. */
-    protected fun shot(name: String, theme: String = ThemeMode.LIGHT, width: Int = 420, height: Int = 900, font: Float = 1f, click: Offset? = null, content: @Composable () -> kotlin.Unit) {
+    protected fun shot(name: String, theme: String = ThemeMode.LIGHT, width: Int = 420, height: Int = 900, font: Float = 1f, click: Offset? = null, midway: (() -> kotlin.Unit)? = null, content: @Composable () -> kotlin.Unit) {
         val scene = ImageComposeScene(width, height, Density(1f, font)) { LisTheme(theme) { Box(Modifier.fillMaxSize().background(C.Ground)) { content() } } }
         try {
             var image = scene.render(0)
@@ -80,6 +86,10 @@ abstract class ScreenShots {
                 for (frame in 1..25) { Thread.sleep(6); scene.render(frame * 1_000_000L) } // texts load first
                 scene.sendPointerEvent(PointerEventType.Press, it)
                 scene.sendPointerEvent(PointerEventType.Release, it)
+            }
+            midway?.let {
+                for (frame in 1..25) { Thread.sleep(6); scene.render(frame * 1_000_000L) }
+                it()
             }
             for (frame in 1..25) { Thread.sleep(6); image = scene.render(frame * 60_000_000L) }
             File(out, "$name.png").writeBytes(assertNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)

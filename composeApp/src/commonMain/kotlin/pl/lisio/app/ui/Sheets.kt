@@ -30,7 +30,7 @@ import pl.lisio.app.resources.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Sheet(onClose: () -> kotlin.Unit, content: @Composable ColumnScope.() -> kotlin.Unit) {
+internal fun Sheet(onClose: () -> kotlin.Unit, content: @Composable ColumnScope.() -> kotlin.Unit) {
     ModalBottomSheet(
         onDismissRequest = onClose, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), containerColor = C.Surface, contentColor = C.Text, dragHandle = null,

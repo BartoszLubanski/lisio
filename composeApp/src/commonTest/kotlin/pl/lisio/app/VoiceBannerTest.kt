@@ -1,0 +1,29 @@
+package pl.lisio.app
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import pl.lisio.app.data.AppState
+import pl.lisio.app.logic.showVoiceBanner
+import pl.lisio.app.platform.VoiceStatus
+
+/** When Home asks the learner to add a voice (#109). */
+class VoiceBannerTest {
+    @Test fun onlyAMissingVoiceIsReported() {
+        val shown = VoiceStatus.entries.filter { showVoiceBanner(AppState(), it) }
+        assertEquals(listOf(VoiceStatus.MISSING_DATA, VoiceStatus.NOT_SUPPORTED), shown)
+    }
+
+    @Test fun learnerWithoutListeningIsNotAsked() {
+        assertFalse(showVoiceBanner(AppState(audio = false), VoiceStatus.MISSING_DATA))
+    }
+
+    @Test fun closingCountsForOneCourse() {
+        val st = AppState(course = "en")
+        st.voiceBannerClosed += "en"
+        assertFalse(showVoiceBanner(st, VoiceStatus.MISSING_DATA))
+        st.course = "es"
+        assertTrue(showVoiceBanner(st, VoiceStatus.MISSING_DATA))
+    }
+}

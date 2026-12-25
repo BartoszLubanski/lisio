@@ -32,9 +32,32 @@ interface PlatformServices {
     fun tzOffsetMillis(): Long
 }
 
+/** Whether the device can read texts in the current language (#109). */
+enum class VoiceStatus {
+    /** The check is still running. Almost every device has a voice, so the app acts as if this one had it too. */
+    CHECKING,
+    READY,
+    /** The language is supported, but its voice has to be downloaded first. */
+    MISSING_DATA,
+    /** No speech engine, or the engine does not know the language. */
+    NOT_SUPPORTED;
+
+    val missing: Boolean get() = this == MISSING_DATA || this == NOT_SUPPORTED
+}
+
+/** Which written steps for adding a voice fit this device. */
+enum class VoiceGuide { ANDROID, IOS, WINDOWS, MACOS, LINUX }
+
 interface Tts {
+    /** Backed by Compose state, so the screens follow it when a voice is installed or the check ends. */
+    val status: VoiceStatus
     /** False when the device has no voice for the current language; exercises then use their non-audio variants. */
-    val available: Boolean
+    val available: Boolean get() = !status.missing
+    val guide: VoiceGuide
+    /** Looks for a missing voice again; called whenever the learner comes back to the app. */
+    fun refresh()
+    /** Opens the system screen where a voice can be downloaded. False when there is none to open; show the [guide] then. */
+    fun openVoiceSettings(): Boolean
     /** Voice language as a BCP 47 tag (e.g. "en-US", "es-ES"), from the course LanguageProfile. */
     fun setLanguage(tag: String)
     fun speak(text: String, slow: Boolean = false, pitch: Float = 1f)

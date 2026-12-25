@@ -138,7 +138,8 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | `WebServices`: speech via the Web Speech API, storage in localStorage, one tab at a time (#199) | M | ✅ |
 | First visit: loading page, browsers that are too old, on-screen keyboard, fonts, size (#200) | S | ✅ |
 | Integration with the browser back button (#199) | S | ✅ |
-| Deployment to GitHub Pages from CI + "try it in the browser" link in the README (#201) | S | ⬜ |
+| Deployment to GitHub Pages from CI (#201) | S | ✅ |
+| Check in Safari and Firefox, then the "try it in the browser" link in the README (#201) | S | ⬜ |
 
 ## Stage 5: Account and sync
 

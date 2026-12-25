@@ -86,11 +86,12 @@ Checks run in two places (#134):
 |---|---|---|---|
 | Android tests and build | ubuntu-latest | `testAndroidHostTest` (includes content validation) → `assembleDebug` → debug APK as an artifact | ✅ |
 | Desktop tests and screenshots | ubuntu-latest | `desktopTest` → pictures of the app screens as the `screenshots` artifact | ✅ |
+| Web build | ubuntu-latest | `wasmJsDevelopmentExecutableCompileSync`: finds compilation and linking errors of the web version | ✅ |
 | iOS tests and framework | macos-latest | `iosSimulatorArm64Test` → `linkDebugFrameworkIosSimulatorArm64` (the Xcode build follows once the project is in the repository) | off, started by hand |
 | Docs link check | ubuntu-latest | `python scripts/check_links.py` (relative links and anchors) | ✅ |
 | All checks | ubuntu-latest | green only when every job above succeeded (iOS may be skipped); **the one check to require in branch protection** | ✅ |
 | PR title | ubuntu-latest | `#<issue> <type>(<scope>): <summary>`, separate workflow | ✅ |
-| `web` (stage 4) | ubuntu-latest | `wasmJsBrowserDistribution` → deployment to GitHub Pages (branch `main`) | planned |
+| Web page | ubuntu-latest | separate workflow [`pages.yml`](../.github/workflows/pages.yml), on a push to `main`: `wasmJsBrowserDistribution` → GitHub Pages | ✅ |
 | Desktop installers | Windows, macOS, Linux | on a version tag: installers → GitHub Releases | planned |
 | `release-android` (stage 6) | ubuntu-latest | on a version tag: signed AAB → a Google Play testing track | planned |
 
@@ -128,8 +129,9 @@ Its titles carry no issue number. GitHub's security features are left for later 
 
 ### Web (GitHub Pages)
 
-1. The production build (`wasmJsBrowserDistribution`) deployed by CI on every push to `main`.
-2. A "try it in the browser" link at the top of the README.
+1. [`pages.yml`](../.github/workflows/pages.yml) publishes the production build at <https://bartoszlubanski.github.io/lisio/> on every push to `main` that changes more than docs (#201). It can also be started by hand: Actions → Web page → Run workflow.
+   The job that builds can only read the repository; the job that publishes runs no code of the project.
+2. A "try it in the browser" link at the top of the README: after the page has been opened in Safari on an iPhone and in Firefox.
 3. The loading page is ready (#200), see [07 §5](07-platforms.md#5-web).
 
 ## 6. Release checklist

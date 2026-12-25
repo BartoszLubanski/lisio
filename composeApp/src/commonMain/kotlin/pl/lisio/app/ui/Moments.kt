@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Memory
+import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Streak
 import pl.lisio.app.resources.*
@@ -253,6 +254,7 @@ fun SessionHeader(kind: SessionKind, lc: LessonController, onClose: () -> kotlin
 @Composable
 fun ReviewDoneScreen(app: AppController, r: LessonResult) {
     val mistakes = r.kind == ResultKind.MISTAKES
+    val due = remember { app.dueCount() }
     val tomorrow = remember { app.dueByTomorrow() }
     PicturePage(
         r.art,
@@ -264,7 +266,12 @@ fun ReviewDoneScreen(app: AppController, r: LessonResult) {
         r.memory?.let { (before, after) -> MemoryChange(before, after) }
         InfoCard(
             C.BlueLight, C.BlueDeep, LisIcons.Refresh,
-            if (tomorrow > 0) polishPlural(Res.array.review_done_tomorrow, tomorrow, tomorrow) else stringResource(Res.string.review_done_tomorrow_none),
+            when {
+                Planner.backlog(due) -> stringResource(Res.string.done_due_backlog)
+                due > 0 -> stringResource(Res.string.done_due_left, due) // these wait today, not tomorrow
+                tomorrow > 0 -> polishPlural(Res.array.review_done_tomorrow, tomorrow, tomorrow)
+                else -> stringResource(Res.string.review_done_tomorrow_none)
+            },
         )
     }
 }

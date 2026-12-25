@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Plan
+import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.model.Course
 import pl.lisio.app.resources.*
@@ -285,7 +286,10 @@ internal class NextStep(val title: String, val sub: String, val button: String)
 @Composable
 internal fun nextStep(app: AppController, course: Course, plan: Plan): NextStep {
     val (title, sub, button) = when (plan) {
-        is Plan.Review -> Triple(stringResource(Res.string.next_review_title), polishPlural(Res.array.plan_review_sub, plan.due, plan.due), Res.string.next_step_learn)
+        is Plan.Review -> Triple(
+            stringResource(Res.string.next_review_title),
+            if (Planner.backlog(plan.due)) stringResource(Res.string.plan_review_backlog) else polishPlural(Res.array.plan_review_sub, plan.due, plan.due),
+            Res.string.next_step_learn)
         is Plan.Lesson -> Triple(
             stringResource(Res.string.next_lesson_title, course.units[plan.unit].title, stringResource(LESSON_NAMES[plan.lesson])),
             if (plan.warmUp > 0) polishPlural(Res.array.plan_lesson_warm_up, plan.warmUp, plan.warmUp) else stringResource(LESSON_DESC[plan.lesson]),

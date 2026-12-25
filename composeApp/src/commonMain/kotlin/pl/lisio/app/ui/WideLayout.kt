@@ -92,7 +92,7 @@ fun LearnSidePanel(app: AppController) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(Res.string.session_review), fontWeight = FontWeight.Black, fontSize = 16.sp)
-                    Text(polishPlural(Res.array.train_review_due, due, due), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(dueText(due), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
                 LisIcon(LisIcons.ChevronRight, C.Muted)
             }

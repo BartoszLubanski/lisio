@@ -57,6 +57,7 @@ import pl.lisio.app.logic.MatchRound
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Plan
+import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.isTypo
@@ -1155,7 +1156,7 @@ private fun TaskResult(app: AppController, r: LessonResult) {
 private fun nextStepLabel(app: AppController, p: Plan): String? {
     val units = app.course?.units
     return when (p) {
-        is Plan.Review -> stringResource(Res.string.done_next_review_count, p.due)
+        is Plan.Review -> if (Planner.backlog(p.due)) stringResource(Res.string.done_next_review_backlog) else stringResource(Res.string.done_next_review_count, p.due)
         is Plan.Lesson -> stringResource(
             Res.string.done_next_lesson,
             units?.getOrNull(p.unit)?.title ?: stringResource(Res.string.done_next_lesson_fallback),

@@ -9,7 +9,7 @@ kotlinx-serialization = "1.13.0"
 ktor = "3.6.3"
 android-compileSdk = "37"
 android-minSdk = "26"
-android-targetSdk = "35"
+android-targetSdk = "36"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activityCompose" }

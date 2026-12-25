@@ -17,7 +17,7 @@ The decisions behind the architecture are recorded as [ADRs](adr/README.md).
 | Concurrency | kotlinx.coroutines | 1.11.0 |
 | HTTP | Ktor Client (OkHttp on Android, Darwin on iOS) | 3.6.3 |
 | Build | Gradle 9.5.1, AGP 9.1.1, version catalog `gradle/libs.versions.toml` | how the versions depend on each other: [10](10-build-and-release.md#dependency-updates) |
-| Android | minSdk 26, targetSdk 35, compileSdk 37, JVM 17 | |
+| Android | minSdk 26, targetSdk 36, compileSdk 37, JVM 17 | |
 | iOS | iosArm64, iosSimulatorArm64; static framework `ComposeApp` | iosX64 (Intel simulator) dropped: Compose no longer publishes it |
 | Desktop (planned) | `jvm("desktop")`, installers from `compose.desktop` | stage 2 |
 | Web (planned) | `wasmJs { browser() }`, Compose on Wasm (beta) | stage 4 |

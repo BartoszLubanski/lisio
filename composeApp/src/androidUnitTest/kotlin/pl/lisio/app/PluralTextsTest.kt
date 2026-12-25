@@ -1,0 +1,32 @@
+package pl.lisio.app
+
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Texts with a number must not depend on the language of the device (#122). */
+class PluralTextsTest {
+    private fun file(path: String) = listOf("src/$path", "composeApp/src/$path").map(::File).first { it.exists() }
+    private val strings = file("commonMain/composeResources/values/strings.xml").readText()
+
+    @Test
+    fun nothingPicksTheFormByTheDeviceLanguage() {
+        assertTrue("<plurals" !in strings, "use a string-array with three items and polishPlural() instead of <plurals>")
+        val banned = Regex("""\b(pluralStringResource|getPluralString)\b""")
+        val bad = file("commonMain/kotlin").walk().filter { it.extension == "kt" && banned.containsMatchIn(it.readText()) }.map { it.name }.toList()
+        assertTrue(bad.isEmpty(), "use polishPlural() in $bad")
+    }
+
+    @Test
+    fun everyCountedTextHasThreeFormsWithTheSameArguments() {
+        val arrays = Regex("""<string-array name="(\w+)">(.*?)</string-array>""", RegexOption.DOT_MATCHES_ALL).findAll(strings).toList()
+        assertTrue(arrays.isNotEmpty())
+        for (a in arrays) {
+            val items = Regex("""<item>(.*?)</item>""", RegexOption.DOT_MATCHES_ALL).findAll(a.groupValues[2]).map { it.groupValues[1] }.toList()
+            assertEquals(3, items.size, "${a.groupValues[1]} needs the forms one, few and many")
+            val arguments = items.map { text -> Regex("""%\d+\$[ds]""").findAll(text).map { it.value }.toSortedSet() }
+            assertEquals(1, arguments.distinct().size, "${a.groupValues[1]}: every form needs the same arguments")
+        }
+    }
+}

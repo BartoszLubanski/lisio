@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.QuietSkill
@@ -48,7 +47,7 @@ private fun ReviewCard(app: AppController, started: Boolean) {
     val tomorrow = app.dueByTomorrow()
     when {
         due > 0 -> PictureCard(
-            ScreenArt.REVIEW, stringResource(Res.string.session_review), pluralStringResource(Res.plurals.train_review_due, due, due),
+            ScreenArt.REVIEW, stringResource(Res.string.session_review), polishPlural(Res.array.train_review_due, due, due),
             stringResource(Res.string.train_review_start),
         ) { app.startSession(SessionKind.REVIEW) }
         !started -> PictureCard(
@@ -57,7 +56,7 @@ private fun ReviewCard(app: AppController, started: Boolean) {
         ) { app.startPlan(app.plan()) }
         else -> PictureCard(
             ScreenArt.REVIEW, stringResource(Res.string.empty_review_title),
-            if (tomorrow > 0) pluralStringResource(Res.plurals.empty_review_tomorrow, tomorrow, tomorrow) else stringResource(Res.string.empty_review_text),
+            if (tomorrow > 0) polishPlural(Res.array.empty_review_tomorrow, tomorrow, tomorrow) else stringResource(Res.string.empty_review_text),
         )
     }
 }
@@ -72,7 +71,7 @@ private fun MemoryCard(strengths: List<Int>) {
     SectionCard {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Res.string.train_memory), fontWeight = FontWeight.Black, fontSize = 17.sp)
-            Text(pluralStringResource(Res.plurals.train_known, strengths.size, strengths.size), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(polishPlural(Res.array.train_known, strengths.size, strengths.size), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).height(14.dp).clip(CircleShape).background(C.Line), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             parts.forEach { (count, _, color) -> if (count > 0) Box(Modifier.weight(count.toFloat()).fillMaxHeight().background(color)) }

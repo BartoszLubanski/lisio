@@ -31,7 +31,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.SessionKind
@@ -286,15 +285,15 @@ internal class NextStep(val title: String, val sub: String, val button: String)
 @Composable
 internal fun nextStep(app: AppController, course: Course, plan: Plan): NextStep {
     val (title, sub, button) = when (plan) {
-        is Plan.Review -> Triple(stringResource(Res.string.next_review_title), pluralStringResource(Res.plurals.plan_review_sub, plan.due, plan.due), Res.string.next_step_learn)
+        is Plan.Review -> Triple(stringResource(Res.string.next_review_title), polishPlural(Res.array.plan_review_sub, plan.due, plan.due), Res.string.next_step_learn)
         is Plan.Lesson -> Triple(
             stringResource(Res.string.next_lesson_title, course.units[plan.unit].title, stringResource(LESSON_NAMES[plan.lesson])),
-            if (plan.warmUp > 0) pluralStringResource(Res.plurals.plan_lesson_warm_up, plan.warmUp, plan.warmUp) else stringResource(LESSON_DESC[plan.lesson]),
+            if (plan.warmUp > 0) polishPlural(Res.array.plan_lesson_warm_up, plan.warmUp, plan.warmUp) else stringResource(LESSON_DESC[plan.lesson]),
             Res.string.next_step_learn,
         )
-        Plan.Rest -> Triple(stringResource(Res.string.plan_rest_title), pluralStringResource(Res.plurals.plan_rest_text, app.newToday(), app.newToday()), Res.string.next_step_practice)
+        Plan.Rest -> Triple(stringResource(Res.string.plan_rest_title), polishPlural(Res.array.plan_rest_text, app.newToday(), app.newToday()), Res.string.next_step_practice)
         is Plan.Check -> Triple(stringResource(Res.string.check_title, course.units[plan.unit].title), stringResource(Res.string.check_text), Res.string.check_start)
-        is Plan.CatchUp -> Triple(stringResource(Res.string.catch_up_title), pluralStringResource(Res.plurals.catch_up_left, plan.tasks, plan.tasks), Res.string.catch_up_start)
+        is Plan.CatchUp -> Triple(stringResource(Res.string.catch_up_title), polishPlural(Res.array.catch_up_left, plan.tasks, plan.tasks), Res.string.catch_up_start)
         Plan.Exam -> Triple(stringResource(Res.string.exam_final_title, app.st.level), stringResource(Res.string.plan_exam_text), Res.string.exam_start)
         Plan.LevelDone -> Triple(stringResource(Res.string.plan_level_done_title), stringResource(Res.string.plan_level_done_text), Res.string.next_step_review)
     }

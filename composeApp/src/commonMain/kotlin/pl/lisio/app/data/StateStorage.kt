@@ -3,6 +3,7 @@ package pl.lisio.app.data
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -44,7 +45,8 @@ object StateMigrations {
  */
 enum class LoadProblem { CORRUPTED, NEWER_VERSION }
 
-class LoadedState(val state: AppState, val problem: LoadProblem? = null)
+/** [secret] = the API key that an earlier version saved together with the progress. */
+class LoadedState(val state: AppState, val problem: LoadProblem? = null, val secret: String? = null)
 
 /** Reads and writes [AppState] in the key-value store. Never silently drops saved progress. */
 object StateStorage {
@@ -63,31 +65,34 @@ object StateStorage {
      * Loads the state. Before a migration the raw JSON is copied to [backupKey]. If the state cannot be read,
      * a fresh one is returned together with the [LoadProblem], so the app can tell the learner.
      * Values out of range are corrected, see [StateCheck]; the raw JSON is then copied as well.
+     * No copy has the API key of earlier versions: it is returned as [LoadedState.secret].
      */
     fun load(
         storage: KeyValueStore,
         steps: Map<Int, Migration> = StateMigrations.steps,
         target: Int = StateMigrations.CURRENT,
     ): LoadedState {
-        val raw = storage.getString(KEY) ?: return LoadedState(AppState())
+        var raw = storage.getString(KEY) ?: return LoadedState(AppState())
         return try {
-            val obj = json.parseToJsonElement(raw).jsonObject
+            var obj = json.parseToJsonElement(raw).jsonObject
             val from = StateMigrations.versionOf(obj)
             if (from > target) return LoadedState(AppState(), LoadProblem.NEWER_VERSION)
-            if (from < target) keepBackup(storage, from, target, raw, obj)
+            val secret = (obj[SECRET] as? JsonPrimitive)?.contentOrNull
+            if (secret != null) { obj = JsonObject(obj - SECRET); raw = obj.toString() }
+            if (from < target) keepBackup(storage, from, target, raw)
             val migrated = StateMigrations.migrate(obj, steps, target)
             val state = json.decodeFromJsonElement(AppState.serializer(), migrated)
             if (StateCheck.repair(state)) keepUnreadable(storage, raw)
-            LoadedState(state)
+            LoadedState(state, secret = secret)
         } catch (e: Exception) {
             keepUnreadable(storage, raw)
             LoadedState(AppState(), LoadProblem.CORRUPTED)
         }
     }
 
-    /** Only the newest backup is kept, and never the API key: it can be removed in the settings, a copy cannot. */
-    private fun keepBackup(storage: KeyValueStore, from: Int, target: Int, raw: String, obj: JsonObject) {
-        val kept = storage.putString(backupKey(from), if (SECRET in obj) JsonObject(obj - SECRET).toString() else raw)
+    /** Only the newest backup is kept. */
+    private fun keepBackup(storage: KeyValueStore, from: Int, target: Int, raw: String) {
+        val kept = storage.putString(backupKey(from), raw)
         if (kept) (1 until target).filter { it != from }.forEach { storage.remove(backupKey(it)) }
     }
 

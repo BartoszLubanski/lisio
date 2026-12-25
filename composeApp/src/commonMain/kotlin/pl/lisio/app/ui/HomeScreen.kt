@@ -316,7 +316,7 @@ private fun WordsTab(app: AppController) {
 private fun ProfileTab(app: AppController) {
     val st = app.st
     var confirmReset by remember { mutableStateOf(false) }
-    var keyDraft by remember { mutableStateOf(st.apiKey) }
+    var keyDraft by remember { mutableStateOf(app.store.apiKey) }
     val reminderTitle = stringResource(Res.string.reminder_title)
     val reminderBody = stringResource(Res.string.reminder_body)
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -375,8 +375,8 @@ private fun ProfileTab(app: AppController) {
         Text(stringResource(Res.string.profile_api_key_info), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 6.dp))
         OutlinedTextField(keyDraft, { keyDraft = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("sk-ant-…") }, visualTransformation = PasswordVisualTransformation())
         Spacer(Modifier.height(8.dp))
-        Btn3D(stringResource(if (st.apiKey.isBlank()) Res.string.profile_api_key_save else Res.string.profile_api_key_update), Modifier.fillMaxWidth()) {
-            app.store.update { apiKey = keyDraft.trim() }; app.showToast(text(Res.string.toast_saved))
+        Btn3D(stringResource(if (app.store.apiKey.isBlank()) Res.string.profile_api_key_save else Res.string.profile_api_key_update), Modifier.fillMaxWidth()) {
+            app.store.apiKey = keyDraft.trim(); app.showToast(text(Res.string.toast_saved))
         }
     }
     GhostBtn(stringResource(Res.string.profile_placement), Modifier.fillMaxWidth()) { app.startSession(SessionKind.PLACEMENT) }

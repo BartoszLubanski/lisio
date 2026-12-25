@@ -16,6 +16,9 @@ interface PlatformServices {
     /** Simple key-value store for saving progress. */
     val storage: KeyValueStore
 
+    /** Values that must stay on this device, apart from the progress: never in copies, in system backups or in a later sync (#185). */
+    val secrets: KeyValueStore
+
     /** Daily reminders. */
     val reminders: Reminders
 

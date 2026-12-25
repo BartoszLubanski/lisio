@@ -42,7 +42,9 @@ class AndroidServices(activity: ComponentActivity, requestPermission: RequestPer
 
     override val tts: Tts = AndroidTts(activity)
     override val stt: SpeechInput = AndroidStt(activity, requestPermission)
-    override val storage: KeyValueStore = PrefsStore(ctx)
+    override val storage: KeyValueStore = PrefsStore(ctx, "lisio")
+    /** Its file is left out of backups, see `res/xml` of :androidApp. */
+    override val secrets: KeyValueStore = PrefsStore(ctx, "lisio-secrets")
     override val reminders: Reminders = AndroidReminders(activity, requestPermission)
     override val debugBuild: Boolean = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
@@ -187,8 +189,8 @@ private class AndroidStt(private val activity: ComponentActivity, private val re
     }
 }
 
-private class PrefsStore(ctx: Context) : KeyValueStore {
-    private val prefs = ctx.getSharedPreferences("lisio", Context.MODE_PRIVATE)
+private class PrefsStore(ctx: Context, name: String) : KeyValueStore {
+    private val prefs = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)
     override fun getString(key: String): String? = prefs.getString(key, null)
     /** Written in the background without an answer; [flush] says whether it worked. */
     override fun putString(key: String, value: String): Boolean { prefs.edit().putString(key, value).apply(); return true }

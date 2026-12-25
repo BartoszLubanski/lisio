@@ -102,7 +102,7 @@ class AppController(
     val courseInfo: CourseInfo,
     private val loaded: Course,
 ) {
-    val ai = ClaudeClient { store.state.apiKey }
+    val ai = ClaudeClient { store.apiKey }
 
     var screen by mutableStateOf<Screen>(Screen.Home)
     var tab by mutableStateOf(Tab.Learn)

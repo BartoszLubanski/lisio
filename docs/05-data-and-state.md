@@ -28,7 +28,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 | Speed round record (#90) | `speedBest: Int` per course | most right answers in one round |
 | Achievements (#85) | `achievements: Map<id, unlock time>`, `perfectLessons`, `levelsDone` (see `logic/Achievements.kt`) | stage 1.7 |
 | Answer log (engine v2) | `log: List<Ans>` (last 1,000 answers), `days: Map<day, DayStat>` (90 days) | about 70 KB with a full log |
-| Secrets | `apiKey` | ⚠️ plain text, included in Android backups (`allowBackup="true"`) |
+| Secrets | none | the API key is outside the state, in `PlatformServices.secrets` (#185) |
 
 Since v2, `Mem` (item memory) has an `f` field: the time of the first encounter. Items saved earlier have `f = 0`.
 Since schema 5, `s` keeps a box per skill (`r` recognise, `w` write, `h` hear, `s` say): `SkillMem(b, last, ok)`, [ADR-0013](adr/0013-memory-per-skill.md).
@@ -67,7 +67,7 @@ State saved before version 2 used positions (`w|A1|0|3`, `A1|0|2`) and is migrat
 |---|---|---|---|
 | Reordering content breaks progress | high as content grows | wrong reviews | stable IDs + migration |
 | Changing the shape of `AppState` resets progress | medium | data loss | `schemaVersion` + migrations + a test on saved JSON |
-| API key in backups / on a rooted phone | certain with the current design | key leak, costs | proxy server; until then exclude it from backups |
+| API key on a rooted phone | certain with the current design (plain text, but outside backups since #185) | key leak, costs | proxy server |
 | Slow saving with many items | low at A1, grows with levels and the log | UI jank | database, incremental writes |
 | Short answer history | the log in the state keeps only 1,000 entries | little data for tuning FSRS | `review_log` table in a database ([ADR-0008](adr/0008-data-persistence.md)) |
 
@@ -160,7 +160,11 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
 
 ## 5. Local data privacy
 
-- Learner data **does not leave the device**. Exception: texts sent to AI (role-plays, "Write about yourself") after the learner deliberately uses the feature.
-- Android backups: until `apiKey` is removed, add `dataExtractionRules`/`fullBackupContent` that exclude the key, or keep the key outside `AppState`.
-- "Reset progress" (`Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, `apiKey`, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone and theme. The onboarding then asks for the goal and the reminder again.
+- The app itself sends nothing. Data leaves the device in three ways, and a privacy policy has to name them:
+  - **Android backup**: with backup switched on in the phone, the progress (with the learner's own texts) goes to the learner's Google account.
+  - **Microphone**: the speech service of the phone recognises the speech and may send the recording to its maker, for example Google.
+  - **AI** (debug builds only): texts of role-plays and "Write about yourself", after the learner deliberately uses the feature.
+- Secrets are kept apart from the progress (`PlatformServices.secrets`, #185): on Android in `lisio-secrets.xml`, which `res/xml/data_extraction_rules.xml`
+  and `backup_rules.xml` leave out of backups and device transfer; on desktop in the `secrets` folder. On iOS they are still in `NSUserDefaults`: move them to the Keychain before AI is shown in releases.
+- "Reset progress" (`Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, the API key, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone and theme. The onboarding then asks for the goal and the reminder again.
 - Before adding analytics: the age group decision ([01](01-vision-and-goals.md#who-it-is-for)), a privacy policy and the Google Play "Data safety" form.

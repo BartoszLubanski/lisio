@@ -84,7 +84,7 @@ class StateStorageTest {
     fun onlyTheNewestBackupStaysAndWithoutTheApiKey() {
         val v4 = """{"schemaVersion":4,"apiKey":"secret","xp":7}"""
         val storage = MapStorage(StateStorage.KEY to v4, StateStorage.backupKey(1) to v1, StateStorage.backupKey(3) to "{}")
-        assertEquals("secret", StateStorage.load(storage).state.apiKey)
+        assertEquals("secret", StateStorage.load(storage).secret)
         assertEquals(setOf(StateStorage.KEY, StateStorage.backupKey(4)), storage.map.keys.toSet())
         assertEquals("""{"schemaVersion":4,"xp":7}""", storage.map[StateStorage.backupKey(4)])
     }

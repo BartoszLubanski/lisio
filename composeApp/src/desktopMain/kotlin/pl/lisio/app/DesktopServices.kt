@@ -28,6 +28,7 @@ class DesktopServices(dataDir: File = defaultDataDir()) : PlatformServices {
         override fun cancel() {}
     }
     override val storage: KeyValueStore = FileKeyValueStore(dataDir)
+    override val secrets: KeyValueStore = FileKeyValueStore(File(dataDir, "secrets"))
     override val reminders: Reminders = object : Reminders {
         override val available = false
         override fun schedule(hour: Int, title: String, body: String, onResult: (allowed: Boolean) -> kotlin.Unit) {}

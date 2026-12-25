@@ -59,7 +59,7 @@ The `<queries>` section declares the TTS and speech recognition services, becaus
 | 1 | ~~Reminders disappear after a phone restart~~ | ✅ `ReminderRestoreReceiver` (#173) |
 | 2 | `AndroidServices` holds a reference to the activity | safe today thanks to `configChanges` in the manifest; target: services on `applicationContext`; permission requests already come through a separate function |
 | 3 | The TTS engine is never shut down (`shutdown`) | shut it down in `onDestroy` |
-| 4 | `allowBackup="true"` includes the API key | backup rules, see [05](05-data-and-state.md#5-local-data-privacy) |
+| 4 | ~~`allowBackup="true"` includes the API key~~ | ✅ backup rules, see [05](05-data-and-state.md#5-local-data-privacy) (#185) |
 | 5 | Release without R8 (`isMinifyEnabled = false`) | enable minification and rules for kotlinx.serialization and Ktor before release |
 | 6 | Temporary icon (vector) | adaptive icon (foreground + background) and a monochrome icon |
 

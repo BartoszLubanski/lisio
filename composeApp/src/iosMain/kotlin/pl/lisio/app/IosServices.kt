@@ -30,6 +30,14 @@ import pl.lisio.app.platform.*
  * Speech recognition on iOS (SFSpeechRecognizer) is still to be added;
  * until then speaking exercises use self-assessment.
  */
+private class DefaultsStore(private val prefix: String = "") : KeyValueStore {
+    private val d = NSUserDefaults.standardUserDefaults
+    override fun getString(key: String): String? = d.stringForKey(prefix + key)
+    /** `NSUserDefaults` does not report a failed write. */
+    override fun putString(key: String, value: String): Boolean { d.setObject(value, forKey = prefix + key); return true }
+    override fun remove(key: String) { d.removeObjectForKey(prefix + key) }
+}
+
 class IosServices : PlatformServices {
     override val name = "iOS"
     override val tts: Tts = IosTts()
@@ -39,13 +47,9 @@ class IosServices : PlatformServices {
         override fun listen(onResult: (List<String>?) -> kotlin.Unit) = onResult(null)
         override fun cancel() {}
     }
-    override val storage: KeyValueStore = object : KeyValueStore {
-        private val d = NSUserDefaults.standardUserDefaults
-        override fun getString(key: String): String? = d.stringForKey(key)
-        /** `NSUserDefaults` does not report a failed write. */
-        override fun putString(key: String, value: String): Boolean { d.setObject(value, forKey = key); return true }
-        override fun remove(key: String) { d.removeObjectForKey(key) }
-    }
+    override val storage: KeyValueStore = DefaultsStore()
+    /** Still in the backup of the phone: move it to the Keychain before AI is shown in releases (#185). */
+    override val secrets: KeyValueStore = DefaultsStore("secret-")
     override val reminders: Reminders = IosReminders()
 
     @OptIn(kotlin.experimental.ExperimentalNativeApi::class)

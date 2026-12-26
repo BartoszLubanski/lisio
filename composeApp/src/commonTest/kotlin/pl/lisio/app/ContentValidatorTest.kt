@@ -50,6 +50,14 @@ class ContentValidatorTest {
         assertReported("unknown avatar 'alien'") { u -> u.copy(story = u.story.copy(who = u.story.who.map { it.copy(avatar = "alien") })) }
     }
 
+    /** The second section took the number of the first one: a passed test would count for both. */
+    @Test fun sectionsHaveDifferentNumbersInSavedResults() {
+        fun course(second: Int?) = EngineV2Test.testCourse(2).let { c -> c.copy(units = c.units.mapIndexed { i, u -> u.copy(sec = "A1.${i + 1}", scene = "town", secId = if (i == 1) second else null) }) }
+        fun reported(second: Int?) = ContentValidator.validate(course(second)).any { "same number in saved results" in it }
+        assertTrue(reported(0))
+        assertFalse(reported(null) || reported(5))
+    }
+
     @Test fun storyRules() {
         assertReported("unknown speaker 'X'") { u ->
             u.copy(story = u.story.copy(lines = u.story.lines + StoryLine("X", "Bye now.", "Pa.")))

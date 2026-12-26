@@ -204,8 +204,10 @@ A2 follows the plan of A1: 48 units in 6 sections. Every unit has 12 words with 
 |---|---|
 | A2.1 · Ludzie wokół mnie | Co słychać?, Jak on wygląda?, Charakter, Dzieciństwo, Historia rodziny, Dom marzeń, Przeprowadzka, Sąsiedzi |
 | A2.2 · Smaki i zakupy | W kuchni, Posiłki i smaki, Owoce i warzywa, Na targu, Ubrania, Zakupy w internecie, W restauracji, Przyjęcie |
+| A2.3 · Miasto i podróże | Droga przez miasto, Transport, Na lotnisku, Wakacje, Zwiedzanie, W hostelu, Samochodem, Kraje i kultury |
+| A2.4 · Nauka, praca, technologia | Szkoła i egzaminy, Nauka języka, Szukam pracy, W biurze, Zawody, Komputer i telefon, Internet, Radzimy sobie |
 
-The other sections come in #224 and #225. Until then the level is hidden in releases (`visible = false`).
+The last two sections come in #225. Until then the level is hidden in releases (`visible = false`).
 
 ### Reviewing texts
 

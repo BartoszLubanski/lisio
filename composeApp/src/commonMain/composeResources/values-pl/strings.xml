@@ -597,12 +597,12 @@
     <string name="situation_model">Można powiedzieć na przykład:</string>
     <string name="situation_good">Bardzo dobrze!</string>
     <string name="situation_almost_typo">Dobrze, sprawdź tylko pisownię.</string>
-    <string name="situation_almost_article">Dobrze, zwróć uwagę na a / an / the.</string>
+    <string name="situation_almost_article">Dobrze, zwróć uwagę na rodzajnik.</string>
     <string name="situation_understood">Najważniejsze słowa są. Reszty nie umiem sprawdzić, więc porównaj swoją odpowiedź z przykładem.</string>
     <string name="situation_unknown">Tej odpowiedzi nie rozpoznaję. To nie znaczy, że jest zła. Porównaj ją z przykładem.</string>
     <string name="situation_again">Popraw odpowiedź</string>
     <string name="situation_done">Rozmowa skończona!</string>
-    <string name="situation_done_text">Cała rozmowa po angielsku, a twoje kwestie bez gotowych klocków.</string>
+    <string name="situation_done_text">Cała rozmowa %1$s, a twoje kwestie bez gotowych klocków.</string>
     <string name="situation_quit_text">Ta rozmowa przepadnie. Następnym razem zaczniesz ją od początku.</string>
     <string name="situation_quit_continue">Wróć do rozmowy</string>
     <string name="situation_quit_confirm">Zakończ rozmowę</string>

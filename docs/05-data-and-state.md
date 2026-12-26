@@ -56,7 +56,7 @@ State saved before version 2 used positions (`w|A1|0|3`, `A1|0|2`) and is migrat
 
 ### Save cycle
 
-- `Store.update { … }` is the only way to change the progress. It saves once, when the block ends, so nothing waits unsaved (#256). What belongs together goes into one block: the end of a lesson saves its counters, points and achievements in one step (`AppController.reward`).
+- `Store.update { it.copy(…) }` is the only way to change the progress: `AppState` is immutable, so the compiler allows no other (#258). The block returns the next state and it is saved at once, so nothing waits unsaved (#256). What belongs together goes into one block: the end of a lesson saves its counters, points and achievements in one step (`AppController.reward`).
 - Saving serializes the **whole** `AppState` and writes it synchronously (Android: `apply()`, i.e. the disk write happens in the background).
 - It happens after every answer, after finishing a lesson and after changing settings.
 - `KeyValueStore.putString` says whether the value was saved. When it was not (full disk, file held by another program), `Store.saveFailed` is set, the learner gets one message, and every next save tries again (#167).

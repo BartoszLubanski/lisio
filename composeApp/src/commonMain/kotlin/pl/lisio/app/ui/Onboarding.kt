@@ -42,11 +42,10 @@ fun OnboardingScreen(app: AppController) {
 
     fun finish(reminder: Boolean) {
         app.store.update {
-            this.goal = goal
-            this.reminder = reminder && app.platform.reminders.available
-            reminderHour = hour
-            onboarded = true
-            courseChosen = true
+            it.copy(
+                goal = goal, reminder = reminder && app.platform.reminders.available, reminderHour = hour,
+                onboarded = true, courseChosen = true,
+            )
         }
         app.applyReminder(reminderTitle, reminderBody)
         if (course != app.courseInfo.id) app.switchCourse(course)
@@ -119,7 +118,7 @@ private fun Welcome(app: AppController, onStart: () -> Unit) {
         val shown = stringResource(Res.string.app_language)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             listOf(AppLanguage.POLISH to Res.string.language_pl, AppLanguage.ENGLISH to Res.string.language_en).forEach { (language, label) ->
-                ChoiceChip(stringResource(label), shown == language) { app.store.update { this.language = language } }
+                ChoiceChip(stringResource(label), shown == language) { app.store.update { it.copy(language = language) } }
             }
         }
     }

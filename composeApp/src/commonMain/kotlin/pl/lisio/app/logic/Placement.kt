@@ -1,3 +1,5 @@
+@file:MustUseReturnValues
+
 package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
@@ -55,17 +57,14 @@ class PlacementTest(val unitCount: Int, val maxProbes: Int = probesFor(unitCount
          * Words and grammar questions from units before [untilUnit] are added to memory in box 2,
          * with due dates spread over [SEED_SPREAD_DAYS] days, so reviews quickly verify whether the learner knows them.
          */
-        fun seedKnown(st: AppState, course: Course, untilUnit: Int, now: Long) {
-            var i = 0
-            for (ui in 0 until minOf(untilUnit, course.units.size)) {
+        fun seedKnown(st: AppState, course: Course, untilUnit: Int, now: Long): AppState {
+            val keys = (0 until minOf(untilUnit, course.units.size)).flatMap { ui ->
                 val u = course.units[ui]
-                val keys = u.words.indices.map { Memory.keyWord(course, ui, it) } +
+                u.words.indices.map { Memory.keyWord(course, ui, it) } +
                     u.gram.quiz.indices.map { Memory.keyGram(course, ui, it) }
-                keys.forEach { k ->
-                    Memory.seed(st, k, box = 2, due = now + (1 + i % SEED_SPREAD_DAYS) * Memory.DAY, now = now)
-                    i++
-                }
             }
+            val due = keys.distinct().withIndex().associate { (i, key) -> key to now + (1 + i % SEED_SPREAD_DAYS) * Memory.DAY }
+            return Memory.seed(st, due, box = 2, now = now)
         }
     }
 }

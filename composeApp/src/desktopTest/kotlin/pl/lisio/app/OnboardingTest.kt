@@ -14,7 +14,7 @@ class OnboardingTest : ScreenShots() {
     /** Presses the buttons with these texts one after another and returns the texts of the last screen. */
     private fun walk(services: FakeServices, vararg buttons: String): Pair<Boolean, List<String>> {
         val a = app(services = services)
-        a.store.update { onboarded = false }
+        a.store.update { it.copy(onboarded = false) }
         TestScene(Device.S24.w, Device.S24.h) { OnboardingScreen(a) }.use { scene ->
             fun texts() = scene.spoken().associateBy { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } }
             fun settle() = repeat(5) { scene.render(it * 100_000_000L); Thread.sleep(20) }
@@ -36,7 +36,7 @@ class OnboardingTest : ScreenShots() {
     /** Somebody who does not know the language of the first screen can change it there (#228). */
     @Test fun theFirstScreenChangesTheLanguage() {
         val a = app()
-        a.store.update { onboarded = false }
+        a.store.update { it.copy(onboarded = false) }
         TestScene(Device.S24.w, Device.S24.h) { WithLanguage(a.st.language) { OnboardingScreen(a) } }.use { scene ->
             fun texts() = scene.spoken().associateBy { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } }
             fun settle() = repeat(5) { scene.render(it * 100_000_000L); Thread.sleep(20) }
@@ -55,7 +55,7 @@ class OnboardingTest : ScreenShots() {
     @Test fun theCourseSaysThatItIsExplainedInAnotherLanguage() {
         for ((language, start, expected) in listOf(Triple("en", "Start", 2), Triple("pl", "Zacznij", 0))) {
             val a = app()
-            a.store.update { onboarded = false; this.language = language }
+            a.store.update { it.copy(onboarded = false, language = language) }
             TestScene(Device.S24.w, Device.S24.h) { WithLanguage(a.st.language) { OnboardingScreen(a) } }.use { scene ->
                 fun texts() = scene.spoken().mapNotNull { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }?.let { it to n } }
                 fun settle() = repeat(5) { scene.render(it * 100_000_000L); Thread.sleep(20) }

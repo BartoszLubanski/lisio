@@ -16,7 +16,7 @@ class NewDayTest : ScreenShots() {
     private val services = FakeServices()
 
     private fun learner(): AppController = app(services = services).also { a ->
-        a.store.update { streak = 30; freezes = 2; lastDay = a.store.today(); dayXp = 18; dayIdx = lastDay }
+        a.store.update { it.copy(streak = 30, freezes = 2, lastDay = a.store.today(), dayXp = 18, dayIdx = a.store.today()) }
     }
 
     private fun later(a: AppController, days: Int) {
@@ -37,7 +37,7 @@ class NewDayTest : ScreenShots() {
         later(a, 2)
         assertTrue(a.streakSaved)
         assertEquals(1, a.st.freezes)
-        a.store.update { Streak.addXp(this, a.store.today(), 10) }
+        a.store.update { Streak.addXp(it, a.store.today(), 10).state }
         assertEquals(31, a.st.streak)
     }
 

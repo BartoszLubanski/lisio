@@ -28,7 +28,7 @@ class LongListsTest : ScreenShots() {
         course.units.take(6).forEachIndexed { ui, u ->
             u.words.forEachIndexed { i, w ->
                 val days = if (ui == 1 || ui == 4) 0 else listOf(0, 3, 4, 9)[(ui + i) % 4]
-                a.st.mem[w.id] = Mem(b = 2, due = a.now() + Memory.DAY, last = a.now() - days * Memory.DAY, n = 3)
+                a.store.update { st -> st.copy(mem = st.mem + (w.id to Mem(b = 2, due = a.now() + Memory.DAY, last = a.now() - days * Memory.DAY, n = 3))) }
             }
         }
     }

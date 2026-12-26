@@ -146,7 +146,7 @@ fun ChatScreen(app: AppController, ui: Int) {
             try {
                 val transcript = messages.joinToString("\n") { (if (it.role == "user") "Learner: " else "Partner: ") + it.text }
                 summary = app.ai.send(Prompts.roleplaySummary(app.st.level), listOf(ChatMsg("user", transcript)), 400)
-                app.store.update { Streak.addXp(this, app.store.today(), 15); sessions++ }
+                app.store.update { Streak.addXp(it, app.store.today(), 15).state.copy(sessions = it.sessions + 1) }
             } catch (e: Exception) { error = e.message }
             busy = false
         }
@@ -248,17 +248,17 @@ fun WriteScreen(app: AppController, ui: Int) {
             if (app.ai.configured) {
                 Btn3D(stringResource(if (busy) Res.string.write_checking else Res.string.write_check_ai), Modifier.fillMaxWidth(), enabled = text.isNotBlank() && !busy) {
                     busy = true
-                    app.store.update { writes[wkey] = text }
+                    app.store.update { it.copy(writes = it.writes + (wkey to text)) }
                     scope.launch {
                         val result = runCatching { app.ai.send(Prompts.writingFeedback(app.st.level, task?.p ?: u.title), listOf(ChatMsg("user", text)), 500) }
                         feedback = result.getOrElse { it.message ?: "" }
-                        if (result.isSuccess) app.store.update { Streak.addXp(this, app.store.today(), 10); sessions++ }
+                        if (result.isSuccess) app.store.update { Streak.addXp(it, app.store.today(), 10).state.copy(sessions = it.sessions + 1) }
                         busy = false
                     }
                 }
             } else {
                 Btn3D(stringResource(Res.string.write_compare), Modifier.fillMaxWidth(), enabled = text.isNotBlank()) {
-                    app.store.update { writes[wkey] = text }; showExample = true
+                    app.store.update { it.copy(writes = it.writes + (wkey to text)) }; showExample = true
                 }
                 Text(stringResource(Res.string.write_ai_hint), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
             }

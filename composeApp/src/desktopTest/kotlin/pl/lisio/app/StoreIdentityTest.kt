@@ -8,7 +8,7 @@ import kotlin.test.*
 
 /** What the store adds to the progress, so it can be merged with another device (#210). */
 class StoreIdentityTest : ScreenShots() {
-    private fun Store.earn(xp: Int) = update { Streak.addXp(this, today(), xp) }
+    private fun Store.earn(xp: Int) = update { Streak.addXp(it, today(), xp).state }
 
     @Test fun theIdentityIsKeptOutsideTheProgress() {
         val phone = FakeServices()
@@ -36,25 +36,25 @@ class StoreIdentityTest : ScreenShots() {
     @Test fun onlyRealChangesGetADate() {
         val services = FakeServices()
         val store = Store(services)
-        store.update { theme = "dark"; progress; xp = 5 }
+        store.update { it.copy(theme = "dark", courses = mapOf("en" to it.progress), xp = 5) }
         assertTrue(store.state.changed.isEmpty(), "${store.state.changed}")
-        store.update { goal = 50; postponed += "listen|en.w.cat" }
-        assertEquals(setOf(Changes.SETTINGS, Changes.postponed("listen|en.w.cat")), store.state.changed.keys.toSet())
+        store.update { it.copy(goal = 50, postponed = setOf("listen|en.w.cat")) }
+        assertEquals(setOf(Changes.SETTINGS, Changes.postponed("listen|en.w.cat")), store.state.changed.keys)
         assertEquals(services.nowMillis() / 100_000, store.state.changed.getValue(Changes.SETTINGS) / 100_000)
         val loaded = Store(services)
-        val before = loaded.state.changed.toMap()
-        loaded.update { }
-        assertEquals(before, loaded.state.changed.toMap(), "loading is not a change")
+        val before = loaded.state.changed
+        loaded.update { it }
+        assertEquals(before, loaded.state.changed, "loading is not a change")
     }
 
     @Test fun startingAgainIsRemembered() {
         val store = Store(FakeServices())
-        store.update { goal = 50; writes["en.u02.o-mnie"] = "I am Ewa"; onboarded = true }
+        store.update { it.copy(goal = 50, writes = mapOf("en.u02.o-mnie" to "I am Ewa"), onboarded = true) }
         val device = store.state.device
         store.reset()
         assertEquals(1, store.state.resets)
         assertEquals(device, store.state.device)
-        assertEquals(setOf(Changes.SETTINGS), store.state.changed.keys.toSet())
+        assertEquals(setOf(Changes.SETTINGS), store.state.changed.keys)
         assertFalse("en.u02" in StateStorage.encode(store.state))
     }
 }

@@ -82,7 +82,7 @@ flowchart TD
 - **`AppController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/AppController.kt)) ties everything together: the course, `Store`, the AI client, platform services, navigation (`Screen`, `Tab`), toast, progress counters and lesson start.
 - **`LessonState`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt)) holds the rules of a single lesson: step queue, hearts, repeating failed tasks, skipping, the end. It is immutable, and every rule is a function that returns the next state.
 - **`LessonController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt)) connects it with memory, the answer log, sounds, XP and the result screen.
-- **Compose state** is `mutableStateOf` fields in the controllers. `Store.version` is a counter that forces recomposition after `AppState` changes. The records inside it (`Mem`, `DayStat`, `CourseProgress`…) are immutable: a change puts a new record into the map, so a copy of the state is never changed by the next answer.
+- **Compose state** is `mutableStateOf` fields in the controllers. `Store.version` is a counter that forces recomposition after `AppState` changes. `AppState` and the records inside it are immutable: a screen changes a setting with `store.update { it.copy(goal = 30) }`, and every rule (`Memory`, `Streak`, `Exam`…) returns the next state, or `Changed(state, result)` when it has more to say. A state in a local variable is a snapshot: read `app.st` again after a change.
 - **Long lists** are lazy (`ListTab` in `HomeScreen.kt`), because a decoded picture takes about 1 MB. Filter the data before the list is built. Never leave a composable loop early (`return@forEach`) for hidden rows: the state of the rows gets mixed up and the app crashes (#216).
 - **Navigation** is a `sealed class Screen` in a single `when` in `App.kt`, without a back stack.
 - **DI** is manual: the platform passes `PlatformServices` to `App()`, and `AppController` creates the rest.
@@ -107,7 +107,7 @@ flowchart TD
 | A1 | ~~**Progress keys based on position**~~ fixed in #18: keys are stable content IDs ([ADR-0004](adr/0004-stable-content-ids.md)) | — | — |
 | A2 | **`AppController` does everything** | Every screen depends on the whole app. Hard to test and to preview (`@Preview`) | `ui/AppController.kt` |
 | A3 | ~~**Lesson engine mixed with UI and navigation**~~ the rules of a lesson are in `logic/LessonState.kt` since #245. `LessonController` still opens the result screen itself, until screens have ViewModels (step 8) | — | `ui/LessonController.kt` |
-| A4 | **Mutable `AppState` + `version` counter** | A change and its save are one step since #256 (`Store.update`), but nothing stops a screen from changing a field outside of it: that does not refresh the UI and is not saved | `data/AppState.kt` |
+| A4 | ~~**Mutable `AppState`**~~ + **`version` counter** | The state is immutable since #258 and changes only through `Store.update` (#256). Screens are still refreshed by a counter instead of a `StateFlow` | `data/AppState.kt` |
 | A5 | **Saving the whole state as one JSON on every answer** | At C1–C2 (thousands of items) saving gets slow. Limited answer history | `Store.save()` |
 | A6 | **No state versioning or migrations** | Changing the shape of `AppState` can silently reset progress (`catch → AppState()`) | `Store.load()` |
 | A7 | **API key in the app** | Not acceptable in a store ([06](06-ai.md)); AI is postponed, so releases hide it behind a feature flag | `ai/Claude.kt` |
@@ -294,7 +294,7 @@ Every step leaves a working app. Details and status are in [12](12-roadmap-and-t
 | 4 | `schemaVersion` in saved state + migrations | A6 | 1 |
 | 5 | Desktop target + `DesktopServices` + wide window layout | — | 2 |
 | 6 | ✅ Rules of a lesson (`LessonState`) out of `LessonController` + tests (#245) | A3 | 3 |
-| 7 | **Asynchronous** repositories instead of direct `Store` access; immutable state + `StateFlow`. In parts: ✅ records in the state are immutable (#254), ✅ every change goes through `Store.update` (#256), then `AppState` itself, `StateFlow`, asynchronous saving | A4, A11 | 3 |
+| 7 | **Asynchronous** repositories instead of direct `Store` access; immutable state + `StateFlow`. In parts: ✅ records in the state are immutable (#254), ✅ every change goes through `Store.update` (#256), ✅ `AppState` itself is immutable (#258), then `StateFlow`, asynchronous saving | A4, A11 | 3 |
 | 8 | ViewModels per screen; screens without `AppController`; `Navigator` | A2, A10 | 3 |
 | 9 | SQLDelight + answer log ([ADR-0008](adr/0008-data-persistence.md)) | A5 | 3 |
 | 10 | ✅ Exercise kinds as an enum (#247); UI strings in resources (#6) | A8, A9 | 3 |

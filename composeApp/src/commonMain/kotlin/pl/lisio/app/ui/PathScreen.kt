@@ -75,7 +75,7 @@ fun PathTab(app: AppController, listState: LazyListState = rememberLazyListState
     if (course == null) {
         Column(Modifier.fillMaxSize().padding(top = topInset).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             SoonBox(LisIcons.Lock, stringResource(Res.string.path_level_title, app.st.level), stringResource(Res.string.path_level_wip)) {
-                Btn3D(stringResource(Res.string.path_back_to_a1), Modifier.fillMaxWidth()) { app.store.update { level = "A1" } }
+                Btn3D(stringResource(Res.string.path_back_to_a1), Modifier.fillMaxWidth()) { app.store.update { it.withLevel("A1") } }
             }
         }
         return
@@ -115,7 +115,7 @@ fun PathTab(app: AppController, listState: LazyListState = rememberLazyListState
                         SoonBox(
                             LisIcons.Star, stringResource(Res.string.path_level_end_title, course.level),
                             if (next != null) stringResource(Res.string.path_level_end_next, next) else stringResource(Res.string.path_level_end_text),
-                        ) { if (next != null) Btn3D(stringResource(Res.string.moment_course_next, next), Modifier.fillMaxWidth()) { app.store.update { level = next } } }
+                        ) { if (next != null) Btn3D(stringResource(Res.string.moment_course_next, next), Modifier.fillMaxWidth()) { app.store.update { it.withLevel(next) } } }
                     }
                 }
             }

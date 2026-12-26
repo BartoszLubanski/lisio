@@ -1,3 +1,5 @@
+@file:MustUseReturnValues
+
 package pl.lisio.app.data
 
 import pl.lisio.app.logic.Memory
@@ -12,52 +14,30 @@ import pl.lisio.app.model.CourseCatalog
  * against it would ruin a good review schedule.
  */
 object StateCheck {
-    private val BOXES = 0..Memory.MAX_BOX
-    private val COUNT = 0..Int.MAX_VALUE
+    /** [st] with every value in its range; equal to [st] when nothing had to be corrected. */
+    fun repaired(st: AppState): AppState = st.copy(
+        // the app would show the default course and save its progress under the unknown code
+        course = if (CourseCatalog.find(st.course) == null) CourseCatalog.default.id else st.course,
+        courses = st.courses.mapValues { (_, c) ->
+            c.copy(speedBest = count(c.speedBest), exams = c.exams.mapValues { (_, e) -> e.copy(best = e.best.coerceIn(0, 100), tries = count(e.tries)) })
+        },
+        mem = st.mem.mapValues { (_, m) ->
+            m.copy(b = box(m.b), n = count(m.n), bad = count(m.bad), s = m.s.mapValues { (_, s) -> s.copy(b = box(s.b)) })
+        },
+        days = st.days.mapValues { day(it.value) },
+        others = st.others.mapValues { (_, o) ->
+            Share(count(o.xp), count(o.lessons), count(o.sessions), count(o.perfectLessons), o.days.mapValues { day(it.value) })
+        },
+        checks = st.checks.mapValues { (_, c) -> c.copy(tries = count(c.tries)) },
+        xp = count(st.xp), dayXp = count(st.dayXp), streak = count(st.streak),
+        freezes = st.freezes.coerceIn(0, Streak.MAX_FREEZES), freezeUsed = count(st.freezeUsed),
+        lessons = count(st.lessons), sessions = count(st.sessions), perfectLessons = count(st.perfectLessons), levelsDone = count(st.levelsDone),
+        goal = st.goal.coerceAtLeast(1), newPerDay = count(st.newPerDay), reminderHour = st.reminderHour.coerceIn(0, 23),
+        resets = count(st.resets),
+    )
 
-    /** Repairs [st] in place and returns true when something had to be changed. */
-    fun repair(st: AppState): Boolean {
-        var changed = false
-        fun fixed(value: Int, range: IntRange = COUNT): Int = value.coerceIn(range).also { if (it != value) changed = true }
-        fun fix(value: Int, range: IntRange, set: (Int) -> kotlin.Unit) {
-            if (value !in range) set(fixed(value, range))
-        }
-        fun day(d: DayStat) = DayStat(
-            fixed(d.answers), fixed(d.good), fixed(d.reviews), fixed(d.reviewsOk), fixed(d.newItems), fixed(d.xp), fixed(d.seconds),
-        )
-        st.mem.changeAll { m ->
-            m.copy(b = fixed(m.b, BOXES), n = fixed(m.n), bad = fixed(m.bad), s = m.s.mapValues { (_, s) -> s.copy(b = fixed(s.b, BOXES)) })
-        }
-        st.days.changeAll(::day)
-        st.others.changeAll { o ->
-            Share(fixed(o.xp), fixed(o.lessons), fixed(o.sessions), fixed(o.perfectLessons), o.days.mapValues { day(it.value) })
-        }
-        fix(st.resets, COUNT) { st.resets = it }
-        st.courses.changeAll { c ->
-            c.copy(speedBest = fixed(c.speedBest), exams = c.exams.mapValues { (_, e) -> e.copy(best = fixed(e.best, 0..100), tries = fixed(e.tries)) })
-        }
-        st.checks.changeAll { it.copy(tries = fixed(it.tries)) }
-        fix(st.xp, COUNT) { st.xp = it }
-        fix(st.dayXp, COUNT) { st.dayXp = it }
-        fix(st.streak, COUNT) { st.streak = it }
-        fix(st.freezes, 0..Streak.MAX_FREEZES) { st.freezes = it }
-        fix(st.freezeUsed, COUNT) { st.freezeUsed = it }
-        fix(st.lessons, COUNT) { st.lessons = it }
-        fix(st.sessions, COUNT) { st.sessions = it }
-        fix(st.perfectLessons, COUNT) { st.perfectLessons = it }
-        fix(st.levelsDone, COUNT) { st.levelsDone = it }
-        fix(st.goal, 1..Int.MAX_VALUE) { st.goal = it }
-        fix(st.newPerDay, COUNT) { st.newPerDay = it }
-        fix(st.reminderHour, 0..23) { st.reminderHour = it }
-        if (CourseCatalog.find(st.course) == null) {
-            st.course = CourseCatalog.default.id // the app would show this course and save its progress under the unknown code
-            changed = true
-        }
-        return changed
-    }
-}
-
-/** Puts a changed record in the place of every record. */
-internal fun <K, V> MutableMap<K, V>.changeAll(change: (V) -> V) {
-    for (entry in entries) entry.setValue(change(entry.value))
+    private fun box(value: Int) = value.coerceIn(0, Memory.MAX_BOX)
+    private fun count(value: Int) = value.coerceAtLeast(0)
+    private fun day(d: DayStat) =
+        DayStat(count(d.answers), count(d.good), count(d.reviews), count(d.reviewsOk), count(d.newItems), count(d.xp), count(d.seconds))
 }

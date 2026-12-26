@@ -413,27 +413,27 @@ private fun ProfileTab(app: AppController) {
         CourseChoices(app)
     }
     SectionCard {
-        ChoiceRow(stringResource(Res.string.profile_goal), null, listOf(10, 20, 30, 50), st.goal) { g -> app.store.update { goal = g } }
+        ChoiceRow(stringResource(Res.string.profile_goal), null, listOf(10, 20, 30, 50), st.goal) { g -> app.store.update { it.copy(goal = g) } }
         ChoiceRow(stringResource(Res.string.profile_new_per_day), stringResource(Res.string.profile_new_per_day_sub), listOf(15, 30, 50), st.newPerDay) { n ->
-            app.store.update { newPerDay = n }
+            app.store.update { it.copy(newPerDay = n) }
         }
-        SettingRow(stringResource(Res.string.profile_hearts), stringResource(Res.string.profile_hearts_sub), st.hearts) { v -> app.store.update { hearts = v } }
-        ThemeRow(st.theme) { t -> app.store.update { theme = t } }
-        LanguageRow(st.language) { l -> app.store.update { language = l } }
-        SettingRow(stringResource(Res.string.profile_sounds), null, st.sound) { v -> app.store.update { sound = v } }
-        SettingRow(stringResource(Res.string.profile_audio), if (app.platform.tts.available) stringResource(Res.string.profile_audio_sub) else stringResource(Res.string.profile_audio_unavailable), st.audio && app.platform.tts.available) { v -> app.store.update { audio = v } }
+        SettingRow(stringResource(Res.string.profile_hearts), stringResource(Res.string.profile_hearts_sub), st.hearts) { v -> app.store.update { it.copy(hearts = v) } }
+        ThemeRow(st.theme) { t -> app.store.update { it.copy(theme = t) } }
+        LanguageRow(st.language) { l -> app.store.update { it.copy(language = l) } }
+        SettingRow(stringResource(Res.string.profile_sounds), null, st.sound) { v -> app.store.update { it.copy(sound = v) } }
+        SettingRow(stringResource(Res.string.profile_audio), if (app.platform.tts.available) stringResource(Res.string.profile_audio_sub) else stringResource(Res.string.profile_audio_unavailable), st.audio && app.platform.tts.available) { v -> app.store.update { it.copy(audio = v) } }
         VoiceRow(app)
-        SettingRow(stringResource(Res.string.profile_speak), stringResource(Res.string.profile_speak_sub), st.speak) { v -> app.store.update { speak = v } }
-        SettingRow(stringResource(Res.string.profile_mic), stringResource(if (app.platform.stt.available) Res.string.profile_mic_sub else Res.string.profile_mic_unavailable), st.useMic && app.platform.stt.available) { v -> app.store.update { useMic = v } }
+        SettingRow(stringResource(Res.string.profile_speak), stringResource(Res.string.profile_speak_sub), st.speak) { v -> app.store.update { it.copy(speak = v) } }
+        SettingRow(stringResource(Res.string.profile_mic), stringResource(if (app.platform.stt.available) Res.string.profile_mic_sub else Res.string.profile_mic_unavailable), st.useMic && app.platform.stt.available) { v -> app.store.update { it.copy(useMic = v) } }
         SettingRow(stringResource(Res.string.profile_reminder), if (app.platform.reminders.available) stringResource(Res.string.profile_reminder_at, st.reminderHour) else stringResource(Res.string.profile_reminder_unavailable), st.reminder) { v ->
-            app.store.update { reminder = v }; app.applyReminder(reminderTitle, reminderBody)
+            app.store.update { it.copy(reminder = v) }; app.applyReminder(reminderTitle, reminderBody)
         }
         if (st.reminder) FlowRow(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(8, 12, 16, 17, 18, 19, 20).forEach { h ->
-                ChoiceChip("$h:00", st.reminderHour == h) { app.store.update { reminderHour = h }; app.applyReminder(reminderTitle, reminderBody) }
+                ChoiceChip("$h:00", st.reminderHour == h) { app.store.update { it.copy(reminderHour = h) }; app.applyReminder(reminderTitle, reminderBody) }
             }
         }
-        SettingRow(stringResource(Res.string.profile_test_mode), stringResource(Res.string.profile_test_mode_sub), st.unlockAll) { v -> app.store.update { unlockAll = v } }
+        SettingRow(stringResource(Res.string.profile_test_mode), stringResource(Res.string.profile_test_mode_sub), st.unlockAll) { v -> app.store.update { it.copy(unlockAll = v) } }
     }
     if (app.aiEnabled) SectionCard {
         Text(stringResource(Res.string.profile_api_key_title), fontWeight = FontWeight.Black)

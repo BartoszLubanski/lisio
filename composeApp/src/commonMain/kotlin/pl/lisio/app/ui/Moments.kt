@@ -150,7 +150,7 @@ fun CourseCompleteScreen(app: AppController, onContinue: () -> kotlin.Unit) {
         ScreenArt.PASSED,
         buttons = {
             if (next != null) Btn3D(stringResource(Res.string.moment_course_next, next), Modifier.fillMaxWidth()) {
-                app.store.update { level = next }; app.goHome()
+                app.store.update { it.withLevel(next) }; app.goHome()
             }
             GhostBtn(stringResource(Res.string.moment_course_review, st.level), Modifier.fillMaxWidth(), onClick = onContinue)
         },

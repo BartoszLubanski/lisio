@@ -107,7 +107,7 @@ class ScreenReaderTest : ScreenShots() {
     private fun task(services: FakeServices = FakeServices(), lessons: IntRange = 0..5, wanted: (Ex) -> Boolean): Pair<AppController, LessonController> {
         for (unit in listOf(3, 20, 0)) for (lesson in lessons) {
             val a = app(services = services)
-            for (u in 0 until unit) repeat(LESSONS_PER_UNIT) { a.st.done += Memory.lessonKey(course, u, it) }
+            for (u in 0 until unit) repeat(LESSONS_PER_UNIT) { a.store.update { st -> st.copy(done = st.done + Memory.lessonKey(course, u, it)) } }
             a.startLesson(unit, lesson)
             val lc = a.lesson ?: continue
             var n = 0

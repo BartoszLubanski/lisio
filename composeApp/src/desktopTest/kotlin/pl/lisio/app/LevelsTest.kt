@@ -24,14 +24,14 @@ class LevelsTest : ScreenShots() {
 
     private fun onSecondLevel(): AppController {
         val services = FakeServices(null)
-        val store = Store(services).apply { update { onboarded = true; level = "A2" } }
+        val store = Store(services).apply { update { it.copy(onboarded = true).withLevel("A2") } }
         return AppController(services, store, info, second, earlier = listOf(first))
     }
 
     /** Remembers the first [n] words of the first level a month ago, so all of them are due. */
     private fun AppController.learnBefore(n: Int): List<String> {
         val words = first.units.flatMap { it.words }.take(n).map { it.id }
-        words.forEach { st.mem[it] = Mem(b = 3, due = 1, last = 1, f = 1) }
+        store.update { st -> st.copy(mem = st.mem + words.associateWith { Mem(b = 3, due = 1, last = 1, f = 1) }) }
         return words
     }
 
@@ -61,7 +61,7 @@ class LevelsTest : ScreenShots() {
     @Test fun theMasteryCheckOfTheLevelBeforeIsNotLost() {
         val a = onSecondLevel()
         val last = first.units.last()
-        a.st.checks[last.id] = UnitCheck(due = 1)
+        a.store.update { st -> st.copy(checks = st.checks + (last.id to UnitCheck(due = 1))) }
         val unit = assertNotNull(a.waitingCheck())
         assertEquals(last.id, a.known.units[unit].id)
         a.startUnitCheck(unit)
@@ -73,7 +73,7 @@ class LevelsTest : ScreenShots() {
         val a = onSecondLevel()
         assertEquals(listOf("A1", "A2"), a.levels)
         assertNull(a.nextLevel)
-        a.st.level = "A1"
+        a.store.update { it.withLevel("A1") }
         assertEquals("A2", a.nextLevel)
         assertNull(a.course) // until the content of that level is loaded
         assertEquals(listOf("A1", "A2", "B1"), info.ready(hidden = true).map { it.level })

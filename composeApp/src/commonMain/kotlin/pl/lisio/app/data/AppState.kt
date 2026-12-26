@@ -9,7 +9,8 @@ import pl.lisio.app.logic.Streak
 import pl.lisio.app.platform.PlatformServices
 import kotlin.uuid.Uuid
 
-// The records below do not change: an answer puts a new one into the state, so a copy of the state stays as it was (#254).
+// The state and its records do not change: every rule returns the next state, and [Store] keeps the newest one (#254, #258).
+// The files with rules are marked with MustUseReturnValues: the compiler warns when a next state is thrown away.
 
 /** Memory state of a single item (word / sentence / grammar question). */
 @Serializable
@@ -86,73 +87,72 @@ data class ExamRecord(val best: Int = 0, val passed: Boolean = false, val tries:
 @Serializable
 data class UnitCheck(val due: Long = 0, val passed: Boolean = false, val tries: Int = 0)
 
+/** All progress and settings of the learner. */
 @Serializable
+@MustUseReturnValues
 data class AppState(
-    var course: String = "en",                               // selected course (language code, see CourseCatalog)
-    val courses: MutableMap<String, CourseProgress> = mutableMapOf(),
-    var onboarded: Boolean = false,                          // first-run onboarding done (#81); set for existing users by migration 3→4
-    var courseChosen: Boolean = false,                       // the learner picked a course (first-run picker shown)
-    val done: MutableSet<String> = mutableSetOf(),          // "A1|unit|lesson"
-    val mem: MutableMap<String, Mem> = mutableMapOf(),       // "w|A1|unit|i", "s|…", "g|…"
-    val writes: MutableMap<String, String> = mutableMapOf(), // "write about yourself" texts
-    var xp: Int = 0,
-    var streak: Int = 0,
-    var lastDay: Long = -1,
-    var dayXp: Int = 0,
-    var dayIdx: Long = -1,
-    var goal: Int = 20,
-    var audio: Boolean = true,
-    var sound: Boolean = true,
-    var speak: Boolean = true,
-    var useMic: Boolean = true,
-    var lessons: Int = 0,
-    var sessions: Int = 0,
-    var unlockAll: Boolean = true,
-    var reminder: Boolean = false,
-    var reminderHour: Int = 18,
+    val course: String = "en",                               // selected course (language code, see CourseCatalog)
+    val courses: Map<String, CourseProgress> = emptyMap(),
+    val onboarded: Boolean = false,                          // first-run onboarding done (#81); set for existing users by migration 3→4
+    val courseChosen: Boolean = false,                       // the learner picked a course (first-run picker shown)
+    val done: Set<String> = emptySet(),                      // "A1|unit|lesson"
+    val mem: Map<String, Mem> = emptyMap(),                  // "w|A1|unit|i", "s|…", "g|…"
+    val writes: Map<String, String> = emptyMap(),            // "write about yourself" texts
+    val xp: Int = 0,
+    val streak: Int = 0,
+    val lastDay: Long = -1,
+    val dayXp: Int = 0,
+    val dayIdx: Long = -1,
+    val goal: Int = 20,
+    val audio: Boolean = true,
+    val sound: Boolean = true,
+    val speak: Boolean = true,
+    val useMic: Boolean = true,
+    val lessons: Int = 0,
+    val sessions: Int = 0,
+    val unlockAll: Boolean = true,
+    val reminder: Boolean = false,
+    val reminderHour: Int = 18,
     // ---- learning engine v2 ----
-    val log: MutableList<Ans> = mutableListOf(),             // answer log
-    val days: MutableMap<Long, DayStat> = mutableMapOf(),    // daily statistics (local day index)
-    var newPerDay: Int = 30,                                 // soft daily limit of new items
-    var hearts: Boolean = true,                              // false = no-hearts mode
-    var freezes: Int = 0,                                    // streak freezes
-    var freezeUsed: Int = 0,                                 // freezes used since the last notice
-    val achievements: MutableMap<String, Long> = mutableMapOf(), // achievement id -> unlock time (ms), see Achievements
-    var perfectLessons: Int = 0,                             // lessons finished without a mistake
-    var levelsDone: Int = 0,                                 // levels (all units of a course level) finished
-    val postponed: MutableSet<String> = mutableSetOf(),      // listening / speaking tasks put off, "listen|en.w.cat" (#113)
-    val checks: MutableMap<String, UnitCheck> = mutableMapOf(), // mastery checks by unit id (#119)
-    val situations: MutableSet<String> = mutableSetOf(),     // finished real-life situations by id (#121)
-    val met: MutableSet<String> = mutableSetOf(),            // extra sentences already met in reviews (#117)
-    val voiceBannerClosed: MutableSet<String> = mutableSetOf(), // courses whose "missing voice" message was closed (#109)
-    var theme: String = "system",                            // "system" | "light" | "dark" (#86)
-    var language: String = "system",                         // interface: "system" | "pl" | "en" (#228), see AppLanguage
+    val log: List<Ans> = emptyList(),                        // answer log
+    val days: Map<Long, DayStat> = emptyMap(),               // daily statistics (local day index)
+    val newPerDay: Int = 30,                                 // soft daily limit of new items
+    val hearts: Boolean = true,                              // false = no-hearts mode
+    val freezes: Int = 0,                                    // streak freezes
+    val freezeUsed: Int = 0,                                 // freezes used since the last notice
+    val achievements: Map<String, Long> = emptyMap(),        // achievement id -> unlock time (ms), see Achievements
+    val perfectLessons: Int = 0,                             // lessons finished without a mistake
+    val levelsDone: Int = 0,                                 // levels (all units of a course level) finished
+    val postponed: Set<String> = emptySet(),                 // listening / speaking tasks put off, "listen|en.w.cat" (#113)
+    val checks: Map<String, UnitCheck> = emptyMap(),         // mastery checks by unit id (#119)
+    val situations: Set<String> = emptySet(),                // finished real-life situations by id (#121)
+    val met: Set<String> = emptySet(),                       // extra sentences already met in reviews (#117)
+    val voiceBannerClosed: Set<String> = emptySet(),         // courses whose "missing voice" message was closed (#109)
+    val theme: String = "system",                            // "system" | "light" | "dark" (#86)
+    val language: String = "system",                         // interface: "system" | "pl" | "en" (#228), see AppLanguage
     // ---- merging with other devices (#210), see StateMerge ----
-    var device: String = "",                                 // the installation that adds to the counters above
-    val others: MutableMap<String, Share> = mutableMapOf(),  // device id -> its part of the counters; the rest is from this device
-    val changed: MutableMap<String, Long> = mutableMapOf(),  // when a value was last changed (ms), see Changes
-    val frozen: MutableSet<Long> = mutableSetOf(),           // days saved by a streak freeze
-    var resets: Int = 0,                                     // how often the progress was started again
-    var schemaVersion: Int = StateMigrations.CURRENT,        // saved state format version (see StateMigrations)
+    val device: String = "",                                 // the installation that adds to the counters above
+    val others: Map<String, Share> = emptyMap(),             // device id -> its part of the counters; the rest is from this device
+    val changed: Map<String, Long> = emptyMap(),             // when a value was last changed (ms), see Changes
+    val frozen: Set<Long> = emptySet(),                      // days saved by a streak freeze
+    val resets: Int = 0,                                     // how often the progress was started again
+    val schemaVersion: Int = StateMigrations.CURRENT,        // saved state format version (see StateMigrations)
 ) {
     // Item memory, done, log and writes are shared maps: their keys carry the language prefix (ADR-0004).
     // XP, streak, goal and settings are shared by all courses on purpose (ADR-0012).
 
     /** Progress of the selected course; empty when it was only opened. */
     val progress: CourseProgress get() = courses[course] ?: CourseProgress()
+    val level: String get() = progress.level
+    val placementDone: Boolean get() = progress.placementDone
 
-    fun changeProgress(change: CourseProgress.() -> CourseProgress) { courses[course] = progress.change() }
-
-    fun changeDay(day: Long, change: DayStat.() -> DayStat) { days[day] = (days[day] ?: DayStat()).change() }
-
-    var level: String
-        get() = progress.level
-        set(value) = changeProgress { copy(level = value) }
-
-    var placementDone: Boolean
-        get() = progress.placementDone
-        set(value) = changeProgress { copy(placementDone = value) }
+    fun withProgress(change: CourseProgress.() -> CourseProgress): AppState = copy(courses = courses + (course to progress.change()))
+    fun withLevel(level: String): AppState = withProgress { copy(level = level) }
+    fun withDay(day: Long, change: DayStat.() -> DayStat): AppState = copy(days = days + (day to (days[day] ?: DayStat()).change()))
 }
+
+/** What a rule gives back when it has more to say than the next [state]. */
+data class Changed<out T>(val state: AppState, val result: T)
 
 private const val API_KEY = "api-key"
 private const val DEVICE_ID = "device-id"
@@ -163,7 +163,7 @@ private const val DEVICE_ID = "device-id"
 class Store(private val platform: PlatformServices) {
     // everything is unlocked from the start only for people who work on the app; saved progress keeps its setting (#236)
     private val loaded = StateStorage.load(platform.storage, fresh = { AppState(unlockAll = platform.debugBuild) })
-    private var current: AppState = loaded.state
+    private var current: AppState = Shares.moveTo(loaded.state, deviceId())
     private var saved = Changes.facts(current)
 
     /**
@@ -201,7 +201,6 @@ class Store(private val platform: PlatformServices) {
         private set
 
     init {
-        Shares.moveTo(current, deviceId())
         // earlier versions saved the key together with the progress; the next save writes the progress without it
         if (loaded.secret != null) {
             if (loaded.secret.isNotBlank() && apiKey.isEmpty()) apiKey = loaded.secret
@@ -214,8 +213,9 @@ class Store(private val platform: PlatformServices) {
         ?: Uuid.random().toHexString().also { platform.secrets.putString(DEVICE_ID, it) }
 
     private fun save() {
-        saved = Changes.stamp(state, saved, platform.nowMillis())
-        if (!needsUpdate) saveFailed = !worked { platform.storage.putString(StateStorage.KEY, StateStorage.encode(state)) }
+        state = Changes.stamp(current, saved, platform.nowMillis())
+        saved = Changes.facts(current)
+        if (!needsUpdate) saveFailed = !worked { platform.storage.putString(StateStorage.KEY, StateStorage.encode(current)) }
         version++
     }
 
@@ -228,10 +228,20 @@ class Store(private val platform: PlatformServices) {
     private inline fun worked(write: () -> Boolean): Boolean = try { write() } catch (_: Exception) { false }
 
     /**
-     * The only way to change the progress: [block] and saving it are one step, so nothing waits unsaved (#256).
-     * Things that belong together, like the counters and the points of a finished lesson, go into one block.
+     * The only way to change the progress: [next] returns the new state, and it is saved in the same step, so nothing waits unsaved (#256).
+     * Things that belong together, like the counters and the points of a finished lesson, go into one step.
      */
-    fun <T> update(block: AppState.() -> T): T = state.block().also { save() }
+    fun update(next: (AppState) -> AppState) {
+        state = next(current)
+        save()
+    }
+
+    /** Like [update], for a rule that also tells what it found out. */
+    fun <T> change(rule: (AppState) -> Changed<T>): T {
+        val (next, result) = rule(current)
+        update { next }
+        return result
+    }
 
     /** Goes on with [next], the progress joined with that of other devices. Its dates are right already and are not renewed. */
     fun replace(next: AppState) {
@@ -248,7 +258,7 @@ class Store(private val platform: PlatformServices) {
             newPerDay = keep.newPerDay, hearts = keep.hearts,
             audio = keep.audio, sound = keep.sound, speak = keep.speak, useMic = keep.useMic, theme = keep.theme, language = keep.language,
             device = keep.device, resets = keep.resets + 1,
-            changed = keep.changed.filterKeys { it == Changes.SETTINGS }.toMutableMap(),
+            changed = keep.changed.filterKeys { it == Changes.SETTINGS },
         )
         saved = Changes.facts(state)
         save()
@@ -263,7 +273,7 @@ class Store(private val platform: PlatformServices) {
     /** Notices a new day: daily XP starts again, and a freeze saves a broken streak or the streak is reset. */
     fun rollDay() {
         if (state.dayIdx == today()) return
-        update { Streak.roll(this, today()) }
+        update { Streak.roll(it, today()) }
     }
 
     companion object {

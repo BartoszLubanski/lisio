@@ -32,13 +32,13 @@ object SyncFormat {
         return st.copy(
             audio = plain.audio, sound = plain.sound, speak = plain.speak, useMic = plain.useMic, theme = plain.theme, language = plain.language,
             reminder = plain.reminder, reminderHour = plain.reminderHour, freezeUsed = plain.freezeUsed,
-            dayXp = plain.dayXp, dayIdx = plain.dayIdx, voiceBannerClosed = mutableSetOf(),
-            device = "", others = Shares.all(st).toMutableMap(),
-            writes = mutableMapOf(),
-            changed = st.changed.filterKeys { !Changes.isText(it) }.toMutableMap(),
-            log = st.log.mapTo(mutableListOf()) { if (it.a == null) it else it.copy(a = null) },
-            done = st.done.sorted().toMutableSet(), met = st.met.sorted().toMutableSet(), situations = st.situations.sorted().toMutableSet(),
-            postponed = st.postponed.sorted().toMutableSet(), frozen = st.frozen.sorted().toMutableSet(),
+            dayXp = plain.dayXp, dayIdx = plain.dayIdx, voiceBannerClosed = emptySet(),
+            device = "", others = Shares.all(st),
+            writes = emptyMap(),
+            changed = st.changed.filterKeys { !Changes.isText(it) },
+            log = st.log.map { if (it.a == null) it else it.copy(a = null) },
+            done = st.done.sorted().toSet(), met = st.met.sorted().toSet(), situations = st.situations.sorted().toSet(),
+            postponed = st.postponed.sorted().toSet(), frozen = st.frozen.sorted().toSet(),
         )
     }
 

@@ -1,6 +1,9 @@
+@file:MustUseReturnValues
+
 package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
+import pl.lisio.app.data.Changed
 import pl.lisio.app.data.UnitCheck
 import pl.lisio.app.model.Course
 
@@ -17,9 +20,8 @@ object Mastery {
     const val PASS = 0.75
 
     /** The last lesson of the unit is done: the check waits [DELAY_DAYS] days. */
-    fun schedule(st: AppState, unitId: String, now: Long) {
-        if (unitId !in st.checks) st.checks[unitId] = UnitCheck(due = now + DELAY_DAYS * Memory.DAY)
-    }
+    fun schedule(st: AppState, unitId: String, now: Long): AppState =
+        if (unitId in st.checks) st else st.copy(checks = st.checks + (unitId to UnitCheck(due = now + DELAY_DAYS * Memory.DAY)))
 
     /** Index of the unit whose check waits the longest, or null. */
     fun waiting(st: AppState, course: Course, now: Long): Int? = course.units.indices
@@ -29,16 +31,16 @@ object Mastery {
     fun passed(st: AppState, unitId: String): Boolean = st.checks[unitId]?.passed == true
 
     /** Opened: whoever leaves it unfinished is asked again the next day, so the main button is never stuck on it. */
-    fun open(st: AppState, unitId: String, now: Long) {
+    fun open(st: AppState, unitId: String, now: Long): AppState {
         val c = st.checks[unitId] ?: UnitCheck()
-        st.checks[unitId] = c.copy(due = maxOf(c.due, now + Memory.DAY))
+        return st.copy(checks = st.checks + (unitId to c.copy(due = maxOf(c.due, now + Memory.DAY))))
     }
 
-    /** Saves the result and returns whether the unit is confirmed. A later failure does not take a confirmation away. */
-    fun finish(st: AppState, unitId: String, ok: Int, total: Int, now: Long): Boolean {
+    /** Adds the attempt; the result is whether the unit is confirmed. A later failure does not take a confirmation away. */
+    fun finish(st: AppState, unitId: String, ok: Int, total: Int, now: Long): Changed<Boolean> {
         val c = st.checks[unitId] ?: UnitCheck()
         val pass = total > 0 && ok >= total * PASS
-        st.checks[unitId] = UnitCheck(due = now + RETRY_DAYS * Memory.DAY, passed = c.passed || pass, tries = c.tries + 1)
-        return pass
+        val next = UnitCheck(due = now + RETRY_DAYS * Memory.DAY, passed = c.passed || pass, tries = c.tries + 1)
+        return Changed(st.copy(checks = st.checks + (unitId to next)), pass)
     }
 }

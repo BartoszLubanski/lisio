@@ -11,10 +11,10 @@ class ProgressKeysTest {
     @Test
     fun reorderingContentKeepsProgressOnTheSameItems() {
         val course = EngineV2Test.testCourse(2)
-        val st = AppState()
+        var st = AppState()
         val key = Memory.keyWord(course, 0, 3)
-        Memory.answer(st, key, Grade.GOOD, Effort.RECALL, now = 0)
-        st.done += Memory.lessonKey(course, 1, 2)
+        st = Memory.answer(st, key, Grade.GOOD, Effort.RECALL, now = 0).state
+        st = st.copy(done = st.done + Memory.lessonKey(course, 1, 2))
 
         // new content version: words of unit 0 reversed, units swapped
         val u0 = course.units[0].let { it.copy(words = it.words.reversed()) }

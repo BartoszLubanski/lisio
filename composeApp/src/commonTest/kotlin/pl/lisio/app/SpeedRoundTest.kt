@@ -30,13 +30,13 @@ class SpeedRoundTest {
     private fun SpeedSession.waitForNext() { repeat(20) { if (chosen != null) tick(100) } }
 
     @Test fun onlyKnownWords() {
-        val st = AppState()
+        var st = AppState()
         val (known, wrong, new, sentence) = listOf(words[0].id, words[1].id, words[2].id, course.units[0].sent[0].id)
-        st.mem[known] = Mem(b = 1, lastOk = true)
-        st.mem[wrong] = Mem(b = 3, lastOk = false)
-        st.mem[new] = Mem(b = 0)
-        st.mem[sentence] = Mem(b = 4, lastOk = true)
-        st.mem["es.w.casa"] = Mem(b = 4, lastOk = true)
+        st = st.copy(mem = st.mem + (known to Mem(b = 1, lastOk = true)))
+        st = st.copy(mem = st.mem + (wrong to Mem(b = 3, lastOk = false)))
+        st = st.copy(mem = st.mem + (new to Mem(b = 0)))
+        st = st.copy(mem = st.mem + (sentence to Mem(b = 4, lastOk = true)))
+        st = st.copy(mem = st.mem + ("es.w.casa" to Mem(b = 4, lastOk = true)))
         assertEquals(listOf(known), SpeedRound.known(st, course))
     }
 
@@ -90,11 +90,11 @@ class SpeedRoundTest {
 
     /** Recognising a word quickly must not put off a review that would ask to write it. */
     @Test fun rightAnswerKeepsTheReviewDate() {
-        val st = AppState()
+        var st = AppState()
         val key = words[0].id
         val before = Mem(b = 4, due = now + Memory.DAY, last = now - 6 * Memory.DAY, lastOk = true, n = 5)
-        st.mem[key] = before.copy(s = mutableMapOf())
-        SpeedRound.answer(st, key, true, now, 100)
+        st = st.copy(mem = st.mem + (key to before.copy(s = mutableMapOf())))
+        st = SpeedRound.answer(st, key, true, now, 100)
         val m = st.mem.getValue(key)
         assertEquals(listOf<Any?>(before.b, before.due, before.last, true), listOf(m.b, m.due, m.last, m.lastOk))
         assertEquals(1, m.s.getValue(Skill.RECOGNISE.code).b)
@@ -103,10 +103,10 @@ class SpeedRoundTest {
     }
 
     @Test fun wrongAnswerBringsTheWordBackButKeepsItsBox() {
-        val st = AppState()
+        var st = AppState()
         val key = words[0].id
-        st.mem[key] = Mem(b = 4, due = now + 5 * Memory.DAY, last = now - Memory.DAY, lastOk = true)
-        SpeedRound.answer(st, key, false, now, 100)
+        st = st.copy(mem = st.mem + (key to Mem(b = 4, due = now + 5 * Memory.DAY, last = now - Memory.DAY, lastOk = true)))
+        st = SpeedRound.answer(st, key, false, now, 100)
         assertEquals(4, st.mem.getValue(key).b)
         assertTrue(key in Memory.dueKeys(st, course, now))
         assertTrue(key in Memory.mistakeKeys(st, course))
@@ -119,12 +119,12 @@ class SpeedRoundTest {
     }
 
     @Test fun recordIsSavedPerCourse() {
-        val st = AppState()
-        st.changeProgress { copy(speedBest = 17) }
+        var st = AppState()
+        st = st.withProgress { copy(speedBest = 17) }
         val loaded = Json.decodeFromString(AppState.serializer(), StateStorage.encode(st))
         assertEquals(17, loaded.progress.speedBest)
         assertEquals(0, Json.decodeFromString(CourseProgress.serializer(), """{"level":"A1"}""").speedBest, "progress saved by an older version")
-        loaded.course = "es"
-        assertEquals(0, loaded.progress.speedBest)
+        val spanish = loaded.copy(course = "es")
+        assertEquals(0, spanish.progress.speedBest)
     }
 }

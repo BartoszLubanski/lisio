@@ -21,10 +21,10 @@ class LongBreakTest : ScreenShots() {
     private fun back(theme: String = ThemeMode.LIGHT): AppController {
         val a = app(theme)
         course.units.take(25).forEachIndexed { ui, u ->
-            repeat(LESSONS_PER_UNIT) { a.st.done += Memory.lessonKey(course, ui, it) }
-            u.words.forEach { a.st.mem[it.id] = Mem(b = 3, due = a.now() - 20 * Memory.DAY, last = a.now() - 28 * Memory.DAY, n = 4, lastOk = true) }
+            repeat(LESSONS_PER_UNIT) { a.store.update { st -> st.copy(done = st.done + Memory.lessonKey(course, ui, it)) } }
+            u.words.forEach { a.store.update { st -> st.copy(mem = st.mem + (it.id to Mem(b = 3, due = a.now() - 20 * Memory.DAY, last = a.now() - 28 * Memory.DAY, n = 4, lastOk = true))) } }
         }
-        Achievements.check(a.st, a.now()) // the badges were earned before the break
+        a.store.change { Achievements.check(it, a.now()) } // the badges were earned before the break
         return a
     }
 

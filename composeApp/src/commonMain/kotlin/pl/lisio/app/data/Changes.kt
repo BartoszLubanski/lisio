@@ -1,8 +1,10 @@
+@file:MustUseReturnValues
+
 package pl.lisio.app.data
 
 /**
  * Dates of the values that can be changed back and forth, so merging knows the newer one (#210).
- * They are set in one place, when the state is saved: the screens change the state as before and cannot forget a date.
+ * They are set in one place, when the state is saved: a screen or a rule cannot forget a date.
  */
 object Changes {
     /** Settings about learning. The others (sound, microphone, reminder, theme, interface language) belong to the device and are not merged. */
@@ -21,10 +23,9 @@ object Changes {
         st.postponed.forEach { put(postponed(it), "") }
     }
 
-    /** Dates everything that differs from [before] with [now] and returns the facts to compare with next time. */
-    fun stamp(st: AppState, before: Map<String, String>, now: Long): Map<String, String> {
+    /** Dates everything that differs from the facts [before] with [now]. */
+    fun stamp(st: AppState, before: Map<String, String>, now: Long): AppState {
         val after = facts(st)
-        (before.keys + after.keys).forEach { if (before[it] != after[it]) st.changed[it] = now }
-        return after
+        return st.copy(changed = st.changed + (before.keys + after.keys).filter { before[it] != after[it] }.associateWith { now })
     }
 }

@@ -128,13 +128,13 @@ class LessonController(
 
     /** Saves an answer to the item's memory and the answer log. */
     fun mark(key: String?, grade: Grade, effort: Effort, kind: ExerciseKind, mistake: MistakeType? = null, given: String? = null) {
-        if (key != null) app.store.update { answered(key, grade, effort, kind, mistake, given) }
+        if (key != null) app.store.update { answered(it, key, grade, effort, kind, mistake, given) }
     }
 
-    private fun AppState.answered(key: String, grade: Grade, effort: Effort, kind: ExerciseKind, mistake: MistakeType?, given: String?) {
+    private fun answered(st: AppState, key: String, grade: Grade, effort: Effort, kind: ExerciseKind, mistake: MistakeType?, given: String?): AppState {
         val now = app.now()
-        val outcome = Memory.answer(this, key, grade, effort, now, kind.skill)
-        Journal.record(this, key, kind, grade, outcome, now, app.store.today(), mistake, given)
+        val (next, outcome) = Memory.answer(st, key, grade, effort, now, kind.skill)
+        return Journal.record(next, key, kind, grade, outcome, now, app.store.today(), mistake, given)
     }
 
     /** The current flashcard shows its answer. */
@@ -190,10 +190,11 @@ class LessonController(
         // first encounter with a word = a guess (pretest): no penalty for a mistake, the feedback teaches.
         // Sentences and grammar questions come after the words / rule were introduced, so mistakes there are a real signal.
         val firstTime = ex.key?.let { Memory.kindOf(it) == 'w' && it !in app.st.mem } == true
-        app.store.update {
-            ex.key?.takeIf { markKey && !isPlacement }?.let { answered(it, g, ex.effort, ex.kind, mistake, given) }
-            ex.extraSentence?.let { met += it }
-            if (ok && !storyText) Postponed.settle(this, ex)
+        app.store.update { st ->
+            val key = ex.key.takeIf { markKey && !isPlacement }
+            val answered = if (key != null) answered(st, key, g, ex.effort, ex.kind, mistake, given) else st
+            val seen = answered.copy(met = st.met + listOfNotNull(ex.extraSentence))
+            if (ok && !storyText) Postponed.settle(seen, ex) else seen
         }
         if (app.st.sound) app.platform.beep(ok)
         if (ok) {
@@ -245,11 +246,11 @@ class LessonController(
     }
 
     private fun postponeRemaining(needs: (Ex) -> Boolean) {
-        app.store.update {
-            queue.drop(stepId).filter(needs).forEach { ex ->
+        app.store.update { before ->
+            queue.drop(stepId).filter(needs).fold(before) { st, ex ->
                 val skill = ex.quietSkill
                 val key = ex.quietKey
-                if (skill != null && key != null) Postponed.add(this, skill, key)
+                if (skill != null && key != null) Postponed.add(st, skill, key) else st
             }
         }
         app.showToast(text(Res.string.toast_postponed))
@@ -270,7 +271,7 @@ class LessonController(
 
     /** Out of hearts: turns hearts off (setting) and continues the lesson. */
     fun continueWithoutHearts() {
-        app.store.update { hearts = false }
+        app.store.update { it.copy(hearts = false) }
         state = state.withoutHearts()
         outOfHearts = false
         advance()
@@ -316,38 +317,40 @@ class LessonController(
         var unitDone = false
         var courseDone = false
         var candoConfirmed = false
-        val rewards = app.reward(xp) {
-            when (m) {
-                is LessonMode.Session -> {
-                    sessions++
-                    courseDone = postponedBefore > 0 && levelComplete(this)
-                }
+        val rewards = app.reward(xp) { st ->
+            val next = when (m) {
+                is LessonMode.Session -> st.copy(sessions = st.sessions + 1).also { courseDone = postponedBefore > 0 && levelComplete(it) }
                 is LessonMode.Check -> {
-                    sessions++
-                    candoConfirmed = Mastery.finish(this, app.known.units[m.unit].id, state.firstTry, total, app.now())
+                    val (checked, passed) = Mastery.finish(st, app.known.units[m.unit].id, state.firstTry, total, app.now())
+                    candoConfirmed = passed
+                    checked.copy(sessions = st.sessions + 1)
                 }
-                is LessonMode.Placement -> {
-                    app.course?.let { c ->
-                        for (ui in 0 until m.test.result) for (l in 0 until LESSONS_PER_UNIT) done += Memory.lessonKey(c, ui, l)
-                        PlacementTest.seedKnown(this, c, m.test.result, app.now())
-                    }
-                    placementDone = true
-                }
-                is LessonMode.Lesson -> {
-                    val wasDone = app.unitDone(m.unit, this)
-                    app.course?.let { c -> done += Memory.lessonKey(c, m.unit, m.lesson) }
-                    lessons++
-                    if (postpones) replaced.forEach { (skill, key) -> Postponed.add(this, skill, key) }
-                    if (perfect) perfectLessons++
-                    unitDone = !wasDone && app.unitDone(m.unit, this)
-                    courseDone = unitDone && levelComplete(this)
-                    if (unitDone) app.course?.let { c -> Mastery.schedule(this, c.units[m.unit].id, app.now()) }
+                is LessonMode.Placement -> placementDone(st, m)
+                is LessonMode.Lesson -> lessonDone(st, m, perfect).also {
+                    unitDone = !app.unitDone(m.unit, st) && app.unitDone(m.unit, it)
+                    courseDone = unitDone && levelComplete(it)
                 }
             }
-            changeDay(app.store.today()) { copy(seconds = seconds + secs) }
-            if (courseDone) levelsDone++
+            next.withDay(app.store.today()) { copy(seconds = seconds + secs) }.copy(levelsDone = st.levelsDone + if (courseDone) 1 else 0)
         }
         show(m, rewards, secs, perfect, unitDone, courseDone, candoConfirmed)
+    }
+
+    private fun placementDone(st: AppState, m: LessonMode.Placement): AppState {
+        val c = app.course ?: return st
+        val known = (0 until m.test.result).flatMap { ui -> (0 until LESSONS_PER_UNIT).map { Memory.lessonKey(c, ui, it) } }
+        return PlacementTest.seedKnown(st, c, m.test.result, app.now())
+            .copy(done = st.done + known)
+            .withProgress { copy(placementDone = true) }
+    }
+
+    private fun lessonDone(st: AppState, m: LessonMode.Lesson, perfect: Boolean): AppState {
+        val c = app.course ?: return st
+        val next = st.copy(
+            done = st.done + Memory.lessonKey(c, m.unit, m.lesson), lessons = st.lessons + 1, perfectLessons = st.perfectLessons + if (perfect) 1 else 0,
+        )
+        val waiting = if (postpones) replaced.fold(next) { s, (skill, key) -> Postponed.add(s, skill, key) } else next
+        return if (app.unitDone(m.unit, next) && !app.unitDone(m.unit, st)) Mastery.schedule(waiting, c.units[m.unit].id, app.now()) else waiting
     }
 
     /** What the learner sees at the end; everything is saved already. */

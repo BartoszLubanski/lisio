@@ -37,8 +37,8 @@ class RewardsTest : ScreenShots() {
 
     @Test fun finalExamUnlocksTheLevelOnce() {
         val a = app()
-        course.units.indices.forEach { ui -> repeat(LESSONS_PER_UNIT) { a.st.done += Memory.lessonKey(course, ui, it) } }
-        Achievements.check(a.st, a.now())
+        course.units.indices.forEach { ui -> repeat(LESSONS_PER_UNIT) { a.store.update { st -> st.copy(done = st.done + Memory.lessonKey(course, ui, it)) } } }
+        a.store.change { Achievements.check(it, a.now()) }
         val first = exam(a, null, right = true)
         assertTrue("level_done" in first.rewards!!.achievements)
         shot("rewards-exam-first", width = Device.S24.w, height = Device.S24.h) { ExamScreen(a, first) }
@@ -47,7 +47,7 @@ class RewardsTest : ScreenShots() {
 
     @Test fun sectionTestReachesTheGoal() {
         val a = app()
-        a.store.update { goal = 10 }
+        a.store.update { it.copy(goal = 10) }
         val e = exam(a, 0, right = true)
         assertTrue(e.rewards!!.goalHit)
         shot("rewards-goal-after-test", width = Device.S24.w, height = Device.S24.h) { ExamScreen(a, e) }
@@ -63,7 +63,7 @@ class RewardsTest : ScreenShots() {
 
     @Test fun conversationReachesTheGoalAndIsRewardedOnce() {
         val a = app()
-        a.store.update { goal = 10 }
+        a.store.update { it.copy(goal = 10) }
         val s = conversation(a)
         a.finishSituation(s) // a double tap
         assertEquals(15, a.st.xp)
@@ -78,7 +78,7 @@ class RewardsTest : ScreenShots() {
 
     @Test fun conversationWithoutAnythingNewGoesHome() {
         val a = app()
-        a.store.update { goal = 50 }
+        a.store.update { it.copy(goal = 50) }
         conversation(a)
         a.leaveSituation()
         assertEquals(Screen.Home, a.screen)

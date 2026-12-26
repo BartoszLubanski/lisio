@@ -30,7 +30,7 @@ class FailedSaveTest : ScreenShots() {
         assertTrue(a.store.saveFailed)
         assertEquals(0, Store(services).state.xp)
         services.diskFull = false
-        a.store.update { goal = 30 }
+        a.store.update { it.copy(goal = 30) }
         assertFalse(a.store.saveFailed)
         assertEquals(a.st.xp, Store(services).state.xp)
         assertTrue(a.st.xp > 0)
@@ -66,19 +66,19 @@ class FailedSaveTest : ScreenShots() {
             frames(5)
             assertNull(a.toast)
             services.diskFull = true
-            a.store.update { goal = 30 }
+            a.store.update { it.copy(goal = 30) }
             frames(5)
             assertNotNull(a.toast)
             a.toast = null
-            repeat(3) { a.store.update { }; frames(3) }
+            repeat(3) { a.store.update { it }; frames(3) }
             assertNull(a.toast, "said once is enough")
             services.diskFull = false
-            a.store.update { }
+            a.store.update { it }
             frames(3)
             assertNull(a.toast)
         } finally { scene.close() }
         services.diskFull = true
-        a.store.update { }
+        a.store.update { it }
         shot("app-save-failed", width = 360, height = 780) { Root(a) }
     }
 }

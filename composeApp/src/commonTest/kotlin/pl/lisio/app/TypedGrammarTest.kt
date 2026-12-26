@@ -36,7 +36,7 @@ class TypedGrammarTest {
     @Test fun choiceComesBeforeWriting() {
         val c = course(gap("She ___ here. (be)", "is"))
         val key = c.units[0].gram.quiz[0].id
-        fun step(box: Int?) = ExerciseFactory(c, AppState().apply { box?.let { mem[key] = Mem(b = it) } }, audioOn = true, now = 0, rnd = Random(1)).adaptive(key)
+        fun step(box: Int?) = ExerciseFactory(c, AppState(mem = if (box == null) emptyMap() else mapOf(key to Mem(b = box))), audioOn = true, now = 0, rnd = Random(1)).adaptive(key)
         assertTrue(step(null).let { it is Ex.Gq && it.effort == Effort.RECOGNITION })
         assertTrue(step(0) is Ex.Gq)
         assertTrue(step(1).let { it is Ex.Gw && it.effort == Effort.RECALL && it.key == key })

@@ -71,7 +71,7 @@ class FirebaseAuthTest : ScreenShots() {
     @Test fun thePasswordIsNeverKept() = runBlocking {
         val auth = auth()
         auth.signIn("ewa@example.com", "stare-haslo")
-        pl.lisio.app.data.Store(services).update { }
+        pl.lisio.app.data.Store(services).update { it }
         assertFalse((services.saved.values + services.savedSecrets.values).any { "stare-haslo" in it })
         assertFalse(services.saved.values.any { "ewa@" in it || "refresh-0" in it }, "nothing about the login is in the progress")
     }

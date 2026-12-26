@@ -83,7 +83,7 @@ Today (32 tests), run by the pre-push hook before every push and by CI on every 
 - One test, one behavior; a *given / when / then* structure (with comments when the test is longer than 10 lines).
 - Fakes (`FakePlatformServices`, `FakeClock`, `InMemoryKeyValueStore`) live in `commonTest/.../fakes/` and are shared.
 - Tests that draw a screen use [`TestScene`](../composeApp/src/desktopTest/kotlin/pl/lisio/app/TestScene.kt), never `ImageComposeScene` directly: with its default
-  dispatcher a test can wait for a text for ever (the reason is in the class comment, #151).
+  dispatcher a test can wait for a text for ever (the reason is in the class comment, #151). It draws on the event thread of Swing, like the app. An action of an element (`SemanticsActions`) belongs there too: `onMainThread { … }` (#251).
 - No `Thread.sleep` and no real time; time is advanced manually through `FakeClock`.
 
 Running: `./gradlew :composeApp:testAndroidHostTest` (environment details in [10](10-build-and-release.md)).

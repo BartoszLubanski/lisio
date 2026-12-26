@@ -57,7 +57,7 @@ The class name `pl.lisio.app.ReminderReceiver` must not change: alarms set by an
 
 | Permission | Why | When we ask |
 |---|---|---|
-| `INTERNET` | AI | — (normal) |
+| `INTERNET` | account, AI | — (normal) |
 | `RECORD_AUDIO` | speech recognition | on the first tap of the microphone |
 | `POST_NOTIFICATIONS` | reminders (API 33+) | when reminders are turned on |
 | `RECEIVE_BOOT_COMPLETED` | reminders after a phone restart | — (normal) |
@@ -102,6 +102,7 @@ generate an empty KMP project (kmp.jetbrains.com, "Share UI"), copy `iosApp` wit
 | 1 | No speech recognition | `SFSpeechRecognizer` + `AVAudioEngine`, `en-US`; the `NSMicrophoneUsageDescription` and `NSSpeechRecognitionUsageDescription` entries are prepared |
 | 2 | No back gesture | when upgrading Compose Multiplatform, check support for the edge swipe gesture on iOS and wire it into `PlatformBackHandler` |
 | 3 | No Xcode project | see above |
+| 4 | Secrets are in `NSUserDefaults` | move them to the Keychain before the account or AI is shown in releases, see [05](05-data-and-state.md#5-local-data-privacy) |
 
 ## 4. Desktop
 

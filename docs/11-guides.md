@@ -50,7 +50,8 @@ Example: "Pick what is missing in the picture".
    Add an entry to `ExerciseKind` (a new code for the answer log, the skill it trains), a branch to `Ex.kind` and, if it is a recall exercise, to `Ex.effort` (default is recognition, i.e. capped at box 2, [04 §5](04-learning-engine.md#5-item-memory-memory)).
 2. **Generation**: in `ExerciseFactory` add a branch that creates the exercise (e.g. a new code in `word()`/`sentence()`) and use it in a lesson plan (`plans`) or in `adaptive()`.
    Remember a fallback variant when data or a service is missing (like `pick` → `mc` without pictures).
-3. **View**: in [`ui/LessonScreen.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonScreen.kt) add a branch in `ExerciseView` (`when (ex)`) and a composable `XxxEx(app, lc, ex, footer, locked)`.
+3. **View**: in [`ui/LessonScreen.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonScreen.kt) add a branch in `ExerciseView` (`when (ex)`). The composable `XxxEx(app, lc, ex, footer, locked)` goes to the file of its kind:
+   `ChoiceExercises.kt`, `WritingExercises.kt`, `SpeakingExercises.kt` or `StoryExercises.kt`. Options, text fields and hints are in `ExerciseParts.kt`.
    - Set `footer.onCheck` and call `lc.submit(ok, answer = …, why = …)`.
    - Correct but with effort (typo, second attempt) → `grade = Grade.HARD`.
    - Almost right on the first attempt → consider a second chance (a hint instead of `submit`), as in `TypeEx`/`BuildEx`.

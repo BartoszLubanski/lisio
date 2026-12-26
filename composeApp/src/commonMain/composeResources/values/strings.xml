@@ -880,4 +880,41 @@
     <string name="wide_this_lesson">Ta lekcja</string>
     <string name="wide_task">Zadanie</string>
     <string name="wide_hearts">Serca</string>
+
+    <!-- Account (#212) -->
+    <string name="account_title">Konto</string>
+    <string name="account_offer">Konto jest dobrowolne. Dzięki niemu te same postępy są na telefonie i komputerze.</string>
+    <string name="account_create">Załóż konto</string>
+    <string name="account_sign_in">Zaloguj się</string>
+    <string name="account_have_one">Mam już konto</string>
+    <string name="account_have_none">Nie mam jeszcze konta</string>
+    <string name="account_email">Adres e-mail</string>
+    <string name="account_password">Hasło</string>
+    <string name="account_password_new">Hasło (co najmniej %1$d znaków)</string>
+    <string name="account_password_show">Pokaż hasło</string>
+    <string name="account_password_hide">Ukryj hasło</string>
+    <string name="account_forgot">Nie pamiętam hasła</string>
+    <string name="account_what_is_sent">Logowanie obsługuje Google Firebase, więc wpisane dane trafią do centrum danych w USA. Hasła nie zapisujemy na tym urządzeniu. Bez konta aplikacja niczego tam nie wysyła.</string>
+    <string name="account_age">Mam co najmniej %1$d lat</string>
+    <string name="account_wait">Chwileczkę…</string>
+    <string name="account_signed_in_as">Zalogowano jako</string>
+    <string name="account_sign_out">Wyloguj się</string>
+    <string name="account_signed_out">Wylogowano. Postępy zostają na tym urządzeniu.</string>
+    <string name="account_created">Konto gotowe</string>
+    <string name="account_welcome">Zalogowano</string>
+    <string name="account_reset_sent">Jeśli ten adres ma konto, za chwilę przyjdzie na niego link do ustawienia nowego hasła. Sprawdź też folder ze spamem.</string>
+    <string name="account_delete">Usuń konto</string>
+    <string name="account_delete_title">Usunąć konto?</string>
+    <string name="account_delete_text">Konta nie da się odzyskać. Postępy na tym urządzeniu zostają. Wpisz hasło, żeby potwierdzić.</string>
+    <string name="account_deleted">Konto usunięte</string>
+    <string name="account_error_email_taken">Ten adres ma już konto. Zaloguj się albo ustaw nowe hasło.</string>
+    <string name="account_error_wrong_login">Adres e-mail lub hasło się nie zgadza.</string>
+    <string name="account_error_bad_email">Sprawdź adres e-mail.</string>
+    <string name="account_error_weak_password">To hasło jest za krótkie lub zbyt łatwe. Wpisz inne, co najmniej 8 znaków.</string>
+    <string name="account_error_no_password">Wpisz hasło.</string>
+    <string name="account_error_age">Zaznacz pole z wiekiem. Konto można założyć od 16 lat.</string>
+    <string name="account_error_too_many">Za dużo prób. Spróbuj ponownie za kilka minut.</string>
+    <string name="account_error_no_connection">Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.</string>
+    <string name="account_error_signed_out">Zaloguj się ponownie.</string>
+    <string name="account_error_unknown">Coś poszło nie tak. Spróbuj ponownie później.</string>
 </resources>

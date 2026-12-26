@@ -22,6 +22,7 @@ import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.SpeedRound
 import pl.lisio.app.logic.Mastery
 import pl.lisio.app.logic.MistakeType
+import pl.lisio.app.account.AuthRepository
 import pl.lisio.app.logic.Mistakes
 import pl.lisio.app.logic.Postponed
 import pl.lisio.app.logic.QuietSkill
@@ -49,6 +50,8 @@ sealed class Screen {
     data object CourseMap : Screen()
     data object Stats : Screen()
     data object Achievements : Screen()
+    /** Create an account or sign in. */
+    data class SignIn(val create: Boolean) : Screen()
 }
 
 enum class Tab(val icon: ImageVector, val label: StringResource) {
@@ -101,6 +104,8 @@ class AppController(
     val store: Store,
     val courseInfo: CourseInfo,
     private val loaded: Course,
+    /** Null = the account is not offered in this build. */
+    val auth: AuthRepository? = null,
 ) {
     val ai = ClaudeClient { store.apiKey }
 

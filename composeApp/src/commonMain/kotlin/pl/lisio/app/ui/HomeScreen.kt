@@ -345,6 +345,7 @@ private fun ProfileTab(app: AppController) {
         }
     }
     ProfileLinks(app)
+    app.auth?.let { AccountCard(app, it) }
     LearningStats(app)
     if (app.availableCourses.size > 1) SectionCard {
         Text(stringResource(Res.string.profile_course), fontWeight = FontWeight.Black, modifier = Modifier.padding(bottom = 8.dp))

@@ -8,7 +8,7 @@ Course content is app content, so it stays in the language the course is explain
 ## 1. Where it lives and how it gets into the app
 
 - File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
-- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam), Spanish A1 (`es-a1.json`, 28 units, Spain Spanish; AI-written and self-reviewed, no human review yet) and, hidden, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
+- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam), Spanish A1 (`es-a1.json`, 33 units, Spain Spanish; AI-written and self-reviewed, no human review yet) and, hidden, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
 - Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<course>-<level>.json`; the file has `"language": "en"`
 - Explanation language: `CourseInfo.from` (`pl`, and `en` for the Polish pilot) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md)). The file repeats it as `"from"` when it is not `pl`
 - Code of a course: the target language (`en`, `es`), and for a course not explained in Polish also the explanation language (`pl-en`), see `courseId()`. Content IDs, file names and keys of the progress start with it
@@ -172,7 +172,7 @@ Errors fail the test; warnings are printed. It checks:
 - Keys are shared: English `cat` and Spanish `el gato` both use `cat`. A new course reuses the pictures it needs.
 - `art/pictures.tsv` is the catalog of generated pictures: key, kind, English description, surroundings. `art/picked.tsv` holds the accepted variant.
 - Numbers, flags, languages, calendars and clocks must be exact, so `art/gen/cards.py` draws them. Flags stand for countries, flags in a speech bubble for languages.
-- A word with an example (`ex`) has a picture **of that sentence**, e.g. "I'm at home because I'm ill". It appears in feedback and in the word details, but never as an option in the picture exercise.
+- A word with an example (`ex`) has a picture **of that sentence**, e.g. "I'm at home because I'm ill". It appears in feedback and in the word details, but never as an option in the picture exercise. Another course that uses this picture needs its own example of the same scene; `PicturesTest` checks it.
 - Pictures that could be taken for each other ("birthday" and "party") are listed in `logic/SimilarPictures.kt` and are never options of the same exercise. Add a new picture there when it resembles another one of its unit.
 - A missing file shows a dashed placeholder, in debug builds with the key. `PicturesTest` fails when a used picture is missing or a file is unused.
 
@@ -199,13 +199,13 @@ Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing
 
 ### Spanish A1
 
-Spanish A1 grows to the same plan of 48 units, with grammar chosen for Spanish and not copied from the English course. Today it has 28 units: 292 words, 280 sentences,
-168 grammar questions, 28 stories and no final exam. Units `u01`–`u22` have 10 words each, the units added later have the shape described above.
+Spanish A1 grows to the same plan of 48 units, with grammar chosen for Spanish and not copied from the English course. Today it has 33 units: 352 words, 330 sentences,
+198 grammar questions, 33 stories and no final exam. Units `u01`–`u22` have 10 words each, the units added later have the shape described above.
 
 | Part | Units | Status |
 |---|---|---|
 | Rest of the first two sections (#271) | Kraje i języki, Moi bliscy, W mieszkaniu, Na lekcji, Jaki jest?, Liczby do tysiąca (`u23`–`u28`) | ✅ |
-| Everyday life | `u29`–`u33` | ⬜ |
+| Everyday life (#273) | Miesiące i daty, Mój tydzień, Ważne czasowniki, Dom i obowiązki, Wolny czas (`u29`–`u33`) | ✅ |
 | Among people (a new section) | `u34`–`u40` | ⬜ |
 | The world and stories | `u41`–`u48` | ⬜ |
 | Final exam, situations, minimal pairs | | ⬜ |

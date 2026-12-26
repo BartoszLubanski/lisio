@@ -46,7 +46,7 @@ fun WindowFrame(content: @Composable BoxScope.() -> kotlin.Unit) {
         val density = LocalDensity.current
         val scale = windowScale(maxWidth, maxHeight)
         CompositionLocalProvider(LocalWide provides (maxWidth / scale >= WIDE_BREAKPOINT), LocalDensity provides Density(density.density * scale, density.fontScale)) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter, content = content)
+            Box(Modifier.fillMaxSize().watchKeyboard(), contentAlignment = Alignment.TopCenter, content = content)
         }
     }
 }

@@ -1,5 +1,7 @@
 package pl.lisio.app.ui
 
+import pl.lisio.app.logic.isSpeakableQuestion
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -164,22 +166,25 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
             when {
                 q.grammar != null -> {
                     Title(stringResource(grammarTitle(q.grammar.kind)))
-                    BigPrompt(q.prompt)
+                    BigPrompt(q.prompt, isSpeakableQuestion(q.prompt, app.lang))
                     if (q.grammar.pl.isNotEmpty()) Text(q.grammar.pl, Modifier.padding(bottom = 16.dp), color = C.Muted, fontWeight = FontWeight.Bold)
                 }
-                q.task != null || q.skill == ExamSkill.GRAMMAR -> Title(if (given.isNotEmpty()) q.prompt.replace("___", "[ $given ]") else q.prompt)
+                q.task != null || q.skill == ExamSkill.GRAMMAR -> Title(
+                    if (given.isNotEmpty()) q.prompt.replace("___", "[ $given ]") else q.prompt,
+                    spoken = if ("___" in q.prompt) spokenGap(if (given.isNotEmpty()) q.prompt.replace("___", given) else q.prompt, isSpeakableQuestion(q.prompt, app.lang)) else null,
+                )
                 q.typed -> { Title(stringResource(Res.string.ex_type_title, LanguageNames.adverb(app.courseInfo.id))); BigPrompt(q.prompt) }
                 q.prompt.isEmpty() -> { Title(stringResource(Res.string.exam_listen_sentence)); ListenButtons(app, q.audio.orEmpty()) }
-                else -> { Title(stringResource(Res.string.exam_choose_meaning)); BigPrompt(q.prompt) }
+                else -> { Title(stringResource(Res.string.exam_choose_meaning)); BigPrompt(q.prompt, foreign = true) }
             }
             if (q.typed) OutlinedTextField(
                 value = given, onValueChange = { given = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
-                placeholder = { Text(stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id))) },
+                label = { Text(stringResource(Res.string.a11y_answer)) }, placeholder = { Text(stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id))) },
                 textStyle = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold), shape = RoundedCornerShape(16.dp),
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Line),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Muted, focusedLabelColor = C.PrimaryText),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
-            ) else OptionList(q.options, q.options.indexOf(given), locked = false) { given = q.options[it] }
+            ) else OptionList(q.options, q.options.indexOf(given), locked = false, foreign = "___" in q.prompt) { given = q.options[it] }
             Spacer(Modifier.height(20.dp))
         }
         Row(
@@ -191,13 +196,16 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
     }
     LaunchedEffect(s.idx) {
         // reading aloud can be switched off, a question that can only be heard still plays
-        if (q.audio != null && (app.audioOn || (q.byEar && app.platform.tts.available))) { delay(300); app.platform.tts.speak(q.audio) }
+        if (q.audio != null && !app.platform.screenReader && (app.audioOn || (q.byEar && app.platform.tts.available))) { delay(300); app.platform.tts.speak(q.audio) }
     }
 }
 
 @Composable
-private fun BigPrompt(text: String) =
-    Text(text, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(bottom = 20.dp))
+private fun BigPrompt(text: String, foreign: Boolean = false) = Text(
+    if (foreign) foreign(text) else AnnotatedString(text),
+    Modifier.padding(bottom = 20.dp).then(if ("__" in text) Modifier.says(spokenGap(text, foreign)) else Modifier),
+    autoSize = WholeWords(26.sp), fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Black,
+)
 
 @Composable
 private fun ReadingText(t: ExamTask) {
@@ -206,7 +214,7 @@ private fun ReadingText(t: ExamTask) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(t.title, color = C.Muted, fontWeight = FontWeight.Black, fontSize = 13.sp)
-        t.lines.forEach { Text(it.en, fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold) }
+        t.lines.forEach { Text(foreign(it.en), fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold) }
     }
 }
 

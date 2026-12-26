@@ -51,6 +51,7 @@ internal fun InfoCard(bg: Color, fg: Color, icon: androidx.compose.ui.graphics.v
 fun WeekRow(app: AppController) {
     val today = app.store.today()
     val names = stringResource(Res.string.days_short).split(" ")
+    val days = stringResource(Res.string.a11y_days_long).split(" ")
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(20.dp)).padding(14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -58,7 +59,9 @@ fun WeekRow(app: AppController) {
         for (d in today - 6..today) {
             val done = (app.st.days[d]?.answers ?: 0) > 0
             val isToday = d == today
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val name = days.getOrElse(Streak.weekday(d)) { "" }
+            val spoken = stringResource(if (done) Res.string.a11y_day_done else Res.string.a11y_day_empty, name)
+            Column(Modifier.says(spoken), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Box(
                     Modifier.size(34.dp).clip(CircleShape).background(if (done) C.Primary else if (isToday) C.PrimaryLight else C.Line),
                     contentAlignment = Alignment.Center,
@@ -220,7 +223,7 @@ fun LeaveSheet(app: AppController) {
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(Modifier.size(92.dp).clip(CircleShape).background(C.PrimaryLight), contentAlignment = Alignment.Center) { Fox(66.dp) }
-            Text(stringResource(Res.string.lesson_quit_title), fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+            Text(stringResource(Res.string.lesson_quit_title), Modifier.asHeading(), fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
             Text(text, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
         }
         Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -241,12 +244,9 @@ fun SessionHeader(kind: SessionKind, lc: LessonController, onClose: () -> kotlin
             Text(stringResource(if (mistakes) Res.string.session_header_mistakes else Res.string.session_header_review), Modifier.weight(1f).padding(horizontal = 8.dp),
                 color = if (mistakes) C.BadText else C.BlueText, fontSize = 17.sp, fontWeight = FontWeight.Black)
             Text(stringResource(Res.string.session_header_count, minOf(lc.correct + 1, lc.total), lc.total), color = C.Muted, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-            if (lc.heartsOn) {
-                Spacer(Modifier.width(12.dp)); LisIcon(LisIcons.Heart, C.BadText, 22.dp); Spacer(Modifier.width(4.dp))
-                Text("${lc.hearts}", color = C.BadText, fontWeight = FontWeight.Black, fontSize = 17.sp)
-            }
+            if (lc.heartsOn) { Spacer(Modifier.width(12.dp)); Hearts(lc.hearts) }
         }
-        ProgressBar(lc.progress, Modifier.fillMaxWidth(), color = if (mistakes) C.Bad else C.Ok, height = 10.dp)
+        ProgressBar(lc.progress, Modifier.fillMaxWidth(), color = if (mistakes) C.BadText else C.OkText, name = stringResource(Res.string.a11y_progress), height = 10.dp)
     }
 }
 
@@ -279,8 +279,8 @@ fun ReviewDoneScreen(app: AppController, r: LessonResult) {
 /** Loading placeholder shaped like the Learn tab, so the start never shows an empty screen. */
 @Composable
 fun HomeSkeleton() {
-    val pulse by rememberInfiniteTransition().animateFloat(0.45f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse))
-    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().padding(20.dp).alpha(pulse), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val shade by pulse(0.45f, 1f)
+    Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().padding(20.dp).alpha(shade), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Bone(40.dp, 40.dp, CircleShape)
             Spacer(Modifier.weight(1f))

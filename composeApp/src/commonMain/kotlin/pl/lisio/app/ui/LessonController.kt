@@ -146,7 +146,7 @@ class LessonController(
     fun turnCard() {
         val ex = current as? Ex.Flash ?: return
         turned = true
-        if (app.audioOn) app.platform.tts.speak(ex.w.en)
+        if (app.speaksAlone) app.platform.tts.speak(ex.w.en)
     }
 
     /**
@@ -198,7 +198,7 @@ class LessonController(
         if (app.st.sound) app.platform.beep(ok)
         if (ok) {
             correct++; combo++
-            if (speakOnOk != null && app.audioOn) app.platform.tts.speak(speakOnOk)
+            if (speakOnOk != null && app.speaksAlone) app.platform.tts.speak(speakOnOk)
             if (combo == 5 || combo == 8 || combo == 12) app.showToast(text(Res.string.toast_combo, combo))
             feedback = Feedback(true, text(PRAISE.random()), note = note, why = why, mnemonicWord = mnemonicWord)
         } else {

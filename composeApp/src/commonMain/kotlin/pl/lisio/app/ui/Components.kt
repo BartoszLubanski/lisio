@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -76,7 +77,7 @@ fun Btn3D(
         Box(
             Modifier.fillMaxWidth().padding(bottom = drop).clip(RoundedCornerShape(16.dp)).background(bg)
                 .then(if (outline != null) Modifier.border(1.dp, outline, RoundedCornerShape(16.dp)) else Modifier)
-                .clickable(interactionSource = src, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+                .clickable(interactionSource = src, indication = remember { TapIndication(null) }, enabled = enabled, role = Role.Button, onClick = onClick)
                 .padding(vertical = if (compact) 10.dp else 14.dp, horizontal = if (compact) 18.dp else 12.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -91,7 +92,7 @@ fun GhostBtn(text: String, modifier: Modifier = Modifier, onClick: () -> kotlin.
 
 /**
  * Bordered card button (answer options, tiles). For screen readers (#187) [selected] is null for a card that is not one of the
- * options to choose from. "Right" and "wrong" come from [OptionMark]: as a state of the card both would be read out before the result.
+ * options to choose from, and [action] says what a tap does. "Right" and "wrong" come from [OptionMark]: as a state of the card both would be read out before the result.
  */
 @Composable
 fun OptionCard(
@@ -100,6 +101,7 @@ fun OptionCard(
     state: OptState = OptState.Normal,
     radius: Dp = 18.dp,
     line: Dp = 2.dp,
+    action: String? = null,
     onClick: (() -> kotlin.Unit)?,
     content: @Composable BoxScope.() -> kotlin.Unit,
 ) {
@@ -121,24 +123,28 @@ fun OptionCard(
             .clip(shape)
             .background(bg)
             .border(line, border, shape)
-            .then(if (onClick != null && state != OptState.Gone) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(if (onClick != null && state != OptState.Gone) Modifier.clickable(onClickLabel = action, onClick = onClick) else Modifier),
         content = content,
     )
 }
 
 enum class OptState { Normal, Right, Wrong, Gone }
 
+/** [name] = what makes progress, for a screen reader; null when a text next to it already says the same. */
 @Composable
-fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, color: Color = C.Ok, height: Dp = 16.dp) {
+fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, color: Color = C.OkText, height: Dp = 16.dp, name: String? = null) {
     val done = fraction.coerceIn(0f, 1f)
-    Box(modifier.height(height).semantics { progressBarRangeInfo = ProgressBarRangeInfo(done, 0f..1f) }.clip(RoundedCornerShape(99.dp)).background(C.Line)) {
+    val spoken = if (name == null) Modifier else Modifier.semantics { contentDescription = name; progressBarRangeInfo = ProgressBarRangeInfo(done, 0f..1f) }
+    Box(modifier.height(height).then(spoken).clip(RoundedCornerShape(99.dp)).background(C.Line)) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(done).clip(RoundedCornerShape(99.dp)).background(color))
     }
 }
 
-/** How well something is remembered: 1 = has to be repeated, 2 = fading, 3 = good, 4 = strong. */
+/** How well something is remembered: 1 = has to be repeated, 2 = fading, 3 = good, 4 = strong. At least 3:1 against a card, tested in ThemeContrastTest. */
+fun strengthColor(level: Int, colors: LisColors): Color = when (level) { 1 -> colors.primaryText; 2 -> colors.goldDeep; 3 -> colors.blueText; 4 -> colors.okText; else -> colors.line }
+
 @Composable
-fun strengthColor(level: Int): Color = when (level) { 1 -> C.Primary; 2 -> C.Gold; 3 -> C.Teal; 4 -> C.Ok; else -> C.Line }
+fun strengthColor(level: Int): Color = strengthColor(level, LocalLisColors.current)
 
 @Composable
 fun StrengthBars(level: Int) {
@@ -152,13 +158,15 @@ fun StrengthBars(level: Int) {
 
 /** Small label above a title: the kind of task or where it comes from. [color] is one of the `*Text` tokens. */
 @Composable
-fun Tag(text: String, color: Color = C.PrimaryText) {
-    Text(text, color = color, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 18.sp)
+fun Tag(text: String, color: Color = C.PrimaryText, modifier: Modifier = Modifier) {
+    Text(text, modifier, color = color, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 18.sp)
 }
 
+/** Heading of a screen or a task. [spoken] = what a screen reader says instead; [start] = the task begins here, see [taskStart]. */
 @Composable
-fun Title(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier = modifier.semantics { heading() }.padding(top = 4.dp, bottom = 16.dp), fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text, lineHeight = 31.sp)
+fun Title(text: String, modifier: Modifier = Modifier, spoken: AnnotatedString? = null, start: Boolean = true) {
+    val words = if (spoken == null) Modifier.asHeading() else Modifier.clearAndSetSemantics { heading(); this.text = spoken }
+    Text(text, modifier = modifier.then(if (start) Modifier.taskStart() else Modifier).then(words).padding(top = 4.dp, bottom = 16.dp), autoSize = WholeWords(26.sp), fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text, lineHeight = 31.sp)
 }
 
 fun spansToAnnotated(spans: List<Span>, boldColor: Color): AnnotatedString = buildAnnotatedString {
@@ -183,7 +191,7 @@ fun RichText(html: String, fontSize: Int = 16, boldColor: Color = C.PrimaryDeep)
                     b.rows.forEachIndexed { ri, row ->
                         Row(Modifier.fillMaxWidth().background(if (ri % 2 == 0) C.Soft else C.Surface).padding(horizontal = 8.dp, vertical = 7.dp)) {
                             row.forEach { cell ->
-                                Text(spansToAnnotated(cell, boldColor), Modifier.weight(1f), fontSize = (fontSize - 1).sp, color = C.Text, fontWeight = FontWeight.SemiBold)
+                                Text(spansToAnnotated(cell, boldColor), Modifier.weight(1f), autoSize = WholeWords((fontSize - 1).sp), fontSize = (fontSize - 1).sp, color = C.Text, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

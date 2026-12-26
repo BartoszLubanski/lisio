@@ -105,6 +105,25 @@
     <string name="cd_previous">Previous</string>
     <string name="cd_next">Next</string>
 
+    <!-- Only for screen readers (#238) -->
+    <string name="a11y_gap">gap</string>
+    <string name="a11y_progress">Progress</string>
+    <string name="a11y_hearts">Hearts: %1$d</string>
+    <string name="a11y_your_sentence">Your sentence:</string>
+    <string name="a11y_empty_sentence">Your sentence is empty</string>
+    <string name="a11y_remove_word">take it out of the sentence</string>
+    <string name="a11y_add_word">add it to the sentence</string>
+    <string name="a11y_story_line">listen and show the translation</string>
+    <string name="a11y_answer">Your answer</string>
+    <string name="a11y_days_long">Monday Tuesday Wednesday Thursday Friday Saturday Sunday</string>
+    <string name="a11y_day_done">%1$s: practised</string>
+    <string name="a11y_day_empty">%1$s: no practice</string>
+    <string name="a11y_calendar">Days with practice in the last 5 weeks: %1$d of %2$d</string>
+    <string name="a11y_xp_days">XP day by day: %1$s. Daily goal: %2$d.</string>
+    <string name="a11y_xp_goal_days">Days with the daily goal reached: %1$d of %2$d.</string>
+    <string name="a11y_screen_lesson">Lesson</string>
+    <string name="a11y_screen_result">Result</string>
+
     <!-- common -->
     <string name="common_cancel">Cancel</string>
     <string name="common_back">Back</string>

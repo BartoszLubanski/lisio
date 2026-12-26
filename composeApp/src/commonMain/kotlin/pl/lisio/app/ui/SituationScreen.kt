@@ -1,5 +1,8 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -106,7 +109,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
 
     LaunchedEffect(Unit) { session.start() }
     LaunchedEffect(session.turn) {
-        if (app.audioOn) session.lines.lastOrNull()?.takeIf { !it.mine }?.let { say(it.text) }
+        if (app.speaksAlone) session.lines.lastOrNull()?.takeIf { !it.mine }?.let { say(it.text) }
     }
     LaunchedEffect(session.lines.size, session.result, session.hintShown) { withFrameNanos { }; scroll.animateScrollTo(scroll.maxValue) }
 
@@ -191,7 +194,7 @@ private fun Bubble(line: SituationLine, avatar: String, onClick: () -> kotlin.Un
     Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = if (line.mine) Arrangement.End else Arrangement.Start, verticalAlignment = Alignment.Bottom) {
         if (!line.mine) { Avatar(avatar, 36.dp); Spacer(Modifier.width(8.dp)) }
         Text(
-            line.text, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = C.Text,
+            foreign(line.text), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = C.Text,
             modifier = Modifier.widthIn(max = 270.dp).clip(shape).background(if (line.mine) C.PrimaryLight else C.Surface).border(1.dp, C.Line, shape)
                 .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.cd_listen), onClick = onClick).padding(horizontal = 13.dp, vertical = 10.dp),
         )
@@ -208,11 +211,11 @@ private fun ResultCard(result: Assessment, model: String, onListen: () -> kotlin
         Assessment.Understood -> Res.string.situation_understood
         Assessment.Unknown -> Res.string.situation_unknown
     }
-    Column(Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(16.dp)).background(if (accepted) C.OkLight else C.GoldLight).padding(14.dp)) {
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }.clip(RoundedCornerShape(16.dp)).background(if (accepted) C.OkLight else C.GoldLight).padding(14.dp)) {
         Text(stringResource(message), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 21.sp, color = if (accepted) C.OkDeep else C.GoldDeep)
         if (result != Assessment.Good) {
             Text(stringResource(Res.string.situation_model), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
-            Text(model, fontWeight = FontWeight.Black, fontSize = 18.sp, color = C.Text, modifier = Modifier.clickable(role = Role.Button, onClick = onListen).padding(vertical = 4.dp))
+            Text(foreign(model), fontWeight = FontWeight.Black, fontSize = 18.sp, color = C.Text, modifier = Modifier.clickable(role = Role.Button, onClickLabel = stringResource(Res.string.cd_listen), onClick = onListen).padding(vertical = 4.dp))
         }
     }
 }

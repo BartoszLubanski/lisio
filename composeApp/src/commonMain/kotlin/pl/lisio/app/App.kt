@@ -12,8 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -26,17 +28,14 @@ import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import pl.lisio.app.account.FirebaseAuth
 import pl.lisio.app.account.LISIO_FIREBASE
+import pl.lisio.app.logic.LanguageProfiles
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.data.Store
 import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.platform.PlatformServices
 import org.jetbrains.compose.resources.stringResource
-import pl.lisio.app.resources.Res
-import pl.lisio.app.resources.app_load_error
-import pl.lisio.app.resources.reminder_body
-import pl.lisio.app.resources.reminder_title
-import pl.lisio.app.resources.toast_save_failed
+import pl.lisio.app.resources.*
 import pl.lisio.app.sync.FirestoreSync
 import pl.lisio.app.sync.Sync
 import pl.lisio.app.ui.*
@@ -86,6 +85,7 @@ private fun SelectedCourse(platform: PlatformServices, store: Store, auth: Fireb
         onPauseOrDispose { store.flush() }
     }
     LisTheme(store.state.theme) {
+        CompositionLocalProvider(LocalCourseLanguage provides LanguageProfiles.of(info.id).speechLocale, LocalCalm provides platform.reducedMotion) {
         // Screens fill the window, because their pictures do (#144, #145), and keep their own content readable;
         // from WIDE_BREAKPOINT Home and the lesson use two columns (#87)
         WindowFrame {
@@ -117,7 +117,25 @@ private fun SelectedCourse(platform: PlatformServices, store: Store, auth: Fireb
         }
         }
         }
+        }
     }
+}
+
+/** What a screen reader says when the screen changes. */
+@Composable
+private fun screenName(app: AppController): String = when (val s = app.screen) {
+    Screen.Home -> stringResource(app.tab.label)
+    Screen.Lesson, is Screen.Chat, is Screen.Write -> stringResource(Res.string.a11y_screen_lesson)
+    is Screen.Done -> stringResource(Res.string.a11y_screen_result)
+    is Screen.Reader -> app.course?.units?.getOrNull(s.unit)?.gram?.topic.orEmpty()
+    is Screen.WordDetail -> app.course?.units?.getOrNull(s.unit)?.words?.getOrNull(s.word)?.pl.orEmpty()
+    Screen.RealLife -> app.situation?.situation?.title.orEmpty()
+    Screen.Speed -> stringResource(Res.string.session_speed)
+    Screen.Exam -> examTitle(app, app.exam?.section)
+    Screen.CourseMap -> stringResource(Res.string.map_title)
+    Screen.Stats -> stringResource(Res.string.stats_screen_title)
+    Screen.Achievements -> stringResource(Res.string.ach_title)
+    is Screen.SignIn -> stringResource(if (s.create) Res.string.account_create else Res.string.account_sign_in)
 }
 
 /** Time to read one character of a message. */
@@ -130,7 +148,8 @@ private val Screen.isText get() = this is Screen.Reader || this is Screen.Chat |
 @Composable
 internal fun Root(app: AppController) {
     PlatformBackHandler(enabled = app.canGoBack) { app.back() }
-    Box(Modifier.fillMaxSize()) {
+    val name = screenName(app)
+    Box(Modifier.fillMaxSize().semantics { paneTitle = name }) {
         when (val s = app.screen) {
             Screen.Home -> HomeScreen(app)
             Screen.Lesson -> app.lesson?.let { LessonScreen(app, it) } ?: HomeScreen(app)
@@ -154,7 +173,13 @@ internal fun Root(app: AppController) {
         // toast message
         val msg = app.toast
         val words = msg?.resolve() ?: ""
-        LaunchedEffect(msg, words) { if (msg != null) { delay(maxOf(2200L, words.length * READING_MS)); app.toast = null } }
+        val reader = LocalAccessibilityManager.current
+        LaunchedEffect(msg, words) {
+            if (msg == null) return@LaunchedEffect
+            val time = maxOf(2200L, words.length * READING_MS)
+            delay(reader?.calculateRecommendedTimeoutMillis(time, containsText = true) ?: time) // Android has a setting for more time
+            app.toast = null
+        }
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 130.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
             AnimatedVisibility(visible = msg != null, enter = fadeIn(), exit = fadeOut()) {
                 Text(

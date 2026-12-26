@@ -28,6 +28,12 @@ interface PlatformServices {
     /** A hardware keyboard is the norm here, so its shortcuts are worth showing. */
     val hasKeyboard: Boolean get() = false
 
+    /** A screen reader is on: the app must not talk over it, only the "listen" buttons speak then. Not known on desktop and web. */
+    val screenReader: Boolean get() = false
+
+    /** The system asks for less motion. */
+    val reducedMotion: Boolean get() = false
+
     /** Short sound after an answer. */
     fun beep(ok: Boolean)
 

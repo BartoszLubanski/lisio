@@ -43,12 +43,12 @@ internal fun FlashEx(app: AppController, lc: LessonController, ex: Ex.Flash, foo
             if (turned) {
                 Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     SayButton(app, ex.w.en)
-                    Text(ex.w.en, Modifier.padding(start = 12.dp), fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Black)
+                    Text(foreign(ex.w.en), Modifier.padding(start = 12.dp), autoSize = WholeWords(28.sp), fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Black)
                 }
                 if (ex.w.alts.isNotEmpty()) Text(stringResource(Res.string.flash_also, ex.w.alts.joinToString(", ")), Modifier.padding(top = 4.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center)
                 if (example != null) {
                     Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(1.dp).background(C.Line))
-                    Text(example.en, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
+                    Text(foreign(example.en), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
                     Text(example.pl, Modifier.padding(top = 2.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
                 }
             }

@@ -1,5 +1,9 @@
 package pl.lisio.app.ui
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -57,8 +61,7 @@ fun HomeScreen(app: AppController) {
     var levels by remember { mutableStateOf(false) }
     val path = rememberLazyListState()
     if (LocalWide.current) WideHome(app, path) { levels = true }
-    else Column(Modifier.fillMaxSize().background(C.Ground)) {
-        TabWithTopBar(app, path, Modifier.weight(1f)) { levels = true }
+    else TabAboveBar({ TabWithTopBar(app, path, Modifier.fillMaxSize()) { levels = true } }) {
         Column(
             Modifier.fillMaxWidth().background(C.Surface).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -73,6 +76,17 @@ fun HomeScreen(app: AppController) {
     }
     app.topic?.let { (unit, lesson) -> TopicSheet(app, unit, lesson) { app.topic = null } }
     if (levels) LevelSheet(app) { levels = false }
+}
+
+/** The [tab] and below it the [bar]. The bar comes first on a keyboard: behind the path it would take hundreds of lessons to get there with Tab (#238). */
+@Composable
+private fun TabAboveBar(tab: @Composable () -> kotlin.Unit, bar: @Composable () -> kotlin.Unit) = Layout(listOf(bar, tab), Modifier.fillMaxSize().background(C.Ground)) { (bars, tabs), size ->
+    val below = bars.single().measure(size.copy(minHeight = 0))
+    val above = tabs.single().measure(size.copy(minHeight = 0, maxHeight = (size.maxHeight - below.height).coerceAtLeast(0)))
+    layout(size.maxWidth, size.maxHeight) {
+        below.place(0, above.height)
+        above.place(0, 0)
+    }
 }
 
 /** Wide windows (#87): navigation rail, the tab content in the middle and, on the Learn tab, a side panel. */
@@ -91,6 +105,10 @@ private fun TabWithTopBar(app: AppController, path: LazyListState, modifier: Mod
     val status = WindowInsets.safeDrawing.only(WindowInsetsSides.Top).asPaddingValues().calculateTopPadding()
     val learn = app.tab == Tab.Learn && app.course != null
     Box(modifier.fillMaxWidth()) {
+        val atTop by remember { derivedStateOf { path.firstVisibleItemIndex == 0 && path.firstVisibleItemScrollOffset < 40 } }
+        val cover by animateFloatAsState(if (learn && atTop) 0f else 1f)
+        // drawn over the tab, but before it for the keyboard
+        Box(Modifier.zIndex(1f).fillMaxWidth().background(C.Ground.copy(alpha = cover)).padding(top = status)) { TopBar(app, onLevels) }
         when (app.tab) {
             Tab.Learn -> PathTab(app, path, topInset = status + TOP_BAR)
             Tab.Train -> ScrollTab(status) { TrainTab(app) }
@@ -98,9 +116,6 @@ private fun TabWithTopBar(app: AppController, path: LazyListState, modifier: Mod
             Tab.Words -> WordsTab(app, status)
             Tab.Profile -> ScrollTab(status) { ProfileTab(app) }
         }
-        val atTop by remember { derivedStateOf { path.firstVisibleItemIndex == 0 && path.firstVisibleItemScrollOffset < 40 } }
-        val cover by animateFloatAsState(if (learn && atTop) 0f else 1f)
-        Box(Modifier.fillMaxWidth().background(C.Ground.copy(alpha = cover)).padding(top = status)) { TopBar(app, onLevels) }
     }
 }
 
@@ -128,12 +143,13 @@ private fun LazyListScope.row(key: String, content: @Composable ColumnScope.() -
 private fun TopBar(app: AppController, onLevels: () -> kotlin.Unit) {
     val st = app.st
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val name = if (maxWidth < 350.dp) app.courseInfo.id.uppercase() else LanguageNames.name(app.courseInfo.id)
+        val full = LanguageNames.name(app.courseInfo.id)
+        val name = if (maxWidth < 350.dp || LocalDensity.current.fontScale > 1.05f) app.courseInfo.id.uppercase() else full
         val change = stringResource(Res.string.cd_change_level)
         Row(Modifier.fillMaxWidth().height(TOP_BAR).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) {
                 Chip(Modifier.clickable(onClickLabel = change, role = Role.Button, onClick = onLevels)) {
-                    Text("$name ${st.level}", Modifier.weight(1f, fill = false), fontWeight = FontWeight.ExtraBold, fontSize = fixedSp(15f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("$name ${st.level}", Modifier.weight(1f, fill = false).says("$full ${st.level}"), fontWeight = FontWeight.ExtraBold, fontSize = fixedSp(15f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     LisIcon(LisIcons.ChevronDown, C.Muted, 18.dp)
                 }
             }
@@ -179,7 +195,7 @@ internal fun PlanCards(app: AppController) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(Res.string.next_step_label), color = C.PrimaryText, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                Text(step.title, fontWeight = FontWeight.Black, fontSize = 20.sp, lineHeight = 24.sp)
+                Text(step.title, Modifier.asHeading(), fontWeight = FontWeight.Black, fontSize = 20.sp, lineHeight = 24.sp)
                 Text(step.sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
             Spacer(Modifier.width(12.dp))
@@ -197,7 +213,7 @@ internal fun PlanCards(app: AppController) {
 private fun Chip(modifier: Modifier = Modifier, content: @Composable RowScope.() -> kotlin.Unit) {
     val shape = RoundedCornerShape(14.dp)
     Row(
-        Modifier.height(44.dp).clip(shape).background(C.Surface).border(1.dp, C.Line, shape).then(modifier).padding(horizontal = 11.dp),
+        Modifier.height(44.dp).semantics(mergeDescendants = true) { }.clip(shape).background(C.Surface).border(1.dp, C.Line, shape).then(modifier).padding(horizontal = 11.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp), content = content,
     )
 }
@@ -206,7 +222,7 @@ private fun Chip(modifier: Modifier = Modifier, content: @Composable RowScope.()
 fun SectionDivider(text: String) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f).height(2.dp).background(C.Line))
-        Text(text, Modifier.padding(horizontal = 10.dp), color = C.Muted, fontWeight = FontWeight.Black, fontSize = 14.sp)
+        Text(text, Modifier.asHeading().padding(horizontal = 10.dp), color = C.Muted, fontWeight = FontWeight.Black, fontSize = 14.sp)
         Box(Modifier.weight(1f).height(2.dp).background(C.Line))
     }
 }
@@ -238,10 +254,10 @@ private fun GrammarTab(app: AppController, status: Dp) {
             Text(stringResource(Res.string.grammar_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
             OutlinedTextField(
                 query, { query = it }, Modifier.fillMaxWidth().padding(bottom = 8.dp), singleLine = true,
-                placeholder = { Text(stringResource(Res.string.grammar_search)) },
+                label = { Text(stringResource(Res.string.grammar_search)) },
                 leadingIcon = { LisIcon(LisIcons.Search, C.Muted, 20.dp) },
                 shape = RoundedCornerShape(14.dp),
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Line, focusedContainerColor = C.Surface, unfocusedContainerColor = C.Surface),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Muted, focusedLabelColor = C.PrimaryText, focusedContainerColor = C.Surface, unfocusedContainerColor = C.Surface),
             )
         }
         shown.forEach { (ui, u) ->
@@ -261,11 +277,10 @@ private fun GrammarTopic(ui: Int, u: CourseUnit, done: Boolean, onClick: () -> k
             .clickable(role = Role.Button, onClick = onClick).padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TopicCover(u.cover, Modifier.size(84.dp, 60.dp), corner = 13.dp)
-        Spacer(Modifier.width(12.dp))
+        if (LocalDensity.current.fontScale < LARGE_FONT) { TopicCover(u.cover, Modifier.size(84.dp, 60.dp), corner = 13.dp); Spacer(Modifier.width(12.dp)) }
         Column(Modifier.weight(1f)) {
             Text(stringResource(Res.string.grammar_unit_label, ui + 1, u.title), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-            Text(u.gram.topic, fontWeight = FontWeight.Black, fontSize = 17.sp)
+            Text(u.gram.topic, fontWeight = FontWeight.Black, autoSize = WholeWords(17.sp), fontSize = 17.sp)
         }
         Spacer(Modifier.width(8.dp))
         if (done) DoneMark(26.dp)
@@ -330,7 +345,7 @@ private fun UnitWords(app: AppController, ui: Int, u: CourseUnit, strengths: Lis
         Row(verticalAlignment = Alignment.CenterVertically) {
             TopicCover(u.cover, Modifier.size(84.dp, 56.dp), corner = 13.dp)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(u.title, fontWeight = FontWeight.Black, fontSize = 17.sp, lineHeight = 21.sp)
+                Text(u.title, fontWeight = FontWeight.Black, autoSize = WholeWords(17.sp), fontSize = 17.sp, lineHeight = 21.sp)
                 Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     ProgressBar(known.toFloat() / u.words.size, Modifier.weight(1f), height = 7.dp)
                     Text(stringResource(Res.string.session_header_count, known, u.words.size), Modifier.padding(start = 8.dp), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
@@ -351,10 +366,10 @@ private fun WordRow(app: AppController, w: Word, strength: Int, onClick: () -> k
         WordPicture(w.img, Modifier.size(60.dp), corner = 14.dp, debug = app.platform.debugBuild)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(w.en, fontWeight = FontWeight.Black, fontSize = 17.sp)
+            Text(foreign(w.en), fontWeight = FontWeight.Black, autoSize = WholeWords(17.sp), fontSize = 17.sp)
             Text(w.pl, color = C.Muted, fontSize = 14.sp)
         }
-        if (strength > 0) StrengthBars(strength) else Pill(stringResource(Res.string.words_new), C.PrimaryLight, C.Primary)
+        if (strength > 0) StrengthBars(strength) else Pill(stringResource(Res.string.words_new), C.PrimaryLight, C.PrimaryDeep)
         if (app.platform.tts.available) { Spacer(Modifier.width(10.dp)); SpeakerButton(44.dp) { app.platform.tts.speak(w.en) } }
     }
 }
@@ -450,7 +465,7 @@ private fun LearningStats(app: AppController) {
     val rev = Journal.reviewAccuracy(st, today)
     val pct = rev.percent
     SectionCard {
-        Text(stringResource(Res.string.stats_title), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
+        Text(stringResource(Res.string.stats_title), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.asHeading().padding(bottom = 6.dp))
         if (pct == null || rev.total < 10) {
             Text(stringResource(Res.string.stats_not_enough),
                 color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -516,11 +531,12 @@ private fun LanguageRow(value: String, onPick: (String) -> kotlin.Unit) {
 
 @Composable
 private fun SettingRow(title: String, sub: String?, value: Boolean, onChange: (Boolean) -> kotlin.Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).toggleable(value, role = Role.Switch, onValueChange = onChange).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, fontWeight = FontWeight.ExtraBold)
             sub?.let { Text(it, color = C.Muted, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold) }
         }
-        Switch(value, onChange, Modifier.semantics { contentDescription = title }, colors = SwitchDefaults.colors(checkedTrackColor = C.Ok))
+        // the whole row is the switch
+        Switch(value, null, colors = SwitchDefaults.colors(checkedTrackColor = C.Ok, uncheckedThumbColor = C.Muted, uncheckedBorderColor = C.Muted))
     }
 }

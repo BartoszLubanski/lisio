@@ -1,5 +1,6 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,7 +34,7 @@ internal fun ScreenHeader(title: String, onClose: () -> kotlin.Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         IconAction(LisIcons.Close, stringResource(Res.string.cd_close), onClick = onClose)
         Spacer(Modifier.width(12.dp))
-        Text(title, fontWeight = FontWeight.Black, fontSize = 17.sp, maxLines = 1)
+        Text(title, Modifier.asHeading(), fontWeight = FontWeight.Black, fontSize = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
     Box(Modifier.fillMaxWidth().height(2.dp).background(C.Line))
 }

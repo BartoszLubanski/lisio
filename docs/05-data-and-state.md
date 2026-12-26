@@ -58,11 +58,13 @@ State saved before version 2 used positions (`w|A1|0|3`, `A1|0|2`) and is migrat
 
 - `Store.update { it.copy(…) }` is the only way to change the progress: `AppState` is immutable, so the compiler allows no other (#258). The block returns the next state and it is saved at once, so nothing waits unsaved (#256). What belongs together goes into one block: the end of a lesson saves its counters, points and achievements in one step (`AppController.reward`).
 - Saving serializes the **whole** `AppState` and writes it synchronously (Android: `apply()`, i.e. the disk write happens in the background).
+  Measured on a desktop computer (#260): 0.9 ms for 2,000 practised items, 1.9 ms for 5,000, 4.5 ms for 10,000 (2.6 MB of JSON). A1 and A2 of English have about 2,650 items together.
+  Not measured on a phone; even ten times slower, a save of both levels takes about 10 ms. Saving in the background would only add a moment when an answer can be lost, so it waits for the database.
 - It happens after every answer, after finishing a lesson and after changing settings.
 - `KeyValueStore.putString` says whether the value was saved. When it was not (full disk, file held by another program), `Store.saveFailed` is set, the learner gets one message, and every next save tries again (#167).
   Android writes later and reports a problem only in `flush()`, which runs when the app goes to the background. iOS reports nothing.
 - Desktop writes a temporary file, forces it to the disk and replaces the old one in one step, so there is always one complete file.
-- After saving, `Store.version` increases. Screens read this value so Compose recomposes them.
+- `Store.state` is a Compose snapshot state, so every screen that reads it is drawn again after a change (#260).
 - A read error never loses progress silently, see [§4](#4-migrations).
 
 ## 2. Problems and risks
@@ -87,7 +89,7 @@ State saved before version 2 used positions (`w|A1|0|3`, `A1|0|2`) and is migrat
 | `SettingsRepository` | switches, reminder hour, level | key-value (`multiplatform-settings` or the current `KeyValueStore`) |
 | `SecretStore` | tokens (e.g. an installation token for the AI server) | Android Keystore / iOS Keychain |
 
-Repositories expose `Flow`, so the UI refreshes automatically and the `version` counter goes away.
+Repositories expose `Flow`, so the UI refreshes automatically.
 
 ### Database schema (sketch)
 

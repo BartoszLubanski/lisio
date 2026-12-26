@@ -53,7 +53,6 @@ fun App(platform: PlatformServices) {
         LisTheme { WindowFrame { UpdateAppScreen() } }
         return
     }
-    store.version // reload when the selected course or the language changes
     WithLanguage(store.state.language) { SelectedCourse(platform, store, auth, sync) }
 }
 
@@ -61,7 +60,6 @@ fun App(platform: PlatformServices) {
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 private fun SelectedCourse(platform: PlatformServices, store: Store, auth: FirebaseAuth?, sync: Sync?) {
-    store.version
     val info = CourseCatalog.find(store.state.course) ?: CourseCatalog.default
     val levels = info.ready(hidden = platform.debugBuild)
     val level = levels.firstOrNull { it.level == store.state.level } ?: levels.first()

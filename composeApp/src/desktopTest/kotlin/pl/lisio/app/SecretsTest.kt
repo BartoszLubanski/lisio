@@ -43,10 +43,10 @@ class SecretsTest : ScreenShots() {
 
     @Test fun keyCanBeChangedAndRemovedAndSurvivesAReset() {
         val store = Store(services)
-        store.apiKey = "sk-1"
+        store.changeApiKey("sk-1")
         store.reset()
         assertEquals("sk-1", store.apiKey)
-        store.apiKey = ""
+        store.changeApiKey("")
         assertFalse("api-key" in services.savedSecrets)
     }
 }

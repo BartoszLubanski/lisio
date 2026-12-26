@@ -22,6 +22,7 @@ object CourseCatalog {
     val all: List<CourseInfo> = listOf(
         CourseInfo("en", "GB", listOf(LevelFile("A1", "files/en-a1.json"), LevelFile("A2", "files/en-a2.json"))),
         CourseInfo("es", "ES", listOf(LevelFile("A1", "files/es-a1.json"))),
+        CourseInfo("pl", "PL", listOf(LevelFile("A1", "files/pl-en-a1.json")), visible = false, from = "en"), // a pilot of three units (#232)
     )
 
     val default: CourseInfo get() = all.first()

@@ -3,14 +3,14 @@
 Content is the project's most valuable asset: the 48 English A1 units hold 532 words, 480 sentences, 294 grammar questions, 48 stories, 48 role-plays and 6 groups of minimal pairs.
 The code generates exercises from it, so **the quality and consistency of the content decide the quality of the lessons**.
 
-Course content is app content, so it stays in Polish (translations, explanations, questions). This document describes it in English.
+Course content is app content, so it stays in the language the course is explained in: Polish, and English for the Polish course. This document describes it in English.
 
 ## 1. Where it lives and how it gets into the app
 
 - File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
-- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam) and Spanish A1 (`es-a1.json`, 22 units, Spain Spanish; AI-written and self-reviewed, no human review yet)
+- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam) Spanish A1 (`es-a1.json`, 22 units, Spain Spanish; AI-written and self-reviewed, no human review yet) and, hidden, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
 - Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<course>-<level>.json`; the file has `"language": "en"`
-- Explanation language: `CourseInfo.from` (today always `pl`) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md)). The file repeats it as `"from"` when it is not `pl`
+- Explanation language: `CourseInfo.from` (`pl`, and `en` for the Polish pilot) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md)). The file repeats it as `"from"` when it is not `pl`
 - Code of a course: the target language (`en`, `es`), and for a course not explained in Polish also the explanation language (`pl-en`), see `courseId()`. Content IDs, file names and keys of the progress start with it
 - Names of the fields say nothing about the language (#230): `text` is in the target language, `translation` in the explanation language
 - Loading: `App.kt` reads the chosen level and the levels below it (`CourseInfo.ready`) → `Json { ignoreUnknownKeys = true }` → `Course`
@@ -212,6 +212,39 @@ A2 follows the plan of A1: 48 units in 6 sections. Every unit has 12 words with 
 | A2.6 · Świat wokół nas | Film i telewizja, Muzyka i książki, Jak to się robi?, Odkrycia, Kryminał, Pieniądze, Marzenia i przyszłość, Łączymy historię |
 
 The final exam draws its listening and reading tasks from 12, and every section ends with a real-life situation, like in A1.
+
+### Polish A1 for English speakers
+
+The first course explained in English ([ADR-0015](adr/0015-interface-languages.md), #232). File `pl-en-a1.json`, course code `pl-en`. A pilot of three units is written;
+the course is hidden (`visible = false`) and opens only in debug builds. The maintainer, a native speaker of Polish, reads the pilot before the rest is written.
+
+An English speaker needs other things first than a Polish learner of English. The order of the course:
+
+1. **Sounds and letters** a few at a time, always on words the learner already knows.
+2. **Pan and pani from the first unit.** Every shop, office and doctor needs them.
+3. **Phrases before rules.** `Jestem z Polski` and `w domu` are learned as wholes, the case behind them is explained later.
+4. **Nominative first:** `to jest`, `być`, three genders, adjectives, `mój` and `moja`.
+5. **The present tense by group of verbs:** `-m, -sz` (mam), then `-ę, -isz` (lubię), then `-ę, -esz` (piję).
+6. **Cases one by one, each with a reason to use it:** accusative (I have, I like, I'd like), genitive (I don't have, from, to, a kilo of), locative (where), instrumental (with, by bus, I'm a doctor).
+   Dative and vocative only in phrases (`podoba mi się`, `panie doktorze`).
+7. **Past and future last.** The past shows the gender of the speaker. Aspect only as pairs of common verbs; A2 comes back to it.
+
+| Section | Units (✅ = written) |
+|---|---|
+| A1.1 · First steps | ✅ Greetings (pan, pani), ✅ Who are you? (być), ✅ What is this? (gender), My family (mój, moja, ten, ta), Numbers and age (mam 20 lat), Colours (adjectives), Languages (mówię po polsku), What I have (mam and the accusative) |
+| A1.2 · Food and home | I like (lubię), In a café (poproszę), Meals (jem, piję), I don't have (genitive), At the market (kilo jabłek), My flat (gdzie?), Furniture (w, na and the locative), Prices (2 złote, 5 złotych) |
+| A1.3 · Every day | What time is it?, Days of the week, My day (się), Work and school (jestem lekarką), Hobbies (verb and infinitive), By bus or on foot (iść, jechać), With whom? (z and the instrumental), Weather and seasons |
+| A1.4 · Among people | Meeting up (chcę, mogę, muszę), On the phone, Invitations (do and the genitive), Clothes (plural), Shopping for clothes (podoba mi się), What people look like (widzę brata), Birthdays and dates, In a restaurant |
+| A1.5 · Out and about | Directions (imperative), In town, At the station, In a hotel, Countries and trips (do, na), At the doctor's (boli mnie), Body and health, Feelings |
+| A1.6 · Stories | Yesterday (byłem, byłam), What did you do? (past tense), They did it (oni, one), Childhood, Done! (robić and zrobić), Tomorrow (będę), Plans, My story (bo, więc, ale) |
+
+Each unit has the shape of the English A2 ones: 12 words with pictures, 10 sentences, extra sentences for reviews, 4 grammar cards, 6 or 7 questions (at least 4 of them have a typed version),
+a story of 8 lines, 2 can-do statements, a role-play and a writing task. The words list their forms (`forms`), because no rule gives them.
+Rules for the texts, on top of the list below:
+
+- natural Polish first: no `pani Nowak` as a form of address (it sounds rude), no `ja` and `ty` without a reason,
+- an answer about the speaker is right in both genders, so the English side never has to say who speaks,
+- a rule about endings names its common exceptions (`mężczyzna`, `noc`).
 
 ### Reviewing texts
 

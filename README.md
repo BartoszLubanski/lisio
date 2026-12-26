@@ -86,6 +86,7 @@ composeApp/src/    ← the shared code
 │  ├─ composeResources/files/en-a1.json   ← English A1 course (words, sentences, grammar, stories, role-plays…)
 │  ├─ composeResources/files/en-a2.json   ← English A2 course (same schema)
 │  ├─ composeResources/files/es-a1.json   ← Spanish A1 course (same schema)
+│  ├─ composeResources/files/pl-en-a1.json ← Polish A1 for English speakers, a hidden pilot
 │  └─ kotlin/pl/lisio/app/
 │     ├─ App.kt            ← entry point: loads the course, navigation
 │     ├─ model/            ← content models (kotlinx.serialization)

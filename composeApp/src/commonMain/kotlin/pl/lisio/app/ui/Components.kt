@@ -186,7 +186,7 @@ fun RichText(html: String, fontSize: Int = 16, boldColor: Color = C.PrimaryDeep)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         parseRich(html).forEach { b ->
             when (b) {
-                is RichBlock.Text -> Text(spansToAnnotated(b.spans, boldColor), fontSize = fontSize.sp, lineHeight = (fontSize * 1.55).sp, color = C.Text, fontWeight = FontWeight.SemiBold)
+                is RichBlock.Text -> Text(spansToAnnotated(b.spans, boldColor), autoSize = WholeWords(fontSize.sp), fontSize = fontSize.sp, lineHeight = (fontSize * 1.55).sp, color = C.Text, fontWeight = FontWeight.SemiBold)
                 is RichBlock.Table -> Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(2.dp, C.Line, RoundedCornerShape(12.dp))) {
                     b.rows.forEachIndexed { ri, row ->
                         Row(Modifier.fillMaxWidth().background(if (ri % 2 == 0) C.Soft else C.Surface).padding(horizontal = 8.dp, vertical = 7.dp)) {
@@ -231,10 +231,12 @@ fun IconAction(icon: ImageVector, description: String, tint: Color = C.Muted, en
 @Composable
 fun FoxBubble(text: String) {
     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(bottom = 18.dp)) {
-        Fox(52.dp)
-        Spacer(Modifier.width(8.dp))
+        if (LocalDensity.current.fontScale < LARGE_FONT) {
+            Fox(52.dp)
+            Spacer(Modifier.width(8.dp))
+        }
         Box(Modifier.clip(RoundedCornerShape(18.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = C.Text)
+            Text(text, fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(18.sp), fontSize = 18.sp, color = C.Text)
         }
     }
 }

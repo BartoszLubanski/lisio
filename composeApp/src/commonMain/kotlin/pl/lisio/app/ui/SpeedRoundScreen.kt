@@ -163,7 +163,8 @@ private fun SpeedOptions(app: AppController, s: SpeedSession, height: Dp) {
     val q = s.question
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = if (maxWidth / LocalDensity.current.fontScale < 270.dp) 1 else 2
-        val longWord = maxWidth < 400.dp && q.options.any { o -> o.split(' ').any { it.length > 11 } } // "najlepsza przyjaciółka" must not break in the middle
+        val longWord = maxWidth < 400.dp && q.options.any { o -> o.split(' ').any { it.length > 11 } } // all the options get smaller then, not only "najlepsza przyjaciółka"
+        val size = if (longWord && columns == 2) 15.sp else 18.sp
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             q.options.indices.chunked(columns).forEach { row ->
                 Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -173,7 +174,7 @@ private fun SpeedOptions(app: AppController, s: SpeedSession, height: Dp) {
                             Text(
                                 q.options[i], Modifier.align(Alignment.Center).heightIn(min = if (columns == 1) 0.dp else height).wrapContentHeight().padding(horizontal = if (columns == 1) 34.dp else 8.dp, vertical = if (columns == 1) 11.dp else 26.dp),
                                 color = when (state) { OptState.Right -> C.OkDeep; OptState.Wrong -> C.BadDeep; else -> C.Text },
-                                fontSize = if (longWord && columns == 2) 15.sp else 18.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                                autoSize = WholeWords(size), fontSize = size, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
                             )
                             if (state != OptState.Normal) OptionMark(state, Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp))
                             if (app.showKeyHints) KeyHint(i, false, Modifier.align(Alignment.TopStart).padding(8.dp))

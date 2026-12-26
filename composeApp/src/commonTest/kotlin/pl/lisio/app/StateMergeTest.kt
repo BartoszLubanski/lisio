@@ -141,7 +141,8 @@ class StateMergeTest {
         assertEquals(10, new.goal)
         assertEquals("es", new.course)
         assertTrue(new.onboarded && new.courseChosen)
-        assertEquals("en", merge(Device("laptop").st, phone.st).course, "a device in use keeps its course")
+        val used = merge(Device("laptop").st, phone.st)
+        assertEquals("en" to false, used.course to used.courseChosen, "a device in use keeps its course, also when it is just being chosen")
     }
 
     @Test fun postponedTaskStaysSettled() {

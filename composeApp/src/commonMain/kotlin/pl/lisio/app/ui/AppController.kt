@@ -31,6 +31,7 @@ import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.model.CourseInfo
+import pl.lisio.app.model.explainedIn
 import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.resources.*
 import org.jetbrains.compose.resources.StringResource
@@ -193,8 +194,26 @@ class AppController(
     /** Courses the learner can pick: visible ones, plus hidden ones (in progress) in debug builds. */
     val availableCourses: List<CourseInfo> get() = CourseCatalog.all.filter { it.visible || platform.debugBuild }
 
-    /** First run with more than one course: ask which language to learn. */
+    /** Languages somebody can learn in; every one of them has a course (ADR-0016). */
+    val learningLanguages: List<String> get() = availableCourses.map { it.from }.distinct()
+
+    /** No course is chosen: ask for the language to learn in and the course. */
     val needsCoursePick: Boolean get() = !st.courseChosen && availableCourses.size > 1
+
+    /**
+     * Learning in another language, so with other courses: goes to the one used last or to the only one, otherwise the learner picks.
+     * The whole app changes its language; the progress of every course stays.
+     */
+    fun learnIn(language: String) {
+        if (language == st.appLanguage) return
+        val courses = availableCourses.explainedIn(language)
+        val last = courses.map { it to lastAnswer(it) }.filter { it.second > 0 }.maxByOrNull { it.second }?.first ?: courses.singleOrNull()
+        if (last != null) return switchCourse(last.id)
+        platform.tts.stop()
+        store.update { it.copy(language = language, courseChosen = false) }
+    }
+
+    private fun lastAnswer(info: CourseInfo): Long = st.mem.filterKeys { it.startsWith("${info.id}.") }.maxOfOrNull { it.value.last } ?: 0
 
     /** Switches the course; `App` then loads its content and creates a new controller. */
     fun switchCourse(id: String) {
@@ -254,9 +273,10 @@ class AppController(
     fun postponed(skill: QuietSkill): Int = course?.let { Postponed.keys(st, it, skill).size } ?: 0
     fun postponedCount(st: AppState = this.st): Int = course?.let { Postponed.count(st, it) } ?: 0
 
-    /** The exam is passed, or (without an exam) every lesson is done and nothing is put off. */
+    /** The exam is passed, or (without an exam) every lesson is done and nothing is put off. Never in a course whose level is still being written. */
     fun levelFinished(st: AppState = this.st): Boolean {
         val c = course ?: return false
+        if (courseInfo.beta) return false
         return if (c.exam != null) !examPending(st) else c.units.indices.all { unitDone(it, st) } && postponedCount(st) == 0
     }
 

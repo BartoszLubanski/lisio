@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import pl.lisio.app.logic.Streak
+import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.platform.PlatformServices
 import kotlin.uuid.Uuid
 
@@ -128,7 +129,7 @@ data class AppState(
     val met: Set<String> = emptySet(),                       // extra sentences already met in reviews (#117)
     val voiceBannerClosed: Set<String> = emptySet(),         // courses whose "missing voice" message was closed (#109)
     val theme: String = "system",                            // "system" | "light" | "dark" (#86)
-    val language: String = "system",                         // interface: "system" | "pl" | "en" (#228), see AppLanguage
+    val language: String = "system",                         // language to learn in until a course is chosen: "system" | "pl" | "en", see [appLanguage]
     // ---- merging with other devices (#210), see StateMerge ----
     val device: String = "",                                 // the installation that adds to the counters above
     val others: Map<String, Share> = emptyMap(),             // device id -> its part of the counters; the rest is from this device
@@ -144,6 +145,12 @@ data class AppState(
     val progress: CourseProgress get() = courses[course] ?: CourseProgress()
     val level: String get() = progress.level
     val placementDone: Boolean get() = progress.placementDone
+
+    /**
+     * The language of the whole app, a value of [pl.lisio.app.ui.AppLanguage]: the one the chosen course is explained in (ADR-0016).
+     * It follows the course, so the two cannot differ after signing in on another device.
+     */
+    val appLanguage: String get() = CourseCatalog.find(course)?.from?.takeIf { courseChosen } ?: language
 
     fun withProgress(change: CourseProgress.() -> CourseProgress): AppState = copy(courses = courses + (course to progress.change()))
     fun withLevel(level: String): AppState = withProgress { copy(level = level) }
@@ -246,7 +253,7 @@ class Store(private val platform: PlatformServices) {
         state = AppState(
             course = keep.course, unlockAll = keep.unlockAll, goal = keep.goal,
             newPerDay = keep.newPerDay, hearts = keep.hearts,
-            audio = keep.audio, sound = keep.sound, speak = keep.speak, useMic = keep.useMic, theme = keep.theme, language = keep.language,
+            audio = keep.audio, sound = keep.sound, speak = keep.speak, useMic = keep.useMic, theme = keep.theme, language = keep.appLanguage,
             device = keep.device, resets = keep.resets + 1,
             changed = keep.changed.filterKeys { it == Changes.SETTINGS },
         )

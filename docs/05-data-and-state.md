@@ -16,7 +16,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 
 | Group | Fields | Notes |
 |---|---|---|
-| Courses (v3, [ADR-0012](adr/0012-multiple-target-languages.md)) | `course` (selected language), `courses: Map<lang, CourseProgress>` with `level`, `placementDone`; `courseChosen` (first-run picker done); `AppState.level` / `placementDone` read the selected course | XP, streak, goal and settings are shared |
+| Courses (v3, [ADR-0012](adr/0012-multiple-target-languages.md)) | `course` (selected language), `courses: Map<lang, CourseProgress>` with `level`, `placementDone`; `courseChosen` (false = the app asks for the language to learn in and the course); `AppState.level` / `placementDone` read the selected course | XP, streak, goal and settings are shared |
 | Progress | `done` (`"<unit id>#<lesson>"`), `mem` (item memory), `writes` ("Write about yourself" texts, keyed by unit ID), `placementDone` | keys are stable content IDs, see below |
 | Statistics | `xp`, `streak`, `lastDay`, `dayXp`, `dayIdx`, `lessons`, `sessions` | days computed as `(nowMillis + tzOffset) / 86,400,000` |
 | Settings | `goal`, `audio`, `sound`, `speak`, `useMic`, `unlockAll`, `reminder`, `reminderHour`, `newPerDay` (new item limit, 30 by default), `hearts` (false = no-hearts mode) | |
@@ -180,7 +180,7 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
   and stays in memory. Signing out removes the login; so does an answer of the server that the login is no longer valid, but not a missing connection.
   Whoever has the refresh token has the account, so on iOS it needs the Keychain before the account is shown in releases.
 - Deleting the account (password asked again) first removes the progress from the server, then the account at Firebase. The progress stays on the device.
-- "Reset progress" (`AppController.startAgain`, `Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, the API key, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone, theme and interface language. The onboarding then asks for the goal and the reminder again.
+- "Reset progress" (`AppController.startAgain`, `Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, the API key, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone, theme and the language to learn in. The onboarding then asks for the goal and the reminder again.
   Signed in, it also counts on the server and on every other device of the account, and the question says so. Signed out, the account keeps its progress.
 - Before adding analytics: the age group decision ([01](01-vision-and-goals.md#who-it-is-for)), a privacy policy and the Google Play "Data safety" form.
 
@@ -201,7 +201,7 @@ and `StateMergeTest` checks them on random histories of three devices:
 | Answer log | answers of both sides in the order of time, the last 1,000 |
 | Learning settings (goal, new items a day, hearts, test mode), course level, own texts, postponed tasks | the later change wins (`Changes`) |
 | Streak | counted again from the days learned on either device; a frozen day is a bridge |
-| Sound, reading aloud, microphone, reminder, theme, interface language, selected course | not merged, they belong to the device; only a new device takes over the course |
+| Sound, reading aloud, microphone, reminder, theme, language to learn in, selected course | not merged, they belong to the device; only a new device takes over the course |
 
 **Counters.** The state keeps the totals, because the app shows them and counts them up. `others` says which part came from other devices; the rest
 is the part of `device`. The part of one device only grows, so of two values the larger one is the newer one, and nothing is counted twice.

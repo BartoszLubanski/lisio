@@ -48,12 +48,21 @@
     <string name="onb_not_now">Nie teraz</string>
 
     <!-- course picker -->
+    <string name="onb_language_title">W jakim języku chcesz się uczyć?</string>
+    <string name="onb_language_text">W tym języku będą przyciski, tłumaczenia i wyjaśnienia. Od niego zależy też, jakie kursy możesz wybrać.</string>
+    <string name="onb_language_courses">Kursy: %1$s</string>
+    <string name="learning_language">Język, w którym się uczysz</string>
+    <string name="learning_language_sub">Przyciski, tłumaczenia i wyjaśnienia. Od niego zależy też lista kursów.</string>
+    <string-array name="course_beta_units">
+        <item>A1, na razie %1$d część</item>
+        <item>A1, na razie %1$d części</item>
+        <item>A1, na razie %1$d części</item>
+    </string-array>
     <string name="course_pick_title">Czego chcesz się uczyć?</string>
     <string name="course_pick_sub">Kurs zmienisz w każdej chwili w Profilu. Postęp każdego języka zostaje zapisany.</string>
     <string name="profile_course">Kurs</string>
     <string name="course_beta">beta</string>
     <string name="course_levels">Poziomy: %1$s</string>
-    <string name="course_explained">Objaśnienia %1$s</string>
 
     <!-- accessibility labels of icon-only buttons -->
     <string name="voice_missing">Brak %1$s głosu</string>
@@ -373,6 +382,8 @@
         <item>Poznałeś dziś %1$d nowe elementy. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
         <item>Poznałeś dziś %1$d nowych elementów. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
     </string-array>
+    <string name="path_beta_end_title">Kolejne części w przygotowaniu</string>
+    <string name="path_beta_end_text">Ten kurs jeszcze powstaje. Na razie powtarzaj to, co już umiesz.</string>
     <string name="plan_level_done_title">Poziom ukończony</string>
     <string name="plan_level_done_text">Powtarzaj, żeby nie zapomnieć – system podpowie, kiedy.</string>
     <string-array name="plan_daily_review">
@@ -914,8 +925,6 @@
     <string name="profile_theme_light">Jasny</string>
     <string name="profile_theme_dark">Ciemny</string>
     <!-- Interface language (#228); the names of languages are the same in every file -->
-    <string name="profile_language">Język aplikacji</string>
-    <string name="profile_language_system">Jak w systemie</string>
     <string name="language_pl">Polski</string>
     <string name="language_en">English</string>
     <!-- Wide layout (#87) -->

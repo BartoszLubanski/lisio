@@ -22,6 +22,7 @@ import pl.lisio.app.logic.Postponed
 import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
+import pl.lisio.app.model.CourseInfo
 import pl.lisio.app.platform.*
 import pl.lisio.app.sync.Sync
 import pl.lisio.app.ui.*
@@ -29,8 +30,8 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 
-/** Draws screens with the real course off-screen; the pictures land in `composeApp/build/screens`. */
-abstract class ScreenShots {
+/** Draws screens with the real course [info] off-screen; the pictures land in `composeApp/build/screens`. */
+abstract class ScreenShots(private val info: CourseInfo = CourseCatalog.default) {
     protected class FakeServices(private val heard: String? = null, voice: VoiceStatus = VoiceStatus.READY, guide: VoiceGuide = VoiceGuide.ANDROID) : PlatformServices {
         override val name = "Test"
         override var screenReader = false
@@ -94,7 +95,7 @@ abstract class ScreenShots {
 
     protected val course: Course = course("A1")
 
-    protected fun course(level: String): Course = CourseCatalog.default.file(level)!!.let { path ->
+    protected fun course(level: String): Course = info.file(level)!!.let { path ->
         val f = listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first { it.exists() }
         Json { ignoreUnknownKeys = true }.decodeFromString(Course.serializer(), f.readText())
     }
@@ -104,7 +105,7 @@ abstract class ScreenShots {
     protected fun app(theme: String = ThemeMode.LIGHT, heard: String? = null, services: FakeServices = FakeServices(heard), auth: AuthRepository? = null, sync: ((Store) -> Sync)? = null): AppController {
         val store = Store(services)
         store.update { it.copy(onboarded = true, theme = theme) }
-        return AppController(services, store, CourseCatalog.default, course, auth, sync?.invoke(store))
+        return AppController(services, store, info, course, auth, sync?.invoke(store))
     }
 
     /** Renders [content] until resources and entry animations settle and saves the picture. */
@@ -135,14 +136,15 @@ abstract class ScreenShots {
 
     /** A learner in the middle of the course: some words are strong, some fade, some tasks were put off. */
     protected fun busy(theme: String): AppController = app(theme).also { a ->
-        val lessons = (0..18).flatMap { ui -> (0 until LESSONS_PER_UNIT).map { ui to it } } + (0..2).map { 19 to it }
+        val now = minOf(19, course.units.lastIndex) // a course in beta has only a few units
+        val lessons = (0 until now).flatMap { ui -> (0 until LESSONS_PER_UNIT).map { ui to it } } + (0..2).map { now to it }
         a.store.update { st -> st.copy(done = lessons.mapTo(mutableSetOf()) { (ui, l) -> Memory.lessonKey(course, ui, l) }, dayXp = 8, xp = 12450, streak = 23, lessons = 117, sessions = 140) }
         a.store.update { start ->
-            course.units.take(20).flatMap { it.words }.foldIndexed(start) { i, before, w ->
+            course.units.take(now + 1).flatMap { it.words }.foldIndexed(start) { i, before, w ->
                 (0..i % 4).fold(before) { st, n -> Memory.answer(st, w.id, Grade.GOOD, Effort.RECALL, a.now() - (30 - n * 6 - i % 7) * Memory.DAY).state }
             }
         }
-        val putOff = course.units[3].words.take(4).map { it.id }
+        val putOff = course.units[minOf(3, now)].words.take(4).map { it.id }
         a.store.update { st -> Postponed.add(putOff.take(3).fold(st) { s, key -> Postponed.add(s, QuietSkill.LISTEN, key) }, QuietSkill.SPEAK, putOff[3]) }
     }
 

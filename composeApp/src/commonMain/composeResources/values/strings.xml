@@ -48,12 +48,20 @@
     <string name="onb_not_now">Not now</string>
 
     <!-- course picker -->
+    <string name="onb_language_title">Which language do you want to learn in?</string>
+    <string name="onb_language_text">Buttons, translations and explanations will be in this language. It also decides which courses you can take.</string>
+    <string name="onb_language_courses">Courses: %1$s</string>
+    <string name="learning_language">Language you learn in</string>
+    <string name="learning_language_sub">For buttons, translations and explanations. It also decides which courses you see.</string>
+    <string-array name="course_beta_units">
+        <item>A1, %1$d unit so far</item>
+        <item>A1, %1$d units so far</item>
+    </string-array>
     <string name="course_pick_title">What do you want to learn?</string>
     <string name="course_pick_sub">You can change the course in Profile at any time. Your progress in each language is kept.</string>
     <string name="profile_course">Course</string>
     <string name="course_beta">beta</string>
     <string name="course_levels">Levels: %1$s</string>
-    <string name="course_explained">Explained %1$s</string>
 
     <!-- accessibility labels of icon-only buttons -->
     <string name="voice_missing">No %1$s voice</string>
@@ -367,6 +375,8 @@
         <item>You have met %1$d new item today. Your brain stores it while you rest – come back tomorrow or practise listening.</item>
         <item>You have met %1$d new items today. Your brain stores them while you rest – come back tomorrow or practise listening.</item>
     </string-array>
+    <string name="path_beta_end_title">More units are on the way</string>
+    <string name="path_beta_end_text">This course is still being written. For now, keep reviewing what you know.</string>
     <string name="plan_level_done_title">Level completed</string>
     <string name="plan_level_done_text">Keep reviewing so that you don't forget – the app will tell you when.</string>
     <string-array name="plan_daily_review">
@@ -886,8 +896,6 @@
     <string name="profile_theme_light">Light</string>
     <string name="profile_theme_dark">Dark</string>
     <!-- Interface language (#228); the names of languages are the same in every file -->
-    <string name="profile_language">App language</string>
-    <string name="profile_language_system">Same as system</string>
     <string name="language_pl">Polski</string>
     <string name="language_en">English</string>
     <!-- Wide layout (#87) -->

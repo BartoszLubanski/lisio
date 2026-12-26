@@ -22,57 +22,72 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.model.CourseInfo
+import pl.lisio.app.model.explainedIn
 import pl.lisio.app.resources.*
 
 /**
- * First-run flow (#81): welcome → course → daily goal → reminder. Settings are saved at the end;
- * the placement test is then offered on the Learn tab. Shown once (`AppState.onboarded`).
+ * First-run flow (#81): welcome → language to learn in → course → daily goal → reminder. Only the language is saved at once, because the next
+ * steps are written in it (ADR-0016); the rest at the end. The placement test is then offered on the Learn tab. Shown once (`AppState.onboarded`).
  */
 @Composable
 fun OnboardingScreen(app: AppController) {
-    var step by remember { mutableStateOf(0) }
-    var course by remember { mutableStateOf(app.courseInfo.id) }
+    var index by remember { mutableStateOf(-1) } // -1 = the welcome screen
+    var picked by remember { mutableStateOf(app.courseInfo.id) }
     var goal by remember { mutableStateOf(20) }
     var hour by remember { mutableStateOf(18) }
     val reminderTitle = stringResource(Res.string.reminder_title)
     val reminderBody = stringResource(Res.string.reminder_body)
     val courses = coursesToChoose(app)
-    // step ids after the welcome screen; desktop and web have no reminders, so there is nothing to ask about (#198)
-    val steps = listOfNotNull(1.takeIf { courses.size > 1 }, 2, 3.takeIf { app.platform.reminders.available })
+    val course = courses.firstOrNull { it.id == picked } ?: courses.firstOrNull() // another language has other courses
+    // desktop and web have no reminders, so there is nothing to ask about (#198)
+    val steps = listOfNotNull(Step.LANGUAGE.takeIf { app.learningLanguages.size > 1 }, Step.COURSE, Step.GOAL, Step.REMINDER.takeIf { app.platform.reminders.available })
 
     fun finish(reminder: Boolean) {
         app.store.update {
             it.copy(
                 goal = goal, reminder = reminder && app.platform.reminders.available, reminderHour = hour,
-                onboarded = true, courseChosen = true,
+                onboarded = true, courseChosen = true, course = course?.id ?: it.course,
             )
         }
         app.applyReminder(reminderTitle, reminderBody)
-        if (course != app.courseInfo.id) app.switchCourse(course)
     }
+    fun next() { if (index < steps.lastIndex) index++ else finish(false) }
 
-    if (step == 0) { Welcome(app) { step = steps.first() }; return }
+    val step = steps.getOrNull(index)
+    if (step == null) { Welcome(courses) { index = 0 }; return }
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().wrapContentWidth().widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
-        val index = steps.indexOf(step)
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 16.dp)) {
-            IconAction(LisIcons.ChevronLeft, stringResource(Res.string.cd_previous)) { step = steps.getOrNull(index - 1) ?: 0 }
+            IconAction(LisIcons.ChevronLeft, stringResource(Res.string.cd_previous)) { index-- }
             Spacer(Modifier.width(8.dp))
             ProgressBar((index + 1f) / steps.size, Modifier.weight(1f), height = 10.dp, name = stringResource(Res.string.a11y_progress))
             Spacer(Modifier.width(10.dp))
             Text(stringResource(Res.string.onb_step, index + 1, steps.size), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
         }
         when (step) {
-            1 -> StepPage(stringResource(Res.string.course_pick_title), stringResource(Res.string.course_pick_sub), Res.string.onb_next, { step = 2 }) {
-                courses.forEach { info ->
-                    Choice(selected = course == info.id, onClick = { course = info.id }) {
+            Step.LANGUAGE -> StepPage(stringResource(Res.string.onb_language_title), stringResource(Res.string.onb_language_text), Res.string.onb_next, ::next) {
+                val shown = stringResource(Res.string.app_language)
+                app.learningLanguages.forEach { language ->
+                    Choice(selected = shown == language, onClick = { app.store.update { it.copy(language = language) } }) {
                         Column {
-                            Text(LanguageNames.name(info.language), fontWeight = FontWeight.Black, fontSize = 18.sp)
-                            ExplainedIn(info)
+                            Text(LanguageNames.own(language), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                            val names = app.availableCourses.explainedIn(language).map { LanguageNames.name(it.language) }
+                            Text(stringResource(Res.string.onb_language_courses, names.joinToString(", ")), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     }
                 }
             }
-            2 -> StepPage(stringResource(Res.string.onb_goal_title), stringResource(Res.string.onb_goal_hint), Res.string.onb_next, { if (3 in steps) step = 3 else finish(false) }) {
+            Step.COURSE -> StepPage(stringResource(Res.string.course_pick_title), stringResource(Res.string.course_pick_sub), Res.string.onb_next, ::next) {
+                courses.forEach { info ->
+                    Choice(selected = info == course, onClick = { picked = info.id }) {
+                        Column {
+                            Text(LanguageNames.name(info.language), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                            CourseSize(app, info)
+                        }
+                    }
+                }
+            }
+            Step.GOAL -> StepPage(stringResource(Res.string.onb_goal_title), stringResource(Res.string.onb_goal_hint), Res.string.onb_next, ::next) {
                 listOf(
                     Triple(10, Res.string.onb_goal_casual, Res.string.onb_goal_casual_sub),
                     Triple(20, Res.string.onb_goal_regular, Res.string.onb_goal_regular_sub),
@@ -88,7 +103,7 @@ fun OnboardingScreen(app: AppController) {
                     }
                 }
             }
-            else -> StepPage(stringResource(Res.string.onb_reminder_title), stringResource(Res.string.onb_reminder_text), Res.string.onb_reminder_on, { finish(true) },
+            Step.REMINDER -> StepPage(stringResource(Res.string.onb_reminder_title), stringResource(Res.string.onb_reminder_text), Res.string.onb_reminder_on, { finish(true) },
                 secondary = Res.string.onb_not_now, onSecondary = { finish(false) }) {
                 listOf(8 to Res.string.onb_time_morning, 12 to Res.string.onb_time_noon, 18 to Res.string.onb_time_after_work, 21 to Res.string.onb_time_evening).forEach { (h, label) ->
                     Choice(selected = hour == h, onClick = { hour = h }) {
@@ -101,26 +116,25 @@ fun OnboardingScreen(app: AppController) {
     }
 }
 
+private enum class Step { LANGUAGE, COURSE, GOAL, REMINDER }
+
+/** "Hello" in the languages the learner can choose. */
+private val GREETINGS = mapOf("en" to "Hello", "es" to "¡Hola!", "pl" to "Cześć!")
+
 @Composable
-private fun Welcome(app: AppController, onStart: () -> Unit) {
+private fun Welcome(courses: List<CourseInfo>, onStart: () -> Unit) {
     PicturePage(
         "scene-town", share = .5f,
         mark = { Box(Modifier.size(92.dp).clip(CircleShape).background(C.Ground).padding(5.dp).clip(CircleShape).background(C.PrimaryLight), contentAlignment = Alignment.Center) { Fox(62.dp) } },
         overlay = {
-            Bubble("Hello", C.Blue, Color.White, Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 24.dp, top = 20.dp))
-            Bubble("¡Hola!", C.Ok, Color.White, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 24.dp, top = 44.dp))
+            val greetings = courses.mapNotNull { GREETINGS[it.language] }
+            greetings.getOrNull(0)?.let { Bubble(it, C.Blue, Color.White, Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 24.dp, top = 20.dp)) }
+            greetings.getOrNull(1)?.let { Bubble(it, C.Ok, Color.White, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 24.dp, top = 44.dp)) }
         },
         buttons = { Btn3D(stringResource(Res.string.onb_start), Modifier.fillMaxWidth(), onClick = onStart) },
     ) {
         Spacer(Modifier.height(4.dp))
         PageHeading(stringResource(Res.string.onb_welcome_title), stringResource(Res.string.onb_welcome_text))
-        Spacer(Modifier.height(16.dp))
-        val shown = stringResource(Res.string.app_language)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            listOf(AppLanguage.POLISH to Res.string.language_pl, AppLanguage.ENGLISH to Res.string.language_en).forEach { (language, label) ->
-                ChoiceChip(stringResource(label), shown == language) { app.store.update { it.copy(language = language) } }
-            }
-        }
     }
 }
 

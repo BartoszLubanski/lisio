@@ -4,7 +4,8 @@ import kotlinx.serialization.json.Json
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.model.CourseInfo
-import pl.lisio.app.model.explainedFirst
+import pl.lisio.app.model.explainedIn
+import pl.lisio.app.ui.AppLanguage
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,11 +26,21 @@ class CourseCatalogTest {
         }
     }
 
-    /** ADR-0015: the learner sees first what they can read; the order of the catalog decides the rest. */
-    @Test fun coursesExplainedInTheLanguageOfTheInterfaceComeFirst() {
+    /** ADR-0016: the learner sees the courses explained in the language they learn in, and every such language has one. */
+    @Test fun everyLanguageOfTheAppHasACourse() {
         val list = listOf(CourseInfo("en", "GB", emptyList()), CourseInfo("es", "ES", emptyList()), CourseInfo("pl", "PL", emptyList(), from = "en"))
-        assertEquals(listOf("en", "es", "pl-en"), list.explainedFirst("pl").map { it.id })
-        assertEquals(listOf("pl-en", "en", "es"), list.explainedFirst("en").map { it.id })
+        assertEquals(listOf("en", "es"), list.explainedIn("pl").map { it.id })
+        assertEquals(listOf("pl-en"), list.explainedIn("en").map { it.id })
+        assertEquals(setOf(AppLanguage.POLISH, AppLanguage.ENGLISH), CourseCatalog.visible.map { it.from }.toSet())
+    }
+
+    /** A course in beta says how many units it has; a complete first level ends with an exam. */
+    @Test fun betaTellsTheTruth() {
+        CourseCatalog.all.forEach { info ->
+            val first = json.decodeFromString(Course.serializer(), resource(info.levels.first().file).readText())
+            if (info.beta) assertEquals(first.units.size to 1, info.betaUnits to info.levels.size, info.id)
+            if (info.visible) assertEquals(info.beta, first.exam == null, info.id)
+        }
     }
 
     @Test fun catalogFilesExistAndMatch() {

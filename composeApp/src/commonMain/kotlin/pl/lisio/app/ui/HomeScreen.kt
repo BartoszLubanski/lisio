@@ -407,8 +407,9 @@ private fun ProfileTab(app: AppController) {
     ProfileLinks(app)
     app.auth?.let { AccountCard(app, it) }
     LearningStats(app)
-    if (app.availableCourses.size > 1) SectionCard {
-        Text(stringResource(Res.string.profile_course), fontWeight = FontWeight.Black, modifier = Modifier.padding(bottom = 8.dp))
+    SectionCard {
+        LearningLanguageChoice(app)
+        Text(stringResource(Res.string.profile_course), fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
         CourseChoices(app)
     }
     SectionCard {
@@ -418,7 +419,6 @@ private fun ProfileTab(app: AppController) {
         }
         SettingRow(stringResource(Res.string.profile_hearts), stringResource(Res.string.profile_hearts_sub), st.hearts) { v -> app.store.update { it.copy(hearts = v) } }
         ThemeRow(st.theme) { t -> app.store.update { it.copy(theme = t) } }
-        LanguageRow(st.language) { l -> app.store.update { it.copy(language = l) } }
         SettingRow(stringResource(Res.string.profile_sounds), null, st.sound) { v -> app.store.update { it.copy(sound = v) } }
         SettingRow(stringResource(Res.string.profile_audio), if (app.platform.tts.available) stringResource(Res.string.profile_audio_sub) else stringResource(Res.string.profile_audio_unavailable), st.audio && app.platform.tts.available) { v -> app.store.update { it.copy(audio = v) } }
         VoiceRow(app)
@@ -443,8 +443,10 @@ private fun ProfileTab(app: AppController) {
             app.store.changeApiKey(keyDraft.trim()); app.showToast(text(Res.string.toast_saved))
         }
     }
-    GhostBtn(stringResource(Res.string.profile_placement), Modifier.fillMaxWidth()) { app.startSession(SessionKind.PLACEMENT) }
-    Spacer(Modifier.height(10.dp))
+    if (!app.courseInfo.beta) {
+        GhostBtn(stringResource(Res.string.profile_placement), Modifier.fillMaxWidth()) { app.startSession(SessionKind.PLACEMENT) }
+        Spacer(Modifier.height(10.dp))
+    }
     GhostBtn(stringResource(Res.string.profile_reset), Modifier.fillMaxWidth()) { confirmReset = true }
     PlatformBackHandler(enabled = confirmReset) { confirmReset = false }
     if (confirmReset) AlertDialog(
@@ -512,18 +514,6 @@ private fun ThemeRow(value: String, onPick: (String) -> kotlin.Unit) {
         FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(ThemeMode.SYSTEM to Res.string.profile_theme_system, ThemeMode.LIGHT to Res.string.profile_theme_light, ThemeMode.DARK to Res.string.profile_theme_dark)
                 .forEach { (mode, label) -> ChoiceChip(stringResource(label), value == mode) { onPick(mode) } }
-        }
-    }
-}
-
-/** Language of the interface (#228). The course keeps its own language. */
-@Composable
-private fun LanguageRow(value: String, onPick: (String) -> kotlin.Unit) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text(stringResource(Res.string.profile_language), fontWeight = FontWeight.ExtraBold)
-        FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(AppLanguage.SYSTEM to Res.string.profile_language_system, AppLanguage.POLISH to Res.string.language_pl, AppLanguage.ENGLISH to Res.string.language_en)
-                .forEach { (language, label) -> ChoiceChip(stringResource(label), value == language) { onPick(language) } }
         }
     }
 }

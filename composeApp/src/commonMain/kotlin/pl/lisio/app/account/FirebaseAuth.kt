@@ -45,6 +45,8 @@ class FirebaseAuth(
     private val firebase: Firebase,
     private val secrets: KeyValueStore,
     private val time: TimeSource = TimeSource.Monotonic, // the clock of the device may be changed at any moment
+    /** Language of the e-mails, asked for before every request. */
+    private val language: () -> String = { "en" },
     private val http: HttpClient = HttpClient { install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MS } },
 ) : AuthRepository {
     @Serializable
@@ -119,7 +121,7 @@ class FirebaseAuth(
 
     private suspend fun account(action: String, body: JsonObjectBuilder.() -> kotlin.Unit): JsonObject =
         call("${firebase.accounts}:$action", TextContent(buildJsonObject(body).toString(), ContentType.Application.Json)) {
-            header("X-Firebase-Locale", "pl") // language of the e-mail with the link
+            header("X-Firebase-Locale", language()) // language of the e-mail with the link
         }
 
     private suspend fun call(url: String, body: OutgoingContent, more: HttpRequestBuilder.() -> kotlin.Unit = {}): JsonObject {

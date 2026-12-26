@@ -20,7 +20,7 @@ It is a portfolio project built to commercial standards: a documented architectu
   and a daily planner that keeps reviews manageable.
 - **Producing, not only recognising:** typing whole sentences with fair grading, transforming and correcting sentences,
   and short real-life conversations answered in the learner's own words.
-- **Interface in English or Polish**, switched in the app. The courses themselves are explained in Polish.
+- **You choose the language you learn in.** It decides the whole interface and the courses: in Polish – English and Spanish, in English – the beginning of a Polish course (beta, 3 units).
 - **Mistakes typical for Polish speakers** are recognised, explained and practised.
 - **More than 600 illustrations in one style**, bundled with the app: words, topics, people and a landscape that is the learning path.
 - **Adaptive placement test**, streaks with freezes, a daily goal and an optional mode without hearts.
@@ -86,7 +86,7 @@ composeApp/src/    ← the shared code
 │  ├─ composeResources/files/en-a1.json   ← English A1 course (words, sentences, grammar, stories, role-plays…)
 │  ├─ composeResources/files/en-a2.json   ← English A2 course (same schema)
 │  ├─ composeResources/files/es-a1.json   ← Spanish A1 course (same schema)
-│  ├─ composeResources/files/pl-en-a1.json ← Polish A1 for English speakers, a hidden pilot
+│  ├─ composeResources/files/pl-en-a1.json ← Polish A1 for English speakers, a pilot in beta
 │  └─ kotlin/pl/lisio/app/
 │     ├─ App.kt            ← entry point: loads the course, navigation
 │     ├─ model/            ← content models (kotlinx.serialization)

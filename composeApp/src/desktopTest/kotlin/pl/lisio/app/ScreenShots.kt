@@ -32,6 +32,7 @@ abstract class ScreenShots {
         override val name = "Test"
         override var screenReader = false
         override var reducedMotion = false
+        override var signInPage: SignInPage? = null
         var voice by mutableStateOf(voice)
         override val tts = object : Tts {
             override val status get() = this@FakeServices.voice

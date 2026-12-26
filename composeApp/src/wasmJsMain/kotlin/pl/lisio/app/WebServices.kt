@@ -2,12 +2,15 @@
 
 package pl.lisio.app
 
+import androidx.compose.ui.unit.dp
 import kotlin.js.ExperimentalWasmJsInterop
 import pl.lisio.app.platform.KeyValueStore
 import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.platform.Reminders
 import pl.lisio.app.platform.SpeechInput
 import pl.lisio.app.platform.Tts
+import pl.lisio.app.platform.WebSignIn
+import pl.lisio.app.ui.windowScale
 
 /**
  * Browser implementation of the platform services. Progress is saved in the `localStorage` of the browser.
@@ -32,6 +35,9 @@ class WebServices : PlatformServices {
 
     override val reducedMotion: Boolean get() = jsReducedMotion()
 
+    /** On a big monitor the form grows with the rest of the app. */
+    override val signInPage = WebSignIn { windowScale(jsWindowWidth().dp, jsWindowHeight().dp) }
+
     override fun beep(ok: Boolean) = jsBeep(ok)
     override fun nowMillis(): Long = jsNow().toLong()
     override fun tzOffsetMillis(): Long = jsTimeZoneOffsetMinutes() * -60_000L
@@ -46,6 +52,10 @@ class LocalStorage(private val prefix: String) : KeyValueStore {
 
     override fun remove(key: String) { if (OneTab.maySave()) jsRemoveItem(prefix + key) }
 }
+
+private fun jsWindowWidth(): Int = js("window.innerWidth")
+
+private fun jsWindowHeight(): Int = js("window.innerHeight")
 
 private fun jsReducedMotion(): Boolean = js("matchMedia('(prefers-reduced-motion: reduce)').matches")
 

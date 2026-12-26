@@ -138,6 +138,7 @@ Target `wasmJs`, source set `wasmJsMain` (#198), roadmap stage 4, [ADR-0010](adr
 | Back | `WebBack` and `PageHistory` (tested in `commonTest`): while a screen or a sheet can be closed, up to three extra entries of the page lie on top of the history, and leaving one means "back"; Esc does the same | browsers skip entries added without a touch, so one is added per touch; after three times "back" without a touch the page is left. On Home, back leaves the page at once |
 | Fonts | Nunito, and `lisio_symbols.ttf` for →, ✓ and ʌ, which Nunito does not have (`SymbolsFont` in `main.kt`) | Compose downloads missing characters from `fonts.gstatic.com`, so Google would learn who is learning. `FontCoverageTest` fails for a character without a font; draw it in `scripts/make_symbols_font.py` |
 | Text fields | `jsRepairTextFields` repairs two faults of Compose 1.13: it writes `autocorrect="on"` although the app asks for `autoCorrectEnabled = false` (the keyboard of a phone then corrected misspelled answers), and it can put the cursor behind the end of the text, which stopped the whole app | check after every upgrade of Compose whether they are still needed |
+| Signing in | `WebSignIn` (`SignInPage`): a `<dialog>` with real fields from the template in `index.html`, over the app. The rules, texts and messages stay in `SignInScreen` (#214) | browsers and password managers do not see fields drawn by Compose, and letters typed right after Tab could land in the field before. Test it on `localhost` with `?debug` and an own `fetch`, never with an account in the real project |
 | On-screen keyboard | `index.html` gives the app the height of the visible part of the page (`visualViewport`), so "Sprawdź" stays above the keyboard | |
 | Keyboard | shortcuts are shown when the device has a mouse (`hasKeyboard`) | |
 | Reminders | `available = false` | a page cannot wake itself up; the onboarding skips the question |
@@ -158,10 +159,10 @@ Skia 3.1 MB, the app 1.9 MB, Nunito 0.3 MB, the English course 0.1 MB. Pictures 
 
 | # | Problem | Solution |
 |---|---|---|
-| 1 | Safari deletes the progress of a site that was not visited for 7 days | an account keeps the progress ([05 §7](05-data-and-state.md#7-sync-with-the-account)), as soon as gap 4 is solved and the published version shows it; until then the README says so |
+| 1 | Safari deletes the progress of a site that was not visited for 7 days | an account keeps the progress ([05 §7](05-data-and-state.md#7-sync-with-the-account)), as soon as the published version shows it (#241); until then the README says so |
 | 2 | Not tried on real devices with Safari or Firefox | before the link goes into the README, open it on an iPhone and in Firefox |
 | 3 | Letters that arrive every 20 ms can change places (Compose 1.13); every 85 ms they are right, also on a processor slowed down four times | nobody types that fast, but programs that type for people do; try again after an upgrade |
-| 4 | Sign-in form (#212): browsers and password managers do not see the fields, because Compose draws them itself, so they neither fill in nor save the password. After Tab, letters typed within two frames (33 ms, more on a slow computer) still go to the previous field, so the start of a password could show up in the address | to be solved before the account is shown in the published web version |
+| 4 | ~~Sign-in form: password managers do not see the fields~~ | ✅ real fields of the page (#214). The question about the password when deleting the account is still drawn by Compose, so there it has to be typed |
 
 ## 6. Adding a new platform service
 

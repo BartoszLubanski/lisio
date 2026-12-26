@@ -18,6 +18,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CompletableDeferred
 import pl.lisio.app.account.*
+import pl.lisio.app.platform.SignInForm
+import pl.lisio.app.platform.SignInPage
 import pl.lisio.app.sync.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -126,6 +128,52 @@ class AccountScreensTest : ScreenShots() {
             assertTrue("Jeśli ten adres ma konto" in this)
             assertEquals(listOf("reset ewa@example.com"), auth.calls)
         }
+    }
+
+    /** In a browser the form is a part of the page (#214); the rules and the messages are the same. */
+    @Test fun theFormOfAWebPageFollowsTheSameRules() {
+        val page = object : SignInPage {
+            var form: SignInForm? = null
+            override fun show(form: SignInForm) { this.form = form }
+            override fun hide() { form = null }
+        }
+        val auth = FakeAuth()
+        val a = app(auth = auth)
+        (a.platform as FakeServices).signInPage = page
+        a.tab = Tab.Profile
+        a.screen = pl.lisio.app.ui.Screen.SignIn(create = true)
+        Screen(a).use { s ->
+            fun form() = page.form!!
+            assertEquals("Załóż konto", form().title)
+            assertEquals("Mam co najmniej 16 lat", form().age)
+            assertTrue(form().create && "Google Firebase" in form().note!!)
+            assertFalse("Adres e-mail" in s, "the app draws no second form")
+            form().onSubmit("jan@example.com", "dlugie-haslo", false); s.settle()
+            assertTrue(form().problem!!.startsWith("Zaznacz pole z wiekiem"))
+            assertTrue(auth.calls.isEmpty())
+
+            form().onChange(); s.settle()
+            assertEquals("Zaloguj się", form().title)
+            assertNull(form().problem); assertNull(form().age); assertNull(form().note)
+            form().onForgot("jan@example.com"); s.settle()
+            assertTrue(form().notice!!.startsWith("Jeśli ten adres ma konto"))
+            auth.gate = CompletableDeferred()
+            form().onSubmit("jan@example.com", "haslo", false); s.settle()
+            assertTrue(form().busy)
+            auth.gate.complete(kotlin.Unit); s.settle()
+            assertEquals(listOf("reset jan@example.com", "signIn jan@example.com haslo"), auth.calls)
+            assertNull(page.form, "the form is gone with the screen")
+
+            a.screen = pl.lisio.app.ui.Screen.SignIn(create = false); s.settle()
+            form().onClose(); s.settle()
+            assertNull(page.form)
+            assertEquals(pl.lisio.app.ui.Screen.Home, a.screen)
+        }
+    }
+
+    @Test fun coloursForTheStyleSheet() {
+        assertEquals("#0a0b0c", androidx.compose.ui.graphics.Color(0xFF0A0B0C).hex())
+        assertEquals("#ffffff", androidx.compose.ui.graphics.Color.White.hex())
     }
 
     @Test fun deletingAsksForThePassword() {

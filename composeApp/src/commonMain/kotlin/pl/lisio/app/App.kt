@@ -46,7 +46,7 @@ private val courseJson = Json { ignoreUnknownKeys = true }
 fun App(platform: PlatformServices) {
     val store = remember { Store(platform) }
     val scope = rememberCoroutineScope()
-    // for everyone as soon as password managers work in the published web version (#214)
+    // other builds: #241
     val auth = remember { if (platform.debugBuild) FirebaseAuth(LISIO_FIREBASE, platform.secrets) else null }
     val sync = remember { auth?.let { Sync(store, platform, it, FirestoreSync(LISIO_FIREBASE, it), scope) } }
     if (store.needsUpdate) {

@@ -136,7 +136,7 @@ Decision: [ADR-0015](adr/0015-interface-languages.md). Today's courses stay expl
 | Task | Size | Status |
 |---|---|---|
 | Rules of a lesson as a pure state (`LessonState`), out of `LessonController`, + tests (#245) | M | ✅ |
-| **Asynchronous** repositories (`suspend`/`Flow`) + immutable state + `StateFlow` instead of `Store.version` | L | ⬜ |
+| **Asynchronous** repositories (`suspend`/`Flow`) + immutable state + `StateFlow` instead of `Store.version`, in parts: ✅ immutable records (#254), then `AppState`, `StateFlow`, asynchronous saving | L | 🟨 |
 | ViewModels per screen; screens without `AppController`; `Navigator` | L | ⬜ |
 | SQLDelight (Android, iOS, JVM, web); answer log in a `review_log` table ([ADR-0008](adr/0008-data-persistence.md)) | L | ⬜ |
 | `enum ExerciseKind` instead of strings (#247) | S | ✅ |

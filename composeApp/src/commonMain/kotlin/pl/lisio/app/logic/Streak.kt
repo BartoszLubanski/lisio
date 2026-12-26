@@ -42,7 +42,7 @@ object Streak {
         val before = st.dayXp
         st.xp += amount
         st.dayXp += amount
-        st.days.getOrPut(today) { pl.lisio.app.data.DayStat() }.xp += amount
+        st.changeDay(today) { copy(xp = xp + amount) }
         var earned = false
         if (st.lastDay < today) {
             st.streak = if (st.lastDay == today - 1) st.streak + 1 else 1

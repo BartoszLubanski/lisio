@@ -2,7 +2,7 @@ package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
 import pl.lisio.app.data.Ans
-import pl.lisio.app.data.DayStat
+import pl.lisio.app.data.changeAll
 
 /**
  * Answer log and daily statistics: data for measuring learning effectiveness
@@ -22,12 +22,14 @@ object Journal {
         st.log.add(Ans(key, kind.code, grade.ordinal, outcome.wasReview, outcome.boxBefore, now, mistake?.code, wrong))
         if (st.log.size > LOG_MAX) st.log.subList(0, st.log.size - LOG_MAX).clear()
 
-        val d = st.days.getOrPut(day) { DayStat() }
         val ok = grade != Grade.AGAIN
-        d.answers++
-        if (ok) d.good++
-        if (outcome.wasReview) { d.reviews++; if (ok) d.reviewsOk++ }
-        if (outcome.wasNew) d.newItems++
+        fun one(counts: Boolean) = if (counts) 1 else 0
+        st.changeDay(day) {
+            copy(
+                answers = answers + 1, good = good + one(ok), newItems = newItems + one(outcome.wasNew),
+                reviews = reviews + one(outcome.wasReview), reviewsOk = reviewsOk + one(outcome.wasReview && ok),
+            )
+        }
         trimDays(st)
     }
 
@@ -36,7 +38,7 @@ object Journal {
         if (st.days.size > DAYS_MAX) st.days.keys.sorted().take(st.days.size - DAYS_MAX).forEach { st.days.remove(it) }
         val first = st.days.keys.minOrNull() ?: return
         if (st.days.size == DAYS_MAX) st.frozen.removeAll { it < first }
-        st.others.values.forEach { it.days.keys.retainAll(st.days.keys) }
+        st.others.changeAll { share -> share.copy(days = share.days.filterKeys { it in st.days }) }
     }
 
     fun newToday(st: AppState, day: Long): Int = st.days[day]?.newItems ?: 0

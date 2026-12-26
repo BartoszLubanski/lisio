@@ -82,7 +82,7 @@ flowchart TD
 - **`AppController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/AppController.kt)) ties everything together: the course, `Store`, the AI client, platform services, navigation (`Screen`, `Tab`), toast, progress counters and lesson start.
 - **`LessonState`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt)) holds the rules of a single lesson: step queue, hearts, repeating failed tasks, skipping, the end. It is immutable, and every rule is a function that returns the next state.
 - **`LessonController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt)) connects it with memory, the answer log, sounds, XP and the result screen.
-- **Compose state** is `mutableStateOf` fields in the controllers. `Store.version` is a counter that forces recomposition after `AppState` changes.
+- **Compose state** is `mutableStateOf` fields in the controllers. `Store.version` is a counter that forces recomposition after `AppState` changes. The records inside it (`Mem`, `DayStat`, `CourseProgress`…) are immutable: a change puts a new record into the map, so a copy of the state is never changed by the next answer.
 - **Long lists** are lazy (`ListTab` in `HomeScreen.kt`), because a decoded picture takes about 1 MB. Filter the data before the list is built. Never leave a composable loop early (`return@forEach`) for hidden rows: the state of the rows gets mixed up and the app crashes (#216).
 - **Navigation** is a `sealed class Screen` in a single `when` in `App.kt`, without a back stack.
 - **DI** is manual: the platform passes `PlatformServices` to `App()`, and `AppController` creates the rest.
@@ -294,7 +294,7 @@ Every step leaves a working app. Details and status are in [12](12-roadmap-and-t
 | 4 | `schemaVersion` in saved state + migrations | A6 | 1 |
 | 5 | Desktop target + `DesktopServices` + wide window layout | — | 2 |
 | 6 | ✅ Rules of a lesson (`LessonState`) out of `LessonController` + tests (#245) | A3 | 3 |
-| 7 | **Asynchronous** repositories instead of direct `Store` access; immutable state + `StateFlow` | A4, A11 | 3 |
+| 7 | **Asynchronous** repositories instead of direct `Store` access; immutable state + `StateFlow`. In parts: ✅ records in the state are immutable (#254), then `AppState` itself, `StateFlow`, asynchronous saving | A4, A11 | 3 |
 | 8 | ViewModels per screen; screens without `AppController`; `Navigator` | A2, A10 | 3 |
 | 9 | SQLDelight + answer log ([ADR-0008](adr/0008-data-persistence.md)) | A5 | 3 |
 | 10 | ✅ Exercise kinds as an enum (#247); UI strings in resources (#6) | A8, A9 | 3 |

@@ -18,39 +18,25 @@ object StateCheck {
     /** Repairs [st] in place and returns true when something had to be changed. */
     fun repair(st: AppState): Boolean {
         var changed = false
+        fun fixed(value: Int, range: IntRange = COUNT): Int = value.coerceIn(range).also { if (it != value) changed = true }
         fun fix(value: Int, range: IntRange, set: (Int) -> kotlin.Unit) {
-            if (value !in range) { set(value.coerceIn(range)); changed = true }
+            if (value !in range) set(fixed(value, range))
         }
-        st.mem.values.forEach { m ->
-            fix(m.b, BOXES) { m.b = it }
-            fix(m.n, COUNT) { m.n = it }
-            fix(m.bad, COUNT) { m.bad = it }
-            m.s.values.forEach { s -> fix(s.b, BOXES) { s.b = it } }
+        fun day(d: DayStat) = DayStat(
+            fixed(d.answers), fixed(d.good), fixed(d.reviews), fixed(d.reviewsOk), fixed(d.newItems), fixed(d.xp), fixed(d.seconds),
+        )
+        st.mem.changeAll { m ->
+            m.copy(b = fixed(m.b, BOXES), n = fixed(m.n), bad = fixed(m.bad), s = m.s.mapValues { (_, s) -> s.copy(b = fixed(s.b, BOXES)) })
         }
-        (st.days.values + st.others.values.flatMap { it.days.values }).forEach { d ->
-            fix(d.answers, COUNT) { d.answers = it }
-            fix(d.good, COUNT) { d.good = it }
-            fix(d.reviews, COUNT) { d.reviews = it }
-            fix(d.reviewsOk, COUNT) { d.reviewsOk = it }
-            fix(d.newItems, COUNT) { d.newItems = it }
-            fix(d.xp, COUNT) { d.xp = it }
-            fix(d.seconds, COUNT) { d.seconds = it }
-        }
-        st.others.values.forEach { o ->
-            fix(o.xp, COUNT) { o.xp = it }
-            fix(o.lessons, COUNT) { o.lessons = it }
-            fix(o.sessions, COUNT) { o.sessions = it }
-            fix(o.perfectLessons, COUNT) { o.perfectLessons = it }
+        st.days.changeAll(::day)
+        st.others.changeAll { o ->
+            Share(fixed(o.xp), fixed(o.lessons), fixed(o.sessions), fixed(o.perfectLessons), o.days.mapValues { day(it.value) })
         }
         fix(st.resets, COUNT) { st.resets = it }
-        st.courses.values.forEach { c ->
-            fix(c.speedBest, COUNT) { c.speedBest = it }
-            c.exams.values.forEach { e ->
-                fix(e.best, 0..100) { e.best = it }
-                fix(e.tries, COUNT) { e.tries = it }
-            }
+        st.courses.changeAll { c ->
+            c.copy(speedBest = fixed(c.speedBest), exams = c.exams.mapValues { (_, e) -> e.copy(best = fixed(e.best, 0..100), tries = fixed(e.tries)) })
         }
-        st.checks.values.forEach { c -> fix(c.tries, COUNT) { c.tries = it } }
+        st.checks.changeAll { it.copy(tries = fixed(it.tries)) }
         fix(st.xp, COUNT) { st.xp = it }
         fix(st.dayXp, COUNT) { st.dayXp = it }
         fix(st.streak, COUNT) { st.streak = it }
@@ -69,4 +55,9 @@ object StateCheck {
         }
         return changed
     }
+}
+
+/** Puts a changed record in the place of every record. */
+internal fun <K, V> MutableMap<K, V>.changeAll(change: (V) -> V) {
+    for (entry in entries) entry.setValue(change(entry.value))
 }

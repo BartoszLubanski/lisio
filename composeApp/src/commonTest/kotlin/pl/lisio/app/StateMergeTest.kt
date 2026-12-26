@@ -26,7 +26,7 @@ class StateMergeTest {
             Journal.record(this, key, ExerciseKind.TYPE, grade, Memory.answer(this, key, grade, Effort.RECALL, time), time, day)
         }
 
-        fun lesson(xp: Int = 10) = act { Streak.addXp(this, day, xp); lessons++; days.getValue(day).seconds += 60 }
+        fun lesson(xp: Int = 10) = act { Streak.addXp(this, day, xp); lessons++; changeDay(day) { copy(seconds = seconds + 60) } }
         fun learnsOn(vararg days: Long) = apply { days.forEach { time = it * DAY + 12 * HOUR; lesson() } }
     }
 
@@ -169,7 +169,7 @@ class StateMergeTest {
         val laptop = Device("laptop").act { courses["en"] = CourseProgress() }
         assertEquals("A2", merge(laptop.st, phone.st).courses.getValue("en").level)
         laptop.st = merge(laptop.st, phone.st)
-        laptop.act { courses.getValue("en").level = "A1" }
+        laptop.act { level = "A1" }
         assertEquals("A1", merge(phone.st, laptop.st).courses.getValue("en").level)
     }
 
@@ -238,7 +238,7 @@ class StateMergeTest {
                 4 -> d.act { goal = rnd.nextInt(1, 5) * 10 }
                 5 -> d.act { val e = "listen|" + keys.random(rnd); if (!postponed.remove(e)) postponed += e }
                 6 -> d.act { writes["en.u0${rnd.nextInt(1, 4)}"] = "text ${rnd.nextInt(3)}"; done += "en.u01#${rnd.nextInt(6)}" }
-                else -> d.act { courses.getOrPut("en") { CourseProgress() }.level = listOf("A1", "A2").random(rnd) }
+                else -> d.act { level = listOf("A1", "A2").random(rnd) }
             }
         }
         return d.st
@@ -260,7 +260,7 @@ class StateMergeTest {
         val before = StateStorage.encode(a) to StateStorage.encode(b)
         val st = merge(a, b)
         assertEquals(before, StateStorage.encode(a) to StateStorage.encode(b))
-        Device("a", st).lesson().answer("en.w.cat").act { courses.values.forEach { it.exams.clear(); it.level = "B1" }; checks.values.forEach { it.tries = 99 }; others.clear() }
+        Device("a", st).lesson().answer("en.w.cat").act { courses.changeAll { CourseProgress(level = "B1") }; checks.changeAll { it.copy(tries = 99) }; others.clear() }
         assertEquals(before, StateStorage.encode(a) to StateStorage.encode(b), "and what the learner does next stays in the result")
     }
 

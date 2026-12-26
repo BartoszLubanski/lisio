@@ -156,7 +156,8 @@ private const val DEVICE_ID = "device-id"
  * Holds the app state, persists it and notifies Compose about changes (version counter).
  */
 class Store(private val platform: PlatformServices) {
-    private val loaded = StateStorage.load(platform.storage)
+    // everything is unlocked from the start only for people who work on the app; saved progress keeps its setting (#236)
+    private val loaded = StateStorage.load(platform.storage, fresh = { AppState(unlockAll = platform.debugBuild) })
     private var current: AppState = loaded.state
     private var saved = Changes.facts(current)
 

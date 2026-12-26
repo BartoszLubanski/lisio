@@ -59,7 +59,8 @@ Lessons 1–4 start with a **warm-up**: up to 3 due items from *other* units (we
 is labeled **"✨ NEW WORD"** and is always **recognition**. If the plan asks for typing or dictation, it becomes a picture exercise
 (when the word has its own picture) or a meaning choice. The matching exercise also counts its words as met.
 
-Unlocking: lessons unlock in order (`AppController.available`), unless **test mode** is on (`unlockAll`, `true` by default today, to be changed before release).
+Unlocking: lessons unlock in order (`AppController.available`), unless **test mode** is on (`unlockAll`, a switch in the profile). It is on from the start only in debug builds (#236).
+A state saved without the field means "on", so nobody who learned before loses access to a lesson.
 
 ## 3. Step types (`Ex`)
 

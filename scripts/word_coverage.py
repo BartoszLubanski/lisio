@@ -5,7 +5,7 @@
     python scripts/word_coverage.py --write    save which taught words each extra sentence contains ("w": {word id: form})
 
 A word form counts as taught in a unit when it appears in the word list, sentences, story or grammar examples of this
-unit or an earlier one; regular forms (cats, works, working, worked) count from the unit that teaches the rule. A word is counted in every form it has in the course ("go", "goes", "went").
+unit or an earlier one, also in the levels below; regular forms (cats, works, working, worked) count from the unit that teaches the rule. A word is counted in every form it has in the course ("go", "goes", "went").
 """
 import json
 import re
@@ -121,24 +121,26 @@ def regular_es(token, known, unit):
     return unit >= 4 and any(b in known or b[:-1] + {"a": "o", "o": "a"}.get(b[-1:], "-") in known for b in singular)
 
 
-def report(course, lang, show):
+def report(course, lang, show, below=()):
+    """[below] = the units of the levels below: their words are taught, but only the units of this course are checked."""
     problems = 0
-    known = set()
-    names = {t for u in course["units"] for s in u["story"]["who"] for t in tokens(s["name"])}
+    known = set().union(*(taught(u) for u in below))
+    done = len(below)
+    names = {t for u in [*below, *course["units"]] for s in u["story"]["who"] for t in tokens(s["name"])}
     for n, u in enumerate(course["units"], 1):
         known |= taught(u)
         for s in u.get("more", []):
             for t in tokens(s["en"]):
-                if t not in known and t not in names and not (regular(t, known, n) if lang == "en" else regular_es(t, known, n)):
+                if t not in known and t not in names and not (regular(t, known, done + n) if lang == "en" else regular_es(t, known, done + n)):
                     problems += 1
                     print(f"{lang} unit {n}: '{t}' is not taught yet: {s['en']}")
     starts = [n for n, u in enumerate(course["units"], 1) if n == 1 or u.get("sec")] + [len(course["units"]) + 1]
     for i, task in enumerate(course.get("tasks", [])):
         end = starts[i + 1] - 1
-        known = set().union(*(taught(u) for u in course["units"][:end])) | names | set(tokens(task["name"]))
+        known = set().union(*(taught(u) for u in [*below, *course["units"][:end]])) | names | set(tokens(task["name"]))
         for s in [task["end"]] + [x for turn in task["turns"] for x in (turn["line"], turn["model"])]:
             for t in tokens(s):
-                if t not in known and not (regular(t, known, end) if lang == "en" else regular_es(t, known, end)):
+                if t not in known and not (regular(t, known, done + end) if lang == "en" else regular_es(t, known, done + end)):
                     problems += 1
                     print(f"{lang} situation {task['id']}: '{t}' is not taught yet: {s}")
     corpus = [(n, t) for n, u in enumerate(course["units"], 1) for t in dict.fromkeys(texts(u))]
@@ -155,9 +157,9 @@ def report(course, lang, show):
     return problems, low
 
 
-def link_words(course, lang):
+def link_words(course, lang, below=()):
     """Fills "w" of the extra sentences: the app uses it to ask for a word inside a new sentence."""
-    words = {}
+    words = {w["id"]: (w["en"], forms(w["en"], lang)) for u in below for w in u["words"]}
     for u in course["units"]:
         for w in u["words"]:
             words.setdefault(w["id"], (w["en"], forms(w["en"], lang)))
@@ -178,11 +180,14 @@ def link_words(course, lang):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     failed = 0
-    for path in sorted(FILES.glob("??-a1.json")):
+    below = {}  # language: units of the levels already read, the files come in the order of the levels
+    for path in sorted(FILES.glob("??-??.json")):
         course = json.loads(path.read_text(encoding="utf-8"))
+        earlier = below.setdefault(path.name[:2], [])
         if "--write" in sys.argv:
-            link_words(course, path.name[:2])
+            link_words(course, path.name[:2], earlier)
             path.write_text(json.dumps(course, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="")
-        problems, low = report(course, path.name[:2], "--list" in sys.argv)
+        problems, low = report(course, path.name[:2], "--list" in sys.argv, earlier)
         failed += problems + (low if any(u.get("more") for u in course["units"]) else 0)
+        earlier += course["units"]
     sys.exit(1 if failed else 0)

@@ -51,6 +51,14 @@ class CourseContentTest {
         }
     }
 
+    /** Levels of one course share the memory (#222): only a word taught twice may have the same ID, never a unit, a sentence or a question. */
+    @Test fun levelsDoNotShareIds() = courses.groupBy { it.language }.values.forEach { levels ->
+        val ids = levels.flatMap { c -> c.units.flatMap { u -> listOf(u.id) + (u.sent + u.more).map { it.id } + u.gram.quiz.map { it.id } + u.story.q.map { it.id } } + c.tasks.map { it.id } }
+        assertEquals(emptySet(), ids.groupBy { it }.filter { it.value.size > 1 }.keys)
+        val words = levels.map { c -> c.units.flatMap { it.words }.associate { it.id to it.en } }
+        words.flatMap { it.keys }.toSet().forEach { id -> assertEquals(1, words.mapNotNull { it[id] }.toSet().size, "two different words with the ID $id") }
+    }
+
     /** Speed round (#90): four different meanings, one of them right, and no other word that means the same. */
     @Test fun speedRoundQuestionsHaveOneRightAnswer() {
         fun parts(pl: String) = pl.lowercase().split(',').map { it.substringBefore('(').trim() }.toSet()

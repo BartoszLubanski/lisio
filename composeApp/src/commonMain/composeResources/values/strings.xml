@@ -281,8 +281,9 @@
 <string name="path_chat_chip">Rozmowa</string>
 <string name="path_unit_done">Część ukończona!</string>
     <string name="path_lesson_locked">Najpierw ukończ wcześniejsze lekcje</string>
-    <string name="path_level_end_title">Koniec poziomu A1</string>
-    <string name="path_level_end_text">Następny poziom: A2 – wkrótce!</string>
+    <string name="path_level_end_title">Koniec poziomu %1$s</string>
+    <string name="path_level_end_text">Następny poziom będzie później.</string>
+    <string name="path_level_end_next">Dalej czeka poziom %1$s. To, co już znasz, będzie wracać w powtórkach.</string>
     <string name="path_section">Sekcja %1$s</string>
     <string name="path_section_plain">Sekcja</string>
     <string name="path_cd_open">Do zrobienia</string>

@@ -25,16 +25,15 @@ Step-by-step instructions for the most common changes. They describe the **curre
 
 ## New level (e.g. A2)
 
-Today this needs a few code changes, because the app assumes a single course:
+1. Add `composeResources/files/<lang>-<level>.json` in the same format, with `"level": "A2"`. Then run `python scripts/assign_content_ids.py`:
+   every level has its own hundred of unit numbers (A2 from `en.u101`), so nothing collides with the levels below.
+2. Add a `LevelFile` to the course in `CourseCatalog`. With `visible = false` the level is open only in debug builds, so it can grow unit by unit.
+3. Run `python scripts/word_coverage.py --write`. Words of the levels below count as taught.
+4. Remove `visible = false` when the level is complete, with its final exam.
 
-1. Add `composeResources/files/a2.json` in the same format, with `"level": "A2"`.
-2. `App.kt`: load courses into a `Map<String, Course>` instead of a single `course` (e.g. lazily, when the level changes).
-3. `AppController`: accept the course map; `course` returns `courses[st.level]`; `factory()` uses the current course.
-4. `LEVELS`: set `ready = true` for the new level.
-5. Check texts that assume A1 (e.g. "You know the whole level…" in `LessonController.finish`).
-6. Progress keys are content IDs; a word shared by several levels shares its memory (same `en.w.…` ID). Give the new level's units their own IDs with the script.
-
-In the target architecture `ContentRepository` takes care of this ([03 §4.5](03-course-content.md#45-more-levels-and-app-size)).
+How the app uses several levels: `App` loads the chosen level and all levels below it. `AppController.course` is the chosen level (path, words, grammar, exams).
+`AppController.known` adds the units of the levels below behind its units, so reviews, practice and mastery checks of A1 go on while the learner is in A2.
+A unit index of `course` is valid in `known` as well.
 
 ## Pronunciation pairs for a course
 

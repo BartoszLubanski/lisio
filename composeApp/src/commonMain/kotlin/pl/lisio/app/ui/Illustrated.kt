@@ -67,7 +67,7 @@ object ScreenArt {
             is LessonMode.Session -> return of(mode.kind)
             is LessonMode.Placement -> return EXAM
         }
-        return app.course?.units?.getOrNull(unit)?.cover ?: REVIEW
+        return app.known.units.getOrNull(unit)?.cover ?: REVIEW
     }
 
     /** The place the learner is in on the path. */

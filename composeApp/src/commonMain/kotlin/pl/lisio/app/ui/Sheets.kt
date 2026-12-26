@@ -116,15 +116,16 @@ internal fun ColumnScope.LevelCard(app: AppController, onClose: () -> kotlin.Uni
         Text(stringResource(Res.string.level_title), fontWeight = FontWeight.Black, fontSize = 20.sp, modifier = Modifier.padding(bottom = 6.dp))
         LEVELS.forEach { level ->
             val on = level.id == app.st.level
+            val ready = level.id in app.levels
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).background(if (on) C.PrimaryLight else Color.Transparent)
-                    .clickable(enabled = level.ready, role = Role.RadioButton) { app.store.update { this.level = level.id }; onClose() }.semantics { selected = on }.padding(horizontal = 12.dp),
+                    .clickable(enabled = ready, role = Role.RadioButton) { app.store.update { this.level = level.id }; onClose() }.semantics { selected = on }.padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(level.id, Modifier.width(40.dp), color = if (on) C.PrimaryDeep else if (level.ready) C.Text else C.Muted, fontWeight = FontWeight.Black, fontSize = 18.sp)
-                Text(stringResource(level.name), Modifier.weight(1f), color = if (level.ready) C.Text else C.Muted, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(level.id, Modifier.width(40.dp), color = if (on) C.PrimaryDeep else if (ready) C.Text else C.Muted, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                Text(stringResource(level.name), Modifier.weight(1f), color = if (ready) C.Text else C.Muted, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 if (on) LisIcon(LisIcons.Check, C.OkText, 22.dp)
-                else if (!level.ready) Text(stringResource(Res.string.level_soon), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                else if (!ready) Text(stringResource(Res.string.level_soon), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
     }

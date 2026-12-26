@@ -77,10 +77,10 @@ data class Rewards(val xp: Int, val goalHit: Boolean = false, val achievements: 
     val special: Boolean get() = goalHit || achievements.isNotEmpty()
 }
 
-data class LevelInfo(val id: String, val name: StringResource, val ready: Boolean)
+data class LevelInfo(val id: String, val name: StringResource)
 val LEVELS = listOf(
-    LevelInfo("A1", Res.string.level_a1, true), LevelInfo("A2", Res.string.level_a2, false), LevelInfo("B1", Res.string.level_b1, false),
-    LevelInfo("B2", Res.string.level_b2, false), LevelInfo("C1", Res.string.level_c1, false), LevelInfo("C2", Res.string.level_c2, false),
+    LevelInfo("A1", Res.string.level_a1), LevelInfo("A2", Res.string.level_a2), LevelInfo("B1", Res.string.level_b1),
+    LevelInfo("B2", Res.string.level_b2), LevelInfo("C1", Res.string.level_c1), LevelInfo("C2", Res.string.level_c2),
 )
 
 /** Display name of a practice session. */
@@ -110,6 +110,8 @@ class AppController(
     val auth: AuthRepository? = null,
     /** Exchanges the progress with the account; null together with [auth]. */
     val sync: Sync? = null,
+    /** The levels below [loaded]. */
+    earlier: List<Course> = emptyList(),
 ) {
     val ai = ClaudeClient { store.apiKey }
 
@@ -160,6 +162,16 @@ class AppController(
     val st get() = store.state
     /** Course for the current level (null = level not available yet). */
     val course: Course? get() = if (st.level == loaded.level) loaded else null
+
+    /**
+     * Everything taught up to this level, for reviews and practice. The units of this level come first, so a unit of [course] has the
+     * same index here; the units of the levels below follow.
+     */
+    val known: Course = if (earlier.isEmpty()) loaded else loaded.copy(units = loaded.units + earlier.flatMap { it.units }, pairs = loaded.pairs + earlier.flatMap { it.pairs })
+
+    /** Levels of this course the learner can choose, and the one after the current level (null = not ready yet). */
+    val levels: List<String> get() = courseInfo.ready(hidden = platform.debugBuild).map { it.level }
+    val nextLevel: String? get() = levels.getOrNull(levels.indexOf(st.level) + 1)
     fun now() = platform.nowMillis()
     val audioOn get() = platform.tts.available && st.audio
     val micOn get() = platform.stt.available && st.useMic
@@ -194,7 +206,7 @@ class AppController(
     /** AI features are postponed (ADR-0006): visible only in debug builds, hidden in releases. */
     val aiEnabled get() = platform.debugBuild
 
-    fun factory(c: Course = course ?: loaded) = ExerciseFactory(c, st, audioOn, now())
+    fun factory() = ExerciseFactory(known, st, audioOn, now())
 
     // ---------- progress ----------
     fun isDone(ui: Int, l: Int) = course?.let { Memory.lessonKey(it, ui, l) in st.done } == true
@@ -210,24 +222,24 @@ class AppController(
         for (ui in c.units.indices) for (l in 0 until LESSONS_PER_UNIT) if (!isDone(ui, l)) return ui to l
         return null
     }
-    fun dueCount(): Int = course?.let { Memory.dueKeys(st, it, now()).size } ?: 0
-    /** Items of the current level due within the next 24 hours (for "next review tomorrow"). */
-    fun dueByTomorrow(): Int = course?.let { c -> Memory.levelKeys(st, c).count { st.mem.getValue(it).due <= now() + 86_400_000L } } ?: 0
+    fun dueCount(): Int = Memory.dueKeys(st, known, now()).size
+    /** Known items due within the next 24 hours (for "next review tomorrow"). */
+    fun dueByTomorrow(): Int = Memory.levelKeys(st, known).count { st.mem.getValue(it).due <= now() + 86_400_000L }
     /** Known words of the course counted by strength: index 0 = new … 4 = strong, see [Memory.strength]. */
     fun wordStrengths(): List<Int> {
-        val all = course?.let { c -> Memory.levelKeys(st, c).filter { Memory.kindOf(it) == 'w' }.map { Memory.strength(st, it, now()) } }.orEmpty()
+        val all = Memory.levelKeys(st, known).filter { Memory.kindOf(it) == 'w' }.map { Memory.strength(st, it, now()) }
         return List(5) { s -> all.count { it == s } }
     }
-    fun mistakeCount(): Int = course?.let { Memory.mistakeKeys(st, it).size } ?: 0
-    fun learnedCount(): Int = course?.let { Memory.levelKeys(st, it).size } ?: 0
+    fun mistakeCount(): Int = Memory.mistakeKeys(st, known).size
+    fun learnedCount(): Int = Memory.levelKeys(st, known).size
     fun newToday(): Int = Journal.newToday(st, store.today())
     fun overNewLimit(): Boolean = Planner.overNewLimit(newToday(), st.newPerDay)
 
     /** Daily planner recommendation (the "Learn" button). */
     fun plan(): Plan = Planner.recommend(dueCount(), newToday(), st.newPerDay, firstOpen(), examPending(), postponedCount(), waitingCheck(), st.days[store.today()]?.reviews ?: 0)
 
-    /** Unit whose mastery check is waiting (#119). */
-    fun waitingCheck(): Int? = course?.let { Mastery.waiting(st, it, now()) }
+    /** Unit of [known] whose mastery check is waiting (#119): also the last units of the level before. */
+    fun waitingCheck(): Int? = Mastery.waiting(st, known, now())
 
     /** Listening / speaking tasks put off in this level. */
     fun postponed(skill: QuietSkill): Int = course?.let { Postponed.keys(st, it, skill).size } ?: 0
@@ -267,7 +279,7 @@ class AppController(
     // ---------- starting lessons / sessions ----------
     fun startLesson(ui: Int, l: Int) {
         val c = course ?: return
-        val f = factory(c)
+        val f = factory()
         var steps = f.lesson(ui, l)
         val replaced = f.replaced.toList() // before the warm-up adds its own
         // warm-up before vocabulary lessons: 3 due items from other units
@@ -276,11 +288,10 @@ class AppController(
         screen = Screen.Lesson
     }
 
-    /** Mastery check of a finished unit (#119). */
+    /** Mastery check of a finished unit (#119); [ui] = index in [known]. */
     fun startUnitCheck(ui: Int) {
-        val c = course ?: return
-        store.update { Mastery.open(this, c.units[ui].id, now()) }
-        lesson = LessonController(this, factory(c).unitCheck(ui), LessonMode.Check(ui))
+        store.update { Mastery.open(this, known.units[ui].id, now()) }
+        lesson = LessonController(this, factory().unitCheck(ui), LessonMode.Check(ui))
         screen = Screen.Lesson
     }
 
@@ -331,7 +342,7 @@ class AppController(
         val c = course ?: return
         if (kind == SessionKind.CATCH_UP_LISTEN && !platform.tts.available) { voiceHelp = true; return }
         // listening is the point of this session, even when it is switched off for lessons
-        val f = if (kind == SessionKind.CATCH_UP_LISTEN) ExerciseFactory(c, st, audioOn = true, now = now()) else factory(c)
+        val f = if (kind == SessionKind.CATCH_UP_LISTEN) ExerciseFactory(known, st, audioOn = true, now = now()) else factory()
         if (kind == SessionKind.PLACEMENT) {
             val test = PlacementTest(c.units.size)
             val first = f.placementQuestion(test.currentUnit, test.step)
@@ -351,12 +362,11 @@ class AppController(
     var speed by mutableStateOf<SpeedSession?>(null)
         private set
 
-    val speedReady: Boolean get() = course?.let { SpeedRound.known(st, it).size >= SpeedRound.MIN_WORDS } == true
+    val speedReady: Boolean get() = SpeedRound.known(st, known).size >= SpeedRound.MIN_WORDS
 
     fun startSpeedRound() {
-        val c = course ?: return
         if (!speedReady) { showToast(text(Res.string.toast_speed_locked, SpeedRound.MIN_WORDS)); return }
-        speed = SpeedSession(c, SpeedRound.known(st, c))
+        speed = SpeedSession(known, SpeedRound.known(st, known))
         screen = Screen.Speed
     }
 

@@ -32,13 +32,13 @@ internal fun TrainTab(app: AppController) {
     val course = app.course
     if (course == null) { Text(stringResource(Res.string.common_level_wip), color = C.Muted); return }
     val now = app.now()
-    val words = Memory.levelKeys(app.st, course).filter { Memory.kindOf(it) == 'w' }
+    val words = Memory.levelKeys(app.st, app.known).filter { Memory.kindOf(it) == 'w' }
     Title(stringResource(Res.string.train_title))
     ReviewCard(app, started = words.isNotEmpty())
     CatchUpCard(app)
     if (words.isNotEmpty()) MemoryCard(app.wordStrengths())
     FrequentMistakeCard(app)
-    PracticeTiles(practiceTiles(app, course))
+    PracticeTiles(practiceTiles(app, app.known))
     if (app.aiEnabled) AiCards(app, course)
     WhyItWorks()
 }

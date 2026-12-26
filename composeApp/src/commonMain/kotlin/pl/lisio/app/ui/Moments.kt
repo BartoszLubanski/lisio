@@ -141,8 +141,7 @@ fun UpdateAppScreen() {
 fun CourseCompleteScreen(app: AppController, onContinue: () -> kotlin.Unit) {
     val c = app.course
     val st = app.st
-    val levels = app.courseInfo.levels.map { it.level }
-    val next = levels.getOrNull(levels.indexOf(st.level) + 1)
+    val next = app.nextLevel
     val words = c?.let { course -> Memory.levelKeys(st, course).count { Memory.kindOf(it) == 'w' } } ?: 0
     PicturePage(
         ScreenArt.PASSED,

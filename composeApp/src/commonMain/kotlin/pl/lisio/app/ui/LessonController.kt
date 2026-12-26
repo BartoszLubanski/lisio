@@ -110,7 +110,7 @@ class LessonController(
     private val time = ActiveTime(app.now())
 
     /** Mistakes session (#96): the earlier wrong answer to the current task; not shown again when the task comes back at the end. */
-    private val earlier: Map<Ex, EarlierMistake> = app.course?.takeIf { (mode as? LessonMode.Session)?.kind == SessionKind.MISTAKES }
+    private val earlier: Map<Ex, EarlierMistake> = app.known.takeIf { (mode as? LessonMode.Session)?.kind == SessionKind.MISTAKES }
         ?.let { c -> steps.mapNotNull { ex -> EarlierMistake.of(app.st, ex, c)?.let { ex to it } }.toMap() }.orEmpty()
     val earlierMistake: EarlierMistake? get() = earlier[current]?.takeIf { idx < firstRound }
     private val firstRound = steps.size
@@ -343,9 +343,9 @@ class LessonController(
                 xp = 10 + if (perfect) 5 else 0
                 st.sessions++
                 val ok = total - failed.size
-                val unit = app.course?.units?.get(m.unit)
-                candoConfirmed = unit != null && Mastery.finish(st, unit.id, ok, total, app.now())
-                if (candoConfirmed) cando = unit?.cando.orEmpty()
+                val unit = app.known.units[m.unit]
+                candoConfirmed = Mastery.finish(st, unit.id, ok, total, app.now())
+                if (candoConfirmed) cando = unit.cando
                 title = text(if (candoConfirmed) Res.string.check_passed_title else Res.string.check_failed_title)
                 sub = if (candoConfirmed) text(Res.string.check_passed_text, ok, total) else text(Res.string.check_failed_text, ok, total, Mastery.RETRY_DAYS)
             }

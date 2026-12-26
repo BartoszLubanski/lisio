@@ -495,7 +495,7 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
             )
             matchesWithoutAccents(v, goods, app.lang) ->
                 lc.submit(true, note = text(Res.string.feedback_accent, ex.w.en), speakOnOk = aloud, grade = Grade.HARD)
-            isTypo(v, goods, app.course!!, app.lang) ->
+            isTypo(v, goods, app.known, app.lang) ->
                 lc.submit(true, note = text(Res.string.feedback_typo, ex.w.en), speakOnOk = aloud, grade = Grade.HARD)
             !retry && v.isNotEmpty() && goods.any { it.length >= 3 && levenshtein(v, it) <= 2 } ->
                 hint = text(Res.string.ex_type_hint, maskHint(ex.w.en))
@@ -562,7 +562,7 @@ private fun WriteEx(app: AppController, lc: LessonController, ex: Ex.Write, foot
     var input by remember { mutableStateOf(TextFieldValue("")) }
     var hint by remember { mutableStateOf<UiText?>(null) }
     var type by remember { mutableStateOf<MistakeType?>(null) } // recognised in the first wrong try
-    val checker = remember(app.course) { SentenceChecker(app.course!!) }
+    val checker = remember(app.known) { SentenceChecker(app.known) }
     Title(stringResource(Res.string.ex_write_title, LanguageNames.adverb(app.courseInfo.id)))
     FoxBubble(ex.s.pl)
     val check: () -> kotlin.Unit = {
@@ -617,7 +617,7 @@ private fun GwEx(app: AppController, lc: LessonController, ex: Ex.Gw, footer: Fo
     var input by remember { mutableStateOf(TextFieldValue("")) }
     var hint by remember { mutableStateOf<UiText?>(null) }
     var type by remember { mutableStateOf<MistakeType?>(null) }
-    val checker = remember(app.course) { SentenceChecker(app.course!!) }
+    val checker = remember(app.known) { SentenceChecker(app.known) }
     val gap = ex.g.kind == TypedGrammar.GAP
     Title(stringResource(grammarTitle(ex.g.kind)))
     SectionCard {
@@ -736,7 +736,7 @@ private fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, footer
 private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, footer: FooterState, locked: Boolean) {
     val chosen = remember { mutableStateListOf<Int>() }
     var hint by remember { mutableStateOf<UiText?>(null) } // second chance: right words, wrong order
-    val checker = remember(app.course) { SentenceChecker(app.course!!) }
+    val checker = remember(app.known) { SentenceChecker(app.known) }
     if (ex.listen) {
         Tag(stringResource(Res.string.tag_listening), C.BlueText)
         Title(stringResource(Res.string.ex_build_listen_title))
@@ -944,7 +944,7 @@ private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foot
     var wrong by remember { mutableStateOf<Pair<String, String>?>(null) }
     var lastWrong by remember { mutableStateOf<Pair<Word, Word>?>(null) } // explained until the next correct pair
     footer.hidden = lc.feedback == null
-    val unit = app.course!!.units[ex.ui]
+    val unit = app.known.units[ex.ui]
     fun keyOf(en: String) = unit.words.first { it.en == en }.id
     /** [missedBefore]: the left item had a wrong attempt before this pick (only its first attempt is recorded in memory). */
     fun after(l: String?, r: String?, missedBefore: Boolean, outcome: MatchRound.Outcome) {
@@ -1026,7 +1026,7 @@ private fun GqEx(app: AppController, lc: LessonController, ex: Ex.Gq, footer: Fo
 /** The first [n] lines of the story; lines after [shown] can only be heard. */
 @Composable
 private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean, shown: Int = n) {
-    val story = app.course!!.units[ui].story
+    val story = app.known.units[ui].story
     val ids = story.who.map { it.id }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         story.lines.take(n).forEachIndexed { i, ln ->
@@ -1058,7 +1058,7 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean, shown
 
 @Composable
 private fun StoryLineEx(app: AppController, lc: LessonController, ex: Ex.SLine, footer: FooterState) {
-    val story = app.course!!.units[ex.ui].story
+    val story = app.known.units[ex.ui].story
     footer.cardLabel = Res.string.common_next
     Tag(stringResource(Res.string.tag_story, story.title), C.OkText)
     Spacer(Modifier.height(10.dp))
@@ -1083,7 +1083,7 @@ private fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq,
     val shown = if (lc.storyText || (locked && ex.reveal)) ex.n else ex.shown
     ChatBubbles(app, ex.ui, ex.n, dim = true, shown = shown)
     if (ex.byEar && !lc.storyText) {
-        val story = app.course!!.units[ex.ui].story
+        val story = app.known.units[ex.ui].story
         // on its own (catching up) the question has not been preceded by the lines, so they play at once
         var plays by remember(ex) { mutableStateOf(if (lc.mode is LessonMode.Session) 1 else 0) }
         LaunchedEffect(ex, plays) { if (plays > 0) playLines(app.platform.tts, story.lines.subList(ex.shown, ex.n).map { it.who to it.en }, story.who) }
@@ -1163,16 +1163,16 @@ private fun TaskResult(app: AppController, r: LessonResult) {
 
 @Composable
 private fun nextStepLabel(app: AppController, p: Plan): String? {
-    val units = app.course?.units
+    val units = app.known.units
     return when (p) {
         is Plan.Review -> if (Planner.backlog(p.due)) stringResource(Res.string.done_next_review_backlog) else stringResource(Res.string.done_next_review_count, p.due)
         is Plan.Lesson -> stringResource(
             Res.string.done_next_lesson,
-            units?.getOrNull(p.unit)?.title ?: stringResource(Res.string.done_next_lesson_fallback),
+            units.getOrNull(p.unit)?.title ?: stringResource(Res.string.done_next_lesson_fallback),
             stringResource(LESSON_NAMES[p.lesson]),
         )
         Plan.Rest -> null
-        is Plan.Check -> stringResource(Res.string.check_title, units?.getOrNull(p.unit)?.title.orEmpty())
+        is Plan.Check -> stringResource(Res.string.check_title, units.getOrNull(p.unit)?.title.orEmpty())
         is Plan.CatchUp -> stringResource(Res.string.catch_up_title)
         Plan.Exam -> stringResource(Res.string.exam_final_title, app.st.level)
         Plan.LevelDone -> stringResource(Res.string.done_next_review)

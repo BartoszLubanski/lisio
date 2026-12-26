@@ -31,7 +31,7 @@ import pl.lisio.app.resources.*
 @Composable
 internal fun FlashEx(app: AppController, lc: LessonController, ex: Ex.Flash, footer: FooterState) {
     val turned = lc.turned
-    val example = remember(ex) { app.course?.let { WordInfo.examples(it, ex.ui, ex.w.en, max = 1).firstOrNull() } }
+    val example = remember(ex) { WordInfo.examples(app.known, ex.ui, ex.w.en, max = 1).firstOrNull() }
     Title(stringResource(if (turned) Res.string.flash_rate_title else Res.string.flash_title, LanguageNames.adverb(app.courseInfo.id)))
     OptionCard(Modifier.fillMaxWidth(), radius = 24.dp, onClick = if (turned) null else lc::turnCard) {
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {

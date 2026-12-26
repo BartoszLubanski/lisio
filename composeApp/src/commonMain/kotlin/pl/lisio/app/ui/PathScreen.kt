@@ -111,7 +111,11 @@ fun PathTab(app: AppController, listState: LazyListState = rememberLazyListState
                     }
                     PathItem.LevelEnd -> RoadCards(last = true) {
                         if (course.exam != null) ExamCard(app, null)
-                        SoonBox(LisIcons.Star, stringResource(Res.string.path_level_end_title), stringResource(Res.string.path_level_end_text)) {}
+                        val next = app.nextLevel
+                        SoonBox(
+                            LisIcons.Star, stringResource(Res.string.path_level_end_title, course.level),
+                            if (next != null) stringResource(Res.string.path_level_end_next, next) else stringResource(Res.string.path_level_end_text),
+                        ) { if (next != null) Btn3D(stringResource(Res.string.moment_course_next, next), Modifier.fillMaxWidth()) { app.store.update { level = next } } }
                     }
                 }
             }
@@ -300,7 +304,7 @@ internal fun nextStep(app: AppController, course: Course, plan: Plan): NextStep 
             Res.string.next_step_learn,
         )
         Plan.Rest -> Triple(stringResource(Res.string.plan_rest_title), polishPlural(Res.array.plan_rest_text, app.newToday(), app.newToday()), Res.string.next_step_practice)
-        is Plan.Check -> Triple(stringResource(Res.string.check_title, course.units[plan.unit].title), stringResource(Res.string.check_text), Res.string.check_start)
+        is Plan.Check -> Triple(stringResource(Res.string.check_title, app.known.units[plan.unit].title), stringResource(Res.string.check_text), Res.string.check_start)
         is Plan.CatchUp -> Triple(stringResource(Res.string.catch_up_title), polishPlural(Res.array.catch_up_left, plan.tasks, plan.tasks), Res.string.catch_up_start)
         Plan.Exam -> Triple(stringResource(Res.string.exam_final_title, app.st.level), stringResource(Res.string.plan_exam_text), Res.string.exam_start)
         Plan.LevelDone -> Triple(stringResource(Res.string.plan_level_done_title), stringResource(Res.string.plan_level_done_text), Res.string.next_step_review)

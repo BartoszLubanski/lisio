@@ -56,8 +56,8 @@ class AccountScreensTest : ScreenShots() {
         private fun node(text: String, action: (SemanticsNode) -> Boolean) = scene.spoken().last { text in it.words() && action(it) }
         operator fun contains(text: String) = scene.spoken().any { text in it.words() }
 
-        fun click(text: String) { node(text) { SemanticsActions.OnClick in it.config }.config[SemanticsActions.OnClick].action!!(); settle() }
-        fun type(label: String, value: String) { node(label) { SemanticsActions.SetText in it.config }.config[SemanticsActions.SetText].action!!(AnnotatedString(value)); settle() }
+        fun click(text: String) { node(text) { SemanticsActions.OnClick in it.config }.config[SemanticsActions.OnClick].let { onMainThread { it.action!!() } }; settle() }
+        fun type(label: String, value: String) { node(label) { SemanticsActions.SetText in it.config }.config[SemanticsActions.SetText].let { onMainThread { it.action!!(AnnotatedString(value)) } }; settle() }
         override fun close() = scene.close()
     }
 

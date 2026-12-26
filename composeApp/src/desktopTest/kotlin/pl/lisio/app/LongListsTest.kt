@@ -45,11 +45,11 @@ class LongListsTest : ScreenShots() {
         fun shows(text: String) = texts.any { text in it }
         fun tap(text: String) {
             val node = assertNotNull(scene.spoken().firstOrNull { textOf(it).startsWith(text) && SemanticsActions.OnClick in it.config }, "no button $text")
-            node.config[SemanticsActions.OnClick].action!!()
+            onMainThread { node.config[SemanticsActions.OnClick].action!!() }
             settle()
         }
         fun type(text: String) {
-            scene.spoken().first { SemanticsActions.SetText in it.config }.config[SemanticsActions.SetText].action!!(AnnotatedString(text))
+            onMainThread { scene.spoken().first { SemanticsActions.SetText in it.config }.config[SemanticsActions.SetText].action!!(AnnotatedString(text)) }
             settle()
         }
         fun wheel(by: Float) { repeat(10) { scene.wheel(Offset(210f, 500f), by); time += 40_000_000L; scene.render(time) }; settle() }

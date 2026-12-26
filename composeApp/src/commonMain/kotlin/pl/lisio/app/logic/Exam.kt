@@ -58,7 +58,7 @@ object Exam {
     const val READ = "read"
 
     /** Saved result key of the final exam ([section] = null) or of a section test. */
-    fun key(course: Course, section: Int?): String = if (section == null) course.level else "${course.level}#$section"
+    fun key(course: Course, section: Int?): String = if (section == null) course.level else "${course.level}#${course.sectionIds[section]}"
 
     /** Short test after a section: 5 words, 4 grammar questions and 3 sentences to understand by ear (or by reading without audio). */
     fun section(course: Course, section: Int, audioOn: Boolean, rnd: Random = Random.Default): List<ExamQuestion> {

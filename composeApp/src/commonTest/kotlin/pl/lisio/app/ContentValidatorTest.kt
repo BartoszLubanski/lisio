@@ -45,6 +45,7 @@ class ContentValidatorTest {
     @Test fun artKeys() {
         assertReported("unknown cover 'rocket'") { it.copy(cover = "rocket") }
         assertReported("unknown scene 'moon'") { it.copy(sec = "A1.1 · Start", scene = "moon") }
+        assertReported("secId outside the first unit of a section") { it.copy(sec = null, scene = null, secId = 2) }
         assertReported("both a name and a scene") { it.copy(sec = "A1.1 · Start", scene = null) }
         assertReported("unknown avatar 'alien'") { u -> u.copy(story = u.story.copy(who = u.story.who.map { it.copy(avatar = "alien") })) }
     }

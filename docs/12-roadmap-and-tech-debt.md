@@ -149,9 +149,9 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 |---|---|---|
 | Choose the provider: Firebase through its web API ([ADR-0011](adr/0011-backend-accounts-and-sync.md)) | S | ✅ |
 | Progress that can be merged: parts per device, dates of change, `StateMerge` ([05 §6](05-data-and-state.md#6-merging-progress-from-two-devices), #210) | M | ✅ |
-| `AuthRepository`: optional account with e-mail and password, later Google / Apple | M | ⬜ |
+| `AuthRepository`: optional account with e-mail and password, also deleting it ([02](02-architecture.md#simplified-flow), #212); later Google / Apple | M | 🟡 in debug builds until the sync is ready |
 | `SyncRepository`: exchange of states after a lesson, access rules with tests | L | ⬜ |
-| Account deletion in the app, privacy policy, data in an EU region | M | ⬜ |
+| Privacy policy, progress in an EU region | M | ⬜ |
 | Crash reporting (Crashlytics on Android and iOS), only with consent | S | ⬜ |
 
 ## Stage 6: Android release

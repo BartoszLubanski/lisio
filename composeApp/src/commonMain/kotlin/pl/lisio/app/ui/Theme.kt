@@ -143,7 +143,8 @@ private fun lisTypography(): Typography {
         titleLarge = base.titleLarge.copy(fontFamily = family, letterSpacing = 0.sp), titleMedium = base.titleMedium.copy(fontFamily = family, letterSpacing = 0.sp),
         titleSmall = base.titleSmall.copy(fontFamily = family, letterSpacing = 0.sp), // plain Text uses this one: the line height follows the size the text sets
         bodyLarge = base.bodyLarge.copy(fontFamily = family, letterSpacing = 0.sp, lineHeight = 1.36.em),
-        bodyMedium = base.bodyMedium.copy(fontFamily = family, letterSpacing = 0.sp), bodySmall = base.bodySmall.copy(fontFamily = family, letterSpacing = 0.sp),
+        bodyMedium = base.bodyMedium.copy(fontFamily = family, letterSpacing = 0.sp),
+        bodySmall = base.bodySmall.copy(fontFamily = family, letterSpacing = 0.sp, lineHeight = 1.36.em), // the label of a field grows between this and bodyLarge, so both need the same unit
         labelLarge = base.labelLarge.copy(fontFamily = family, letterSpacing = 0.sp), labelMedium = base.labelMedium.copy(fontFamily = family, letterSpacing = 0.sp),
         labelSmall = base.labelSmall.copy(fontFamily = family, letterSpacing = 0.sp),
     )
@@ -164,11 +165,13 @@ fun LisTheme(mode: String = ThemeMode.SYSTEM, content: @Composable () -> kotlin.
         darkColorScheme(
             primary = colors.primary, onPrimary = Color.White, secondary = colors.ok, background = colors.ground,
             surface = colors.surface, onBackground = colors.text, onSurface = colors.text, onSurfaceVariant = colors.muted, outline = colors.line,
+            surfaceContainerHigh = colors.surface, // dialogs; Material would make them violet
         )
     } else {
         lightColorScheme(
             primary = colors.primary, onPrimary = Color.White, secondary = colors.ok, background = colors.ground,
             surface = colors.surface, onBackground = colors.text, onSurface = colors.text, onSurfaceVariant = colors.muted, outline = colors.line,
+            surfaceContainerHigh = colors.surface, // dialogs; Material would make them violet
         )
     }
     pl.lisio.app.platform.PlatformSystemBars(dark)

@@ -24,6 +24,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import pl.lisio.app.account.FirebaseAuth
+import pl.lisio.app.account.LISIO_FIREBASE
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.data.Store
@@ -43,6 +45,7 @@ private val courseJson = Json { ignoreUnknownKeys = true }
 @Composable
 fun App(platform: PlatformServices) {
     val store = remember { Store(platform) }
+    val auth = remember { if (platform.debugBuild) FirebaseAuth(LISIO_FIREBASE, platform.secrets) else null } // for everyone together with the sync (#213)
     if (store.needsUpdate) {
         LisTheme { WindowFrame { UpdateAppScreen() } }
         return
@@ -71,7 +74,7 @@ fun App(platform: PlatformServices) {
         // from WIDE_BREAKPOINT Home and the lesson use two columns (#87)
         WindowFrame {
         val c = course?.takeIf { it.language == info.id }
-        val app = c?.let { remember(it) { AppController(platform, store, info, it) } }
+        val app = c?.let { remember(it) { AppController(platform, store, info, it, auth) } }
         Box(Modifier.fillMaxHeight().widthIn(max = if (app == null || app.screen.isText) MAX_CONTENT_WIDTH else Dp.Infinity)) {
         if (c == null) {
             Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {
@@ -105,7 +108,7 @@ private const val READING_MS = 60L
 private val MAX_CONTENT_WIDTH = 640.dp
 
 /** Long texts and lists that keep a phone-like width in the middle of the window. */
-private val Screen.isText get() = this is Screen.Reader || this is Screen.Chat || this is Screen.Write || this == Screen.CourseMap
+private val Screen.isText get() = this is Screen.Reader || this is Screen.Chat || this is Screen.Write || this == Screen.CourseMap || this is Screen.SignIn
 
 @Composable
 internal fun Root(app: AppController) {
@@ -125,6 +128,7 @@ internal fun Root(app: AppController) {
             Screen.CourseMap -> CourseMapScreen(app)
             Screen.Stats -> StatsScreen(app)
             Screen.Achievements -> AchievementsScreen(app)
+            is Screen.SignIn -> SignInScreen(app, s.create)
         }
         LeaveSheet(app)
         if (app.voiceHelp) VoiceSheet(app)

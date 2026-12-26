@@ -161,13 +161,20 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
 
 ## 5. Local data privacy
 
-- The app itself sends nothing. Data leaves the device in four ways, and a privacy policy has to name them:
+- The app itself sends nothing. Data leaves the device in five ways, and a privacy policy has to name them:
   - **Android backup**: with backup switched on in the phone, the progress (with the learner's own texts) goes to the learner's Google account.
   - **Microphone**: the speech service of the phone or the browser recognises the speech and may send the recording to its maker, for example Google.
   - **Reading aloud in a browser**: some voices of Chrome and Edge work online, so the text that is read, which comes from the course, goes to Google or Microsoft.
+  - **Account** (optional, #212; debug builds only until the sync is ready): the e-mail address and the password go to Firebase Authentication when the learner creates an
+    account, signs in or deletes the account, and the address alone for a new password. Google also gets the IP address and the kind of browser or client.
+    Firebase Authentication [runs only in the USA](https://firebase.google.com/support/privacy), whatever region the database has. The sign-up screen says so. Before that, nothing is sent to Firebase.
   - **AI** (debug builds only): texts of role-plays and "Write about yourself", after the learner deliberately uses the feature.
 - Secrets are kept apart from the progress (`PlatformServices.secrets`, #185): on Android in `lisio-secrets.xml`, which `res/xml/data_extraction_rules.xml`
   leaves out of backups and device transfer; on desktop in the `secrets` folder. On iOS they are still in `NSUserDefaults`: move them to the Keychain before AI is shown in releases.
+- The login (`secrets`, key `login`) is the id of the account, the e-mail address and the refresh token. The password is never saved. The token for requests is valid for an hour
+  and stays in memory. Signing out removes the login; so does an answer of the server that the login is no longer valid, but not a missing connection.
+  Whoever has the refresh token has the account, so on iOS it needs the Keychain before the account is shown in releases.
+- Deleting the account (password asked again) removes it at Firebase. The progress stays on the device.
 - "Reset progress" (`Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, the API key, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone and theme. The onboarding then asks for the goal and the reminder again.
 - Before adding analytics: the age group decision ([01](01-vision-and-goals.md#who-it-is-for)), a privacy policy and the Google Play "Data safety" form.
 

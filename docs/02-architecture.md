@@ -41,6 +41,7 @@ composeApp/src/
 │     ├─ App.kt                 entry point: course loading, main screen switch, toast
 │     ├─ model/Course.kt        content models (@Serializable)
 │     ├─ data/AppState.kt       AppState (all progress) + Store (persistence, XP, streak)
+│     ├─ account/               AuthRepository (optional account) and its Firebase implementation
 │     ├─ logic/Exercises.kt     Ex (step types) + ExerciseFactory (lessons, sessions, placement)
 │     ├─ logic/Memory.kt        spaced repetition (boxes, grades, recognition cap)
 │     ├─ logic/Journal.kt       answer log and effectiveness metrics
@@ -82,6 +83,9 @@ flowchart TD
 - **Compose state** is `mutableStateOf` fields in the controllers. `Store.version` is a counter that forces recomposition after `AppState` changes.
 - **Navigation** is a `sealed class Screen` in a single `when` in `App.kt`, without a back stack.
 - **DI** is manual: the platform passes `PlatformServices` to `App()`, and `AppController` creates the rest.
+- **Account** (#212): screens know only `AuthRepository`. `FirebaseAuth` implements it with the web API of Firebase Authentication and Ktor
+  ([ADR-0011](adr/0011-backend-accounts-and-sync.md)). `App` creates it once, next to `Store`, because it outlives a change of the course. The address of the
+  project is in `account/Firebase.kt` and nowhere else. Until the sync is ready (#213), release builds show no account.
 
 ### What is good and stays
 

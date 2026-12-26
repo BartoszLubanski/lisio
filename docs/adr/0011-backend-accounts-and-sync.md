@@ -20,7 +20,7 @@ AI features are postponed ([ADR-0006](0006-ai-proxy-server.md)), so the backend 
 5. **What goes to the server:** profile (level, goal, new-item limit, age group), item memory (one record/document per level or item), the log and daily statistics, "Napisz o sobie" (Write about yourself) texts (only with consent).
    **What does not:** course content (file packages + CDN), AI conversations, secrets.
 6. **Images and content**: file packages in the provider's file storage with a CDN, referenced by stable ID ([03](../03-course-content.md)). A1 stays in the app.
-7. **Requirements:** data in an EU region, account deletion in the app, a privacy policy, "Sign in with Apple" on iOS when Google sign-in is offered, access rules "everyone sees only their own data".
+7. **Requirements:** the progress in an EU region, account deletion in the app, a privacy policy, "Sign in with Apple" on iOS when Google sign-in is offered, access rules "everyone sees only their own data".
 
 ### Provider: Firebase, through its web API
 
@@ -45,6 +45,7 @@ The official Android and iOS SDKs stay possible for Crashlytics and Analytics, w
 - ⚠️ Sync and account linking are the most complex part of the project (conflicts, offline, tests).
 - ⚠️ New legal obligations (privacy policy, account deletion, possibly parental consent).
 - ⚠️ Dependence on an external service and its free plan.
+- ⚠️ Firebase Authentication [runs only in the USA](https://firebase.google.com/support/privacy) (found on 2026-12-26, after the choice). So the e-mail address, the password hash and IP addresses are processed there; only the database has a region. The app says so before sign-up, and the privacy policy has to name it.
 - ⚠️ Without the SDK the app refreshes and stores the login itself, and App Check needs extra work on each platform.
 
 ## Alternatives considered

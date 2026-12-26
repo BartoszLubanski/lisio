@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
 import kotlinx.serialization.json.Json
 import org.jetbrains.skia.EncodedImageFormat
+import pl.lisio.app.account.AuthRepository
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Memory
@@ -90,10 +91,10 @@ abstract class ScreenShots {
 
     protected val out = File(if (File("composeApp").isDirectory) "composeApp/build/screens" else "build/screens").apply { mkdirs() }
 
-    protected fun app(theme: String = ThemeMode.LIGHT, heard: String? = null, services: FakeServices = FakeServices(heard)): AppController {
+    protected fun app(theme: String = ThemeMode.LIGHT, heard: String? = null, services: FakeServices = FakeServices(heard), auth: AuthRepository? = null): AppController {
         val store = Store(services)
         store.update { onboarded = true; this.theme = theme }
-        return AppController(services, store, CourseCatalog.default, course)
+        return AppController(services, store, CourseCatalog.default, course, auth)
     }
 
     /** Renders [content] until resources and entry animations settle and saves the picture. */

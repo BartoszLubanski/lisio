@@ -47,6 +47,7 @@ object ContentValidator {
 
             if (u.cover !in ArtKeys.COVERS) p += "$at: unknown cover '${u.cover}' (see ArtKeys)"
             if ((u.sec == null) != (u.scene == null)) p += "$at: a section needs both a name and a scene"
+            if (u.secId != null && u.sec == null) p += "$at: secId outside the first unit of a section"
             if (u.scene != null && u.scene !in ArtKeys.SCENES) p += "$at: unknown scene '${u.scene}' (see ArtKeys)"
             u.story.who.forEach { s -> if (s.avatar !in ArtKeys.AVATARS) p += "$at: speaker ${s.name} has unknown avatar '${s.avatar}' (see ArtKeys)" }
             if (u.words.size !in WORDS_PER_UNIT) p += "$at: ${u.words.size} words, expected $WORDS_PER_UNIT"
@@ -93,6 +94,7 @@ object ContentValidator {
             }
         }
         course.pairs.forEach { g -> html(p, "pronunciation group '${g.sound}'", g.tip) }
+        if (course.sectionIds.toSet().size != course.sectionIds.size) p += "two sections with the same number in saved results: ${course.sectionIds}"
         if (course.tasks.size > course.sections.size) p += "more situations than sections"
         course.tasks.forEach { t ->
             val at = "situation ${t.id}"

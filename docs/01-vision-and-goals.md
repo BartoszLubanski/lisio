@@ -49,7 +49,7 @@ Consequences:
 ## Scope
 
 ### Done (MVP, level A1)
-- English A1 (48 units in 6 sections, section tests, final exam) and Spanish A1 (33 units in 4 sections), each unit with 6 lessons: grammar, new words I and II, sentences, review, story.
+- English A1 (48 units in 6 sections, section tests, final exam) and Spanish A1 (40 units in 5 sections), each unit with 6 lessons: grammar, new words I and II, sentences, review, story.
 - Exercise types: picture, choice, typing words and whole sentences, dictation, sentence choice, gap fill, sentence building (also by ear), speaking, matching, grammar quiz, story question, minimal pairs.
 - Spaced repetition, warm-up before lessons, practice sessions (daily review, mistakes, listening, speaking, grammar, pronunciation).
 - Placement test, "Now you can…" lists (can-do), XP, day streak, daily goal, hearts.

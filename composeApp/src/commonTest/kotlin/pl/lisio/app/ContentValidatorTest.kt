@@ -45,8 +45,17 @@ class ContentValidatorTest {
     @Test fun artKeys() {
         assertReported("unknown cover 'rocket'") { it.copy(cover = "rocket") }
         assertReported("unknown scene 'moon'") { it.copy(sec = "A1.1 · Start", scene = "moon") }
+        assertReported("secId outside the first unit of a section") { it.copy(sec = null, scene = null, secId = 2) }
         assertReported("both a name and a scene") { it.copy(sec = "A1.1 · Start", scene = null) }
         assertReported("unknown avatar 'alien'") { u -> u.copy(story = u.story.copy(who = u.story.who.map { it.copy(avatar = "alien") })) }
+    }
+
+    /** The second section took the number of the first one: a passed test would count for both. */
+    @Test fun sectionsHaveDifferentNumbersInSavedResults() {
+        fun course(second: Int?) = EngineV2Test.testCourse(2).let { c -> c.copy(units = c.units.mapIndexed { i, u -> u.copy(sec = "A1.${i + 1}", scene = "town", secId = if (i == 1) second else null) }) }
+        fun reported(second: Int?) = ContentValidator.validate(course(second)).any { "same number in saved results" in it }
+        assertTrue(reported(0))
+        assertFalse(reported(null) || reported(5))
     }
 
     @Test fun storyRules() {

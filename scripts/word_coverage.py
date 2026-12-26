@@ -50,6 +50,7 @@ OTHER_SENSE = {
     "es.w.tarde": r"(?i)\b(las?|esta|buenas) tardes?\b", "es.w.la-tarde": r"(?i)^(?!.*\b(las?|esta|buenas) tardes?\b)",
     "es.w.el-juego": r"(?i)\bjuego al?\b", "es.w.jugar": r"(?i)\b(un|este|el) juego\b",
     "es.w.tener": r"(?i)\b(hambre|sed|miedo|que)\b", "es.w.hacer": r"(?i)\bhace (\w+ )?(frío|calor|sol|viento|tiempo)\b", "es.w.dar": r"\bde comer\b", "es.w.poner": r"(?i)\b[mts]e p",
+    "es.w.llamar": r"(?i)\b(me llamo|te llamas|se llaman?|nos llamamos)\b",
 }
 
 

@@ -80,6 +80,13 @@ class ExamTest {
         assertEquals(4, l.st.progress.exams.getValue(key).tries)
     }
 
+    @Test fun aSectionAddedBeforeOthersDoesNotTakeOverTheirResults() {
+        assertEquals(listOf("A1#0", "A1#1", "A1#2", "A1#3"), course.sections.indices.map { Exam.key(course, it) })
+        // the third section is new: the one after it keeps the number it had
+        val grown = course.copy(units = course.units.mapIndexed { i, u -> u.copy(secId = mapOf(10 to 3, 15 to 2)[i]) })
+        assertEquals(listOf("A1#0", "A1#1", "A1#3", "A1#2"), grown.sections.indices.map { Exam.key(grown, it) })
+    }
+
     @Test fun plannerSendsToTheExamAfterTheLastLesson() {
         assertEquals(Plan.Exam, Planner.recommend(0, 0, 10, null, examPending = true))
         assertEquals(Plan.LevelDone, Planner.recommend(0, 0, 10, null, examPending = false))

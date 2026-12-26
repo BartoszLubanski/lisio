@@ -221,7 +221,8 @@ Decision: [ADR-0015](adr/0015-interface-languages.md). Today's courses stay expl
 | English A2, part 3: health, nature, culture and stories, final exam; the level is visible for everybody (#225) | L (content) | ✅ |
 | Spanish A1, units 23–28: the first two sections are complete (#271) | M (content) | ✅ |
 | Spanish A1, units 29–33: everyday life (#273) | M (content) | ✅ |
-| Spanish A1, units 34–48, then the final exam ([03](03-course-content.md#spanish-a1)) | L (content) | ⬜ |
+| Spanish A1, units 34–40: among people (#276) | M (content) | ✅ |
+| Spanish A1, units 41–48, then the final exam ([03](03-course-content.md#spanish-a1)) | L (content) | ⬜ |
 | Spanish A2 | L (content) | ⬜ |
 
 ## Stage 9: AI (future)

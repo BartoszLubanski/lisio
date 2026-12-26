@@ -32,6 +32,9 @@ data class Course(
         val starts = units.indices.filter { it == 0 || units[it].sec != null }
         starts.mapIndexed { i, s -> s until (starts.getOrNull(i + 1) ?: units.size) }
     }
+
+    /** Numbers of the [sections] in saved test results, see [CourseUnit.secId]. */
+    val sectionIds: List<Int> by lazy { sections.mapIndexed { i, s -> units[s.first].secId ?: i } }
 }
 
 /** A guided conversation: the other person follows a script, the learner writes or says their own lines. [name] speaks, [end] closes. */
@@ -65,6 +68,8 @@ data class CourseUnit(
     val sec: String? = null,
     /** Scene of the section that starts here, a key from [ArtKeys.SCENES]; set together with [sec]. */
     val scene: String? = null,
+    /** Number of the section in saved test results, when it is not its place in the course: a section added before others must not take over their results. */
+    val secId: Int? = null,
     val title: String,
     val desc: String,
     /** Picture of the topic, a key from [ArtKeys.COVERS]. */

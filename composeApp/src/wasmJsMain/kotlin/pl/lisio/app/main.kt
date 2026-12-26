@@ -5,6 +5,7 @@ package pl.lisio.app
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -16,12 +17,15 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.preloadFont
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.platform.WebBack
+import pl.lisio.app.platform.jsSavedLanguage
 import pl.lisio.app.resources.Res
 import pl.lisio.app.resources.already_open_here
 import pl.lisio.app.resources.already_open_tab_text
 import pl.lisio.app.resources.lisio_symbols
 import pl.lisio.app.resources.nunito
 import pl.lisio.app.ui.AlreadyOpenScreen
+import pl.lisio.app.ui.AppLanguage
+import pl.lisio.app.ui.WithLanguage
 import pl.lisio.app.ui.windowScale
 
 private val services by lazy { WebServices() }
@@ -35,6 +39,8 @@ fun main() {
     ComposeViewport("app") {
         SymbolsFont()
         ScreenReaderScale()
+        // the messages outside the app follow the language chosen in it
+        WithLanguage(remember { jsSavedLanguage() } ?: AppLanguage.SYSTEM) {
         val textFont by preloadFont(Res.font.nunito)
         val text = stringResource(Res.string.already_open_here) // empty until the texts are loaded
         if (OneTab.state != OneTab.State.CHECKING && textFont != null && text.isNotEmpty()) LaunchedEffect(Unit) {
@@ -45,6 +51,7 @@ fun main() {
             OneTab.State.CHECKING -> {}
             OneTab.State.MINE -> App(services)
             OneTab.State.ELSEWHERE -> AlreadyOpenScreen(stringResource(Res.string.already_open_tab_text), stringResource(Res.string.already_open_here)) { OneTab.takeOver() }
+        }
         }
     }
 }
@@ -77,7 +84,7 @@ private fun jsScaleScreenReaderCopy(scale: Double) {
     }""")
 }
 
-/** The message "Wczytuję Lisio…" from `index.html`. */
+/** The message "Loading Lisio…" from `index.html`. */
 private fun jsRemoveStart() { js("{ const start = document.getElementById('start'); if (start) start.remove() }") }
 
 /**

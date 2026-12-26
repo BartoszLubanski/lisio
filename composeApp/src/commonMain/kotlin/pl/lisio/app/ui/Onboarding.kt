@@ -52,7 +52,7 @@ fun OnboardingScreen(app: AppController) {
         if (course != app.courseInfo.id) app.switchCourse(course)
     }
 
-    if (step == 0) { Welcome { step = steps.first() }; return }
+    if (step == 0) { Welcome(app) { step = steps.first() }; return }
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().wrapContentWidth().widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
         val index = steps.indexOf(step)
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 16.dp)) {
@@ -100,7 +100,7 @@ fun OnboardingScreen(app: AppController) {
 }
 
 @Composable
-private fun Welcome(onStart: () -> Unit) {
+private fun Welcome(app: AppController, onStart: () -> Unit) {
     PicturePage(
         "scene-town", share = .5f,
         mark = { Box(Modifier.size(92.dp).clip(CircleShape).background(C.Ground).padding(5.dp).clip(CircleShape).background(C.PrimaryLight), contentAlignment = Alignment.Center) { Fox(62.dp) } },
@@ -112,6 +112,13 @@ private fun Welcome(onStart: () -> Unit) {
     ) {
         Spacer(Modifier.height(4.dp))
         PageHeading(stringResource(Res.string.onb_welcome_title), stringResource(Res.string.onb_welcome_text))
+        Spacer(Modifier.height(16.dp))
+        val shown = stringResource(Res.string.app_language)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            listOf(AppLanguage.POLISH to Res.string.language_pl, AppLanguage.ENGLISH to Res.string.language_en).forEach { (language, label) ->
+                ChoiceChip(stringResource(label), shown == language) { app.store.update { this.language = language } }
+            }
+        }
     }
 }
 

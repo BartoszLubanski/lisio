@@ -22,8 +22,9 @@ class FontCoverageTest {
 
     @Test
     fun textsUseOnlyCharactersOfOurFonts() {
-        val texts = file("commonMain/composeResources/files").listFiles()!!.filter { it.extension == "json" } + file("commonMain/composeResources/values/strings.xml")
-        assertEquals(emptyMap(), texts.associate { it.name to missing(it.readText()) }.filterValues { it.isNotEmpty() })
+        val texts = file("commonMain/composeResources/files").listFiles()!!.filter { it.extension == "json" } +
+            listOf("values", "values-pl").map { file("commonMain/composeResources/$it/strings.xml") }
+        assertEquals(emptyMap(), texts.associate { it.path to missing(it.readText()) }.filterValues { it.isNotEmpty() })
     }
 
     @Test

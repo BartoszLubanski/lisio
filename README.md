@@ -20,6 +20,7 @@ It is a portfolio project built to commercial standards: a documented architectu
   and a daily planner that keeps reviews manageable.
 - **Producing, not only recognising:** typing whole sentences with fair grading, transforming and correcting sentences,
   and short real-life conversations answered in the learner's own words.
+- **Interface in English or Polish**, switched in the app. The courses themselves are explained in Polish.
 - **Mistakes typical for Polish speakers** are recognised, explained and practised.
 - **More than 600 illustrations in one style**, bundled with the app: words, topics, people and a landscape that is the learning path.
 - **Adaptive placement test**, streaks with freezes, a daily goal and an optional mode without hearts.

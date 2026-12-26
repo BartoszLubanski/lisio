@@ -15,7 +15,7 @@ class NoEmojiTest {
 
     @Test
     fun stringsHaveNoEmoji() {
-        val bad = file("commonMain/composeResources/values/strings.xml").readLines().filter { emoji.containsMatchIn(it) }
+        val bad = listOf("values", "values-pl").flatMap { file("commonMain/composeResources/$it/strings.xml").readLines() }.filter { emoji.containsMatchIn(it) }
         assertTrue(bad.isEmpty(), "emoji in strings.xml:\n${bad.joinToString("\n")}")
     }
 

@@ -12,6 +12,7 @@
 - **Mascot**: the fox (loading screen, welcome screen, the `FoxBubble` speech bubble with prompts).
 - **Typography**: Nunito with strong weights (`Black`, `ExtraBold`) in headings and buttons; labels in sentence case, never in capitals.
 - **Light and dark theme** (#86): follows the system by default; Profile → "Motyw" can force light or dark (`AppState.theme`).
+- **English and Polish interface** (#228): follows the system by default, see [§8](#8-ui-strings-and-translations).
 
 ## 2. Colors (`object C`, [`ui/Theme.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Theme.kt))
 
@@ -156,7 +157,15 @@ Rules for new screens:
 
 ## 8. UI strings and translations
 
-UI strings live in `composeResources/values/strings.xml` and are used through `stringResource(Res.string.xxx)`.
+UI strings live in `composeResources/values/strings.xml` (English, the default) and `values-pl/strings.xml` (Polish) and are used through
+`stringResource(Res.string.xxx)`. A new text goes to both files, at the same place; `StringsTest` compares keys, arguments and forms.
+
+The language of the interface ([ADR-0015](adr/0015-interface-languages.md), #228) is the choice from the welcome screen or Profile → "Język aplikacji"
+(`AppState.language`), otherwise the language of the system: Polish on a Polish device, English everywhere else. It is independent of the
+course, whose translations and explanations stay in Polish. `WithLanguage` wraps the app and changes the texts at once, without a restart;
+Compose has no common API for it (CMP-4197), so `PlatformLanguage` changes the language that Compose asks the platform for.
+The web page shows its first message before the app starts, so `index.html` has both languages and reads the choice from `localStorage`.
+
 All screens are migrated (#6, #15); `ui/*.kt` has no Polish literals.
 Strings never hard-code the target language: they take a phrase from `LanguageNames` (`lang_<code>_name`, `_adverb` "po angielsku",
 `_genitive` "angielskiego"), e.g. "Napisz %1$s" ([ADR-0012](adr/0012-multiple-target-languages.md), #42).
@@ -164,9 +173,9 @@ Course content stays in JSON, not in `strings.xml`.
 
 - Key naming: `<screen>_<element>[_<variant>]`, e.g. `lesson_quit_title`, `feedback_typo`, `profile_reminder`.
 - One full sentence per key with `%1$d` / `%1$s` arguments, no concatenation.
-- Texts with a number are a `<string-array>` with three items, the Polish forms *one*, *few*, *many* (1 element, 2 elementy, 5 elementów),
-  used through `polishPlural(Res.array.xxx, n, n)`. Do not use `<plurals>`: Compose picks the form by the language of the device,
-  so a phone set to English showed "9 zadania" (#122). `PluralTextsTest` checks this.
+- Texts with a number are a `<string-array>` used through `counted(Res.array.xxx, n, n)`: three items in Polish, the forms *one*, *few*, *many*
+  (1 element, 2 elementy, 5 elementów), two in English, *one* and *other*. Do not use `<plurals>`: Compose picks the form by the language
+  of the device, so a phone set to English showed "9 zadania" (#122). `StringsTest` checks this.
 - Code outside composables (controllers, click handlers) returns `UiText` (`ui/UiText.kt`), which the UI resolves.
   The learning engine returns typed values (e.g. `ExTag`, `SessionKind`) that the UI maps to strings.
 

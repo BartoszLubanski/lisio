@@ -9,7 +9,7 @@ written, reviewed and merged. It applies to everyone, including the maintainer.
 documentation and ADRs, commit messages, branch names, issues and pull requests.
 
 The only exception is the **app's language content**:
-- Polish UI strings (in string resources),
+- the Polish version of the UI strings (`values-pl`; every text also has an English version in `values`),
 - Polish course content (translations, grammar explanations, story questions, etc. in the course JSON).
 
 When you touch existing Polish comments or docs, translate them as part of your change.
@@ -125,7 +125,7 @@ A change is done when:
 - [ ] new domain logic has tests,
 - [ ] course content changes pass content validation,
 - [ ] changes to the saved state format include a migration and a migration test,
-- [ ] new UI strings live in string resources,
+- [ ] new UI strings live in string resources, in English and Polish,
 - [ ] it was checked manually on Android (emulator or device), and on iOS when iOS code changed,
 - [ ] the wiki and ADRs are updated if the change makes them outdated,
 - [ ] everything in the change (code, comments, docs, commit messages) is in English, apart from app content.

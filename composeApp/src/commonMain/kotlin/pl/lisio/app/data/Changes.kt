@@ -5,7 +5,7 @@ package pl.lisio.app.data
  * They are set in one place, when the state is saved: the screens change the state as before and cannot forget a date.
  */
 object Changes {
-    /** Settings about learning. The others (sound, microphone, reminder, theme) belong to the device and are not merged. */
+    /** Settings about learning. The others (sound, microphone, reminder, theme, interface language) belong to the device and are not merged. */
     const val SETTINGS = "settings"
     fun level(course: String) = "level/$course"
     fun text(unitId: String) = "text/$unitId"

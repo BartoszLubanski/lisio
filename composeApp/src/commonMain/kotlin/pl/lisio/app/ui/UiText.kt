@@ -5,7 +5,9 @@ import org.jetbrains.compose.resources.StringArrayResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import pl.lisio.app.logic.polishPluralForm
+import pl.lisio.app.logic.pluralIndex
+import pl.lisio.app.resources.Res
+import pl.lisio.app.resources.app_language
 
 /**
  * Text produced outside composables (controllers, click handlers) and resolved in the UI.
@@ -27,7 +29,7 @@ fun raw(text: String): UiText = UiText.Raw(text)
 fun UiText.resolve(): String = when (this) {
     is UiText.Raw -> text
     is UiText.Res -> stringResource(res, *resolveArgs(args))
-    is UiText.Plural -> polishPlural(res, quantity, *resolveArgs(args))
+    is UiText.Plural -> counted(res, quantity, *resolveArgs(args))
 }
 
 @Composable
@@ -36,12 +38,12 @@ private fun resolveArgs(args: List<Any>): Array<Any> = args.map { if (it is UiTe
 private val ARGUMENT = Regex("""%(\d+)\$[ds]""")
 
 /**
- * A text with a number in the right Polish form. [forms] is a `string-array` with three items: one, few, many.
+ * A text with a number in the right form. [forms] is a `string-array`: one, few and many in Polish, one and other in English.
  * The `plurals` of Compose resources pick the form by the language of the device, which gave "9 zadania"
- * instead of "9 zadań" on a phone set to English (#122).
+ * instead of "9 zadań" on a phone set to English (#122). Here it follows the language of the texts themselves.
  */
 @Composable
-fun polishPlural(forms: StringArrayResource, quantity: Int, vararg args: Any): String {
-    val text = stringArrayResource(forms).getOrNull(polishPluralForm(quantity).ordinal) ?: return "" // still loading
+fun counted(forms: StringArrayResource, quantity: Int, vararg args: Any): String {
+    val text = stringArrayResource(forms).getOrNull(pluralIndex(stringResource(Res.string.app_language), quantity)) ?: return "" // still loading
     return ARGUMENT.replace(text) { args[it.groupValues[1].toInt() - 1].toString() }
 }

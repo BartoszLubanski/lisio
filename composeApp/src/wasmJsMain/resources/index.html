@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pl" translate="no">
+<html lang="en" translate="no">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="google" content="notranslate"> <!-- Chrome on phones offers a translation without it -->
-    <meta name="description" content="Angielski i hiszpański od podstaw, dla osób mówiących po polsku. Bez konta i bez reklam.">
+    <meta name="description" content="English and Spanish from scratch, for speakers of Polish. Angielski i hiszpański od podstaw, bez konta i bez reklam.">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F0E4">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1A1728">
     <title>Lisio</title>
@@ -24,18 +24,29 @@
 </head>
 <body>
 <div id="app"></div>
-<!-- Shown until the app draws its first screen (main.kt removes it). The texts are here, because the string resources are not loaded yet. -->
+<!-- Shown until the app draws its first screen (main.kt removes it). The texts are here in both languages, because the string resources are not loaded yet. -->
 <div id="start">
     <img src="icon.svg" alt="">
-    <p id="start-text" role="status">Wczytuję Lisio…</p>
-    <progress id="start-bar" max="100" aria-label="Wczytywanie"></progress>
-    <button id="start-again" hidden onclick="location.reload()">Spróbuj ponownie</button>
+    <p id="start-text" role="status">Loading Lisio…</p>
+    <progress id="start-bar" max="100" aria-label="Loading"></progress>
+    <button id="start-again" hidden onclick="location.reload()">Try again</button>
 </div>
-<noscript><style>#start { display: none; }</style><p>Lisio potrzebuje włączonej obsługi JavaScript.</p></noscript>
+<noscript><style>#start { display: none; }</style><p>Lisio needs JavaScript. Włącz JavaScript, żeby uruchomić Lisio.</p></noscript>
 <script>
     // Old syntax on purpose: a browser that is too old has to understand this part.
     (function () {
         var text = document.getElementById('start-text'), bar = document.getElementById('start-bar'), again = document.getElementById('start-again');
+        // The language chosen in the app (AppLanguage.wasmJs.kt), otherwise the first language of the browser.
+        var chosen = null;
+        try { chosen = localStorage.getItem('lisio-language'); } catch (e) { }
+        var polish = /^pl/i.test(chosen || (navigator.languages || [])[0] || navigator.language || '');
+        function t(en, pl) { return polish ? pl : en; }
+        if (polish) {
+            document.documentElement.lang = 'pl';
+            text.textContent = 'Wczytuję Lisio…';
+            bar.setAttribute('aria-label', 'Wczytywanie');
+            again.textContent = 'Spróbuj ponownie';
+        }
         function stop(message, retry) { text.textContent = message; bar.hidden = true; again.hidden = !retry; }
 
         // The keyboard of a phone covers the page instead of making it smaller, so the app gets the height of the visible part.
@@ -45,11 +56,13 @@
         // The smallest module with a WasmGC type. Browsers that know it are exactly those that Kotlin supports.
         var modern = typeof WebAssembly === 'object' && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]));
         if (!modern) {
-            stop('Ta przeglądarka jest za stara na Lisio. Zaktualizuj ją albo otwórz tę stronę w nowszej: Chrome lub Edge 119, Firefox 120, Safari 18.2 (na iPhonie iOS 18.2).', false);
+            stop(t('This browser is too old for Lisio. Update it or open this page in a newer one: Chrome or Edge 119, Firefox 120, Safari 18.2 (iOS 18.2 on an iPhone).',
+                'Ta przeglądarka jest za stara na Lisio. Zaktualizuj ją albo otwórz tę stronę w nowszej: Chrome lub Edge 119, Firefox 120, Safari 18.2 (na iPhonie iOS 18.2).'), false);
             return;
         }
         if (!document.createElement('canvas').getContext('webgl2')) {
-            stop('Lisio potrzebuje akceleracji grafiki (WebGL 2). Włącz ją w ustawieniach przeglądarki albo otwórz tę stronę w innej.', false);
+            stop(t('Lisio needs graphics acceleration (WebGL 2). Turn it on in the browser settings or open this page in another browser.',
+                'Lisio potrzebuje akceleracji grafiki (WebGL 2). Włącz ją w ustawieniach przeglądarki albo otwórz tę stronę w innej.'), false);
             return;
         }
 
@@ -74,7 +87,7 @@
         var program = document.createElement('script');
         program.type = 'module';
         program.textContent = "import('./Lisio-composeApp.mjs').catch(function (e) { console.error(e); lisioFailed(); })";
-        window.lisioFailed = function () { stop('Nie udało się wczytać Lisio. Sprawdź połączenie z internetem i spróbuj ponownie.', true); };
+        window.lisioFailed = function () { stop(t('Could not load Lisio. Check your internet connection and try again.', 'Nie udało się wczytać Lisio. Sprawdź połączenie z internetem i spróbuj ponownie.'), true); };
         document.body.appendChild(program);
     })();
 </script>

@@ -14,8 +14,11 @@ import kotlinx.serialization.json.Json
 import org.jetbrains.skia.EncodedImageFormat
 import pl.lisio.app.account.AuthRepository
 import pl.lisio.app.data.Store
+import pl.lisio.app.logic.Effort
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Memory
+import pl.lisio.app.logic.Postponed
 import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
@@ -100,7 +103,7 @@ abstract class ScreenShots {
 
     protected fun app(theme: String = ThemeMode.LIGHT, heard: String? = null, services: FakeServices = FakeServices(heard), auth: AuthRepository? = null, sync: ((Store) -> Sync)? = null): AppController {
         val store = Store(services)
-        store.update { onboarded = true; this.theme = theme }
+        store.update { it.copy(onboarded = true, theme = theme) }
         return AppController(services, store, CourseCatalog.default, course, auth, sync?.invoke(store))
     }
 
@@ -132,15 +135,15 @@ abstract class ScreenShots {
 
     /** A learner in the middle of the course: some words are strong, some fade, some tasks were put off. */
     protected fun busy(theme: String): AppController = app(theme).also { a ->
-        for (ui in 0..18) repeat(LESSONS_PER_UNIT) { a.st.done += Memory.lessonKey(course, ui, it) }
-        repeat(3) { a.st.done += Memory.lessonKey(course, 19, it) }
-        a.st.dayXp = 8; a.st.xp = 12450; a.st.streak = 23; a.st.lessons = 117; a.st.sessions = 140
-        val day = 86_400_000L
-        course.units.take(20).flatMap { it.words }.forEachIndexed { i, w ->
-            repeat(1 + i % 4) { n -> Memory.answer(a.st, w.id, pl.lisio.app.logic.Grade.GOOD, pl.lisio.app.logic.Effort.RECALL, a.now() - (30 - n * 6 - i % 7) * day) }
+        val lessons = (0..18).flatMap { ui -> (0 until LESSONS_PER_UNIT).map { ui to it } } + (0..2).map { 19 to it }
+        a.store.update { st -> st.copy(done = lessons.mapTo(mutableSetOf()) { (ui, l) -> Memory.lessonKey(course, ui, l) }, dayXp = 8, xp = 12450, streak = 23, lessons = 117, sessions = 140) }
+        a.store.update { start ->
+            course.units.take(20).flatMap { it.words }.foldIndexed(start) { i, before, w ->
+                (0..i % 4).fold(before) { st, n -> Memory.answer(st, w.id, Grade.GOOD, Effort.RECALL, a.now() - (30 - n * 6 - i % 7) * Memory.DAY).state }
+            }
         }
-        for (w in 0..2) pl.lisio.app.logic.Postponed.add(a.st, QuietSkill.LISTEN, course.units[3].words[w].id)
-        pl.lisio.app.logic.Postponed.add(a.st, QuietSkill.SPEAK, course.units[3].words[3].id)
+        val putOff = course.units[3].words.take(4).map { it.id }
+        a.store.update { st -> Postponed.add(putOff.take(3).fold(st) { s, key -> Postponed.add(s, QuietSkill.LISTEN, key) }, QuietSkill.SPEAK, putOff[3]) }
     }
 
     /** Draws a screen at the sizes that differ most, in the dark theme and with a larger font. */

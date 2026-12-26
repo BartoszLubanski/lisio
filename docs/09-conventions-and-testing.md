@@ -49,6 +49,7 @@ pl.lisio.app
 | **Randomness through an injected `Random`** | Deterministic lesson generator tests |
 | **`expect/actual` only for things that must be composables or compile-time constants**; services through interfaces | Easier fakes in tests |
 | **Immutable UI state** in new code (`data class` + `copy`, `StateFlow`) | [02](02-architecture.md#presentation-pattern-unidirectional-data-flow-udf) |
+| **A rule returns the next state** and never changes the one it gets. Mark its file with `@file:MustUseReturnValues` | The compiler warns when a next state is thrown away, also in tests |
 | **No learning logic in composables.** A composable decides *how* to show; the ViewModel and the domain decide *what* | Testable rules |
 | **Types instead of strings** (`enum`/`sealed`), e.g. `ExerciseKind.Pick` instead of `"pick"` | A typo becomes a compile error |
 | **Public domain APIs have KDoc** (1–2 sentences: what and why) | The wiki does not replace docs next to the code |

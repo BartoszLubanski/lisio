@@ -67,7 +67,7 @@ object StateStorage {
     fun parse(text: String): JsonElement = json.parseToJsonElement(text)
 
     /** Reads a state of this or an earlier version and corrects values out of range. */
-    fun fromJson(obj: JsonObject): AppState = json.decodeFromJsonElement(AppState.serializer(), StateMigrations.migrate(obj)).also(StateCheck::repair)
+    fun fromJson(obj: JsonObject): AppState = StateCheck.repaired(json.decodeFromJsonElement(AppState.serializer(), StateMigrations.migrate(obj)))
 
     /**
      * Loads the state. Before a migration the raw JSON is copied to [backupKey]. If the state cannot be read,
@@ -91,8 +91,9 @@ object StateStorage {
             if (secret != null) { obj = JsonObject(obj - SECRET); raw = obj.toString() }
             if (from < target) keepBackup(storage, from, target, raw)
             val migrated = StateMigrations.migrate(obj, steps, target)
-            val state = json.decodeFromJsonElement(AppState.serializer(), migrated)
-            if (StateCheck.repair(state)) keepUnreadable(storage, raw)
+            val read = json.decodeFromJsonElement(AppState.serializer(), migrated)
+            val state = StateCheck.repaired(read)
+            if (state != read) keepUnreadable(storage, raw)
             LoadedState(state, secret = secret)
         } catch (e: Exception) {
             keepUnreadable(storage, raw)

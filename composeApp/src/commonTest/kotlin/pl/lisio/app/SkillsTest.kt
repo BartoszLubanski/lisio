@@ -16,15 +16,15 @@ class SkillsTest {
     private fun mem(b: Int, vararg s: Pair<Skill, Int>) = Mem(b = b, s = s.associate { it.first.code to SkillMem(it.second) })
 
     @Test fun everySkillHasItsOwnBox() {
-        val st = AppState()
+        var st = AppState()
         var t = 0L
-        repeat(3) { Memory.answer(st, sent, Grade.GOOD, Effort.RECALL, t, Skill.HEAR); t += 40 * day }
+        repeat(3) { st = Memory.answer(st, sent, Grade.GOOD, Effort.RECALL, t, Skill.HEAR).state; t += 40 * day }
         assertEquals(3, box(st, sent, Skill.HEAR))
         assertEquals(0, box(st, sent, Skill.RECOGNISE), "writing down sounds does not prove the meaning")
-        Memory.answer(st, sent, Grade.GOOD, Effort.RECALL, t, Skill.WRITE)
+        st = Memory.answer(st, sent, Grade.GOOD, Effort.RECALL, t, Skill.WRITE).state
         assertEquals(1, box(st, sent, Skill.WRITE))
         assertEquals(1, box(st, sent, Skill.RECOGNISE), "writing proves recognition")
-        Memory.answer(st, sent, Grade.AGAIN, Effort.RECALL, t, Skill.HEAR)
+        st = Memory.answer(st, sent, Grade.AGAIN, Effort.RECALL, t, Skill.HEAR).state
         assertEquals(1, box(st, sent, Skill.HEAR))
         assertEquals(1, box(st, sent, Skill.WRITE), "a mistake touches only its skill")
         assertEquals(1, Memory.strength(st, sent, Skill.HEAR, t))
@@ -33,8 +33,8 @@ class SkillsTest {
     }
 
     @Test fun cramInOneSessionDoesNotLiftASkill() {
-        val st = AppState()
-        repeat(5) { Memory.answer(st, word, Grade.GOOD, Effort.RECALL, it * 1000L, Skill.WRITE) }
+        var st = AppState()
+        repeat(5) { st = Memory.answer(st, word, Grade.GOOD, Effort.RECALL, it * 1000L, Skill.WRITE).state }
         assertEquals(1, box(st, word, Skill.WRITE))
     }
 
@@ -42,46 +42,46 @@ class SkillsTest {
         ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(3)).let { f -> assertNotNull(f.adaptive(key)).kind to f.replaced.toList() }
 
     @Test fun reviewTrainsTheWeakestSkill() {
-        val st = AppState()
-        st.mem[word] = mem(3, Skill.RECOGNISE to 3, Skill.WRITE to 3)
+        var st = AppState()
+        st = st.copy(mem = st.mem + (word to mem(3, Skill.RECOGNISE to 3, Skill.WRITE to 3)))
         assertEquals(ExerciseKind.DICTATION, review(st, word).first)
-        st.mem[word] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 1)
+        st = st.copy(mem = st.mem + (word to mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 1)))
         assertEquals(ExerciseKind.TYPE, review(st, word).first)
-        st.mem[sent] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 3)
+        st = st.copy(mem = st.mem + (sent to mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 3)))
         assertEquals(ExerciseKind.SHADOW, review(st, sent).first)
-        st.mem[sent] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 3, Skill.SAY to 1)
+        st = st.copy(mem = st.mem + (sent to mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 3, Skill.SAY to 1)))
         assertEquals(ExerciseKind.SPEAK, review(st, sent).first)
-        st.mem[sent] = mem(3, Skill.HEAR to 3, Skill.WRITE to 3, Skill.SAY to 3)
+        st = st.copy(mem = st.mem + (sent to mem(3, Skill.HEAR to 3, Skill.WRITE to 3, Skill.SAY to 3)))
         assertTrue(review(st, sent).first in setOf(ExerciseKind.FILL, ExerciseKind.CHOOSE_SENTENCE))
     }
 
     @Test fun weakItemIsRecognisedFirst() {
-        val st = AppState()
-        st.mem[word] = mem(1, Skill.RECOGNISE to 1)
+        var st = AppState()
+        st = st.copy(mem = st.mem + (word to mem(1, Skill.RECOGNISE to 1)))
         repeat(10) { assertTrue(review(st, word).first in setOf(ExerciseKind.PICK, ExerciseKind.CHOOSE)) }
         // known well by eye, failed by ear: the ear is trained, not the eye again
-        st.mem[word] = mem(1, Skill.RECOGNISE to 3, Skill.WRITE to 3, Skill.HEAR to 1)
+        st = st.copy(mem = st.mem + (word to mem(1, Skill.RECOGNISE to 3, Skill.WRITE to 3, Skill.HEAR to 1)))
         assertEquals(ExerciseKind.DICTATION, review(st, word).first)
     }
 
     @Test fun skillWithoutSoundIsPostponedAndTheNextOneTrained() {
-        val st = AppState()
-        st.mem[word] = mem(3, Skill.RECOGNISE to 3, Skill.WRITE to 2)
+        var st = AppState()
+        st = st.copy(mem = st.mem + (word to mem(3, Skill.RECOGNISE to 3, Skill.WRITE to 2)))
         assertEquals(ExerciseKind.TYPE to listOf(QuietSkill.LISTEN to word), review(st, word, audio = false))
-        st.speak = false
-        st.mem[sent] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 2)
+        st = st.copy(speak = false)
+        st = st.copy(mem = st.mem + (sent to mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 2)))
         assertEquals(ExerciseKind.WRITE to listOf(QuietSkill.SPEAK to sent), review(st, sent))
     }
 
     @Test fun sentenceIsRepeatedAfterTheSpeakerFirst() {
         fun speak(st: AppState, audio: Boolean) = ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(1)).sentence(ExerciseKind.SPEAK, 0, course.units[0].sent[0]) as Ex.Speak
-        val st = AppState()
+        var st = AppState()
         val first = speak(st, true)
         assertTrue(first.shadow && first.needsSpeaking() && first.effort == Effort.RECOGNITION)
         assertFalse(speak(st, false).shadow, "nothing to repeat without sound")
-        Memory.answer(st, sent, Grade.GOOD, first.effort, 0, first.kind.skill)
+        st = Memory.answer(st, sent, Grade.GOOD, first.effort, 0, first.kind.skill).state
         assertFalse(speak(st, true).shadow)
-        st.speak = false
+        st = st.copy(speak = false)
         val f = ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(1))
         assertTrue(f.sentence(ExerciseKind.SPEAK, 0, course.units[0].sent[0]) is Ex.Build)
         assertEquals(listOf(QuietSkill.SPEAK to sent), f.replaced)
@@ -101,8 +101,8 @@ class SkillsTest {
     }
 
     @Test fun placementProvesOnlyRecognition() {
-        val st = AppState()
-        PlacementTest.seedKnown(st, course, 1, now = 0)
+        var st = AppState()
+        st = PlacementTest.seedKnown(st, course, 1, now = 0)
         assertEquals(2, box(st, word, Skill.RECOGNISE))
         assertNotEquals(Skill.RECOGNISE, Memory.skillsByNeed(st, word).first())
     }

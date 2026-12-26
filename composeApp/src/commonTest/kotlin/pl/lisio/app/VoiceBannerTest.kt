@@ -20,10 +20,10 @@ class VoiceBannerTest {
     }
 
     @Test fun closingCountsForOneCourse() {
-        val st = AppState(course = "en")
-        st.voiceBannerClosed += "en"
+        var st = AppState(course = "en")
+        st = st.copy(voiceBannerClosed = st.voiceBannerClosed + "en")
         assertFalse(showVoiceBanner(st, VoiceStatus.MISSING_DATA))
-        st.course = "es"
+        st = st.copy(course = "es")
         assertTrue(showVoiceBanner(st, VoiceStatus.MISSING_DATA))
     }
 }

@@ -28,7 +28,7 @@ class ResetTest : ScreenShots() {
 
     @Test fun settingsStay() {
         val store = Store(services)
-        store.update { theme = "dark"; sound = false; audio = false; speak = false; useMic = false; goal = 50 }
+        store.update { it.copy(theme = "dark", sound = false, audio = false, speak = false, useMic = false, goal = 50) }
         store.reset()
         val st = store.state
         assertEquals("dark", st.theme)

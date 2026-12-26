@@ -35,38 +35,38 @@ class FlashcardTest {
 
     private fun known(box: Int = 3, ok: Boolean = true) =
         Mem(b = box, due = now, last = now - Memory.interval(box), lastOk = ok, s = mutableMapOf(Skill.RECOGNISE.code to SkillMem(box, 1)))
+    private fun state(vararg items: Pair<String, Mem>) = AppState(mem = mapOf(*items))
+    private fun state(keys: List<String>, m: Mem) = AppState(mem = keys.associateWith { m })
     private fun review(st: AppState, seed: Int) = ExerciseFactory(course, st, audioOn = true, now = now, rnd = Random(seed)).session(SessionKind.REVIEW)
 
     @Test fun atMostEveryFourthTaskIsACard() {
-        val st = AppState().apply { words.take(12).forEach { mem[it] = known() } }
+        val st = state(words.take(12), known())
         repeat(20) { seed ->
             val steps = review(st, seed)
             assertEquals(12, steps.size)
             assertEquals(3, steps.count { it is Ex.Flash })
             assertEquals(12, steps.map { it.key }.toSet().size)
         }
-        st.mem.keys.drop(3).forEach { st.mem.remove(it) }
-        assertTrue(review(st, 1).none { it is Ex.Flash }, "a short review is checked by the app")
+        assertTrue(review(state(words.take(3), known()), 1).none { it is Ex.Flash }, "a short review is checked by the app")
     }
 
     @Test fun onlyWordsTheLearnerKnowsWellEnough() {
-        val st = AppState().apply { words.take(12).forEach { mem[it] = known(box = 1) } }
+        var st = state(words.take(12), known(box = 1))
         fun cards() = Flashcards.choose(st, st.mem.keys.toList(), now, Random(1))
         assertTrue(cards().isEmpty(), "weak words")
-        words.take(12).forEach { st.mem[it] = known(ok = false) }
+        st = state(words.take(12), known(ok = false))
         assertTrue(cards().isEmpty(), "words answered wrong the last time")
-        words.take(12).forEach { st.mem[it] = known().copy(due = now + day) }
+        st = state(words.take(12), known().copy(due = now + day))
         assertTrue(cards().isEmpty(), "words that are not due")
-        st.mem.clear()
-        repeat(10) { i -> st.mem[course.units[0].sent[i].id] = known() }
+        st = state(course.units[0].sent.take(10).map { it.id }, known())
         assertTrue(cards().isEmpty(), "sentences")
     }
 
     /** The learner's own rating is never the only proof: after a card the app asks itself. */
     @Test fun neverTwoCardsInARow() {
-        val st = AppState().apply { words.take(12).forEach { mem[it] = known(); log.add(Ans(it, ExerciseKind.FLASHCARD.code, 2, true, 2, 0)) } }
+        var st = state(words.take(12), known()).copy(log = words.take(12).map { Ans(it, ExerciseKind.FLASHCARD.code, 2, true, 2, 0) })
         assertTrue(Flashcards.choose(st, words.take(12), now, Random(1)).isEmpty())
-        words.take(6).forEach { st.log.add(Ans(it, ExerciseKind.TYPE.code, 2, true, 3, 1)) }
+        st = st.copy(log = st.log + words.take(6).map { Ans(it, ExerciseKind.TYPE.code, 2, true, 3, 1) })
         val cards = Flashcards.choose(st, words.take(12), now, Random(1))
         assertEquals(3, cards.size)
         assertTrue(cards.all { it in words.take(6) })
@@ -74,29 +74,28 @@ class FlashcardTest {
 
     @Test fun buttonsShowWhatTheAnswerWillDo() {
         for (box in 2..Memory.MAX_BOX) {
-            val st = AppState().apply { mem[words[0]] = known(box) }
+            val st = state(words[0] to known(box))
             for (r in Flashcards.ratings(st, words[0], now)) {
-                val copy = AppState().apply { mem[words[0]] = known(box) }
-                Memory.answer(copy, words[0], r.grade, Effort.RECALL, now, ExerciseKind.FLASHCARD.skill)
-                assertEquals(r.delay, copy.mem.getValue(words[0]).due - now, "box $box, ${r.grade}")
+                val next = Memory.answer(st, words[0], r.grade, Effort.RECALL, now, ExerciseKind.FLASHCARD.skill).state
+                assertEquals(r.delay, next.mem.getValue(words[0]).due - now, "box $box, ${r.grade}")
             }
         }
-        val st = AppState().apply { mem[words[0]] = known(3) }
+        val st = state(words[0] to known(3))
         assertEquals(listOf(0L, 4L, 7L, 15L), Flashcards.ratings(st, words[0], now).map { it.delay / day })
     }
 
     @Test fun onlyRatingsThatDiffer() {
-        val st = AppState().apply { mem[words[0]] = known(Memory.MAX_BOX) }
+        var st = state(words[0] to known(Memory.MAX_BOX))
         assertEquals(listOf(Grade.AGAIN, Grade.GOOD), Flashcards.ratings(st, words[0], now).map { it.grade }, "nothing is longer than two months")
         // the card comes back in the same session after "no": the box cannot rise yet
-        st.mem[words[0]] = known(4)
-        Memory.answer(st, words[0], Grade.AGAIN, Effort.RECALL, now, Skill.RECOGNISE)
+        st = state(words[0] to known(4))
+        st = Memory.answer(st, words[0], Grade.AGAIN, Effort.RECALL, now, Skill.RECOGNISE).state
         assertEquals(listOf(0L, 2L), Flashcards.ratings(st, words[0], now + 60_000).map { it.delay / day })
     }
 
     @Test fun ratingDoesNotProveWriting() {
-        val st = AppState().apply { mem[words[0]] = known(3) }
-        Memory.answer(st, words[0], Grade.EASY, Effort.RECALL, now, ExerciseKind.FLASHCARD.skill)
+        var st = state(words[0] to known(3))
+        st = Memory.answer(st, words[0], Grade.EASY, Effort.RECALL, now, ExerciseKind.FLASHCARD.skill).state
         val m = st.mem.getValue(words[0])
         assertEquals(5, m.b)
         assertEquals(4, m.s.getValue(Skill.RECOGNISE.code).b)
@@ -105,17 +104,15 @@ class FlashcardTest {
 
     // ---------- earlier mistakes ----------
     private val outcome = AnswerOutcome(wasNew = false, wasReview = false, boxBefore = 2, boxAfter = 1)
-    private fun wrong(key: String, kind: ExerciseKind, given: String?, type: MistakeType? = null) = AppState().apply {
-        mem[key] = Mem(b = 1, last = 1, lastOk = false)
-        Journal.record(this, key, kind, Grade.AGAIN, outcome, 1, 0, type, given)
-    }
+    private fun wrong(key: String, kind: ExerciseKind, given: String?, type: MistakeType? = null) =
+        Journal.record(state(key to Mem(b = 1, last = 1, lastOk = false)), key, kind, Grade.AGAIN, outcome, 1, 0, type, given)
     private fun mistakes(st: AppState, seed: Int = 1) = ExerciseFactory(course, st, audioOn = true, now = now, rnd = Random(seed)).session(SessionKind.MISTAKES).single()
 
     @Test fun onlyWrongAnswersAreKept() {
-        val st = AppState()
-        Journal.record(st, "a", ExerciseKind.TYPE, Grade.GOOD, outcome, 0, 0, given = "right")
-        Journal.record(st, "a", ExerciseKind.TYPE, Grade.AGAIN, outcome, 0, 0, given = "  ")
-        Journal.record(st, "a", ExerciseKind.TYPE, Grade.AGAIN, outcome, 0, 0, given = " x".repeat(100))
+        var st = AppState()
+        st = Journal.record(st, "a", ExerciseKind.TYPE, Grade.GOOD, outcome, 0, 0, given = "right")
+        st = Journal.record(st, "a", ExerciseKind.TYPE, Grade.AGAIN, outcome, 0, 0, given = "  ")
+        st = Journal.record(st, "a", ExerciseKind.TYPE, Grade.AGAIN, outcome, 0, 0, given = " x".repeat(100))
         assertEquals(listOf(null, null), st.log.take(2).map { it.a })
         assertEquals(Journal.ANSWER_MAX, assertNotNull(st.log[2].a).length)
     }
@@ -141,7 +138,8 @@ class FlashcardTest {
         val meaning = wrong(words[0], ExerciseKind.CHOOSE, "słowo01")
         assertNull(earlier(meaning, Ex.Type(0, course.units[0].words[0], false, words[0])), "a Polish meaning next to a word to write")
         assertNull(earlier(wrong(words[0], ExerciseKind.FLASHCARD, null)))
-        assertNull(earlier(wrong(words[0], ExerciseKind.TYPE, "wrod").apply { log.add(Ans(words[0], ExerciseKind.TYPE.code, 2, false, 1, 2)) }, Ex.Type(0, course.units[0].words[0], false, words[0])), "corrected since")
+        val corrected = wrong(words[0], ExerciseKind.TYPE, "wrod").let { it.copy(log = it.log + Ans(words[0], ExerciseKind.TYPE.code, 2, false, 1, 2)) }
+        assertNull(earlier(corrected, Ex.Type(0, course.units[0].words[0], false, words[0])), "corrected since")
     }
 
     /** A sentence added to the course as another correct version is no longer a mistake. */

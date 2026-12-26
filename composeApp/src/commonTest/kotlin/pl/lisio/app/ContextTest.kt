@@ -14,8 +14,9 @@ class ContextTest {
     private val key = base.units[0].words[0].id
     private val extra = listOf("Two foos sleep.", "The foos eat.").mapIndexed { i, en -> Sentence(en, "pl$i", "en.x.u01.0${i + 1}", words = mapOf(key to "foos")) }
     private val course = base.copy(units = base.units.mapIndexed { i, u -> if (i == 0) u.copy(more = extra) else u })
-    private fun state(weakest: Skill, box: Int = 3) = AppState().apply {
-        mem[key] = Mem(b = box, s = listOf(Skill.WRITE, Skill.HEAR, Skill.RECOGNISE).associate { it.code to SkillMem(if (it == weakest || it == Skill.RECOGNISE && box < 2) 1 else 3) })
+    private fun state(weakest: Skill, box: Int = 3): AppState {
+        val skills = listOf(Skill.WRITE, Skill.HEAR, Skill.RECOGNISE).associate { it.code to SkillMem(if (it == weakest || it == Skill.RECOGNISE && box < 2) 1 else 3) }
+        return AppState(mem = mapOf(key to Mem(b = box, s = skills)))
     }
     private fun review(st: AppState, seed: Int = 1) = assertNotNull(ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(seed)).adaptive(key))
 
@@ -36,9 +37,9 @@ class ContextTest {
     }
 
     @Test fun unseenSentenceComesFirst() {
-        val st = state(Skill.WRITE).apply { met += extra[0].id }
+        var st = state(Skill.WRITE).copy(met = setOf(extra[0].id))
         repeat(10) { assertEquals(extra[1].id, review(st, it).extraSentence) }
-        st.met += extra[1].id
+        st = st.copy(met = st.met + extra[1].id)
         assertEquals(2, (0..30).map { review(st, it).extraSentence == null }.toSet().size, "later both forms are used")
     }
 

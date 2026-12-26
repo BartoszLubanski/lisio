@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pl.lisio.app.ai.ClaudeClient
 import pl.lisio.app.data.AppState
+import pl.lisio.app.data.Changed
 import pl.lisio.app.data.LoadProblem
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Achievements
@@ -137,7 +138,7 @@ class AppController(
         store.rollDay()
         if (store.consumeLoadProblem() == LoadProblem.CORRUPTED) toast = text(Res.string.toast_state_corrupted)
         // achievements reached before they existed are added silently; new ones are celebrated after a lesson
-        if (Achievements.reached(st).isNotEmpty()) store.update { Achievements.check(this, now()) }
+        if (Achievements.reached(st).isNotEmpty()) store.change { Achievements.check(it, now()) }
         noticeSavedStreak()
         sync?.busy = { unfinished != null }
     }
@@ -157,7 +158,7 @@ class AppController(
     private fun noticeSavedStreak() {
         if (st.freezeUsed == 0 || screen != Screen.Home || st.dayXp > 0) return
         streakSaved = true
-        store.update { freezeUsed = 0 }
+        store.update { it.copy(freezeUsed = 0) }
     }
 
     val st get() = store.state
@@ -198,7 +199,7 @@ class AppController(
     /** Switches the course; `App` then loads its content and creates a new controller. */
     fun switchCourse(id: String) {
         platform.tts.stop()
-        store.update { course = id; courseChosen = true }
+        store.update { it.copy(course = id, courseChosen = true) }
     }
 
     /** Sets the voice and speech recognition to the course language. */
@@ -298,7 +299,7 @@ class AppController(
 
     /** Mastery check of a finished unit (#119); [ui] = index in [known]. */
     fun startUnitCheck(ui: Int) {
-        store.update { Mastery.open(this, known.units[ui].id, now()) }
+        store.update { Mastery.open(it, known.units[ui].id, now()) }
         lesson = LessonController(this, factory().unitCheck(ui), LessonMode.Check(ui))
         screen = Screen.Lesson
     }
@@ -326,8 +327,7 @@ class AppController(
         if (s.rewards != null) return
         val xp = if (s.situation.id in st.situations) XP_SITUATION_AGAIN else XP_SITUATION
         s.rewards = reward(xp) {
-            situations += s.situation.id
-            sessions++
+            it.copy(situations = it.situations + s.situation.id, sessions = it.sessions + 1)
         }
     }
 
@@ -341,11 +341,12 @@ class AppController(
      * The end of a task: saves what it changed ([change]) together with its points and the achievements they unlock.
      * An earned freeze is told at once, the rest is shown by [Celebrate].
      */
-    fun reward(xp: Int, change: AppState.() -> kotlin.Unit = {}): Rewards {
-        val (r, unlocked) = store.update {
-            change()
-            val points = if (xp > 0) Streak.addXp(this, store.today(), xp) else null // a task without points does not keep the streak
-            points to Achievements.check(this, now()).map { it.id }
+    fun reward(xp: Int, change: (AppState) -> AppState = { it }): Rewards {
+        val (r, unlocked) = store.change {
+            val done = change(it)
+            val points = if (xp > 0) Streak.addXp(done, store.today(), xp) else null // a task without points does not keep the streak
+            val (next, new) = Achievements.check(points?.state ?: done, now())
+            Changed(next, points?.result to new.map { it.id })
         }
         if (r?.freezeEarned == true) showToast(text(Res.string.toast_freeze_earned))
         sync?.request() // the lesson is over by the time the server answers
@@ -387,7 +388,7 @@ class AppController(
     fun answerSpeedRound(s: SpeedSession, option: Int) {
         val key = s.question.word.id
         val ok = s.pick(option) ?: return
-        store.update { SpeedRound.answer(this, key, ok, now(), store.today(), given = s.question.options[option]) }
+        store.update { SpeedRound.answer(it, key, ok, now(), store.today(), given = s.question.options[option]) }
         if (st.sound) platform.beep(ok)
     }
 
@@ -396,9 +397,9 @@ class AppController(
         if (s.answered == 0) { goHome(); return }
         val before = st.progress.speedBest
         val rewards = reward(SpeedRound.xp(s.right)) { // guessing for a minute gives no points
-            changeProgress { copy(speedBest = maxOf(before, s.right)) }
-            sessions++
-            changeDay(store.today()) { copy(seconds = seconds + SpeedRound.SECONDS) }
+            it.withProgress { copy(speedBest = maxOf(before, s.right)) }
+                .withDay(store.today()) { copy(seconds = seconds + SpeedRound.SECONDS) }
+                .copy(sessions = it.sessions + 1)
         }
         speed = null
         screen = Screen.Done(
@@ -465,7 +466,7 @@ class AppController(
         platform.reminders.schedule(st.reminderHour, title, body) { allowed ->
             if (!allowed) {
                 platform.reminders.cancel()
-                store.update { reminder = false }
+                store.update { it.copy(reminder = false) }
                 showToast(text(Res.string.toast_reminder_not_allowed))
             }
         }

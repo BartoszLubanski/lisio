@@ -121,7 +121,7 @@ internal fun ColumnScope.LevelCard(app: AppController, onClose: () -> kotlin.Uni
             val ready = level.id in app.levels
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).background(if (on) C.PrimaryLight else Color.Transparent)
-                    .clickable(enabled = ready, role = Role.RadioButton) { app.store.update { this.level = level.id }; onClose() }.semantics { selected = on }.padding(horizontal = 12.dp),
+                    .clickable(enabled = ready, role = Role.RadioButton) { app.store.update { it.withLevel(level.id) }; onClose() }.semantics { selected = on }.padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(level.id, Modifier.width(40.dp), color = if (on) C.PrimaryDeep else if (ready) C.Text else C.Muted, fontWeight = FontWeight.Black, fontSize = 18.sp)

@@ -72,16 +72,16 @@ class MistakesTest {
     @Test fun repeatedMistakeIsPractised() {
         val fix = TypedGrammar("fix", "She is doctor.", "She is a doctor.", pl = "Ona jest lekarką.")
         val course = base.copy(units = base.units.map { u -> u.copy(gram = u.gram.copy(quiz = u.gram.quiz.map { it.copy(typed = fix) })) })
-        val st = AppState()
+        var st = AppState()
         val sent = course.units[0].sent[0].id
-        repeat(Mistakes.REPEATS - 1) { st.log += Ans(sent, "write", 0, false, 1, 0, ARTICLE_MISSING.code) }
+        repeat(Mistakes.REPEATS - 1) { st = st.copy(log = st.log + Ans(sent, "write", 0, false, 1, 0, ARTICLE_MISSING.code)) }
         assertNull(Mistakes.frequent(st))
-        st.log += Ans(sent, "write", 1, false, 1, 0, ARTICLE_MISSING.code)
+        st = st.copy(log = st.log + Ans(sent, "write", 1, false, 1, 0, ARTICLE_MISSING.code))
         assertEquals(ARTICLE_MISSING, Mistakes.frequent(st))
         val steps = ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(1)).session(SessionKind.FREQUENT_MISTAKE)
         assertTrue(steps[0].let { it is Ex.Write && it.key == sent } && steps.any { it is Ex.Gw } && steps.size <= 8)
         assertTrue(steps.all { it.effort == Effort.RECALL })
-        repeat(Mistakes.WINDOW) { st.log += Ans(sent, "write", 2, false, 1, 0) }
+        repeat(Mistakes.WINDOW) { st = st.copy(log = st.log + Ans(sent, "write", 2, false, 1, 0)) }
         assertNull(Mistakes.frequent(st), "old mistakes are forgotten")
     }
 

@@ -1,3 +1,5 @@
+@file:MustUseReturnValues
+
 package pl.lisio.app.data
 
 import pl.lisio.app.logic.Journal
@@ -33,45 +35,46 @@ object StateMerge {
         val learning = if (a.onboarded != b.onboarded) { if (a.onboarded) a else b } else later(a, b, Changes.SETTINGS) { settingsOrder(it) }
         val mineIsNew = !mine.onboarded && b.onboarded
 
-        return AppState(
+        val settingsChanged = learning.changed[Changes.SETTINGS]
+
+        val merged = AppState(
             course = if (mineIsNew) theirs.course else mine.course,
             onboarded = a.onboarded || b.onboarded,
             courseChosen = a.courseChosen || b.courseChosen,
             goal = learning.goal, newPerDay = learning.newPerDay, hearts = learning.hearts, unlockAll = learning.unlockAll,
             audio = mine.audio, sound = mine.sound, speak = mine.speak, useMic = mine.useMic, theme = mine.theme, language = mine.language,
             reminder = mine.reminder, reminderHour = mine.reminderHour, freezeUsed = mine.freezeUsed,
+            voiceBannerClosed = mine.voiceBannerClosed,
             levelsDone = maxOf(a.levelsDone, b.levelsDone),
             device = mine.device, resets = generation,
-        ).apply {
-            Shares.put(this, joined(Shares.all(a), Shares.all(b), Share(), Shares::newer))
-            courses += joined(a.courses, b.courses, CourseProgress(), ::course)
-            (a.courses.keys + b.courses.keys).forEach { id -> courses[id] = courses.getValue(id).copy(level = later(a, b, Changes.level(id)) { it.levelOf(id) }.levelOf(id)) }
-            mem += joined(a.mem, b.mem, Mem(), ::memory)
-            log += answers(a.log + b.log)
-            done += a.done + b.done
-            met += a.met + b.met
-            situations += a.situations + b.situations
-            voiceBannerClosed += mine.voiceBannerClosed
-            achievements += joined(a.achievements, b.achievements, Long.MAX_VALUE, ::minOf)
-            checks += joined(a.checks, b.checks, UnitCheck(), ::check)
-            (a.writes.keys + b.writes.keys).forEach { id ->
-                later(a, b, Changes.text(id)) { it.writes[id].orEmpty() }.writes[id]?.let { writes[id] = it }
-            }
-            (a.postponed + b.postponed).forEach { entry ->
-                if (entry in later(a, b, Changes.postponed(entry)) { if (entry in it.postponed) "1" else "" }.postponed) postponed += entry
-            }
-            changed += joined(a.changed, b.changed, 0, ::maxOf)
-            learning.changed[Changes.SETTINGS].let { if (it != null) changed[Changes.SETTINGS] = it else changed -= Changes.SETTINGS }
-            frozen += a.frozen + b.frozen
-            streak(this, a, b, today)
-            Journal.trimDays(this)
-        }
+            courses = joined(a.courses, b.courses, CourseProgress(), ::course).mapValues { (id, c) ->
+                c.copy(level = later(a, b, Changes.level(id)) { it.levelOf(id) }.levelOf(id))
+            },
+            mem = joined(a.mem, b.mem, Mem(), ::memory),
+            log = answers(a.log + b.log),
+            done = a.done + b.done,
+            met = a.met + b.met,
+            situations = a.situations + b.situations,
+            achievements = joined(a.achievements, b.achievements, Long.MAX_VALUE, ::minOf),
+            checks = joined(a.checks, b.checks, UnitCheck(), ::check),
+            writes = (a.writes.keys + b.writes.keys).mapNotNull { id ->
+                later(a, b, Changes.text(id)) { it.writes[id].orEmpty() }.writes[id]?.let { id to it }
+            }.toMap(),
+            postponed = (a.postponed + b.postponed).filterTo(mutableSetOf()) { entry ->
+                entry in later(a, b, Changes.postponed(entry)) { if (entry in it.postponed) "1" else "" }.postponed
+            },
+            changed = joined(a.changed, b.changed, 0, ::maxOf) - Changes.SETTINGS +
+                (if (settingsChanged == null) emptyMap() else mapOf(Changes.SETTINGS to settingsChanged)),
+            frozen = a.frozen + b.frozen,
+        )
+        val counted = Shares.put(merged, joined(Shares.all(a), Shares.all(b), Share(), Shares::newer))
+        return Journal.trimDays(withStreak(counted, a, b, today))
     }
 
     /** What stays of [st] when the learner started again on another device. */
     private fun startedAgain(st: AppState) = AppState(
         goal = st.goal, newPerDay = st.newPerDay, hearts = st.hearts, unlockAll = st.unlockAll, device = st.device,
-        changed = st.changed.filterKeys { it == Changes.SETTINGS }.toMutableMap(),
+        changed = st.changed.filterKeys { it == Changes.SETTINGS },
     )
 
     /** The side where the value [key] was changed later. Without dates or with equal ones [order] decides, the same way on every device. */
@@ -110,42 +113,43 @@ object StateMerge {
     }
 
     /** Walks back from the last day with XP through the days learned on either device; a day saved by a freeze is a bridge. */
-    private fun streak(st: AppState, a: AppState, b: AppState, today: Long) {
+    private fun withStreak(st: AppState, a: AppState, b: AppState, today: Long): AppState {
         fun learned(day: Long) = (st.days[day]?.xp ?: 0) > 0
-        st.lastDay = maxOf(a.lastDay, b.lastDay)
+        val lastDay = maxOf(a.lastDay, b.lastDay)
         val sides = listOf(a, b).filter { it.lastDay >= 0 }
-        var first = st.lastDay
+        var first = lastDay
         while (learned(first - 1) || first - 1 in st.frozen || sides.any { it.streak > 0 && it.lastDay == first - 1 }) first--
-        val run = first..st.lastDay
+        val run = first..lastDay
         fun count(days: Iterable<Long>) = days.count(::learned)
-        // the days reach back only Journal.DAYS_MAX days, so a longer streak goes on from what its device counted
-        st.streak = if (st.lastDay < 0) 0
-            else maxOf(count(run), sides.filter { it.lastDay in run }.maxOfOrNull { it.streak + count(it.lastDay + 1..st.lastDay) } ?: 0)
-        st.freezes = sides.filter { it.lastDay == st.lastDay }.maxOfOrNull { it.freezes } ?: 0
-        st.dayIdx = today
-        st.dayXp = st.days[today]?.xp ?: 0
+        return st.copy(
+            lastDay = lastDay,
+            // the days reach back only Journal.DAYS_MAX days, so a longer streak goes on from what its device counted
+            streak = if (lastDay < 0) 0
+                else maxOf(count(run), sides.filter { it.lastDay in run }.maxOfOrNull { it.streak + count(it.lastDay + 1..lastDay) } ?: 0),
+            freezes = sides.filter { it.lastDay == lastDay }.maxOfOrNull { it.freezes } ?: 0,
+            dayIdx = today,
+            dayXp = st.days[today]?.xp ?: 0,
+        )
     }
 
     /** A copy of [st] without times later than [now]. A review keeps its distance from the answer. */
     private fun notLater(st: AppState, now: Long, today: Long): AppState {
         val lastDay = today + 1 // a device in an earlier time zone is already in the next day
         return st.copy(
-            mem = st.mem.mapValuesTo(mutableMapOf()) { (_, m) ->
+            mem = st.mem.mapValues { (_, m) ->
                 val ahead = (m.last - now).coerceAtLeast(0)
                 m.copy(due = m.due - ahead, last = m.last - ahead, f = minOf(m.f, now), s = m.s.mapValues { (_, s) -> s.copy(last = minOf(s.last, now)) })
             },
-            log = st.log.mapTo(mutableListOf()) { if (it.t > now) it.copy(t = now) else it },
-            achievements = st.achievements.mapValuesTo(mutableMapOf()) { minOf(it.value, now) },
-            changed = st.changed.mapValuesTo(mutableMapOf()) { minOf(it.value, now) },
+            log = st.log.map { if (it.t > now) it.copy(t = now) else it },
+            achievements = st.achievements.mapValues { minOf(it.value, now) },
+            changed = st.changed.mapValues { minOf(it.value, now) },
             lastDay = minOf(st.lastDay, lastDay),
-            days = st.days.filterKeysTo(lastDay),
-            others = st.others.mapValuesTo(mutableMapOf()) { (_, o) -> o.copy(days = o.days.filterKeysTo(lastDay)) },
+            days = st.days.filterKeys { it <= lastDay },
+            others = st.others.mapValues { (_, o) -> o.copy(days = o.days.filterKeys { it <= lastDay }) },
         )
     }
 
-    private fun Map<Long, DayStat>.filterKeysTo(last: Long) = filterKeys { it <= last }.toMutableMap()
-
-    /** [empty] stands for a missing value, so every value of the result is a new object and later changes stay out of [a] and [b]. */
-    private fun <K, V> joined(a: Map<K, V>, b: Map<K, V>, empty: V, both: (V, V) -> V): MutableMap<K, V> =
-        (a.keys + b.keys).associateWithTo(mutableMapOf()) { both(a[it] ?: empty, b[it] ?: empty) }
+    /** [empty] stands for a missing value. */
+    private fun <K, V> joined(a: Map<K, V>, b: Map<K, V>, empty: V, both: (V, V) -> V): Map<K, V> =
+        (a.keys + b.keys).associateWith { both(a[it] ?: empty, b[it] ?: empty) }
 }

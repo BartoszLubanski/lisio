@@ -156,12 +156,12 @@ class StateStorageTest {
 
     @Test
     fun switchingCoursesKeepsEachCoursesProgress() {
-        val st = AppState()
-        st.placementDone = true
-        st.course = "es"
+        var st = AppState()
+        st = st.withProgress { copy(placementDone = true) }
+        st = st.copy(course = "es")
         assertFalse(st.placementDone)
-        st.level = "A2"
-        st.course = "en"
+        st = st.withLevel("A2")
+        st = st.copy(course = "en")
         assertTrue(st.placementDone)
         assertEquals("A1", st.level)
         val reloaded = StateStorage.load(MapStorage(StateStorage.KEY to StateStorage.encode(st))).state

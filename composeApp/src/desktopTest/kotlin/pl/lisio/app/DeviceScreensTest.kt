@@ -12,7 +12,6 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import pl.lisio.app.data.Mem
 import pl.lisio.app.data.Store
-import pl.lisio.app.data.changeAll
 import pl.lisio.app.logic.AnswerOutcome
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Grade
@@ -40,7 +39,7 @@ class DeviceScreensTest : ScreenShots() {
 
     @Test fun topicSheetOnRealDevices() {
         val a = app()
-        repeat(2) { a.st.done += Memory.lessonKey(course, 0, it) }
+        repeat(2) { a.store.update { st -> st.copy(done = st.done + Memory.lessonKey(course, 0, it)) } }
         a.topic = 0 to null
         for (d in Device.entries) device("topic", d, ThemeMode.LIGHT) { HomeScreen(a) }
         device("topic", Device.SMALL, ThemeMode.DARK, font = 1.5f) { HomeScreen(a) }
@@ -101,7 +100,7 @@ class DeviceScreensTest : ScreenShots() {
         everywhere("welcome") { OnboardingScreen(it) }
         everywhere("courses") { CoursePickerScreen(it) }
         everywhere("stats") { StatsScreen(it) }
-        everywhere("achievements") { a -> a.st.achievements["first_lesson"] = 1L; a.st.achievements["words_25"] = 2L; AchievementsScreen(a) }
+        everywhere("achievements") { a -> a.store.update { st -> st.copy(achievements = st.achievements + ("first_lesson" to 1L)) }; a.store.update { st -> st.copy(achievements = st.achievements + ("words_25" to 2L)) }; AchievementsScreen(a) }
         everywhere("word") { WordDetailScreen(it, 3, 0) }
     }
 
@@ -145,9 +144,8 @@ class DeviceScreensTest : ScreenShots() {
     /** Review with flashcards (#96): the card, the answer with ratings, an honest "no" that costs no heart, the result. */
     @Test fun flashcards() {
         fun review(a: AppController): LessonController {
-            a.st.log.clear()
-            a.st.mem.changeAll { it.copy(due = a.now() + 9 * Memory.DAY) }
-            course.units[2].words.forEach { a.st.mem[it.id] = Mem(b = 3, due = 0, last = a.now() - 5 * Memory.DAY, lastOk = true) }
+            a.store.update { st -> st.copy(log = emptyList(), mem = st.mem.mapValues { it.value.copy(due = a.now() + 9 * Memory.DAY) }) }
+            course.units[2].words.forEach { a.store.update { st -> st.copy(mem = st.mem + (it.id to Mem(b = 3, due = 0, last = a.now() - 5 * Memory.DAY, lastOk = true))) } }
             a.startSession(SessionKind.REVIEW)
             return assertNotNull(a.lesson).also { lc -> until(lc) { it is Ex.Flash } }
         }
@@ -179,11 +177,11 @@ class DeviceScreensTest : ScreenShots() {
     /** Mistakes session (#96): the earlier answer above the task, only until it is answered. */
     @Test fun earlierMistake() {
         fun mistakes(a: AppController): LessonController {
-            a.st.mem.changeAll { it.copy(lastOk = true) }
+            a.store.update { st -> st.copy(mem = st.mem.mapValues { it.value.copy(lastOk = true) }) }
             val s = course.units[8].sent[0]
-            a.st.mem[s.id] = Mem(b = 1, last = a.now(), lastOk = false)
+            a.store.update { st -> st.copy(mem = st.mem + (s.id to Mem(b = 1, last = a.now(), lastOk = false))) }
             val outcome = AnswerOutcome(wasNew = false, wasReview = false, boxBefore = 2, boxAfter = 1)
-            Journal.record(a.st, s.id, pl.lisio.app.logic.ExerciseKind.WRITE, Grade.AGAIN, outcome, a.now() - Memory.DAY, 0, MistakeType.ARTICLE_MISSING, s.en.replace(" the ", " ").replace(" a ", " ") + " yes")
+            a.store.update { Journal.record(it, s.id, pl.lisio.app.logic.ExerciseKind.WRITE, Grade.AGAIN, outcome, a.now() - Memory.DAY, 0, MistakeType.ARTICLE_MISSING, s.en.replace(" the ", " ").replace(" a ", " ") + " yes") }
             a.startSession(SessionKind.MISTAKES)
             return assertNotNull(a.lesson)
         }
@@ -240,7 +238,7 @@ class DeviceScreensTest : ScreenShots() {
 
     /** The frame around the screens must not squeeze them into a column with empty bars at the sides, also on a big monitor (#207). */
     @Test fun appFillsAWideWindow() {
-        val home = FakeServices().also { Store(it).update { onboarded = true; courseChosen = true } }
+        val home = FakeServices().also { Store(it).update { st -> st.copy(onboarded = true, courseChosen = true) } }
         for (d in listOf(Device.WIDE, Device.FULL_HD, Device.BIG_MONITOR)) for ((name, services) in listOf("welcome" to FakeServices(), "home" to home)) {
             shot("app-$name-${d.name.lowercase()}", width = d.w, height = d.h) { App(services) }
             val picture = ImageIO.read(File(out, "app-$name-${d.name.lowercase()}.png"))

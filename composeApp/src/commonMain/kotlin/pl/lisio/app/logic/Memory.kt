@@ -1,6 +1,9 @@
+@file:MustUseReturnValues
+
 package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
+import pl.lisio.app.data.Changed
 import pl.lisio.app.data.Mem
 import pl.lisio.app.data.SkillMem
 import pl.lisio.app.model.Course
@@ -70,19 +73,21 @@ object Memory {
     fun answer(
         st: AppState, key: String, grade: Grade, effort: Effort, now: Long,
         skill: Skill = if (effort == Effort.RECALL) Skill.WRITE else Skill.RECOGNISE,
-    ): AnswerOutcome {
+    ): Changed<AnswerOutcome> {
         val existing = st.mem[key]
         val m = existing ?: Mem(f = now)
         val right = grade != Grade.AGAIN
         val box = boxAfter(m, grade, effort, now)
-        st.mem[key] = m.copy(
+        val answered = m.copy(
             b = box, due = if (right) now + interval(box) else now, last = now,
             n = m.n + 1, bad = if (right) m.bad else m.bad + 1, lastOk = right,
             s = skillsAfter(m.s, skill, grade, now),
         )
         val wasReview = existing != null && m.due <= now && now - m.last >= REVIEW_GAP
-        return AnswerOutcome(wasNew = existing == null, wasReview = wasReview, boxBefore = m.b, boxAfter = box)
+        return Changed(st.with(key, answered), AnswerOutcome(wasNew = existing == null, wasReview = wasReview, boxBefore = m.b, boxAfter = box))
     }
+
+    private fun AppState.with(key: String, m: Mem) = copy(mem = mem + (key to m))
 
     private fun boxAfter(m: Mem, grade: Grade, effort: Effort, now: Long): Int = when (grade) {
         Grade.AGAIN -> m.b / 2
@@ -102,11 +107,11 @@ object Memory {
      * Recognising a known word against the clock ([SpeedRound]). A right answer trains only that skill: the review keeps its date,
      * because it may ask for more than recognition. A wrong one brings the word back now, but haste does not cost it the box.
      */
-    fun recogniseQuickly(st: AppState, key: String, ok: Boolean, now: Long): AnswerOutcome {
+    fun recogniseQuickly(st: AppState, key: String, ok: Boolean, now: Long): Changed<AnswerOutcome> {
         val m = st.mem.getValue(key)
         val answered = m.copy(n = m.n + 1, s = skillsAfter(m.s, Skill.RECOGNISE, if (ok) Grade.GOOD else Grade.AGAIN, now))
-        st.mem[key] = if (ok) answered else answered.copy(bad = m.bad + 1, due = now, last = now, lastOk = false)
-        return AnswerOutcome(wasNew = false, wasReview = false, boxBefore = m.b, boxAfter = m.b)
+        val next = if (ok) answered else answered.copy(bad = m.bad + 1, due = now, last = now, lastOk = false)
+        return Changed(st.with(key, next), AnswerOutcome(wasNew = false, wasReview = false, boxBefore = m.b, boxAfter = m.b))
     }
 
     private fun skillsAfter(skills: Map<String, SkillMem>, skill: Skill, grade: Grade, now: Long): Map<String, SkillMem> {
@@ -131,16 +136,14 @@ object Memory {
     }
 
     /** Shortcut: correct = GOOD, wrong = AGAIN, recall exercise. */
-    fun mark(st: AppState, key: String?, ok: Boolean, now: Long) {
-        if (key == null) return
-        answer(st, key, if (ok) Grade.GOOD else Grade.AGAIN, Effort.RECALL, now)
-    }
+    fun mark(st: AppState, key: String?, ok: Boolean, now: Long): AppState =
+        if (key == null) st else answer(st, key, if (ok) Grade.GOOD else Grade.AGAIN, Effort.RECALL, now).state
 
-    /** Adds an item as "probably known" (placement test). Does not overwrite existing memory. */
-    fun seed(st: AppState, key: String, box: Int, due: Long, now: Long) {
-        if (key in st.mem) return
+    /** Adds items as "probably known" (placement test): [due] = when to review each of them. Does not overwrite existing memory. */
+    fun seed(st: AppState, due: Map<String, Long>, box: Int, now: Long): AppState {
         // the test only asks to recognise; the other skills are checked by the first reviews
-        st.mem[key] = Mem(b = box, due = due, last = now, f = now, s = mapOf(Skill.RECOGNISE.code to SkillMem(box, now)))
+        val skills = mapOf(Skill.RECOGNISE.code to SkillMem(box, now))
+        return st.copy(mem = due.mapValues { Mem(b = box, due = it.value, last = now, f = now, s = skills) } + st.mem)
     }
 
     /** Estimated recall probability: p = 2^(-Δ/h). */

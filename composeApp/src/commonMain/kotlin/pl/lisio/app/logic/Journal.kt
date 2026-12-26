@@ -1,8 +1,9 @@
+@file:MustUseReturnValues
+
 package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
 import pl.lisio.app.data.Ans
-import pl.lisio.app.data.changeAll
 
 /**
  * Answer log and daily statistics: data for measuring learning effectiveness
@@ -17,28 +18,29 @@ object Journal {
     /** Target accuracy range for due reviews (about 85% = optimal difficulty). */
     val TARGET_REVIEW_ACCURACY = 0.80..0.90
 
-    fun record(st: AppState, key: String, kind: ExerciseKind, grade: Grade, outcome: AnswerOutcome, now: Long, day: Long, mistake: MistakeType? = null, given: String? = null) {
+    fun record(st: AppState, key: String, kind: ExerciseKind, grade: Grade, outcome: AnswerOutcome, now: Long, day: Long, mistake: MistakeType? = null, given: String? = null): AppState {
         val wrong = given?.trim()?.take(ANSWER_MAX)?.takeIf { grade == Grade.AGAIN && it.isNotEmpty() }
-        st.log.add(Ans(key, kind.code, grade.ordinal, outcome.wasReview, outcome.boxBefore, now, mistake?.code, wrong))
-        if (st.log.size > LOG_MAX) st.log.subList(0, st.log.size - LOG_MAX).clear()
-
+        val answer = Ans(key, kind.code, grade.ordinal, outcome.wasReview, outcome.boxBefore, now, mistake?.code, wrong)
         val ok = grade != Grade.AGAIN
         fun one(counts: Boolean) = if (counts) 1 else 0
-        st.changeDay(day) {
+        val counted = st.withDay(day) {
             copy(
                 answers = answers + 1, good = good + one(ok), newItems = newItems + one(outcome.wasNew),
                 reviews = reviews + one(outcome.wasReview), reviewsOk = reviewsOk + one(outcome.wasReview && ok),
             )
         }
-        trimDays(st)
+        return trimDays(counted.copy(log = (st.log + answer).takeLast(LOG_MAX)))
     }
 
     /** Keeps the newest [DAYS_MAX] days. */
-    fun trimDays(st: AppState) {
-        if (st.days.size > DAYS_MAX) st.days.keys.sorted().take(st.days.size - DAYS_MAX).forEach { st.days.remove(it) }
-        val first = st.days.keys.minOrNull() ?: return
-        if (st.days.size == DAYS_MAX) st.frozen.removeAll { it < first }
-        st.others.changeAll { share -> share.copy(days = share.days.filterKeys { it in st.days }) }
+    fun trimDays(st: AppState): AppState {
+        val days = if (st.days.size > DAYS_MAX) st.days - st.days.keys.sorted().dropLast(DAYS_MAX).toSet() else st.days
+        val first = days.keys.minOrNull() ?: return st
+        return st.copy(
+            days = days,
+            frozen = if (days.size == DAYS_MAX) st.frozen.filterTo(mutableSetOf()) { it >= first } else st.frozen,
+            others = st.others.mapValues { (_, share) -> share.copy(days = share.days.filterKeys { it in days }) },
+        )
     }
 
     fun newToday(st: AppState, day: Long): Int = st.days[day]?.newItems ?: 0

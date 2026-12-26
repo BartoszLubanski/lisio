@@ -11,33 +11,33 @@ class MasteryTest {
     private val id = course.units[1].id
 
     @Test fun checkWaitsSomeDays() {
-        val st = AppState()
+        var st = AppState()
         assertNull(Mastery.waiting(st, course, 0))
-        Mastery.schedule(st, id, 0)
+        st = Mastery.schedule(st, id, 0)
         assertNull(Mastery.waiting(st, course, 2 * day))
         assertEquals(1, Mastery.waiting(st, course, 3 * day))
-        Mastery.schedule(st, id, 3 * day)
+        st = Mastery.schedule(st, id, 3 * day)
         assertEquals(1, Mastery.waiting(st, course, 3 * day), "repeating a lesson does not move the check")
     }
 
     @Test fun unfinishedCheckComesBackTheNextDay() {
-        val st = AppState()
-        Mastery.schedule(st, id, 0)
-        Mastery.open(st, id, 3 * day)
+        var st = AppState()
+        st = Mastery.schedule(st, id, 0)
+        st = Mastery.open(st, id, 3 * day)
         assertNull(Mastery.waiting(st, course, 3 * day))
         assertEquals(1, Mastery.waiting(st, course, 4 * day))
     }
 
     @Test fun threeQuartersConfirmTheUnit() {
-        val st = AppState()
-        assertFalse(Mastery.finish(st, id, ok = 5, total = 8, now = 0))
-        assertFalse(Mastery.passed(st, id))
-        assertEquals(1, Mastery.waiting(st, course, 2 * day))
-        assertTrue(Mastery.finish(st, id, ok = 6, total = 8, now = 2 * day))
-        assertNull(Mastery.waiting(st, course, 90 * day))
-        assertFalse(Mastery.finish(st, id, ok = 0, total = 8, now = 3 * day))
-        assertTrue(Mastery.passed(st, id), "a confirmation stays")
-        assertFalse(Mastery.finish(st, "x", ok = 0, total = 0, now = 0))
+        val l = Learner()
+        assertFalse(l.change { Mastery.finish(it, id, ok = 5, total = 8, now = 0) })
+        assertFalse(Mastery.passed(l.st, id))
+        assertEquals(1, Mastery.waiting(l.st, course, 2 * day))
+        assertTrue(l.change { Mastery.finish(it, id, ok = 6, total = 8, now = 2 * day) })
+        assertNull(Mastery.waiting(l.st, course, 90 * day))
+        assertFalse(l.change { Mastery.finish(it, id, ok = 0, total = 8, now = 3 * day) })
+        assertTrue(Mastery.passed(l.st, id), "a confirmation stays")
+        assertFalse(l.change { Mastery.finish(it, "x", ok = 0, total = 0, now = 0) })
     }
 
     @Test fun checkIsWrittenFromMemory() {

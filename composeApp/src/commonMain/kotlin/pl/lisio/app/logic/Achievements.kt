@@ -1,6 +1,9 @@
+@file:MustUseReturnValues
+
 package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
+import pl.lisio.app.data.Changed
 
 /**
  * A small fixed set of achievements (#85), computed from the saved state.
@@ -47,7 +50,10 @@ object Achievements {
     fun reached(st: AppState): List<Def> = all.filter { it.id !in st.achievements && value(st, it.kind) >= it.target }
 
     /** Unlocks everything [reached] and returns it. */
-    fun check(st: AppState, now: Long): List<Def> = reached(st).onEach { st.achievements[it.id] = now }
+    fun check(st: AppState, now: Long): Changed<List<Def>> {
+        val new = reached(st)
+        return Changed(st.copy(achievements = st.achievements + new.associate { it.id to now }), new)
+    }
 
     /** Units with all their lessons done: lesson keys are "<unit id>#<lesson>" (see Memory.lessonKey). */
     fun unitsDone(done: Set<String>, lessonsPerUnit: Int = 6): Int =

@@ -1,6 +1,9 @@
+@file:MustUseReturnValues
+
 package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
+import pl.lisio.app.data.Changed
 import pl.lisio.app.data.ExamRecord
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.ExamTask
@@ -131,12 +134,11 @@ object Exam {
     fun score(results: List<Pair<ExamQuestion, Boolean>>): ExamScore =
         ExamScore(results.groupBy { it.first.skill }.mapValues { (_, r) -> SkillScore(r.count { it.second }, r.size) })
 
-    /** Saves the attempt; returns true when the test is passed for the first time. */
-    fun record(st: AppState, key: String, score: ExamScore): Boolean {
+    /** Adds the attempt; the result is true when the test is passed for the first time. */
+    fun record(st: AppState, key: String, score: ExamScore): Changed<Boolean> {
         val r = st.progress.exams[key] ?: ExamRecord()
         val next = ExamRecord(best = maxOf(r.best, score.percent), passed = r.passed || score.passed, tries = r.tries + 1)
-        st.changeProgress { copy(exams = exams + (key to next)) }
-        return score.passed && !r.passed
+        return Changed(st.withProgress { copy(exams = exams + (key to next)) }, score.passed && !r.passed)
     }
 
     fun passed(st: AppState, key: String): Boolean = st.progress.exams[key]?.passed == true

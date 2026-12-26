@@ -16,70 +16,70 @@ class EngineV2Test {
     // ---------- memory ----------
 
     @Test fun recognitionAloneStopsAtBox2() {
-        val st = AppState()
+        var st = AppState()
         var t = 0L
-        repeat(8) { Memory.answer(st, w, Grade.GOOD, Effort.RECOGNITION, t); t += 40 * day }
+        repeat(8) { st = Memory.answer(st, w, Grade.GOOD, Effort.RECOGNITION, t).state; t += 40 * day }
         assertEquals(Memory.RECOGNITION_CAP, st.mem[w]!!.b)
         // recall goes higher
-        Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t)
+        st = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t).state
         assertEquals(Memory.RECOGNITION_CAP + 1, st.mem[w]!!.b)
     }
 
     @Test fun recognitionDoesNotDemoteHigherBox() {
-        val st = AppState()
+        var st = AppState()
         var t = 0L
-        repeat(5) { Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t); t += 40 * day }
+        repeat(5) { st = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t).state; t += 40 * day }
         val b = st.mem[w]!!.b
         assertTrue(b > Memory.RECOGNITION_CAP)
-        Memory.answer(st, w, Grade.GOOD, Effort.RECOGNITION, t)
+        st = Memory.answer(st, w, Grade.GOOD, Effort.RECOGNITION, t).state
         assertEquals(b, st.mem[w]!!.b)
     }
 
     @Test fun choosingCountsFullyOnlyWithoutATypedVersion() {
         for ((effort, capped) in listOf(Effort.ONLY_CHOICE to false, Effort.RECOGNITION to true)) {
-            val st = AppState()
+            var st = AppState()
             var t = 0L
-            repeat(6) { Memory.answer(st, g, Grade.GOOD, effort, t); t += 40 * day }
+            repeat(6) { st = Memory.answer(st, g, Grade.GOOD, effort, t).state; t += 40 * day }
             assertEquals(capped, st.mem[g]!!.b == Memory.RECOGNITION_CAP)
         }
     }
 
     @Test fun hardKeepsBoxButSchedules() {
-        val st = AppState()
-        Memory.answer(st, w, Grade.HARD, Effort.RECALL, 0)
+        var st = AppState()
+        st = Memory.answer(st, w, Grade.HARD, Effort.RECALL, 0).state
         assertEquals(1, st.mem[w]!!.b) // new item: "seen and recalled with effort"
-        Memory.answer(st, w, Grade.HARD, Effort.RECALL, 5 * day)
+        st = Memory.answer(st, w, Grade.HARD, Effort.RECALL, 5 * day).state
         assertEquals(1, st.mem[w]!!.b)
         assertEquals(5 * day + Memory.interval(1), st.mem[w]!!.due)
     }
 
     @Test fun correctRightAfterErrorDoesNotRestoreBox() {
-        val st = AppState()
+        var st = AppState()
         var t = 0L
-        repeat(4) { Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t); t += 40 * day }
+        repeat(4) { st = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t).state; t += 40 * day }
         assertEquals(4, st.mem[w]!!.b)
-        Memory.answer(st, w, Grade.AGAIN, Effort.RECALL, t)
+        st = Memory.answer(st, w, Grade.AGAIN, Effort.RECALL, t).state
         assertEquals(2, st.mem[w]!!.b)
         // the task comes back at the end of the lesson, a minute later
-        Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t + 60_000)
+        st = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t + 60_000).state
         assertEquals(2, st.mem[w]!!.b)
         assertEquals(t + 60_000 + Memory.interval(2), st.mem[w]!!.due)
     }
 
     @Test fun outcomeFlagsNewAndReview() {
-        val st = AppState()
-        val first = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, 0)
+        val l = Learner()
+        val first = l.change { Memory.answer(it, w, Grade.GOOD, Effort.RECALL, 0) }
         assertTrue(first.wasNew); assertFalse(first.wasReview)
-        val sameSession = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, 1000)
+        val sameSession = l.change { Memory.answer(it, w, Grade.GOOD, Effort.RECALL, 1000) }
         assertFalse(sameSession.wasNew); assertFalse(sameSession.wasReview)
-        val later = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, 3 * day)
+        val later = l.change { Memory.answer(it, w, Grade.GOOD, Effort.RECALL, 3 * day) }
         assertTrue(later.wasReview)
     }
 
     @Test fun seedDoesNotOverwrite() {
-        val st = AppState()
-        Memory.answer(st, w, Grade.AGAIN, Effort.RECALL, 0)
-        Memory.seed(st, w, box = 2, due = day, now = 0)
+        var st = AppState()
+        st = Memory.answer(st, w, Grade.AGAIN, Effort.RECALL, 0).state
+        st = Memory.seed(st, mapOf(w to day), box = 2, now = 0)
         assertEquals(0, st.mem[w]!!.b)
     }
 
@@ -87,9 +87,9 @@ class EngineV2Test {
 
     @Test fun stateWithJournalRoundTrips() {
         val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
-        val st = AppState(freezes = 1, newPerDay = 15, hearts = false)
-        val o = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, 0)
-        Journal.record(st, w, ExerciseKind.TYPE, Grade.GOOD, o, 0, day = 20_000)
+        var st = AppState(freezes = 1, newPerDay = 15, hearts = false)
+        val (next, o) = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, 0)
+        st = Journal.record(next, w, ExerciseKind.TYPE, Grade.GOOD, o, 0, day = 20_000)
         val back = json.decodeFromString(AppState.serializer(), json.encodeToString(AppState.serializer(), st))
         assertEquals(st, back)
         assertEquals(1, back.days[20_000L]!!.newItems)
@@ -114,11 +114,11 @@ class EngineV2Test {
     // ---------- answer log ----------
 
     @Test fun journalCountsReviewsAndNewItems() {
-        val st = AppState()
+        var st = AppState()
         val today = 100L
         fun ans(key: String, grade: Grade, t: Long) {
-            val o = Memory.answer(st, key, grade, Effort.RECALL, t)
-            Journal.record(st, key, ExerciseKind.TYPE, grade, o, t, today)
+            val (next, o) = Memory.answer(st, key, grade, Effort.RECALL, t)
+            st = Journal.record(next, key, ExerciseKind.TYPE, grade, o, t, today)
         }
         ans("w|A1|0|1", Grade.GOOD, 0)
         ans("w|A1|0|2", Grade.AGAIN, 0)
@@ -131,10 +131,10 @@ class EngineV2Test {
     }
 
     @Test fun journalLogIsCapped() {
-        val st = AppState()
+        var st = AppState()
         repeat(Journal.LOG_MAX + 50) { i ->
-            val o = Memory.answer(st, "w|A1|0|${i % 10}", Grade.GOOD, Effort.RECALL, i.toLong())
-            Journal.record(st, "w|A1|0|${i % 10}", ExerciseKind.TYPE, Grade.GOOD, o, i.toLong(), 1)
+            val (next, o) = Memory.answer(st, "w|A1|0|${i % 10}", Grade.GOOD, Effort.RECALL, i.toLong())
+            st = Journal.record(next, "w|A1|0|${i % 10}", ExerciseKind.TYPE, Grade.GOOD, o, i.toLong(), 1)
         }
         assertEquals(Journal.LOG_MAX, st.log.size)
     }
@@ -142,68 +142,68 @@ class EngineV2Test {
     // ---------- streak and freezes ----------
 
     @Test fun freezeEarnedEverySevenDaysAndCapped() {
-        val st = AppState()
+        val l = Learner()
         var earned = 0
-        for (d in 1L..21L) if (Streak.addXp(st, d, 10).freezeEarned) earned++
-        assertEquals(21, st.streak)
-        assertEquals(Streak.MAX_FREEZES, st.freezes)
+        for (d in 1L..21L) if (l.change { Streak.addXp(it, d, 10) }.freezeEarned) earned++
+        assertEquals(21, l.st.streak)
+        assertEquals(Streak.MAX_FREEZES, l.st.freezes)
         assertEquals(2, earned)
     }
 
     @Test fun freezeSavesStreakForMissedDay() {
-        val st = AppState(streak = 10, lastDay = 50, freezes = 1)
-        Streak.roll(st, 52) // day 51 missed
+        var st = AppState(streak = 10, lastDay = 50, freezes = 1)
+        st = Streak.roll(st, 52) // day 51 missed
         assertEquals(10, st.streak); assertEquals(0, st.freezes); assertEquals(1, st.freezeUsed); assertEquals(51, st.lastDay)
-        Streak.addXp(st, 52, 10)
+        st = Streak.addXp(st, 52, 10).state
         assertEquals(11, st.streak)
     }
 
     @Test fun streakBreaksWhenNotEnoughFreezes() {
-        val st = AppState(streak = 10, lastDay = 50, freezes = 1)
-        Streak.roll(st, 53) // 2 days missed
+        var st = AppState(streak = 10, lastDay = 50, freezes = 1)
+        st = Streak.roll(st, 53) // 2 days missed
         assertEquals(0, st.streak); assertEquals(1, st.freezes)
     }
 
     @Test fun addingXpNoticesTheMissedDayItself() {
-        val st = AppState(streak = 30, lastDay = 50, freezes = 2)
-        Streak.addXp(st, 52, 10) // the app stayed in memory, nobody called roll (#163)
+        var st = AppState(streak = 30, lastDay = 50, freezes = 2)
+        st = Streak.addXp(st, 52, 10).state // the app stayed in memory, nobody called roll (#163)
         assertEquals(31, st.streak); assertEquals(1, st.freezes); assertEquals(1, st.freezeUsed)
-        Streak.addXp(st, 60, 10)
+        st = Streak.addXp(st, 60, 10).state
         assertEquals(1, st.streak); assertEquals(1, st.freezes)
     }
 
     @Test fun flightWestKeepsTheStreak() {
-        val st = AppState(streak = 100, lastDay = 49)
-        Streak.addXp(st, 50, 15)
+        var st = AppState(streak = 100, lastDay = 49)
+        st = Streak.addXp(st, 50, 15).state
         for (day in listOf(49L, 50L)) { // back to yesterday, then the same day once more
-            Streak.addXp(st, day, 10)
+            st = Streak.addXp(st, day, 10).state
             assertEquals(101, st.streak); assertEquals(50, st.lastDay)
         }
         assertEquals(25, st.dayXp, "the day that came back goes on with its points")
-        Streak.addXp(st, 51, 10)
+        st = Streak.addXp(st, 51, 10).state
         assertEquals(102, st.streak); assertEquals(10, st.dayXp)
     }
 
     @Test fun correctedClockKeepsTheStreakAndDoesNotFreezeIt() {
-        val st = AppState(streak = 50, lastDay = 53) // the clock was three days ahead
-        Streak.addXp(st, 50, 10)
+        var st = AppState(streak = 50, lastDay = 53) // the clock was three days ahead
+        st = Streak.addXp(st, 50, 10).state
         assertEquals(50, st.streak); assertEquals(50, st.lastDay)
-        Streak.addXp(st, 51, 10)
+        st = Streak.addXp(st, 51, 10).state
         assertEquals(51, st.streak)
     }
 
     @Test fun goalOfADayThatComesBackIsReportedOnce() {
-        val st = AppState(goal = 20)
-        assertTrue(Streak.addXp(st, 50, 20).goalHit)
-        Streak.addXp(st, 49, 5)
-        assertFalse(Streak.addXp(st, 50, 10).goalHit)
+        val l = Learner(AppState(goal = 20))
+        assertTrue(l.change { Streak.addXp(it, 50, 20) }.goalHit)
+        l.change { Streak.addXp(it, 49, 5) }
+        assertFalse(l.change { Streak.addXp(it, 50, 10) }.goalHit)
     }
 
     @Test fun goalHitReportedOnce() {
-        val st = AppState(goal = 20)
-        assertFalse(Streak.addXp(st, 1, 10).goalHit)
-        assertTrue(Streak.addXp(st, 1, 10).goalHit)
-        assertFalse(Streak.addXp(st, 1, 10).goalHit)
+        val l = Learner(AppState(goal = 20))
+        assertFalse(l.change { Streak.addXp(it, 1, 10) }.goalHit)
+        assertTrue(l.change { Streak.addXp(it, 1, 10) }.goalHit)
+        assertFalse(l.change { Streak.addXp(it, 1, 10) }.goalHit)
     }
 
     // ---------- planner ----------
@@ -246,9 +246,9 @@ class EngineV2Test {
     }
 
     @Test fun placementSeedsSkippedUnits() {
-        val st = AppState()
+        var st = AppState()
         val course = testCourse(3)
-        PlacementTest.seedKnown(st, course, untilUnit = 2, now = 0)
+        st = PlacementTest.seedKnown(st, course, untilUnit = 2, now = 0)
         val seeded = st.mem.keys
         assertEquals(2 * (10 + 6), seeded.size)
         assertTrue(seeded.none { it.startsWith("en.w.word2") || it.startsWith("en.g.u03.") })
@@ -288,7 +288,7 @@ class EngineV2Test {
         val course = testCourse(1)
         fun review(st: AppState) = (0 until 20).flatMap { ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(it)).lesson(0, 4) }
         assertTrue(review(AppState()).none { it is Ex.Write })
-        val st = AppState().apply { course.units[0].sent.forEach { mem[it.id] = Mem(b = 1) } }
+        val st = AppState(mem = course.units[0].sent.associate { it.id to Mem(b = 1) })
         val typed = review(st).filterIsInstance<Ex.Write>()
         assertTrue(typed.isNotEmpty() && typed.all { it.effort == Effort.RECALL && it.kind == ExerciseKind.WRITE && it.key != null })
     }

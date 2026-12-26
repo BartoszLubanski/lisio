@@ -37,7 +37,7 @@ private fun missingVoice(app: AppController) = stringResource(Res.string.voice_m
 fun VoiceBanner(app: AppController, modifier: Modifier = Modifier) {
     if (!showVoiceBanner(app.st, app.platform.tts.status)) return
     val add = @Composable { text: StringResource, m: Modifier -> Btn3D(stringResource(text), m, color = C.Surface, shadow = C.Line, textColor = C.BlueText, compact = true) { app.addVoice() } }
-    val close = @Composable { IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { app.store.update { voiceBannerClosed += course } } }
+    val close = @Composable { IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { app.store.update { it.copy(voiceBannerClosed = it.voiceBannerClosed + it.course) } } }
     val box = modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.BlueLight)
     // a large font leaves no room for a button next to the text
     if (LocalDensity.current.fontScale > 1.3f) Column(box.padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp)) {

@@ -38,7 +38,7 @@ class TestModeTest : ScreenShots() {
     @Test fun savedProgressKeepsItsSetting() {
         for (saved in listOf(true, false)) {
             val services = FakeServices()
-            Store(services).update { onboarded = true; unlockAll = saved }
+            Store(services).update { it.copy(onboarded = true, unlockAll = saved) }
             assertEquals(saved, Store(services).state.unlockAll)
         }
     }
@@ -46,7 +46,7 @@ class TestModeTest : ScreenShots() {
     /** A fresh start is not a choice: it must not win with the setting from another device. */
     @Test fun theStartIsNotAChange() {
         val services = FakeServices()
-        Store(services).update { onboarded = true }
+        Store(services).update { it.copy(onboarded = true) }
         assertTrue("settings" !in Store(services).state.changed)
     }
 

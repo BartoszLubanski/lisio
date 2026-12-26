@@ -1,3 +1,5 @@
+@file:MustUseReturnValues
+
 package pl.lisio.app.data
 
 /**
@@ -25,27 +27,25 @@ object Shares {
         (a.days.keys + b.days.keys).associateWith { combine(a.days[it] ?: DayStat(), b.days[it] ?: DayStat(), ::maxOf) },
     )
 
-    /** Writes the parts of all devices and their totals into [st]. */
-    fun put(st: AppState, shares: Map<String, Share>) {
-        st.xp = total(shares.values) { it.xp }
-        st.lessons = total(shares.values) { it.lessons }
-        st.sessions = total(shares.values) { it.sessions }
-        st.perfectLessons = total(shares.values) { it.perfectLessons }
-        st.days.clear()
-        shares.values.flatMap { it.days.keys }.toSet().forEach { day -> st.days[day] = sum(shares.values.mapNotNull { it.days[day] }) }
-        st.others.clear()
-        (shares - st.device).forEach { (id, share) -> st.others[id] = share }
-    }
+    /** [st] with the parts of all devices and their totals. */
+    fun put(st: AppState, shares: Map<String, Share>): AppState = st.copy(
+        xp = total(shares.values) { it.xp },
+        lessons = total(shares.values) { it.lessons },
+        sessions = total(shares.values) { it.sessions },
+        perfectLessons = total(shares.values) { it.perfectLessons },
+        days = shares.values.flatMap { it.days.keys }.distinct().associateWith { day -> sum(shares.values.mapNotNull { it.days[day] }) },
+        others = shares - st.device,
+    )
 
     /**
      * From now on [device] adds to the counters. A state of another device (a restored backup) keeps the part of that
      * device apart: the old phone may still be in use, and both would count up the same number.
      */
-    fun moveTo(st: AppState, device: String) {
-        if (st.device == device) return
+    fun moveTo(st: AppState, device: String): AppState {
+        if (st.device == device) return st
         val shares = if (st.device.isEmpty()) emptyMap() else all(st)
-        st.device = device
-        if (shares.isNotEmpty()) put(st, shares)
+        val moved = st.copy(device = device)
+        return if (shares.isEmpty()) moved else put(moved, shares)
     }
 
     private fun Share.atLeastZero() = copy(

@@ -76,18 +76,19 @@ class ExamSession(private val app: AppController, val section: Int?, val questio
         val course = app.course ?: return
         val result = Exam.score(answers.map { it.question to it.ok })
         val now = app.now()
-        rewards = app.reward(result.ok) {
+        rewards = app.reward(result.ok) { before ->
             // mistakes go straight to the reviews; words the learner has not met in a lesson yet stay out of them
-            answers.forEach { a ->
-                val key = a.question.key?.takeIf { it in mem } ?: return@forEach
+            val learned = answers.fold(before) { st, a ->
+                val key = a.question.key?.takeIf { it in st.mem } ?: return@fold st
                 val grade = if (a.ok) Grade.GOOD else Grade.AGAIN
                 val typed = a.question.typed
                 val skill = if (a.question.byEar) Skill.HEAR else if (typed) Skill.WRITE else Skill.RECOGNISE
-                val outcome = Memory.answer(this, key, grade, if (typed) Effort.RECALL else Effort.RECOGNITION, now, skill)
-                Journal.record(this, key, ExerciseKind.EXAM, grade, outcome, now, app.store.today())
+                val (next, outcome) = Memory.answer(st, key, grade, if (typed) Effort.RECALL else Effort.RECOGNITION, now, skill)
+                Journal.record(next, key, ExerciseKind.EXAM, grade, outcome, now, app.store.today())
             }
-            firstPass = Exam.record(this, Exam.key(course, section), result)
-            if (firstPass && section == null) levelsDone++
+            val (next, first) = Exam.record(learned, Exam.key(course, section), result)
+            firstPass = first
+            if (first && section == null) next.copy(levelsDone = next.levelsDone + 1) else next
         }
         if (app.st.sound) app.platform.beep(result.passed)
         score = result

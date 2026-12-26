@@ -11,7 +11,7 @@ import kotlin.test.*
 /** Whatever the learner does is saved at once: the system may close the app at any moment (#256). */
 class SavedAtOnceTest : ScreenShots() {
     private val services = FakeServices()
-    private val a = app(services = services).also { it.store.update { unlockAll = true; hearts = false } }
+    private val a = app(services = services).also { it.store.update { it.copy(unlockAll = true, hearts = false) } }
 
     private fun assertSaved(what: String, a: AppController = this.a) =
         assertEquals(StateStorage.encode(a.st), services.saved[StateStorage.KEY], "$what waits unsaved")
@@ -52,7 +52,7 @@ class SavedAtOnceTest : ScreenShots() {
 
     @Test fun endOfASpeedRound() {
         val words = course.units.take(4).flatMap { it.words }
-        a.store.update { words.forEach { Memory.mark(this, it.id, true, 0) } }
+        a.store.update { words.fold(it) { st, w -> Memory.mark(st, w.id, true, 0) } }
         a.startSpeedRound()
         val s = assertNotNull(a.speed)
         s.started = true

@@ -57,8 +57,8 @@ class SyncTest : ScreenShots() {
         val st get() = store.state
 
         fun sync(): SyncStatus { sync.request(); settle(); return sync.status }
-        fun lesson(xp: Int = 10) = apply { store.update { onboarded = true; lessons++; Streak.addXp(this, store.today(), xp) } }
-        fun knows(key: String) = apply { store.update { mem[key] = Mem(b = 1, due = services.nowMillis() + Memory.DAY, last = services.nowMillis(), n = 1) } }
+        fun lesson(xp: Int = 10) = apply { store.update { Streak.addXp(it, store.today(), xp).state.copy(onboarded = true, lessons = it.lessons + 1) } }
+        fun knows(key: String) = apply { store.update { it.copy(mem = it.mem + (key to Mem(b = 1, due = services.nowMillis() + Memory.DAY, last = services.nowMillis(), n = 1))) } }
     }
 
     private fun settle() = runBlocking { scope.coroutineContext.job.children.toList().joinAll() }
@@ -185,7 +185,7 @@ class SyncTest : ScreenShots() {
 
     @Test fun textsOfTheLearnerStayOnTheDevice() {
         val phone = Device().lesson()
-        phone.store.update { writes["en.u02.o-mnie"] = "My name is Ewa" }
+        phone.store.update { it.copy(writes = mapOf("en.u02.o-mnie" to "My name is Ewa")) }
         phone.sync()
         assertFalse(server.documents.values.any { "Ewa" in it.fields.toString() || "o-mnie" in it.fields.toString() })
         assertEquals("My name is Ewa", phone.st.writes.values.single())

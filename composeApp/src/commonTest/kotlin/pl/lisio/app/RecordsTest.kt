@@ -4,54 +4,49 @@ import pl.lisio.app.data.*
 import pl.lisio.app.logic.*
 import kotlin.test.*
 
-/** The records inside the saved state do not change: whoever holds an earlier copy still has what was there (#254). */
+/** The saved state and its records do not change: whoever holds an earlier state still has what was there (#254, #258). */
 class RecordsTest {
     private val key = "en.w.cat"
     private val day = 20_000L
     private val now = day * Memory.DAY
 
-    private fun learn(st: AppState, now: Long) {
+    private fun learn(before: AppState, now: Long): AppState {
         val today = now / Memory.DAY
-        Journal.record(st, key, ExerciseKind.TYPE, Grade.GOOD, Memory.answer(st, key, Grade.GOOD, Effort.RECALL, now), now, today)
-        Memory.recogniseQuickly(st, key, ok = false, now)
-        Streak.addXp(st, today, 10)
-        Exam.record(st, "A1", ExamScore(mapOf(ExamSkill.entries.first() to SkillScore(9, 10))))
-        Mastery.open(st, "u", now)
-        Mastery.finish(st, "u", ok = 1, total = 8, now)
-        st.changeProgress { copy(speedBest = speedBest + 1) }
+        val (answered, outcome) = Memory.answer(before, key, Grade.GOOD, Effort.RECALL, now)
+        var st = Journal.record(answered, key, ExerciseKind.TYPE, Grade.GOOD, outcome, now, today)
+        st = Memory.recogniseQuickly(st, key, ok = false, now).state
+        st = Streak.addXp(st, today, 10).state
+        st = Exam.record(st, "A1", ExamScore(mapOf(ExamSkill.entries.first() to SkillScore(9, 10)))).state
+        st = Mastery.open(st, "u", now)
+        st = Mastery.finish(st, "u", ok = 1, total = 8, now).state
+        st = Achievements.check(Postponed.add(Streak.roll(st, today + 2), QuietSkill.LISTEN, key), now).state
+        return st.withProgress { copy(speedBest = speedBest + 1) }
     }
 
     @Test fun learningLeavesAnEarlierCopyAlone() {
-        val st = AppState().also { learn(it, now) }
-        // new maps with the very same records
-        val copy = st.copy(
-            mem = st.mem.toMutableMap(), days = st.days.toMutableMap(), courses = st.courses.toMutableMap(), checks = st.checks.toMutableMap(),
-            log = st.log.toMutableList(), frozen = st.frozen.toMutableSet(),
-        )
-        val before = StateStorage.encode(copy)
-        learn(st, now + 60_000)
-        learn(st, now + 9 * Memory.DAY)
-        assertNotEquals(before, StateStorage.encode(st))
-        assertEquals(before, StateStorage.encode(copy))
+        val st = learn(AppState(streak = 3, freezes = 2), now)
+        val before = StateStorage.encode(st)
+        val later = learn(learn(st, now + 60_000), now + 9 * Memory.DAY)
+        assertNotEquals(before, StateStorage.encode(later))
+        assertEquals(before, StateStorage.encode(st))
     }
 
     @Test fun readingTheProgressOfACourseDoesNotCreateIt() {
-        val st = AppState()
+        var st = AppState()
         assertEquals("A1", st.level)
         assertFalse(st.placementDone)
         assertTrue(st.courses.isEmpty())
-        st.level = "A2"
-        st.placementDone = true
-        assertEquals(mapOf("en" to CourseProgress(level = "A2", placementDone = true)), st.courses.toMap())
+        st = st.withLevel("A2").withProgress { copy(placementDone = true) }
+        assertEquals(mapOf("en" to CourseProgress(level = "A2", placementDone = true)), st.courses)
     }
 
     @Test fun savedRecordsLookTheSame() {
         val st = AppState(
-            courses = mutableMapOf("en" to CourseProgress("A2", true, mapOf("A1" to ExamRecord(90, true, 2)), 7)),
-            mem = mutableMapOf(key to Mem(3, 50, 40, 6, 1, true, 10, mapOf("w" to SkillMem(2, 40, false)))),
-            days = mutableMapOf(day to DayStat(1, 2, 3, 4, 5, 6, 7)),
-            checks = mutableMapOf("u" to UnitCheck(8, true, 1)),
-            others = mutableMapOf("phone" to Share(1, 2, 3, 4, mapOf(day to DayStat(xp = 1)))),
+            courses = mapOf("en" to CourseProgress("A2", true, mapOf("A1" to ExamRecord(90, true, 2)), 7)),
+            mem = mapOf(key to Mem(3, 50, 40, 6, 1, true, 10, mapOf("w" to SkillMem(2, 40, false)))),
+            days = mapOf(day to DayStat(1, 2, 3, 4, 5, 6, 7)),
+            checks = mapOf("u" to UnitCheck(8, true, 1)),
+            others = mapOf("phone" to Share(1, 2, 3, 4, mapOf(day to DayStat(xp = 1)))),
         )
         val json = StateStorage.toJson(st)
         assertEquals("""{"en":{"level":"A2","placementDone":true,"exams":{"A1":{"best":90,"passed":true,"tries":2}},"speedBest":7}}""", json["courses"].toString())

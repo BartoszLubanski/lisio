@@ -69,15 +69,15 @@ class ExamTest {
     }
 
     @Test fun recordKeepsTheBestResultAndReportsTheFirstPassOnce() {
-        val st = AppState()
+        val l = Learner()
         val key = Exam.key(course, null)
-        assertFalse(Exam.record(st, key, score(3, 3, 3, 3)))
-        assertTrue(Exam.record(st, key, score(12, 10, 9, 9)))
-        assertFalse(Exam.record(st, key, score(12, 10, 9, 9)))
-        assertFalse(Exam.record(st, key, score(1, 1, 1, 1)))
-        assertTrue(Exam.passed(st, key))
-        assertEquals(100, st.progress.exams.getValue(key).best)
-        assertEquals(4, st.progress.exams.getValue(key).tries)
+        assertFalse(l.change { Exam.record(it, key, score(3, 3, 3, 3)) })
+        assertTrue(l.change { Exam.record(it, key, score(12, 10, 9, 9)) })
+        assertFalse(l.change { Exam.record(it, key, score(12, 10, 9, 9)) })
+        assertFalse(l.change { Exam.record(it, key, score(1, 1, 1, 1)) })
+        assertTrue(Exam.passed(l.st, key))
+        assertEquals(100, l.st.progress.exams.getValue(key).best)
+        assertEquals(4, l.st.progress.exams.getValue(key).tries)
     }
 
     @Test fun plannerSendsToTheExamAfterTheLastLesson() {

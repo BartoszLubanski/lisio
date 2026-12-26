@@ -1,3 +1,5 @@
+@file:MustUseReturnValues
+
 package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
@@ -21,12 +23,13 @@ val Ex.quietKey: String? get() = if (this is Ex.Sq) id.ifEmpty { null } else key
 object Postponed {
     private fun entry(skill: QuietSkill, key: String) = "${skill.code}|$key"
 
-    fun add(st: AppState, skill: QuietSkill, key: String): Boolean = st.postponed.add(entry(skill, key))
+    fun add(st: AppState, skill: QuietSkill, key: String): AppState = st.copy(postponed = st.postponed + entry(skill, key))
 
     /** A correct answer in any lesson or session settles the task. */
-    fun settle(st: AppState, ex: Ex) {
-        val skill = ex.quietSkill ?: return
-        ex.quietKey?.let { st.postponed.remove(entry(skill, it)) }
+    fun settle(st: AppState, ex: Ex): AppState {
+        val skill = ex.quietSkill ?: return st
+        val key = ex.quietKey ?: return st
+        return st.copy(postponed = st.postponed - entry(skill, key))
     }
 
     /** Keys of the postponed items of [course], oldest first; items removed from the content are ignored. */

@@ -28,18 +28,18 @@ class LogicTest {
     }
 
     @Test fun memoryMovesBoxesAndResetsOnError() {
-        val st = AppState()
+        var st = AppState()
         val day = Memory.DAY
         val k = "w|A1|0|0"
-        Memory.mark(st, k, true, 0)
+        st = Memory.mark(st, k, true, 0)
         assertEquals(1, st.mem[k]!!.b)
         // same session: no promotion (cramming does not extend the interval)
-        Memory.mark(st, k, true, 1000)
+        st = Memory.mark(st, k, true, 1000)
         assertEquals(1, st.mem[k]!!.b)
         // next day: promotion
-        Memory.mark(st, k, true, day + 2000)
+        st = Memory.mark(st, k, true, day + 2000)
         assertEquals(2, st.mem[k]!!.b)
-        Memory.mark(st, k, false, day + 3000)
+        st = Memory.mark(st, k, false, day + 3000)
         assertEquals(1, st.mem[k]!!.b)
         assertEquals(day + 3000, st.mem[k]!!.due)
     }

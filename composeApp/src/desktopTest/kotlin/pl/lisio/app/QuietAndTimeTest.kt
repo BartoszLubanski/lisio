@@ -28,8 +28,8 @@ class QuietAndTimeTest : ScreenShots() {
 
     /** An exam of the first section with every answer right; words of the section are already known. */
     private fun exam(a: AppController): ExamSession {
-        a.course!!.units.take(6).flatMap { u -> u.words.map { it.id } + u.sent.map { it.id } }
-            .forEach { Memory.answer(a.st, it, Grade.GOOD, Effort.RECOGNITION, a.now() - 9 * Memory.DAY, Skill.RECOGNISE) }
+        val known = a.course!!.units.take(6).flatMap { u -> u.words.map { it.id } + u.sent.map { it.id } }
+        a.store.update { known.fold(it) { st, key -> Memory.answer(st, key, Grade.GOOD, Effort.RECOGNITION, a.now() - 9 * Memory.DAY, Skill.RECOGNISE).state } }
         a.startExam(0)
         return assertNotNull(a.exam).also { it.started = true }
     }
@@ -51,7 +51,7 @@ class QuietAndTimeTest : ScreenShots() {
 
     @Test fun switchedOffSoundsStayQuiet() {
         val a = app(services = services)
-        a.store.update { sound = false; audio = false }
+        a.store.update { it.copy(sound = false, audio = false) }
         a.startLesson(0, 0)
         lesson(a)
         val e = exam(a)

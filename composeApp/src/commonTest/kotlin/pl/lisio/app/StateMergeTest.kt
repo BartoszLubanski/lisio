@@ -10,23 +10,20 @@ class StateMergeTest {
     private val now = 20_000 * DAY + 12 * HOUR
     private val today = now / DAY
 
-    /** An app on one device: changes go through the real rules, and every change is dated like in Store.save. */
-    private inner class Device(val id: String, var st: AppState = AppState(onboarded = true), var time: Long = now) {
-        init { Shares.moveTo(st, id) }
+    /** An app on one device: changes go through the real rules, and every change is dated like in Store.update. */
+    private inner class Device(val id: String, start: AppState = AppState(onboarded = true), var time: Long = now) {
+        var st = Shares.moveTo(start, id)
         val day get() = time / DAY
 
-        fun act(block: AppState.() -> kotlin.Unit) = apply {
-            val before = Changes.facts(st)
-            st.block()
-            Changes.stamp(st, before, time)
-        }
+        fun act(next: (AppState) -> AppState) = apply { st = Changes.stamp(next(st), Changes.facts(st), time) }
 
         fun answer(key: String, ok: Boolean = true) = act {
             val grade = if (ok) Grade.GOOD else Grade.AGAIN
-            Journal.record(this, key, ExerciseKind.TYPE, grade, Memory.answer(this, key, grade, Effort.RECALL, time), time, day)
+            val (next, outcome) = Memory.answer(it, key, grade, Effort.RECALL, time)
+            Journal.record(next, key, ExerciseKind.TYPE, grade, outcome, time, day)
         }
 
-        fun lesson(xp: Int = 10) = act { Streak.addXp(this, day, xp); lessons++; changeDay(day) { copy(seconds = seconds + 60) } }
+        fun lesson(xp: Int = 10) = act { st -> Streak.addXp(st, day, xp).state.withDay(day) { copy(seconds = seconds + 60) }.copy(lessons = st.lessons + 1) }
         fun learnsOn(vararg days: Long) = apply { days.forEach { time = it * DAY + 12 * HOUR; lesson() } }
     }
 
@@ -35,7 +32,7 @@ class StateMergeTest {
     /** The part of the state that has to be the same on every device in the end. */
     private fun shared(st: AppState): AppState = st.copy(
         course = "", audio = true, sound = true, speak = true, useMic = true, theme = "", reminder = false, reminderHour = 0, freezeUsed = 0,
-        voiceBannerClosed = mutableSetOf(), device = "", others = Shares.all(st).toMutableMap(),
+        voiceBannerClosed = emptySet(), device = "", others = Shares.all(st),
     )
 
     private fun assertSame(expected: AppState, actual: AppState, message: String? = null) = assertEquals(shared(expected), shared(actual), message)
@@ -79,10 +76,10 @@ class StateMergeTest {
     }
 
     @Test fun progressFromBeforeThisVersionBelongsToTheDevice() {
-        val st = AppState(xp = 70, lessons = 4).apply { days[today] = DayStat(xp = 70) }
-        Shares.moveTo(st, "phone")
+        val st = Shares.moveTo(AppState(xp = 70, lessons = 4, days = mapOf(today to DayStat(xp = 70))), "phone")
+        assertEquals("phone", st.device)
         assertEquals(70, st.xp)
-        assertEquals(Share(xp = 70, lessons = 4, days = mutableMapOf(today to DayStat(xp = 70))), Shares.own(st))
+        assertEquals(Share(xp = 70, lessons = 4, days = mapOf(today to DayStat(xp = 70))), Shares.own(st))
     }
 
     // ---------------- memory and answers ----------------
@@ -99,13 +96,13 @@ class StateMergeTest {
     }
 
     @Test fun eachSkillIsMergedOnItsOwn() {
-        fun mem(last: Long, vararg s: Pair<String, SkillMem>) = AppState().apply { mem["en.w.cat"] = Mem(b = 3, last = last, n = 1, s = mutableMapOf(*s)) }
+        fun mem(last: Long, vararg s: Pair<String, SkillMem>) = AppState(mem = mapOf("en.w.cat" to Mem(b = 3, last = last, n = 1, s = mapOf(*s))))
         val st = merge(mem(50, "w" to SkillMem(3, 50), "h" to SkillMem(1, 10)), mem(40, "w" to SkillMem(1, 30), "h" to SkillMem(2, 40)))
         assertEquals(mapOf("w" to SkillMem(3, 50), "h" to SkillMem(2, 40)), st.mem.getValue("en.w.cat").s.toMap())
     }
 
     @Test fun logKeepsOnlyTheNewestAnswers() {
-        fun full(id: String, from: Long) = AppState(device = id).apply { repeat(Journal.LOG_MAX) { log += Ans("en.w.cat", "type", 2, false, 0, from + 2 * it) } }
+        fun full(id: String, from: Long) = AppState(device = id, log = List(Journal.LOG_MAX) { Ans("en.w.cat", "type", 2, false, 0, from + 2 * it) })
         val st = merge(full("a", 0), full("b", 1))
         assertEquals(Journal.LOG_MAX, st.log.size)
         assertEquals(2L * Journal.LOG_MAX - 1, st.log.last().t)
@@ -128,8 +125,8 @@ class StateMergeTest {
     // ---------------- values that change back and forth ----------------
 
     @Test fun laterChangeOfSettingsWins() {
-        val phone = Device("phone", time = now - 5).act { goal = 50 }
-        val laptop = Device("laptop", time = now - 9).act { goal = 10; hearts = false; theme = "dark" }
+        val phone = Device("phone", time = now - 5).act { it.copy(goal = 50) }
+        val laptop = Device("laptop", time = now - 9).act { it.copy(goal = 10, hearts = false, theme = "dark") }
         listOf(merge(phone.st, laptop.st), merge(laptop.st, phone.st)).forEach {
             assertEquals(50, it.goal)
             assertTrue(it.hearts)
@@ -148,34 +145,34 @@ class StateMergeTest {
     }
 
     @Test fun postponedTaskStaysSettled() {
-        val phone = Device("phone", time = now - 9).act { Postponed.add(this, QuietSkill.LISTEN, "en.w.cat") }
+        val phone = Device("phone", time = now - 9).act { Postponed.add(it, QuietSkill.LISTEN, "en.w.cat") }
         val laptop = Device("laptop", merge(AppState(), phone.st), time = now - 5)
         assertEquals(1, laptop.st.postponed.size)
-        laptop.act { postponed.clear() }
+        laptop.act { it.copy(postponed = emptySet()) }
         assertTrue(merge(phone.st, laptop.st).postponed.isEmpty())
         phone.time = now - 1
-        phone.act { postponed.clear() }.act { Postponed.add(this, QuietSkill.LISTEN, "en.w.cat") }
+        phone.act { it.copy(postponed = emptySet()) }.act { Postponed.add(it, QuietSkill.LISTEN, "en.w.cat") }
         assertEquals(1, merge(laptop.st, phone.st).postponed.size, "put off again later")
     }
 
     @Test fun laterTextWins() {
-        val phone = Device("phone", time = now - 9).act { writes["en.u02.o-mnie"] = "I am Ewa"; writes["en.u03.dom"] = "My flat" }
-        val laptop = Device("laptop", time = now - 5).act { writes["en.u02.o-mnie"] = "I am Ewa and I like tea" }
+        val phone = Device("phone", time = now - 9).act { it.copy(writes = mapOf("en.u02.o-mnie" to "I am Ewa", "en.u03.dom" to "My flat")) }
+        val laptop = Device("laptop", time = now - 5).act { it.copy(writes = mapOf("en.u02.o-mnie" to "I am Ewa and I like tea")) }
         assertEquals(mapOf("en.u02.o-mnie" to "I am Ewa and I like tea", "en.u03.dom" to "My flat"), merge(phone.st, laptop.st).writes.toMap())
     }
 
     @Test fun openingACourseIsNotAChoiceOfItsLevel() {
-        val phone = Device("phone", time = now - 9).act { courses["en"] = CourseProgress(level = "A2") }
-        val laptop = Device("laptop").act { courses["en"] = CourseProgress() }
+        val phone = Device("phone", time = now - 9).act { it.withLevel("A2") }
+        val laptop = Device("laptop").act { it.copy(courses = mapOf("en" to CourseProgress())) }
         assertEquals("A2", merge(laptop.st, phone.st).courses.getValue("en").level)
         laptop.st = merge(laptop.st, phone.st)
-        laptop.act { level = "A1" }
+        laptop.act { it.withLevel("A1") }
         assertEquals("A1", merge(phone.st, laptop.st).courses.getValue("en").level)
     }
 
     @Test fun passedStaysPassed() {
-        val a = AppState().apply { courses["en"] = CourseProgress(placementDone = true, exams = mutableMapOf("A1" to ExamRecord(60, false, 3)), speedBest = 7); checks["u"] = UnitCheck(5, true, 1) }
-        val b = AppState().apply { courses["en"] = CourseProgress(exams = mutableMapOf("A1" to ExamRecord(90, true, 1)), speedBest = 9); checks["u"] = UnitCheck(9, false, 2) }
+        val a = AppState(courses = mapOf("en" to CourseProgress(placementDone = true, exams = mapOf("A1" to ExamRecord(60, false, 3)), speedBest = 7)), checks = mapOf("u" to UnitCheck(5, true, 1)))
+        val b = AppState(courses = mapOf("en" to CourseProgress(exams = mapOf("A1" to ExamRecord(90, true, 1)), speedBest = 9)), checks = mapOf("u" to UnitCheck(9, false, 2)))
         val st = merge(a, b)
         assertEquals(CourseProgress(placementDone = true, exams = mutableMapOf("A1" to ExamRecord(90, true, 3)), speedBest = 9), st.courses["en"])
         assertEquals(UnitCheck(9, true, 2), st.checks["u"])
@@ -202,7 +199,7 @@ class StateMergeTest {
     }
 
     @Test fun streakLongerThanTheStatisticsGoesOn() {
-        val phone = AppState(device = "phone", streak = 400, lastDay = today - 1).apply { for (d in today - 90 until today) days[d] = DayStat(xp = 1) }
+        val phone = AppState(device = "phone", streak = 400, lastDay = today - 1, days = (today - 90 until today).associateWith { DayStat(xp = 1) })
         val laptop = Device("laptop").learnsOn(today).st
         assertEquals(401, merge(phone, laptop).streak)
         assertEquals(401, merge(laptop, phone).streak)
@@ -211,7 +208,7 @@ class StateMergeTest {
     // ---------------- start again ----------------
 
     @Test fun resetBeatsOlderProgress() {
-        val phone = Device("phone").lesson().answer("en.w.cat").act { goal = 40 }
+        val phone = Device("phone").lesson().answer("en.w.cat").act { it.copy(goal = 40) }
         val laptop = Device("laptop", AppState(resets = 1, goal = 40)).lesson(3)
         listOf(merge(phone.st, laptop.st), merge(laptop.st, phone.st)).forEach {
             assertEquals(3, it.xp)
@@ -235,10 +232,10 @@ class StateMergeTest {
             when (rnd.nextInt(8)) {
                 0, 1 -> d.lesson(rnd.nextInt(1, 30))
                 2, 3 -> d.answer(keys.random(rnd), rnd.nextBoolean())
-                4 -> d.act { goal = rnd.nextInt(1, 5) * 10 }
-                5 -> d.act { val e = "listen|" + keys.random(rnd); if (!postponed.remove(e)) postponed += e }
-                6 -> d.act { writes["en.u0${rnd.nextInt(1, 4)}"] = "text ${rnd.nextInt(3)}"; done += "en.u01#${rnd.nextInt(6)}" }
-                else -> d.act { level = listOf("A1", "A2").random(rnd) }
+                4 -> d.act { it.copy(goal = rnd.nextInt(1, 5) * 10) }
+                5 -> d.act { val e = "listen|" + keys.random(rnd); it.copy(postponed = if (e in it.postponed) it.postponed - e else it.postponed + e) }
+                6 -> d.act { it.copy(writes = it.writes + ("en.u0${rnd.nextInt(1, 4)}" to "text ${rnd.nextInt(3)}"), done = it.done + "en.u01#${rnd.nextInt(6)}") }
+                else -> d.act { it.withLevel(listOf("A1", "A2").random(rnd)) }
             }
         }
         return d.st
@@ -254,19 +251,9 @@ class StateMergeTest {
         assertSame(merge(ab, c), merge(a, merge(b, c)), "(a+b)+c = a+(b+c), seed $seed")
     }
 
-    @Test fun mergingChangesNeitherSide() = repeat(50) { seed ->
-        val a = random(Random(seed), "a")
-        val b = random(Random(seed + 1000), "b")
-        val before = StateStorage.encode(a) to StateStorage.encode(b)
-        val st = merge(a, b)
-        assertEquals(before, StateStorage.encode(a) to StateStorage.encode(b))
-        Device("a", st).lesson().answer("en.w.cat").act { courses.changeAll { CourseProgress(level = "B1") }; checks.changeAll { it.copy(tries = 99) }; others.clear() }
-        assertEquals(before, StateStorage.encode(a) to StateStorage.encode(b), "and what the learner does next stays in the result")
-    }
-
     @Test fun mergedStateIsValidAndSurvivesSaving() = repeat(50) { seed ->
         val st = merge(random(Random(seed), "a"), random(Random(seed + 1000), "b"))
-        assertFalse(StateCheck.repair(st), "seed $seed")
+        assertEquals(st, StateCheck.repaired(st), "seed $seed")
     }
 
     private companion object {

@@ -30,6 +30,8 @@ import kotlin.test.assertNotNull
 abstract class ScreenShots {
     protected class FakeServices(private val heard: String? = null, voice: VoiceStatus = VoiceStatus.READY, guide: VoiceGuide = VoiceGuide.ANDROID) : PlatformServices {
         override val name = "Test"
+        override var screenReader = false
+        override var reducedMotion = false
         var voice by mutableStateOf(voice)
         override val tts = object : Tts {
             override val status get() = this@FakeServices.voice

@@ -117,7 +117,49 @@ object SimilarPictures {
         "mountain lake",
         "sky star moon sea",
         "ask-for-help stop",
-    ).map { it.split(' ').toSet() }
+        // English A2
+        "flatmate chat",
+        "handsome pretty slim",
+        "handsome beard moustache bald",
+        "pretty curly blonde",
+        "kind friendly polite honest patient",
+        "shy quiet",
+        "loud rude",
+        "hard-working clever",
+        "childhood: playground primary-school climb jump hide",
+        "climb treehouse",
+        "get-married wedding bride groom ring",
+        "relative: twins great-grandmother photo-album",
+        "oven cooker",
+        "roof neighbourhood",
+        "pack full",
+        "carry: heavy move-out",
+        "move-in move-out",
+        "noise noisy",
+        "hammer tool fix",
+        "pan fry",
+        "bowl mix",
+        "snack: nut meal delicious vegetarian yoghurt sweet",
+        "meal delicious vegetarian",
+        "sweet delicious honey",
+        "lettuce cabbage",
+        "kilo weigh stall",
+        "piece slice",
+        "suit tie",
+        "jeans pocket",
+        "try-on cap",
+        "delivery parcel",
+        "choose compare",
+        "pasta sauce",
+        "napkin book-a-table",
+        "celebrate: fireworks host balloon barbecue costume decorate",
+        "decorate balloon",
+        "fireworks midnight",
+    ).flatMap(::group)
+
+    /** "a b c": each looks like the others. "a: b c": only `a` looks like them. */
+    private fun group(line: String): List<Set<String>> =
+        if (':' in line) line.substringAfter(": ").split(' ').map { setOf(line.substringBefore(':'), it) } else listOf(line.split(' ').toSet())
 
     fun similar(a: String, b: String): Boolean = a == b || GROUPS.any { a in it && b in it }
 }

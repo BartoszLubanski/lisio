@@ -63,7 +63,7 @@ fun CourseChoices(app: AppController) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(LanguageNames.name(info.id), fontWeight = FontWeight.Black, fontSize = 18.sp)
-                        Text(stringResource(Res.string.course_levels, info.levels.joinToString(", ") { it.level }), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(stringResource(Res.string.course_levels, info.ready(app.platform.debugBuild).joinToString(", ") { it.level }), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         ExplainedIn(info)
                     }
                     if (!info.visible) { Pill(stringResource(Res.string.course_beta), C.PrimaryLight, C.PrimaryDeep); Spacer(Modifier.width(8.dp)) }

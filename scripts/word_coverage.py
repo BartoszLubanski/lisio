@@ -23,6 +23,9 @@ IRREGULAR = {
         "swim": "swam", "run": "ran", "sing": "sang", "tell": "told", "say": "said", "know": "knew", "think": "thought", "wear": "wore",
         "pay": "paid", "teach": "taught", "leave": "left", "lose": "lost", "feel": "felt", "drive": "drove", "speak": "spoke", "child": "children",
         "man": "men", "woman": "women", "person": "people", "tooth": "teeth", "foot": "feet", "good": "better best", "bad": "worse worst",
+        "fall": "fell fallen", "bite": "bit bitten", "win": "won", "hide": "hid hidden", "choose": "chose chosen", "lend": "lent", "mean": "meant",
+        "fly": "flew flown", "steal": "stole stolen", "catch": "caught", "build": "built", "spend": "spent", "become": "became", "burn": "burnt",
+        "grow up": "grew up|grown up", "wolf": "wolves",
     },
     "es": {
         "despertarse": "me despierto|te despiertas|se despierta", "levantarse": "me levanto|te levantas|se levanta",
@@ -80,7 +83,8 @@ def forms(word, lang):
 
 
 def contains(text, form):
-    return re.search(r"(?<!\w)" + re.escape(form) + r"(?!\w)", text.lower().replace("’", "'")) is not None
+    text = text.lower().replace("’", "'")
+    return form in text and re.search(r"(?<!\w)" + re.escape(form) + r"(?!\w)", text) is not None  # the first test is much faster
 
 
 def texts(unit):
@@ -98,7 +102,7 @@ def taught(unit):
 
 
 def regular(token, known, unit):
-    """A regular form of a taught word, once the rule itself has been taught (English A1; see the unit topics)."""
+    """A regular form of a taught word, once the rule itself has been taught (English; see the unit topics, A2 starts at 49)."""
     def base(end, *swaps):
         if not token.endswith(end):
             return False
@@ -112,6 +116,8 @@ def regular(token, known, unit):
         or (unit >= 10 and token.endswith("'d") and token[:-2] in known)
         or (unit >= 45 and (base("er") or base("r")))
         or (unit >= 47 and (base("ed") or base("d") or base("ied", "y")))
+        or (unit >= 85 and (base("est") or base("st") or base("iest", "y")))
+        or (unit >= 88 and (base("ly") or base("ily", "y")))
     )
 
 

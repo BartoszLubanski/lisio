@@ -19,7 +19,7 @@ data class CourseInfo(val id: String, val flag: String, val levels: List<LevelFi
 /** All courses bundled with the app. Content files: `files/<lang>-<level>.json`. */
 object CourseCatalog {
     val all: List<CourseInfo> = listOf(
-        CourseInfo("en", "GB", listOf(LevelFile("A1", "files/en-a1.json"))),
+        CourseInfo("en", "GB", listOf(LevelFile("A1", "files/en-a1.json"), LevelFile("A2", "files/en-a2.json", visible = false))),
         CourseInfo("es", "ES", listOf(LevelFile("A1", "files/es-a1.json"))),
     )
 

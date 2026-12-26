@@ -84,7 +84,7 @@ class CourseContentTest {
     /** Extra sentences are linked to words taught by then, and every link points at a real form in the sentence. */
     @Test
     fun extraSentencesUseTaughtWords() = courses.forEach { course ->
-        val taught = mutableSetOf<String>()
+        val taught = courses.takeWhile { it !== course }.filter { it.language == course.language }.flatMap { c -> c.units.flatMap { u -> u.words.map { it.id } } }.toMutableSet() // the levels below
         val lessons = course.units.flatMap { u -> u.sent.map { it.en } + u.story.lines.map { it.en } }.toSet()
         course.units.forEach { u ->
             taught += u.words.map { it.id }

@@ -5,13 +5,13 @@ package pl.lisio.app.model
  *
  * Formats: unit `en.u04.family`, word `en.w.mother`, sentence `en.s.u04.01`, grammar question `en.g.u04.01`,
  * story question `en.q.u04.01`, extra sentence `en.x.u04.01`,
- * situation `en.t.s01` (section number). IDs are unique, except that the same word in several units shares one ID.
+ * situation `en.t.s01` (section number). Units of A2 are numbered from `u101`. IDs are unique, except that the same word in several units shares one ID.
  */
 object ContentIds {
     private const val PART = "[a-z0-9-]+"
-    private val UNIT = Regex("""[a-z]{2}\.u\d{2}\.$PART""")
+    private val UNIT = Regex("""[a-z]{2}\.u\d{2,3}\.$PART""")
     private val WORD = Regex("""[a-z]{2}\.w\.$PART""")
-    private fun numbered(kind: Char) = Regex("""[a-z]{2}\.$kind\.u\d{2}\.\d{2,}""")
+    private fun numbered(kind: Char) = Regex("""[a-z]{2}\.$kind\.u\d{2,3}\.\d{2,}""")
     private val SENTENCE = numbered('s')
     private val GRAMMAR = numbered('g')
     private val STORY = numbered('q')

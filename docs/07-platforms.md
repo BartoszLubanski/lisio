@@ -26,6 +26,7 @@ Why these versions and when they change: [ADR-0014](adr/0014-minimum-system-vers
 | Reminders | `Reminders`: `available`, `schedule(hour, title, body, onResult)`, `cancel()` | daily notification |
 | Sound | `beep(ok)` | short signal after an answer |
 | Keyboard | `hasKeyboard` | showing the shortcuts of a lesson |
+| Accessibility settings | `screenReader`, `reducedMotion` | not talking over a screen reader, stopping endless animations ([08 §7](08-ui-and-design-system.md#7-accessibility)) |
 | Time | `nowMillis()`, `tzOffsetMillis()` | reviews, day streak |
 
 **Rule:** if a service is not available, `available = false` and the common code switches the exercise to a variant without it

@@ -139,18 +139,35 @@ App
 
 ## 7. Accessibility
 
-| Requirement | Status | Action |
+| Requirement | Status | Checked by |
 |---|---|---|
-| Screen reader (#187) | ✅ see below; `ScreenReaderTest` reads the same tree as TalkBack | listen to the texts in the target language: the reader says them with its Polish voice |
-| Text scaling | sizes in `sp` ✅ | check the layout at 200% |
-| Contrast | every text color is ≥ 4.5 : 1 on its background, light and dark ✅ | keep |
-| Touch target ≥ 48 dp | to check | review small elements (`MiniChip`, `Pill`) |
-| Tasks that need hearing or speaking | can be put off (#113) ✅ | keep |
-| Information not only by color | correct/wrong answers have ✓/✗ and text ✅ | keep |
+| Screen reader (#187, #238) | names, kinds, headings, screen names, results, gaps and tiles are read out ✅ | `ScreenReaderTest`, `AccessibilityTest` (they read the same tree as TalkBack) |
+| Pronunciation of the target language in a screen reader (#238) | texts of the course carry their language; the rest is up to the reader, see below ⚠️ | `ScreenReaderTest` |
+| Text scaling | at 200% no word is broken in two and no title is cut ✅ | `AccessibilityTest`, 360 dp wide |
+| Contrast | text ≥ 4.5 : 1, marks that mean something (strength bars, borders of fields, progress) ≥ 3 : 1, light and dark ✅ | `ThemeContrastTest` |
+| Touch target ≥ 48 dp | ✅ small elements get a larger touch area from Compose | `AccessibilityTest` |
+| Keyboard | a visible focus ring, tabs before the path, lessons work without a mouse ✅ | `AccessibilityTest` |
+| Less motion | endless animations stop on iOS and the web when the system asks for it; Android stops them itself ✅ | – |
+| Tasks that need hearing or speaking | can be put off (#113) ✅ | – |
+| Information not only by color | correct/wrong answers have ✓/✗ and text, charts have a description ✅ | `ScreenReaderTest` |
 
-Rules for new screens:
+Known limits: the speed round has a time limit (it is optional and changes nothing in the course), the labels of the tab bar grow only a little,
+explanations that mix Polish and English in one sentence are read by one voice, and the web and desktop versions cannot tell whether a screen reader is on.
+VoiceOver on iOS has not been tried yet (there is no iOS build to run, #142).
 
-- Everything to tap has a name and a kind: `clickable(role = Role.Button)`, one of several options `selectable(selected, role = Role.RadioButton)`. `ScreenReaderTest` fails without them on the main tabs.
+Tried with TalkBack 16.0 on Android 16 (2026-12-26): the path, a lesson with a picture task, its result and the next task, a sentence made of tiles.
+**The language of a text is ignored there:** this TalkBack reads a whole window with one voice, the one of the app, so English words sound Polish.
+Its newer source code takes the language of the text when the app and the phone have the same language. Until then the listen button gives the right pronunciation.
+
+The helpers are in [`ui/Accessibility.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Accessibility.kt). Rules for new screens:
+
+- Everything to tap has a name and a kind: `clickable(role = Role.Button)`, one of several options `selectable(selected, role = Role.RadioButton)`. Every screen and sheet has at least one heading: `Title` or `asHeading()`. A new screen goes to the list in `AccessibilityTest`, which fails without them.
+- A text in the target language is written with `foreign(text)`, otherwise a Polish voice reads English words by Polish rules, which teaches a wrong pronunciation.
+- A gap ("___") is read out as "luka" / "gap" with `spokenGap`; a picture made only of colours (a chart, a week of circles) says its content with `says`.
+- The app does not talk over a screen reader: what speaks by itself asks `app.speaksAlone`, a tapped word goes through `app.sayTapped`. A listen button always speaks.
+- A new task starts at its `Title`, which gets the focus (`taskStart`), so it is read out and the keys of the lesson work. Nothing else in a lesson takes the focus by itself.
+- Large words use `autoSize = WholeWords(size)`: they get smaller rather than break in the middle. From `LARGE_FONT` on, pictures next to texts give way.
+- `LocalIndication` draws a two-colour ring for the keyboard focus. Do not pass `indication = null` without `TapIndication(null)`, or the focus cannot be seen.
 - `OptionCard` says that it is selected; after the check the ✓ / ✗ adds "Dobra odpowiedź" / "Zła odpowiedź" to its name. Not as a state: TalkBack reads out every new state, so both would be heard before the result. Used tiles and matched pairs are not read again.
 - A picture to choose from is named with the **Polish** word: the learner hears what a sighted learner sees, and the English answer is not given away.
 - What appears by itself (the result of a task, a short message at the bottom) is inside a `liveRegion` that is always on the screen; a region that appears together with its text is not read by every reader.

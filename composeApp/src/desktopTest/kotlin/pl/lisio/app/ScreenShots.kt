@@ -77,7 +77,7 @@ abstract class ScreenShots {
             }
             override fun cancel() { reminder = null }
         }
-        override val debugBuild = false
+        override var debugBuild = false
         val spoken = mutableListOf<String>()
         var beeps = 0
         override fun beep(ok: Boolean) { beeps++ }

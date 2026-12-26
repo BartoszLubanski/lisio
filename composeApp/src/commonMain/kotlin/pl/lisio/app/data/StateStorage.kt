@@ -74,17 +74,19 @@ object StateStorage {
      * a fresh one is returned together with the [LoadProblem], so the app can tell the learner.
      * Values out of range are corrected, see [StateCheck]; the raw JSON is then copied as well.
      * No copy has the API key of earlier versions: it is returned as [LoadedState.secret].
+     * [fresh] = the state of a learner who has no saved progress.
      */
     fun load(
         storage: KeyValueStore,
         steps: Map<Int, Migration> = StateMigrations.steps,
         target: Int = StateMigrations.CURRENT,
+        fresh: () -> AppState = ::AppState,
     ): LoadedState {
-        var raw = storage.getString(KEY) ?: return LoadedState(AppState())
+        var raw = storage.getString(KEY) ?: return LoadedState(fresh())
         return try {
             var obj = json.parseToJsonElement(raw).jsonObject
             val from = StateMigrations.versionOf(obj)
-            if (from > target) return LoadedState(AppState(), LoadProblem.NEWER_VERSION)
+            if (from > target) return LoadedState(fresh(), LoadProblem.NEWER_VERSION)
             val secret = (obj[SECRET] as? JsonPrimitive)?.contentOrNull
             if (secret != null) { obj = JsonObject(obj - SECRET); raw = obj.toString() }
             if (from < target) keepBackup(storage, from, target, raw)
@@ -94,7 +96,7 @@ object StateStorage {
             LoadedState(state, secret = secret)
         } catch (e: Exception) {
             keepUnreadable(storage, raw)
-            LoadedState(AppState(), LoadProblem.CORRUPTED)
+            LoadedState(fresh(), LoadProblem.CORRUPTED)
         }
     }
 

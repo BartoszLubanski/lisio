@@ -135,7 +135,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
             when {
                 turn == null -> if (session.finished) {
                     Title(stringResource(Res.string.situation_done), Modifier.padding(top = 14.dp))
-                    Text(stringResource(Res.string.situation_done_text), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(stringResource(Res.string.situation_done_text, LanguageNames.adverb(app.courseInfo.language)), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 }
                 result != null -> ResultCard(result, turn.model) { say(turn.model, 1f) }
                 else -> {

@@ -33,7 +33,7 @@ Wherever they differ, we name the roadmap stage that closes the gap.
 
 All logic and all UI live in common code (`composeApp/src/commonMain`). Platforms only provide
 text-to-speech, speech recognition, storage and notifications through the `PlatformServices` interface.
-The course content is a JSON file in the app resources (English A1 and A2: 48 units with 6 lessons each, section tests and a final exam; Spanish A1: 48 units and section tests).
+The course content is a JSON file in the app resources (English A1 and A2: 48 units with 6 lessons each, section tests and a final exam; Spanish A1 has the same).
 Learner progress is stored locally on the device. Reviews use a box system (Leitner) with answer grades,
 a cap for recognition-only practice and a daily planner that sends the learner to reviews first (learning engine v2, [ADR-0009](adr/0009-learning-engine-v2.md)).
 AI features (role-plays, writing feedback, mnemonics) call the Claude API. They are **postponed** and will be hidden in releases. The app works fully offline.
@@ -42,7 +42,7 @@ An optional account keeps the progress the same on every device; for now it is f
 ## Project status (2026-12-26)
 
 - ✅ Android and desktop: build and run, covered by unit and screen tests.
-- ✅ English A1 (48 units, section tests, final exam) and Spanish A1 (48 units, no final exam yet) ([03](03-course-content.md)). No language teacher has reviewed the texts yet.
+- ✅ English A1 (48 units, section tests, final exam) and Spanish A1 (the same) ([03](03-course-content.md)). No language teacher has reviewed the texts yet.
 - ✅ Learning engine v2 ([04](04-learning-engine.md)).
 - ✅ Git repository with an agreed workflow ([CONTRIBUTING.md](../CONTRIBUTING.md)) and agent guidance ([CLAUDE.md](../CLAUDE.md)).
 - ⚠️ iOS: Kotlin code is ready, but there is no Xcode project in the repository ([07](07-platforms.md#3-ios)).

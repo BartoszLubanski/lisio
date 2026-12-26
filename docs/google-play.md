@@ -66,7 +66,7 @@ Permissions and why they are there: `INTERNET` (account and AI, both hidden in r
 Lisio to kursy angielskiego i hiszpańskiego od zera, przygotowane dla osób, które mówią po polsku.
 
 • Angielski A1 i A2: 96 części tematycznych, ponad 1100 słów, testy sekcji i egzamin końcowy na każdym poziomie.
-• Hiszpański A1: 48 części tematycznych, ponad 530 słów. Kurs jest rozwijany.
+• Hiszpański A1: 48 części tematycznych, ponad 530 słów, testy sekcji i egzamin końcowy.
 
 Każda część to sześć krótkich lekcji: gramatyka po polsku, nowe słowa z obrazkami, słuchanie, układanie zdań, pisanie i mówienie.
 
@@ -94,7 +94,7 @@ The courses are explained in Polish, so the text says it first.
 Lisio teaches English and Spanish from the beginning to people who speak Polish. The app can be switched to English, but the lessons are explained in Polish.
 
 • English A1 and A2: 96 units, more than 1100 words, section tests and a final exam at each level.
-• Spanish A1: 48 units, more than 530 words. The course is still growing.
+• Spanish A1: 48 units, more than 530 words, section tests and a final exam.
 
 Every unit has six short lessons: grammar, new words with pictures, listening, building sentences, writing and speaking.
 

@@ -582,12 +582,12 @@
     <string name="situation_model">You could say, for example:</string>
     <string name="situation_good">Very good!</string>
     <string name="situation_almost_typo">Good, just check the spelling.</string>
-    <string name="situation_almost_article">Good, look at a / an / the.</string>
+    <string name="situation_almost_article">Good, look at the article.</string>
     <string name="situation_understood">The most important words are there. I can't check the rest, so compare your answer with the example.</string>
     <string name="situation_unknown">I don't recognise this answer. That doesn't mean it is wrong. Compare it with the example.</string>
     <string name="situation_again">Improve the answer</string>
     <string name="situation_done">Conversation finished!</string>
-    <string name="situation_done_text">A whole conversation in English, and your lines without ready-made blocks.</string>
+    <string name="situation_done_text">A whole conversation %1$s, and your lines without ready-made blocks.</string>
     <string name="situation_quit_text">This conversation will be lost. Next time you will start it from the beginning.</string>
     <string name="situation_quit_continue">Back to the conversation</string>
     <string name="situation_quit_confirm">End the conversation</string>

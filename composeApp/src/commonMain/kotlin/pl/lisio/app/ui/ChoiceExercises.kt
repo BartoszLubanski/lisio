@@ -108,9 +108,9 @@ internal fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx,
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         listOf(ex.pair.a to ex.pair.aTranslation, ex.pair.b to ex.pair.bTranslation).forEachIndexed { i, (text, translation) ->
             OptionCard(Modifier.weight(1f), selected = sel == i, onClick = if (locked) null else ({ sel = i })) {
-                Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(foreign(text), autoSize = WholeWords(24.sp), fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Text)
-                    Text(translation, fontSize = 14.sp, color = C.Muted, fontWeight = FontWeight.Bold)
+                    Text(translation, fontSize = 14.sp, color = C.Muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 }
             }
         }

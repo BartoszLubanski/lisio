@@ -186,8 +186,20 @@ class CourseContentTest {
                 assertTrue(q.typed || (q.answer in q.options && q.options.size >= 2 && q.options.distinct().size == q.options.size), "${course.name}: bad question $q")
             }
         }
-        val pool = english.exam!!.tasks
-        assertTrue(pool.count { it.skill == Exam.LISTEN } == 6 && pool.count { it.skill == Exam.READ } == 6)
+        for (course in courses.filter { it.exam != null }) {
+            val pool = course.exam!!.tasks
+            assertTrue(pool.count { it.skill == Exam.LISTEN } == 6 && pool.count { it.skill == Exam.READ } == 6, course.name)
+            assertEquals(course.sections.size, course.tasks.size, "${course.name}: one situation for each section")
+        }
+        assertTrue(courses.first { it.language == "es" }.exam != null)
+    }
+
+    /** A phone may have only a voice from Latin America, where "casa" and "caza" sound the same: nobody can tell such words apart by ear. */
+    @Test fun spanishPairsSoundDifferentInEveryCountry() {
+        fun sound(w: String) = w.lowercase().replace(Regex("c(?=[eiéí])"), "s").replace('z', 's').replace("ll", "y").replace('v', 'b').replace(Regex("(?<!c)h"), "")
+        val pairs = courses.first { it.language == "es" }.pairs.flatMap { it.pairs }
+        assertTrue(pairs.size >= 12, "one practice asks 12 questions")
+        pairs.forEach { assertTrue(sound(it.a) != sound(it.b), "${it.a} / ${it.b}") }
     }
 
     /** Saved results name a section by its number. "Wśród ludzi" (#276) was added before "W świecie", which keeps the number 3 it always had. */

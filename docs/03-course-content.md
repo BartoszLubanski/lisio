@@ -8,7 +8,7 @@ Course content is app content, so it stays in the language the course is explain
 ## 1. Where it lives and how it gets into the app
 
 - File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
-- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam), Spanish A1 (`es-a1.json`, 48 units, Spain Spanish; AI-written and self-reviewed, no human review yet) and, hidden, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
+- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam), Spanish A1 (`es-a1.json`, 48 units and a final exam, Spain Spanish; AI-written and self-reviewed, no human review yet) and, hidden, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
 - Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<course>-<level>.json`; the file has `"language": "en"`
 - Explanation language: `CourseInfo.from` (`pl`, and `en` for the Polish pilot) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md)). The file repeats it as `"from"` when it is not `pl`
 - Code of a course: the target language (`en`, `es`), and for a course not explained in Polish also the explanation language (`pl-en`), see `courseId()`. Content IDs, file names and keys of the progress start with it
@@ -201,7 +201,7 @@ Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing
 ### Spanish A1
 
 Spanish A1 has the same plan of 48 units in 6 sections, with grammar chosen for Spanish and not copied from the English course: 532 words, 480 sentences,
-288 grammar questions, 48 stories and no final exam. Units `u01`–`u22` have 10 words each, the units added later have the shape described above.
+288 grammar questions, 48 stories, 6 situations, 6 groups of minimal pairs and an exam pool of 12 unseen texts. Units `u01`–`u22` have 10 words each, the units added later have the shape described above.
 
 | Part | Units | Status |
 |---|---|---|
@@ -209,7 +209,9 @@ Spanish A1 has the same plan of 48 units in 6 sections, with grammar chosen for 
 | Everyday life (#273) | Miesiące i daty, Mój tydzień, Ważne czasowniki, Dom i obowiązki, Wolny czas (`u29`–`u33`) | ✅ |
 | Among people, a new section (#276) | Znajomi, Umawianie się, Telefon i internet, Łączymy zdania, W sklepie spożywczym, W restauracji, Urodziny (`u34`–`u40`); Zakupy (`u19`) moved here | ✅ |
 | The world and stories (#278) | Miejsca w mieście, W pracy, W hotelu, Zdrowie, Przyroda, Co dziś zrobiłeś?, Gdzie byłeś wczoraj?, Wspomnienia (`u41`–`u48`) | ✅ |
-| Final exam, situations, minimal pairs | | ⬜ |
+| Final exam, situations, minimal pairs (#281) | | ✅ |
+
+Minimal pairs must sound different in every Spanish voice. `casa` / `caza` is left out: a device may have only a voice from Latin America, where both sound the same.
 
 ### English A2
 

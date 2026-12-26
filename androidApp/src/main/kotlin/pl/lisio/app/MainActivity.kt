@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        services = AndroidServices(this, ::requestPermission)
+        services = AndroidServices(this, ::requestPermission, forTesters = resources.getBoolean(R.bool.for_testers))
         setContent { App(services) }
     }
 

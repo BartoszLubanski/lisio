@@ -4,7 +4,7 @@ package pl.lisio.app.account
 data class Account(val id: String, val email: String)
 
 /** Why something with the account did not work, as far as the learner can do something about it. */
-enum class AuthProblem { EMAIL_TAKEN, WRONG_LOGIN, BAD_EMAIL, WEAK_PASSWORD, TOO_MANY_ATTEMPTS, NO_CONNECTION, SIGNED_OUT, UNKNOWN }
+enum class AuthProblem { EMAIL_TAKEN, WRONG_LOGIN, BAD_EMAIL, WEAK_PASSWORD, TOO_MANY_ATTEMPTS, NO_CONNECTION, SIGNED_OUT, SWITCHED_OFF, UNKNOWN }
 
 /** [detail] is the answer of the server, for the log and not for the learner. */
 class AuthException(val problem: AuthProblem, val detail: String = "") : Exception("$problem $detail")

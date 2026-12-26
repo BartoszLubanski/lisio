@@ -18,6 +18,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CompletableDeferred
 import pl.lisio.app.account.*
+import pl.lisio.app.platform.Accounts
 import pl.lisio.app.platform.SignInForm
 import pl.lisio.app.platform.SignInPage
 import pl.lisio.app.sync.*
@@ -168,6 +169,31 @@ class AccountScreensTest : ScreenShots() {
             form().onClose(); s.settle()
             assertNull(page.form)
             assertEquals(pl.lisio.app.ui.Screen.Home, a.screen)
+        }
+    }
+
+    /** The published web page: the account comes from the app on a phone (#241). */
+    @Test fun aBuildThatOnlySignsInOffersNoNewAccount() {
+        val auth = FakeAuth()
+        val a = app(auth = auth)
+        (a.platform as FakeServices).accounts = Accounts.SIGN_IN
+        a.tab = Tab.Profile
+        Screen(a).use { s ->
+            assertTrue("Masz konto z aplikacji na telefonie?" in s)
+            assertFalse("Załóż konto" in s)
+            s.click("Zaloguj się")
+            assertFalse("Nie mam jeszcze konta" in s)
+            s.type("Adres e-mail", "ewa@example.com"); s.type("Hasło", "haslo"); s.click("Zaloguj się")
+            assertEquals(listOf("signIn ewa@example.com haslo"), auth.calls)
+            assertTrue("Wyloguj się" in s && "Usuń konto" in s)
+        }
+    }
+
+    @Test fun switchedOffInTheConsole() {
+        val auth = FakeAuth().apply { problem = AuthProblem.SWITCHED_OFF }
+        open(auth, create = true) {
+            type("Adres e-mail", "jan@example.com"); type("Hasło", "dlugie-haslo"); click("Mam co najmniej 16 lat"); click("Załóż konto")
+            assertTrue("Ta opcja jest teraz wyłączona." in this)
         }
     }
 

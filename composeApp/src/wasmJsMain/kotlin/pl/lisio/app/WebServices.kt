@@ -4,6 +4,7 @@ package pl.lisio.app
 
 import androidx.compose.ui.unit.dp
 import kotlin.js.ExperimentalWasmJsInterop
+import pl.lisio.app.platform.Accounts
 import pl.lisio.app.platform.KeyValueStore
 import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.platform.Reminders
@@ -29,6 +30,9 @@ class WebServices : PlatformServices {
     }
     /** The address decides, so a published page is always a release. */
     override val debugBuild: Boolean = isLocalDebug()
+
+    /** The published page is for everybody, so it creates no accounts; the testers of the app sign in here with theirs. */
+    override val accounts: Accounts = if (debugBuild) Accounts.ALL else Accounts.SIGN_IN
 
     /** With a mouse and hover there is a keyboard as well; a phone or tablet has neither. */
     override val hasKeyboard: Boolean = jsHasMouse()

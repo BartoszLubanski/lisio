@@ -32,6 +32,7 @@ import pl.lisio.app.logic.LanguageProfiles
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.data.Store
+import pl.lisio.app.platform.Accounts
 import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.platform.PlatformServices
 import org.jetbrains.compose.resources.stringResource
@@ -46,8 +47,7 @@ private val courseJson = Json { ignoreUnknownKeys = true }
 fun App(platform: PlatformServices) {
     val store = remember { Store(platform) }
     val scope = rememberCoroutineScope()
-    // other builds: #241
-    val auth = remember { if (platform.debugBuild) FirebaseAuth(LISIO_FIREBASE, platform.secrets) else null }
+    val auth = remember { if (platform.accounts != Accounts.NONE) FirebaseAuth(LISIO_FIREBASE, platform.secrets) else null }
     val sync = remember { auth?.let { Sync(store, platform, it, FirestoreSync(LISIO_FIREBASE, it), scope) } }
     if (store.needsUpdate) {
         LisTheme { WindowFrame { UpdateAppScreen() } }

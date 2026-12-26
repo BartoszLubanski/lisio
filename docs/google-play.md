@@ -16,7 +16,7 @@ Building and signing are in [10](10-build-and-release.md#android-google-play).
 The [form](https://support.google.com/googleplay/android-developer/answer/10787469) is needed for closed, open and production tracks, not for internal testing. It asks for a
 privacy policy even when nothing is collected. "Collected" means sent off the device by the app or its libraries.
 
-**A release without accounts** (today: accounts and AI are visible only in debug builds):
+**A release without accounts** (today: `release` shows neither accounts nor AI):
 
 | Question | Answer |
 |---|---|
@@ -26,7 +26,7 @@ privacy policy even when nothing is collected. "Collected" means sent off the de
 The policy also names two things done by the system, not by the app: the backup of the phone and the speech service, which gets the recording when the learner answers aloud
 ([05](05-data-and-state.md#5-local-data-privacy)). Google's page does not say whether they belong in the form. We read it as "no": the app never has the recording, only the recognised text.
 
-**A release with accounts** (after #214 and #221):
+**A release with accounts** (after #221):
 
 | Data type | Collected | Optional | Purpose |
 |---|---|---|---|

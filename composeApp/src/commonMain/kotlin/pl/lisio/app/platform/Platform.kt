@@ -25,6 +25,9 @@ interface PlatformServices {
     /** True in debug builds. Features that are not ready for release (e.g. AI, ADR-0006) are shown only then. */
     val debugBuild: Boolean
 
+    /** What this build offers around the account. */
+    val accounts: Accounts get() = if (debugBuild) Accounts.ALL else Accounts.NONE
+
     /** A hardware keyboard is the norm here, so its shortcuts are worth showing. */
     val hasKeyboard: Boolean get() = false
 
@@ -45,6 +48,18 @@ interface PlatformServices {
 
     /** Time zone offset in ms (for computing local days). */
     fun tzOffsetMillis(): Long
+}
+
+/**
+ * The account in a build (#241). A hidden button is not a lock: the web key of the server is public by design, so creating accounts
+ * is really closed only in the console of the server.
+ */
+enum class Accounts {
+    /** Nothing about it is shown, and nothing is sent. */
+    NONE,
+    /** For people who created their account in another build. */
+    SIGN_IN,
+    ALL
 }
 
 /** Whether the device can read texts in the current language (#109). */

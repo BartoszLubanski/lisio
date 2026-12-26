@@ -916,6 +916,7 @@
     <!-- Account (#212) -->
     <string name="account_title">Konto</string>
     <string name="account_offer">Konto jest dobrowolne. Dzięki niemu te same postępy są na telefonie i komputerze.</string>
+    <string name="account_offer_sign_in">Masz konto z aplikacji na telefonie? Zaloguj się, a te same postępy będą też tutaj.</string>
     <string name="account_create">Załóż konto</string>
     <string name="account_sign_in">Zaloguj się</string>
     <string name="account_have_one">Mam już konto</string>
@@ -959,5 +960,6 @@
     <string name="account_error_too_many">Za dużo prób. Spróbuj ponownie za kilka minut.</string>
     <string name="account_error_no_connection">Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.</string>
     <string name="account_error_signed_out">Zaloguj się ponownie.</string>
+    <string name="account_error_switched_off">Ta opcja jest teraz wyłączona.</string>
     <string name="account_error_unknown">Coś poszło nie tak. Spróbuj ponownie później.</string>
 </resources>

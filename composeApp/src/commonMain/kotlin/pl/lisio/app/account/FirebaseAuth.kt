@@ -159,6 +159,7 @@ class FirebaseAuth(
             "WEAK_PASSWORD", "MISSING_PASSWORD", "PASSWORD_DOES_NOT_MEET_REQUIREMENTS" -> AuthProblem.WEAK_PASSWORD
             "TOO_MANY_ATTEMPTS_TRY_LATER", "RESET_PASSWORD_EXCEED_LIMIT", "QUOTA_EXCEEDED" -> AuthProblem.TOO_MANY_ATTEMPTS
             "TOKEN_EXPIRED", "USER_DISABLED", "USER_NOT_FOUND", "INVALID_REFRESH_TOKEN", "INVALID_ID_TOKEN", "CREDENTIAL_TOO_OLD_LOGIN_AGAIN" -> AuthProblem.SIGNED_OUT
+            "ADMIN_ONLY_OPERATION", "OPERATION_NOT_ALLOWED" -> AuthProblem.SWITCHED_OFF // in the console: creating or deleting accounts, or the password login
             else -> AuthProblem.UNKNOWN
         }
     }

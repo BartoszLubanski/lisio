@@ -33,6 +33,7 @@ abstract class ScreenShots {
         override var screenReader = false
         override var reducedMotion = false
         override var signInPage: SignInPage? = null
+        override var accounts = Accounts.ALL
         var voice by mutableStateOf(voice)
         override val tts = object : Tts {
             override val status get() = this@FakeServices.voice

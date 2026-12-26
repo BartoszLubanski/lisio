@@ -166,7 +166,7 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
   - **Android backup**: with backup switched on in the phone, the progress (with the learner's own texts) goes to the learner's Google account.
   - **Microphone**: the speech service of the phone or the browser recognises the speech and may send the recording to its maker, for example Google.
   - **Reading aloud in a browser**: some voices of Chrome and Edge work online, so the text that is read, which comes from the course, goes to Google or Microsoft.
-  - **Account** (optional, #212; debug builds only for now): the e-mail address and the password go to Firebase Authentication when the learner creates an
+  - **Account** (optional, #212; which builds show it: [02](02-architecture.md#simplified-flow)): the e-mail address and the password go to Firebase Authentication when the learner creates an
     account, signs in or deletes the account, and the address alone for a new password. Google also gets the IP address and the kind of browser or client.
     Firebase Authentication [runs only in the USA](https://firebase.google.com/support/privacy), whatever region the database has. The sign-up screen says so. Before that, nothing is sent to Firebase.
     With an account the progress goes to Cloud Firestore (#213). What the learner wrote stays on the device: the texts of "Napisz o sobie" and the wrong answers in the log.

@@ -856,3 +856,52 @@ believe	scene	A boy with chocolate on his face says no and his mother looks at h
 sure	action	A confident woman with one hand on her hip shows thumbs up, close view, the person fills most of the picture	a plain pale wall
 argue	scene	A man and a woman argue in a kitchen, both with angry faces and raised hands, close view, the people fill most of the picture	a pale kitchen
 boarding-pass	object	One big white rectangular card with rounded corners, on it a small blue plane symbol, short grey lines and a black barcode along the right edge, seen from the front	a pale table
+flu	person	A tired man lying in bed under a thick blanket, a thermometer in his mouth, a cloth on his forehead, rosy cheeks, tissues on the bed	a pale bedroom
+sore-throat	person	A man with a scarf holds his throat with one hand, painful face	a pale room
+have-a-cold	person	A man with a red nose blows his nose into a white handkerchief	a pale room
+allergy	action	A woman with red eyes stands next to a flowering tree, yellow dust flies around her, a tissue in her hand, close view, the person fills most of the picture	a pale spring meadow
+prescription	object	One white sheet of paper with a green medical cross at the top and grey lines below, a small brown pill bottle standing next to it	a pale doctor's office
+pill	object	Three large pills, one round and white, one half red and half white, and an open blister pack	a pale table
+bandage	object	One large roll of white bandage, a part of it unrolled	a pale table
+temperature	object	One large glass thermometer with a red column that goes high up	a plain pale wall
+appointment	object	One big wall calendar page with a red circle around one day, a stethoscope hanging next to it	a pale clinic
+sneeze	person	A man sneezes into his elbow with closed eyes, small drops in the air	a pale room
+rest	action	A woman lies on a sofa under a blanket with closed eyes, a cup of tea on a small table, close view, the person fills most of the picture	a pale living room
+get-better	scene	A smiling patient sits up in a hospital bed, a friend brings flowers, close view, the people fill most of the picture	a pale hospital room
+accident	scene	Two cars with dented fronts stand nose to nose on a road, both drivers stand next to them unhurt and talk, close view, the people fill most of the picture	a pale road
+fall	action	A boy falls from his bicycle, his arms in the air, the bicycle tips over, close view, the person fills most of the picture	a pale park road
+hurt	action	A man sits on a step and holds his bare foot with both hands, painful face, close view, the person fills most of the picture	a pale garden
+ambulance	object	One white ambulance with a red cross and a blue light on the roof, seen from the side	a pale street
+emergency	place	A house with big orange flames in the windows and a red fire engine with a ladder in front of it	a pale street
+burn	action	A man in a kitchen holding his red finger and making a painful face, a hot steaming pan on the stove next to him, close view, the person fills most of the picture	a pale kitchen
+bite	action	A small angry brown dog holding the trouser leg of a scared man in its teeth, close view, the person fills most of the picture	a pale garden gate
+plaster	object	One small whole beige sticking plaster with rounded ends and a light square pad in the middle, lying diagonally, seen from above	a pale room
+careful	action	A man on a ladder holds on with one hand and changes a light bulb slowly, a woman holds the ladder, close view, the person fills most of the picture	a pale room
+dangerous	place	A yellow triangle warning sign with a black exclamation mark standing in front of a broken wooden bridge over a deep valley	a pale sea
+safe	action	A little girl on a small bicycle with side wheels wears a helmet, knee pads and gloves, close view, the person fills most of the picture	a pale park
+slip	action	A man slips on a banana skin, one leg high in the air, his hat flies away, close view, the person fills most of the picture	a pale pavement
+win	action	A happy female runner with raised arms breaks the ribbon at the finish line, close view, the person fills most of the picture	a pale stadium
+lose	scene	A sad football player sits on the grass with his head down, the other team celebrates behind him, close view, the people fill most of the picture	a pale pitch
+match	scene	Two football teams in red and blue shirts play on a green field, the goalkeeper in the goal, close view, the people fill most of the picture	a pale stadium
+score	object	A football flies into the corner of a goal and the net bends	a pale green pitch
+race	scene	Four runners run next to each other on a red running track, close view, the people fill most of the picture	a pale stadium
+coach	scene	A woman in a tracksuit with a whistle and a clipboard talks to three young players with a ball, close view, the people fill most of the picture	a pale sports hall
+skiing	action	A woman in a red jacket, goggles and a helmet skis down a white slope, close view, the person fills most of the picture	pale snowy mountains
+ice-skating	action	A man in a blue sweater and a scarf glides on ice skates on one leg, close view, the person fills most of the picture	a pale ice rink with trees
+volleyball	scene	A woman jumps at a net and hits a white ball, a player on the other side raises both hands, close view, the people fill most of the picture	a pale sports hall
+basketball	action	A tall man in a long-sleeved sports shirt throws an orange ball towards a basket with a net, close view, the person fills most of the picture	a pale sports hall
+medal	object	One large gold medal with a star on a red and white ribbon	a plain pale wall
+gym	scene	A man runs on a treadmill and a woman lifts small weights next to him, close view, the people fill most of the picture	a pale room with mirrors
+habit	action	A woman stands next to a big wall calendar made of blank empty squares, a long row of the squares has big green check marks, no letters, no digits, close view, the person fills most of the picture	a pale kitchen
+exercise	action	A man in sports clothes does a push-up, seen from the side, arms straight, back straight, on a blue mat, close view, the person fills most of the picture	a pale living room
+stretch	action	A woman in sports clothes stands and stretches both arms high above her head, seen from the front, close view, the person fills most of the picture	a pale park
+yoga	action	A woman sits cross-legged on a mat with closed eyes, her hands on her knees, close view, the person fills most of the picture	a pale room with a plant
+jogging	scene	A man and a woman in tracksuits jog slowly side by side along a river, close view, the people fill most of the picture	a pale park
+energy	person	A cheerful woman jumps with one fist up, a big yellow lightning symbol behind her	a plain pale wall
+stressed	action	A man at a desk holds his head with both hands, piles of paper and two ringing phones around him, close view, the person fills most of the picture	a pale office
+worried	person	A woman bites her lip and looks at the clock with a worried face, one hand on her cheek	a pale window at dusk
+relaxed	action	A man lies in a hammock between two trees with his hands behind his head, calm smile, close view, the person fills most of the picture	a pale garden
+give-up	action	A man pushes away a plate with a big piece of cake and shakes his head, close view, the person fills most of the picture	a pale kitchen
+keep-fit	action	An older woman with grey hair in a tracksuit lifts two small dumbbells and smiles, close view, the person fills most of the picture	a pale park
+diet	action	A man with a round belly looks at a plate with a few lettuce leaves and one tomato, close view, the person fills most of the picture	a pale kitchen
+lion	animal	One adult male lion with a big brown mane stands, seen from the side	a pale savanna

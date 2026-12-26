@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pl.lisio.app.ai.ClaudeClient
+import pl.lisio.app.data.AppState
 import pl.lisio.app.data.LoadProblem
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Achievements
@@ -19,6 +20,7 @@ import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.SpeedRound
+import pl.lisio.app.logic.Streak
 import pl.lisio.app.logic.Mastery
 import pl.lisio.app.logic.MistakeType
 import pl.lisio.app.account.AuthRepository
@@ -135,7 +137,7 @@ class AppController(
         store.rollDay()
         if (store.consumeLoadProblem() == LoadProblem.CORRUPTED) toast = text(Res.string.toast_state_corrupted)
         // achievements reached before they existed are added silently; new ones are celebrated after a lesson
-        if (Achievements.check(store.state, now()).isNotEmpty()) store.save()
+        if (Achievements.reached(st).isNotEmpty()) store.update { Achievements.check(this, now()) }
         noticeSavedStreak()
         sync?.busy = { unfinished != null }
     }
@@ -214,8 +216,9 @@ class AppController(
     fun factory() = ExerciseFactory(known, st, audioOn, now())
 
     // ---------- progress ----------
-    fun isDone(ui: Int, l: Int) = course?.let { Memory.lessonKey(it, ui, l) in st.done } == true
-    fun unitDone(ui: Int) = (0 until LESSONS_PER_UNIT).all { isDone(ui, it) }
+    // [st] is the state in the middle of a change, see [reward]
+    fun isDone(ui: Int, l: Int, st: AppState = this.st) = course?.let { Memory.lessonKey(it, ui, l) in st.done } == true
+    fun unitDone(ui: Int, st: AppState = this.st) = (0 until LESSONS_PER_UNIT).all { isDone(ui, it, st) }
     fun available(ui: Int, l: Int): Boolean {
         if (st.unlockAll || isDone(ui, l)) return true
         val g = ui * LESSONS_PER_UNIT + l
@@ -248,12 +251,12 @@ class AppController(
 
     /** Listening / speaking tasks put off in this level. */
     fun postponed(skill: QuietSkill): Int = course?.let { Postponed.keys(st, it, skill).size } ?: 0
-    fun postponedCount(): Int = course?.let { Postponed.count(st, it) } ?: 0
+    fun postponedCount(st: AppState = this.st): Int = course?.let { Postponed.count(st, it) } ?: 0
 
     /** The exam is passed, or (without an exam) every lesson is done and nothing is put off. */
-    fun levelFinished(): Boolean {
+    fun levelFinished(st: AppState = this.st): Boolean {
         val c = course ?: return false
-        return if (c.exam != null) !examPending() else c.units.indices.all { unitDone(it) } && postponedCount() == 0
+        return if (c.exam != null) !examPending(st) else c.units.indices.all { unitDone(it, st) } && postponedCount(st) == 0
     }
 
     /** The final exam opens only when nothing is put off; an exam passed before stays open for another try. */
@@ -265,7 +268,7 @@ class AppController(
     fun startCatchUp() = startSession(if (postponed(QuietSkill.LISTEN) > 0) SessionKind.CATCH_UP_LISTEN else SessionKind.CATCH_UP_SPEAK)
 
     /** The level has a final exam and the learner has not passed it. */
-    fun examPending(): Boolean = course?.let { it.exam != null && !Exam.passed(st, Exam.key(it, null)) } == true
+    fun examPending(st: AppState = this.st): Boolean = course?.let { it.exam != null && !Exam.passed(st, Exam.key(it, null)) } == true
 
     fun startPlan(p: Plan = plan()) {
         when (p) {
@@ -322,9 +325,10 @@ class AppController(
     fun finishSituation(s: SituationSession) {
         if (s.rewards != null) return
         val xp = if (s.situation.id in st.situations) XP_SITUATION_AGAIN else XP_SITUATION
-        st.situations += s.situation.id
-        st.sessions++
-        s.rewards = reward(xp)
+        s.rewards = reward(xp) {
+            situations += s.situation.id
+            sessions++
+        }
     }
 
     /** Leaves the conversation; when it brought more than points, that is shown first. */
@@ -333,12 +337,17 @@ class AppController(
         if (s?.rewards?.special == true && !s.celebrating) s.celebrating = true else goHome()
     }
 
-    /** Adds the points of a finished task, unlocks achievements and saves. An earned freeze is told at once, the rest is shown by [Celebrate]. */
-    fun reward(xp: Int): Rewards {
-        val r = if (xp > 0) store.addXp(xp) else null // a task without points does not keep the streak
+    /**
+     * The end of a task: saves what it changed ([change]) together with its points and the achievements they unlock.
+     * An earned freeze is told at once, the rest is shown by [Celebrate].
+     */
+    fun reward(xp: Int, change: AppState.() -> kotlin.Unit = {}): Rewards {
+        val (r, unlocked) = store.update {
+            change()
+            val points = if (xp > 0) Streak.addXp(this, store.today(), xp) else null // a task without points does not keep the streak
+            points to Achievements.check(this, now()).map { it.id }
+        }
         if (r?.freezeEarned == true) showToast(text(Res.string.toast_freeze_earned))
-        val unlocked = Achievements.check(st, now()).map { it.id }
-        store.save()
         sync?.request() // the lesson is over by the time the server answers
         return Rewards(xp, r?.goalHit == true, unlocked)
     }
@@ -378,19 +387,19 @@ class AppController(
     fun answerSpeedRound(s: SpeedSession, option: Int) {
         val key = s.question.word.id
         val ok = s.pick(option) ?: return
-        SpeedRound.answer(st, key, ok, now(), store.today(), given = s.question.options[option])
+        store.update { SpeedRound.answer(this, key, ok, now(), store.today(), given = s.question.options[option]) }
         if (st.sound) platform.beep(ok)
-        store.save()
     }
 
     /** The minute is over: points, the record and the result screen. Without an answer there is nothing to reward. */
     fun finishSpeedRound(s: SpeedSession) {
         if (s.answered == 0) { goHome(); return }
         val before = st.progress.speedBest
-        st.changeProgress { copy(speedBest = maxOf(before, s.right)) }
-        st.sessions++
-        st.changeDay(store.today()) { copy(seconds = seconds + SpeedRound.SECONDS) }
-        val rewards = reward(SpeedRound.xp(s.right)) // guessing for a minute gives no points
+        val rewards = reward(SpeedRound.xp(s.right)) { // guessing for a minute gives no points
+            changeProgress { copy(speedBest = maxOf(before, s.right)) }
+            sessions++
+            changeDay(store.today()) { copy(seconds = seconds + SpeedRound.SECONDS) }
+        }
         speed = null
         screen = Screen.Done(
             LessonResult(

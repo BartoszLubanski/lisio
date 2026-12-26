@@ -15,6 +15,7 @@ import pl.lisio.app.data.Mem
 import pl.lisio.app.data.StateMigrations
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Memory
+import pl.lisio.app.logic.Streak
 import pl.lisio.app.sync.FirestoreSync
 import pl.lisio.app.sync.Sync
 import pl.lisio.app.sync.SyncStatus
@@ -56,7 +57,7 @@ class SyncTest : ScreenShots() {
         val st get() = store.state
 
         fun sync(): SyncStatus { sync.request(); settle(); return sync.status }
-        fun lesson(xp: Int = 10) = apply { store.update { onboarded = true; lessons++ }; store.addXp(xp) }
+        fun lesson(xp: Int = 10) = apply { store.update { onboarded = true; lessons++; Streak.addXp(this, store.today(), xp) } }
         fun knows(key: String) = apply { store.update { mem[key] = Mem(b = 1, due = services.nowMillis() + Memory.DAY, last = services.nowMillis(), n = 1) } }
     }
 

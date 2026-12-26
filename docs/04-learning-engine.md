@@ -159,7 +159,7 @@ stateDiagram-v2
 - **Progress** = correct / number of steps. The lesson ends when all steps are passed or the queue runs out.
 - **Combo**: a message at 5, 8 and 12 correct in a row.
 - **Accuracy** on the result screen = `steps / (steps + mistakes)`.
-- **Every answer with a key** updates the item's memory and the answer log, then saves the state (`Memory.answer` + `Journal.record` + `Store.save`).
+- **Every answer with a key** updates the item's memory and the answer log, then saves the state (`Memory.answer` + `Journal.record` in one `Store.update`).
 - **The result screen** suggests the next step from the planner ("Next: review (12)", "Next: Family · New words II").
 
 ## 5. Item memory (`Memory`)

@@ -43,15 +43,11 @@ object Achievements {
     fun progress(st: AppState, d: Def): Float =
         if (d.id in st.achievements) 1f else (value(st, d.kind).toFloat() / d.target).coerceIn(0f, 1f)
 
-    /**
-     * Unlocks every achievement whose target is reached and returns the newly unlocked ones, in [all] order.
-     * The caller saves the state.
-     */
-    fun check(st: AppState, now: Long): List<Def> {
-        val unlocked = all.filter { it.id !in st.achievements && value(st, it.kind) >= it.target }
-        unlocked.forEach { st.achievements[it.id] = now }
-        return unlocked
-    }
+    /** Achievements whose target is reached but which are not unlocked yet, in [all] order. */
+    fun reached(st: AppState): List<Def> = all.filter { it.id !in st.achievements && value(st, it.kind) >= it.target }
+
+    /** Unlocks everything [reached] and returns it. */
+    fun check(st: AppState, now: Long): List<Def> = reached(st).onEach { st.achievements[it.id] = now }
 
     /** Units with all their lessons done: lesson keys are "<unit id>#<lesson>" (see Memory.lessonKey). */
     fun unitsDone(done: Set<String>, lessonsPerUnit: Int = 6): Int =

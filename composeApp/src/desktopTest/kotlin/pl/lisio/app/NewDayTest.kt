@@ -1,6 +1,7 @@
 package pl.lisio.app
 
 import pl.lisio.app.data.Store
+import pl.lisio.app.logic.Streak
 import pl.lisio.app.ui.AppController
 import pl.lisio.app.ui.Screen
 import kotlin.test.Test
@@ -36,7 +37,7 @@ class NewDayTest : ScreenShots() {
         later(a, 2)
         assertTrue(a.streakSaved)
         assertEquals(1, a.st.freezes)
-        a.store.addXp(10)
+        a.store.update { Streak.addXp(this, a.store.today(), 10) }
         assertEquals(31, a.st.streak)
     }
 

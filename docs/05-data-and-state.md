@@ -56,8 +56,9 @@ State saved before version 2 used positions (`w|A1|0|3`, `A1|0|2`) and is migrat
 
 ### Save cycle
 
-- `Store.save()` serializes the **whole** `AppState` and saves it synchronously (Android: `apply()`, i.e. the disk write happens in the background).
-- Saving happens after every answer with a key, after finishing a lesson and after changing settings.
+- `Store.update { … }` is the only way to change the progress. It saves once, when the block ends, so nothing waits unsaved (#256). What belongs together goes into one block: the end of a lesson saves its counters, points and achievements in one step (`AppController.reward`).
+- Saving serializes the **whole** `AppState` and writes it synchronously (Android: `apply()`, i.e. the disk write happens in the background).
+- It happens after every answer, after finishing a lesson and after changing settings.
 - `KeyValueStore.putString` says whether the value was saved. When it was not (full disk, file held by another program), `Store.saveFailed` is set, the learner gets one message, and every next save tries again (#167).
   Android writes later and reports a problem only in `flush()`, which runs when the app goes to the background. iOS reports nothing.
 - Desktop writes a temporary file, forces it to the disk and replaces the old one in one step, so there is always one complete file.
@@ -207,7 +208,7 @@ is the part of `device`. The part of one device only grows, so of two values the
 phone brings the progress, but counts as another device from then on. On iOS the secrets are still in `NSUserDefaults`, which are in the backup:
 two iPhones with the same backup would share the id until the secrets move to the Keychain.
 
-**Dates.** `Changes.stamp` compares the state with the last saved one in `Store.save` and dates what differs. Screens change the state as before and cannot
+**Dates.** `Changes.stamp` compares the state with the last saved one in `Store.update` and dates what differs. Screens change the state as before and cannot
 forget a date. Values from before this version have no date and lose against any later change.
 
 **Wrong clock.** A phone set to 2030 would win every comparison until 2030. `now` therefore has to be the time of the server, and later times are cut to it.

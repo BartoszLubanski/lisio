@@ -70,15 +70,15 @@ class FailedSaveTest : ScreenShots() {
             frames(5)
             assertNotNull(a.toast)
             a.toast = null
-            repeat(3) { a.store.save(); frames(3) }
+            repeat(3) { a.store.update { }; frames(3) }
             assertNull(a.toast, "said once is enough")
             services.diskFull = false
-            a.store.save()
+            a.store.update { }
             frames(3)
             assertNull(a.toast)
         } finally { scene.close() }
         services.diskFull = true
-        a.store.save()
+        a.store.update { }
         shot("app-save-failed", width = 360, height = 780) { Root(a) }
     }
 }

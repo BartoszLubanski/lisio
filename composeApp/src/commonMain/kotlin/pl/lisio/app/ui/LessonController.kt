@@ -3,6 +3,7 @@ package pl.lisio.app.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import pl.lisio.app.data.AppState
 import pl.lisio.app.logic.Mastery
 import pl.lisio.app.logic.MistakeType
 import pl.lisio.app.logic.Postponed
@@ -127,11 +128,13 @@ class LessonController(
 
     /** Saves an answer to the item's memory and the answer log. */
     fun mark(key: String?, grade: Grade, effort: Effort, kind: ExerciseKind, mistake: MistakeType? = null, given: String? = null) {
-        if (key == null) return
+        if (key != null) app.store.update { answered(key, grade, effort, kind, mistake, given) }
+    }
+
+    private fun AppState.answered(key: String, grade: Grade, effort: Effort, kind: ExerciseKind, mistake: MistakeType?, given: String?) {
         val now = app.now()
-        val outcome = Memory.answer(app.st, key, grade, effort, now, kind.skill)
-        Journal.record(app.st, key, kind, grade, outcome, now, app.store.today(), mistake, given)
-        app.store.save()
+        val outcome = Memory.answer(this, key, grade, effort, now, kind.skill)
+        Journal.record(this, key, kind, grade, outcome, now, app.store.today(), mistake, given)
     }
 
     /** The current flashcard shows its answer. */
@@ -187,9 +190,11 @@ class LessonController(
         // first encounter with a word = a guess (pretest): no penalty for a mistake, the feedback teaches.
         // Sentences and grammar questions come after the words / rule were introduced, so mistakes there are a real signal.
         val firstTime = ex.key?.let { Memory.kindOf(it) == 'w' && it !in app.st.mem } == true
-        if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.kind, mistake, given)
-        ex.extraSentence?.let { app.st.met += it }
-        if (ok && !storyText) Postponed.settle(app.st, ex)
+        app.store.update {
+            ex.key?.takeIf { markKey && !isPlacement }?.let { answered(it, g, ex.effort, ex.kind, mistake, given) }
+            ex.extraSentence?.let { met += it }
+            if (ok && !storyText) Postponed.settle(this, ex)
+        }
         if (app.st.sound) app.platform.beep(ok)
         if (ok) {
             state = state.right()
@@ -240,12 +245,13 @@ class LessonController(
     }
 
     private fun postponeRemaining(needs: (Ex) -> Boolean) {
-        queue.drop(stepId).filter(needs).forEach { ex ->
-            val skill = ex.quietSkill
-            val key = ex.quietKey
-            if (skill != null && key != null) Postponed.add(app.st, skill, key)
+        app.store.update {
+            queue.drop(stepId).filter(needs).forEach { ex ->
+                val skill = ex.quietSkill
+                val key = ex.quietKey
+                if (skill != null && key != null) Postponed.add(this, skill, key)
+            }
         }
-        app.store.save()
         app.showToast(text(Res.string.toast_postponed))
     }
 
@@ -296,26 +302,67 @@ class LessonController(
     }
 
     /** The level ends here only without a final exam; otherwise passing the exam completes it. */
-    private fun levelComplete() = app.course?.exam == null && app.levelFinished()
+    private fun levelComplete(st: AppState) = app.course?.exam == null && app.levelFinished(st)
 
     private fun finish() {
-        val st = app.st
+        val m = mode
         val perfect = mistakes == 0
+        val secs = time.seconds(app.now())
+        val xp = when {
+            isPlacement -> 10
+            m is LessonMode.Lesson && m.replay -> 5
+            else -> 10
+        } + if (perfect && !isPlacement) 5 else 0
+        var unitDone = false
+        var courseDone = false
+        var candoConfirmed = false
+        val rewards = app.reward(xp) {
+            when (m) {
+                is LessonMode.Session -> {
+                    sessions++
+                    courseDone = postponedBefore > 0 && levelComplete(this)
+                }
+                is LessonMode.Check -> {
+                    sessions++
+                    candoConfirmed = Mastery.finish(this, app.known.units[m.unit].id, state.firstTry, total, app.now())
+                }
+                is LessonMode.Placement -> {
+                    app.course?.let { c ->
+                        for (ui in 0 until m.test.result) for (l in 0 until LESSONS_PER_UNIT) done += Memory.lessonKey(c, ui, l)
+                        PlacementTest.seedKnown(this, c, m.test.result, app.now())
+                    }
+                    placementDone = true
+                }
+                is LessonMode.Lesson -> {
+                    val wasDone = app.unitDone(m.unit, this)
+                    app.course?.let { c -> done += Memory.lessonKey(c, m.unit, m.lesson) }
+                    lessons++
+                    if (postpones) replaced.forEach { (skill, key) -> Postponed.add(this, skill, key) }
+                    if (perfect) perfectLessons++
+                    unitDone = !wasDone && app.unitDone(m.unit, this)
+                    courseDone = unitDone && levelComplete(this)
+                    if (unitDone) app.course?.let { c -> Mastery.schedule(this, c.units[m.unit].id, app.now()) }
+                }
+            }
+            changeDay(app.store.today()) { copy(seconds = seconds + secs) }
+            if (courseDone) levelsDone++
+        }
+        show(m, rewards, secs, perfect, unitDone, courseDone, candoConfirmed)
+    }
+
+    /** What the learner sees at the end; everything is saved already. */
+    private fun show(mode: LessonMode, rewards: Rewards, secs: Int, perfect: Boolean, unitDone: Boolean, courseDone: Boolean, candoConfirmed: Boolean) {
+        val st = app.st
+        val c = app.course
         val title: UiText
         var sub: UiText? = null
         var cando = emptyList<String>()
         var placement: Pair<Int, Int>? = null
         var kind = ResultKind.LESSON
-        var courseDone = false
-        var candoConfirmed = false
-        val xp: Int
-        when (val m = mode) {
+        when (mode) {
             is LessonMode.Session -> {
-                xp = 10 + if (perfect) 5 else 0
-                st.sessions++
-                title = text(Res.string.done_session_title, text(m.kind.title))
-                courseDone = postponedBefore > 0 && levelComplete()
-                kind = when (m.kind) { SessionKind.REVIEW -> ResultKind.REVIEW; SessionKind.MISTAKES -> ResultKind.MISTAKES; else -> ResultKind.LESSON }
+                title = text(Res.string.done_session_title, text(mode.kind.title))
+                kind = when (mode.kind) { SessionKind.REVIEW -> ResultKind.REVIEW; SessionKind.MISTAKES -> ResultKind.MISTAKES; else -> ResultKind.LESSON }
                 val due = app.dueCount()
                 sub = when {
                     Planner.backlog(due) -> text(Res.string.done_due_backlog)
@@ -324,66 +371,44 @@ class LessonController(
                 }
             }
             is LessonMode.Check -> {
-                xp = 10 + if (perfect) 5 else 0
-                st.sessions++
                 val ok = state.firstTry
-                val unit = app.known.units[m.unit]
-                candoConfirmed = Mastery.finish(st, unit.id, ok, total, app.now())
-                if (candoConfirmed) cando = unit.cando
+                if (candoConfirmed) cando = app.known.units[mode.unit].cando
                 title = text(if (candoConfirmed) Res.string.check_passed_title else Res.string.check_failed_title)
                 sub = if (candoConfirmed) text(Res.string.check_passed_text, ok, total) else text(Res.string.check_failed_text, ok, total, Mastery.RETRY_DAYS)
             }
             is LessonMode.Placement -> {
-                xp = 10
-                val startUnit = m.test.result
-                app.course?.let { c -> for (ui in 0 until startUnit) for (l in 0 until LESSONS_PER_UNIT) st.done += Memory.lessonKey(c, ui, l) }
-                app.course?.let { PlacementTest.seedKnown(st, it, startUnit, app.now()) }
-                st.placementDone = true
+                val startUnit = mode.test.result
+                val n = c?.units?.size ?: 0
                 title = text(Res.string.done_placement_title)
-                val n = app.course?.units?.size ?: 0
                 placement = startUnit to n
                 sub = when {
                     startUnit == 0 -> text(Res.string.done_placement_from_start)
                     startUnit >= n -> text(Res.string.done_placement_all_known, st.level)
-                    else -> text(Res.string.done_placement_from_unit, startUnit + 1, app.course?.units?.get(startUnit)?.title ?: "")
+                    else -> text(Res.string.done_placement_from_unit, startUnit + 1, c?.units?.get(startUnit)?.title ?: "")
                 }
             }
             is LessonMode.Lesson -> {
-                xp = (if (m.replay) 5 else 10) + if (perfect) 5 else 0
-                val wasDone = app.unitDone(m.unit)
-                app.course?.let { c -> st.done += Memory.lessonKey(c, m.unit, m.lesson) }
-                st.lessons++
-                if (postpones) replaced.forEach { (skill, key) -> Postponed.add(st, skill, key) }
-                if (perfect) st.perfectLessons++
-                val justDone = !wasDone && app.unitDone(m.unit)
-                val c = app.course
                 title = when {
-                    justDone -> text(Res.string.path_unit_done)
+                    unitDone -> text(Res.string.path_unit_done)
                     perfect -> text(Res.string.done_perfect)
                     else -> text(Res.string.done_lesson)
                 }
-                courseDone = justDone && levelComplete()
-                if (justDone && c != null) {
-                    Mastery.schedule(st, c.units[m.unit].id, app.now())
-                    cando = c.units[m.unit].cando
-                    if (m.unit < c.units.size - 1) sub = text(Res.string.done_next_unit, c.units[m.unit + 1].title)
+                if (unitDone && c != null) {
+                    cando = c.units[mode.unit].cando
+                    if (mode.unit < c.units.size - 1) sub = text(Res.string.done_next_unit, c.units[mode.unit + 1].title)
                 } else {
                     val due = app.dueCount()
                     if (due >= 8 && !Planner.backlog(due)) sub = plural(Res.array.done_due_waiting, due)
                 }
             }
         }
-        val secs = time.seconds(app.now())
-        st.changeDay(app.store.today()) { copy(seconds = seconds + secs) }
-        if (courseDone) st.levelsDone++
-        val rewards = app.reward(xp)
         if (rewards.goalHit && !isCheck) sub = text(Res.string.done_goal_hit)
         val subtitle = sub ?: plural(Res.array.done_streak, st.streak)
         val acc = if (isCheck) state.firstTry * 100 / maxOf(1, total) else state.accuracy
         if (st.sound) app.platform.beep(true)
         app.screen = Screen.Done(
             LessonResult(
-                title, subtitle, xp, acc, secs, cando, candoConfirmed, placement, kind,
+                title, subtitle, rewards.xp, acc, secs, cando, candoConfirmed, placement, kind,
                 tasks = total, firstTry = state.firstTry, goalHit = rewards.goalHit, courseDone = courseDone, achievements = rewards.achievements,
                 memory = (memoryBefore to app.wordStrengths()).takeIf { (a, b) -> kind != ResultKind.LESSON && a != b },
                 art = ScreenArt.of(app, mode), words = queue.mapNotNull { newWord(it) }.distinct(),

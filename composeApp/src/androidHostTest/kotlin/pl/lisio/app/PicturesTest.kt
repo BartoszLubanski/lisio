@@ -27,6 +27,13 @@ class PicturesTest {
         assertTrue("" !in used && missing.isEmpty(), "${missing.size} missing pictures: $missing")
     }
 
+    /** "sometimes" shows a woman eating pizza: without its sentence such a picture would be a riddle in the picture exercise. */
+    @Test fun aPictureOfASentenceNeedsTheSentenceInEveryCourse() {
+        val words = courses.flatMap { c -> c.units.flatMap { it.words }.map { c.language to it } }
+        val ofSentences = words.filter { (_, w) -> w.ex != null }.map { (_, w) -> w.img }.toSet()
+        assertEquals(emptyList(), words.filter { (_, w) -> w.ex == null && w.img in ofSentences }.map { (language, w) -> "$language ${w.text} (${w.img})" })
+    }
+
     @Test fun noUnusedPictures() = assertEquals(emptySet(), files.map { it.nameWithoutExtension }.toSet() - used)
 
     @Test fun picturesAreSmallWebp() {

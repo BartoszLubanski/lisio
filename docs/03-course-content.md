@@ -172,7 +172,7 @@ Errors fail the test; warnings are printed. It checks:
 - Keys are shared: English `cat` and Spanish `el gato` both use `cat`. A new course reuses the pictures it needs.
 - `art/pictures.tsv` is the catalog of generated pictures: key, kind, English description, surroundings. `art/picked.tsv` holds the accepted variant.
 - Numbers, flags, languages, calendars and clocks must be exact, so `art/gen/cards.py` draws them. Flags stand for countries, flags in a speech bubble for languages.
-- A word with an example (`ex`) has a picture **of that sentence**, e.g. "I'm at home because I'm ill". It appears in feedback and in the word details, but never as an option in the picture exercise.
+- A word with an example (`ex`) has a picture **of that sentence**, e.g. "I'm at home because I'm ill". It appears in feedback and in the word details, but never as an option in the picture exercise. Another course that uses this picture needs its own example of the same scene; `PicturesTest` checks it.
 - Pictures that could be taken for each other ("birthday" and "party") are listed in `logic/SimilarPictures.kt` and are never options of the same exercise. Add a new picture there when it resembles another one of its unit.
 - A missing file shows a dashed placeholder, in debug builds with the key. `PicturesTest` fails when a used picture is missing or a file is unused.
 

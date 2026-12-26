@@ -241,7 +241,7 @@ write back the parts that the copy did not know, on the condition that its revis
 | Document | Content |
 |---|---|
 | `learners/{account}` | `schema` (version of the state format), `parts` (names of the parts), `saved` (time of the server) |
-| `learners/{account}/parts/{name}` | `json`: a piece of the state. `main.0` = counters, lessons, settings; `log.0` = answer log; `mem-en.0`, `mem-es.0` = memory by language |
+| `learners/{account}/parts/{name}` | `json`: a piece of the state. `main.0` = counters, lessons, settings; `log.0` = answer log; `mem-en.0`, `mem-es.0` = memory by target language (two letters, also for `pl-en`) |
 
 - A document of Firestore holds at most 1 MiB, so a part is cut after 300,000 characters (`.0`, `.1`, …). After a lesson only the changed parts are sent.
 - All writes of a round are one commit, and every commit changes the first document. Its time of change is the revision of the whole copy.

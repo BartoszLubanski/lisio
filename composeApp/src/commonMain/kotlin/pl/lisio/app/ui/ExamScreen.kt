@@ -169,19 +169,19 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
                 q.grammar != null -> {
                     Title(stringResource(grammarTitle(q.grammar.kind)))
                     BigPrompt(q.prompt, isSpeakableQuestion(q.prompt, app.lang))
-                    if (q.grammar.pl.isNotEmpty()) Text(q.grammar.pl, Modifier.padding(bottom = 16.dp), color = C.Muted, fontWeight = FontWeight.Bold)
+                    if (q.grammar.translation.isNotEmpty()) Text(q.grammar.translation, Modifier.padding(bottom = 16.dp), color = C.Muted, fontWeight = FontWeight.Bold)
                 }
                 q.task != null || q.skill == ExamSkill.GRAMMAR -> Title(
                     if (given.isNotEmpty()) q.prompt.replace("___", "[ $given ]") else q.prompt,
                     spoken = if ("___" in q.prompt) spokenGap(if (given.isNotEmpty()) q.prompt.replace("___", given) else q.prompt, isSpeakableQuestion(q.prompt, app.lang)) else null,
                 )
-                q.typed -> { Title(stringResource(Res.string.ex_type_title, LanguageNames.adverb(app.courseInfo.id))); BigPrompt(q.prompt) }
+                q.typed -> { Title(stringResource(Res.string.ex_type_title, LanguageNames.adverb(app.courseInfo.language))); BigPrompt(q.prompt) }
                 q.prompt.isEmpty() -> { Title(stringResource(Res.string.exam_listen_sentence)); ListenButtons(app, q.audio.orEmpty()) }
                 else -> { Title(stringResource(Res.string.exam_choose_meaning)); BigPrompt(q.prompt, foreign = true) }
             }
             if (q.typed) OutlinedTextField(
                 value = given, onValueChange = { given = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(stringResource(Res.string.a11y_answer)) }, placeholder = { Text(stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id))) },
+                label = { Text(stringResource(Res.string.a11y_answer)) }, placeholder = { Text(stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.language))) },
                 textStyle = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold), shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Muted, focusedLabelColor = C.PrimaryText),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
@@ -216,7 +216,7 @@ private fun ReadingText(t: ExamTask) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(t.title, color = C.Muted, fontWeight = FontWeight.Black, fontSize = 13.sp)
-        t.lines.forEach { Text(foreign(it.en), fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold) }
+        t.lines.forEach { Text(foreign(it.text), fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -241,7 +241,7 @@ private fun DialoguePlayer(app: AppController, s: ExamSession, t: ExamTask) {
     var line by remember(t.id) { mutableIntStateOf(-1) }
     LaunchedEffect(t.id, played) {
         if (played == 0) return@LaunchedEffect
-        playLines(tts, t.lines.map { it.who to it.en }, t.who) { line = it }
+        playLines(tts, t.lines.map { it.who to it.text }, t.who) { line = it }
         line = -1
     }
     DisposableEffect(t.id) { onDispose { tts.stop() } }

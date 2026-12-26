@@ -71,7 +71,7 @@ class ScreensTest : ScreenShots() {
             assertTrue(guard++ < 1000)
         }
         assertTrue(a.examPending() && a.st.levelsDone == 0)
-        course.units.forEach { u -> u.words.forEach { assertTrue(it.id in a.st.mem, "${it.en} was never practised") } }
+        course.units.forEach { u -> u.words.forEach { assertTrue(it.id in a.st.mem, "${it.text} was never practised") } }
         a.startExam(null)
         val s = assertNotNull(a.exam)
         while (s.score == null) s.answer(s.questions[s.idx].answer)
@@ -155,7 +155,7 @@ class ScreensTest : ScreenShots() {
                 val word = (ex as? Ex.Pick)?.w ?: (ex as? Ex.Mc)?.w ?: (ex as? Ex.Type)?.w
                 if (fresh && ex is Ex.Write) shot("$name-dark", ThemeMode.DARK, 360, 720) { LessonScreen(a, lc) }
                 if (fresh && word != null) {
-                    lc.submit(false, answer = "${word.en} – ${word.pl}", mnemonicWord = word)
+                    lc.submit(false, answer = "${word.text} – ${word.translation}", mnemonicWord = word)
                     shot("$name-wrong", a.st.theme, 360, 720) { LessonScreen(a, lc) }
                     lc.next()
                 } else answer(lc, true)
@@ -227,7 +227,7 @@ class ScreensTest : ScreenShots() {
     /** After a recognised sentence nothing asks to try again: that was shown next to "Doskonale!" (#199). */
     @Test fun recognisedSentenceIsNotAskedForAgain() {
         val sentence = course.units[0].sent.first()
-        val a = app(heard = sentence.en)
+        val a = app(heard = sentence.text)
         val lc = pl.lisio.app.ui.LessonController(a, listOf(Ex.Speak(0, sentence, key = sentence.id), Ex.Speak(0, sentence, key = sentence.id)), pl.lisio.app.ui.LessonMode.Lesson(0, 3, replay = false))
         TestScene(Device.S24.w, Device.S24.h) { LessonScreen(a, lc) }.use { scene ->
             fun settle() = repeat(8) { scene.render(it * 100_000_000L); Thread.sleep(20) }
@@ -265,7 +265,7 @@ class ScreensTest : ScreenShots() {
 
     @Test fun wordInANewSentence() {
         val a = app()
-        val key = course.units[14].words.first { it.en == "dress" }.id
+        val key = course.units[14].words.first { it.text == "dress" }.id
         a.store.update { st -> st.copy(done = st.done + Memory.lessonKey(course, 14, 0)) }
         val now = a.now()
         a.store.update { st -> st.copy(mem = st.mem + (key to Mem(b = 3, last = now - 9 * 86_400_000L, s = mutableMapOf("r" to pl.lisio.app.data.SkillMem(4, 1), "h" to pl.lisio.app.data.SkillMem(4, 1), "w" to pl.lisio.app.data.SkillMem(2, 1))))) }
@@ -303,7 +303,7 @@ class ScreensTest : ScreenShots() {
         repeat(3) { a.store.update { st -> pl.lisio.app.logic.Memory.answer(st, key, pl.lisio.app.logic.Grade.GOOD, pl.lisio.app.logic.Effort.RECALL, a.now() - (3 - it) * 86_400_000L * 3).state } }
         a.store.update { st -> pl.lisio.app.logic.Memory.answer(st, key, pl.lisio.app.logic.Grade.AGAIN, pl.lisio.app.logic.Effort.RECALL, a.now(), pl.lisio.app.logic.Skill.HEAR).state }
         shot("word-detail-skills") { WordDetailScreen(a, 3, 0) }
-        shot("word-detail-example") { WordDetailScreen(a, course.units.indexOfFirst { u -> u.words.any { it.en == "because" } }, 2) }
+        shot("word-detail-example") { WordDetailScreen(a, course.units.indexOfFirst { u -> u.words.any { it.text == "because" } }, 2) }
         a.tab = Tab.Words
         shot("word-list") { HomeScreen(a) }
     }

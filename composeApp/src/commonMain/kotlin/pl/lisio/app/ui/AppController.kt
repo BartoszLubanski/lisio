@@ -188,7 +188,7 @@ class AppController(
     val showKeyHints: Boolean get() = platform.hasKeyboard
 
     /** Language-specific rules of the selected course (ADR-0012). */
-    val lang: LanguageProfile get() = LanguageProfiles.of(courseInfo.id)
+    val lang: LanguageProfile get() = LanguageProfiles.of(courseInfo.language)
 
     /** Courses the learner can pick: visible ones, plus hidden ones (in progress) in debug builds. */
     val availableCourses: List<CourseInfo> get() = CourseCatalog.all.filter { it.visible || platform.debugBuild }

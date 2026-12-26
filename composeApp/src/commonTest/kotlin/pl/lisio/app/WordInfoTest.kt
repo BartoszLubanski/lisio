@@ -18,7 +18,7 @@ class WordInfoTest {
     @Test
     fun examplesPreferTheWordsUnit() {
         val ex = WordInfo.examples(course, unitIndex = 1, word = "word12")
-        assertEquals(listOf("I see word12 today."), ex.map { it.en })
+        assertEquals(listOf("I see word12 today."), ex.map { it.text })
         assertTrue(WordInfo.examples(course, 0, "nothing").isEmpty())
     }
 

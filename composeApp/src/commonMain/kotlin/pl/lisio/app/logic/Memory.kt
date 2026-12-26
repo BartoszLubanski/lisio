@@ -62,7 +62,7 @@ object Memory {
     /** Lesson completion key: "<unit id>#<lesson number>", e.g. "en.u04.kolory#2". */
     fun lessonKey(course: Course, unit: Int, lesson: Int) = "${course.units[unit].id}#$lesson"
 
-    private val KIND = Regex("""^[a-z]{2}\.([wsg])\.""")
+    private val KIND = Regex("""^[a-z]{2}(?:-[a-z]{2})?\.([wsg])\.""")
 
     /** Item kind from its key: 'w' word, 's' sentence, 'g' grammar question, null for anything else. */
     fun kindOf(key: String): Char? = KIND.find(key)?.groupValues?.get(1)?.first()

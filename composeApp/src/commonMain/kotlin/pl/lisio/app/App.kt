@@ -70,7 +70,7 @@ private fun SelectedCourse(platform: PlatformServices, store: Store, auth: Fireb
     LaunchedEffect(level) {
         try {
             courses = levels.take(levels.indexOf(level) + 1).map { l ->
-                courses.firstOrNull { it.language == info.id && it.level == l.level }
+                courses.firstOrNull { it.id == info.id && it.level == l.level }
                     ?: courseJson.decodeFromString(Course.serializer(), Res.readBytes(l.file).decodeToString())
             }
         } catch (e: Exception) {
@@ -83,11 +83,11 @@ private fun SelectedCourse(platform: PlatformServices, store: Store, auth: Fireb
         onPauseOrDispose { store.flush() }
     }
     LisTheme(store.state.theme) {
-        CompositionLocalProvider(LocalCourseLanguage provides LanguageProfiles.of(info.id).speechLocale, LocalCalm provides platform.reducedMotion) {
+        CompositionLocalProvider(LocalCourseLanguage provides LanguageProfiles.of(info.language).speechLocale, LocalCalm provides platform.reducedMotion) {
         // Screens fill the window, because their pictures do (#144, #145), and keep their own content readable;
         // from WIDE_BREAKPOINT Home and the lesson use two columns (#87)
         WindowFrame {
-        val c = courses.lastOrNull()?.takeIf { it.language == info.id && it.level == level.level }
+        val c = courses.lastOrNull()?.takeIf { it.id == info.id && it.level == level.level }
         val app = c?.let { remember(it) { AppController(platform, store, info, it, auth, sync, earlier = courses.dropLast(1)) } }
         Box(Modifier.fillMaxHeight().widthIn(max = if (app == null || app.screen.isText) MAX_CONTENT_WIDTH else Dp.Infinity)) {
         if (c == null) {
@@ -126,7 +126,7 @@ private fun screenName(app: AppController): String = when (val s = app.screen) {
     Screen.Lesson, is Screen.Chat, is Screen.Write -> stringResource(Res.string.a11y_screen_lesson)
     is Screen.Done -> stringResource(Res.string.a11y_screen_result)
     is Screen.Reader -> app.course?.units?.getOrNull(s.unit)?.gram?.topic.orEmpty()
-    is Screen.WordDetail -> app.course?.units?.getOrNull(s.unit)?.words?.getOrNull(s.word)?.pl.orEmpty()
+    is Screen.WordDetail -> app.course?.units?.getOrNull(s.unit)?.words?.getOrNull(s.word)?.translation.orEmpty()
     Screen.RealLife -> app.situation?.situation?.title.orEmpty()
     Screen.Speed -> stringResource(Res.string.session_speed)
     Screen.Exam -> examTitle(app, app.exam?.section)

@@ -186,18 +186,18 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
                 Spacer(Modifier.width(12.dp))
                 // without an example the text would only repeat the answer line above
                 if (w.ex != null || fb.answer == null) Column(Modifier.weight(1f)) {
-                    Text(foreign(w.ex?.en ?: w.en), fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
-                    Text(w.ex?.pl ?: w.pl, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = C.Text)
+                    Text(foreign(w.ex?.text ?: w.text), fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
+                    Text(w.ex?.translation ?: w.translation, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = C.Text)
                 }
             }
             if (w != null && !fb.ok && app.aiEnabled && app.ai.configured) {
                 if (mnemonic == null) Text(
-                    if (loading) stringResource(Res.string.feedback_mnemonic_loading) else stringResource(Res.string.feedback_mnemonic_ask, w.en),
+                    if (loading) stringResource(Res.string.feedback_mnemonic_loading) else stringResource(Res.string.feedback_mnemonic_ask, w.text),
                     color = C.PrimaryText, fontWeight = FontWeight.Black, fontSize = 15.sp,
                     modifier = Modifier.padding(top = 8.dp).clickable(role = Role.Button, enabled = !loading) {
                         loading = true
                         scope.launch {
-                            mnemonic = try { app.ai.send(Prompts.TEACHER, listOf(ChatMsg("user", Prompts.mnemonic(w.en, w.pl))), 200) } catch (e: Exception) { e.message ?: "" }
+                            mnemonic = try { app.ai.send(Prompts.TEACHER, listOf(ChatMsg("user", Prompts.mnemonic(w.text, w.translation))), 200) } catch (e: Exception) { e.message ?: "" }
                             loading = false
                         }
                     },
@@ -229,10 +229,10 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
     val tts = app.platform.tts
     when (ex) {
         is Ex.Pick -> PickEx(app, lc, ex, footer, locked)
-        is Ex.Mc -> ChoiceEx(app, lc, stringResource(Res.string.ex_mc_title), ex.w.en, ex.opts.map { it.pl }, ex.opts.indexOf(ex.w), footer, locked,
-            onResult = { i -> lc.submit(ex.opts[i] == ex.w, answer = ex.w.en + " – " + ex.w.pl, mnemonicWord = ex.w, given = ex.opts[i].pl) })
-        is Ex.Mcs -> ChoiceEx(app, lc, stringResource(Res.string.ex_mcs_title), ex.s.en, ex.opts.map { it.pl }, ex.opts.indexOf(ex.s), footer, locked,
-            onResult = { i -> lc.submit(ex.opts[i] == ex.s, answer = ex.s.pl, given = ex.opts[i].pl) })
+        is Ex.Mc -> ChoiceEx(app, lc, stringResource(Res.string.ex_mc_title), ex.w.text, ex.opts.map { it.translation }, ex.opts.indexOf(ex.w), footer, locked,
+            onResult = { i -> lc.submit(ex.opts[i] == ex.w, answer = ex.w.text + " – " + ex.w.translation, mnemonicWord = ex.w, given = ex.opts[i].translation) })
+        is Ex.Mcs -> ChoiceEx(app, lc, stringResource(Res.string.ex_mcs_title), ex.s.text, ex.opts.map { it.translation }, ex.opts.indexOf(ex.s), footer, locked,
+            onResult = { i -> lc.submit(ex.opts[i] == ex.s, answer = ex.s.translation, given = ex.opts[i].translation) })
         is Ex.Type -> TypeEx(app, lc, ex, footer, locked)
         is Ex.Fill -> FillEx(app, lc, ex, footer, locked)
         is Ex.Build -> BuildEx(app, lc, ex, footer, locked)
@@ -248,7 +248,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             Title(stripTags(ex.card.h))
             RichText(ex.card.body)
             Spacer(Modifier.height(14.dp))
-            ExampleList(app, ex.card.ex.map { it.en to it.pl })
+            ExampleList(app, ex.card.ex.map { it.text to it.translation })
         }
         is Ex.GMist -> {
             Tag(stringResource(Res.string.tag_common_mistake), C.BadText)
@@ -288,12 +288,12 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
         delay(300)
         if (!app.speaksAlone) return@LaunchedEffect
         when (ex) {
-            is Ex.Pick -> tts.speak(ex.w.en)
-            is Ex.Mc -> tts.speak(ex.w.en)
-            is Ex.Mcs -> tts.speak(ex.s.en)
-            is Ex.Type -> if (ex.dictation) tts.speak(ex.w.en)
-            is Ex.Build -> if (ex.listen) tts.speak(ex.s.en)
-            is Ex.Speak -> if (ex.shadow) tts.speak(ex.s.en)
+            is Ex.Pick -> tts.speak(ex.w.text)
+            is Ex.Mc -> tts.speak(ex.w.text)
+            is Ex.Mcs -> tts.speak(ex.s.text)
+            is Ex.Type -> if (ex.dictation) tts.speak(ex.w.text)
+            is Ex.Build -> if (ex.listen) tts.speak(ex.s.text)
+            is Ex.Speak -> if (ex.shadow) tts.speak(ex.s.text)
             is Ex.PairEx -> tts.speak(ex.target)
             else -> {}
         }

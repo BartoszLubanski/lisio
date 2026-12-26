@@ -103,17 +103,17 @@ object Exam {
     private fun word(course: Course, ui: Int, typed: Boolean, rnd: Random): ExamQuestion {
         val words = course.units[ui].words
         val w = words.random(rnd)
-        if (typed) return ExamQuestion(ExamSkill.VOCABULARY, w.pl, w.en, accepted = accepted(course, w), key = w.id, unit = ui)
+        if (typed) return ExamQuestion(ExamSkill.VOCABULARY, w.translation, w.text, accepted = accepted(course, w), key = w.id, unit = ui)
         val wrong = otherMeanings(w, words).shuffled(rnd).take(3)
-        return ExamQuestion(ExamSkill.VOCABULARY, w.en, w.pl, (wrong + w.pl).shuffled(rnd), audio = w.en, key = w.id, unit = ui)
+        return ExamQuestion(ExamSkill.VOCABULARY, w.text, w.translation, (wrong + w.translation).shuffled(rnd), audio = w.text, key = w.id, unit = ui)
     }
 
     private fun sentence(course: Course, ui: Int, audioOn: Boolean, rnd: Random): ExamQuestion {
         val s = course.units[ui].sent.random(rnd)
-        val wrong = course.units[ui].sent.map { it.pl }.filter { it != s.pl }.distinct().shuffled(rnd).take(2)
+        val wrong = course.units[ui].sent.map { it.translation }.filter { it != s.translation }.distinct().shuffled(rnd).take(2)
         return ExamQuestion(
-            if (audioOn) ExamSkill.LISTENING else ExamSkill.READING, if (audioOn) "" else s.en, s.pl, (wrong + s.pl).shuffled(rnd),
-            audio = s.en.takeIf { audioOn }, key = s.id, unit = ui,
+            if (audioOn) ExamSkill.LISTENING else ExamSkill.READING, if (audioOn) "" else s.text, s.translation, (wrong + s.translation).shuffled(rnd),
+            audio = s.text.takeIf { audioOn }, key = s.id, unit = ui,
         )
     }
 
@@ -122,8 +122,8 @@ object Exam {
      * Notes in brackets stay part of the meaning: they tell "make" from "do".
      */
     private fun accepted(course: Course, w: Word): List<String> {
-        fun full(x: Word) = x.pl.lowercase().split(", ").toSet()
-        return (listOf(w) + course.units.flatMap { it.words }.filter { full(it).containsAll(full(w)) }).flatMap { listOf(it.en) + it.alts }.distinct()
+        fun full(x: Word) = x.translation.lowercase().split(", ").toSet()
+        return (listOf(w) + course.units.flatMap { it.words }.filter { full(it).containsAll(full(w)) }).flatMap { listOf(it.text) + it.alts }.distinct()
     }
 
     /** No typo tolerance; in written grammar another correct sentence counts. */
@@ -153,4 +153,4 @@ fun isTypo(answer: String, goods: List<String>, course: Course, lang: LanguagePr
 
 /** Whether [answer] (normalized) is a word taught in the course. */
 fun isCourseWord(answer: String, course: Course, lang: LanguageProfile): Boolean =
-    course.units.any { u -> u.words.any { w -> normAnswer(w.en, lang) == answer || w.alts.any { normAnswer(it, lang) == answer } } }
+    course.units.any { u -> u.words.any { w -> normAnswer(w.text, lang) == answer || w.alts.any { normAnswer(it, lang) == answer } } }

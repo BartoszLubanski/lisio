@@ -1,5 +1,6 @@
 package pl.lisio.app
 
+import kotlinx.serialization.json.Json
 import pl.lisio.app.model.*
 import kotlin.test.*
 
@@ -20,17 +21,17 @@ class ContentValidatorTest {
 
     @Test fun sentenceCount() = assertReported("6 sentences, expected at least 7") { it.copy(sent = it.sent.take(6)) }
 
-    @Test fun punctuationInWord() = assertReported("punctuation in en") {
-        it.copy(words = it.words.mapIndexed { i, w -> if (i == 0) w.copy(en = "hello!") else w })
+    @Test fun punctuationInWord() = assertReported("punctuation in text") {
+        it.copy(words = it.words.mapIndexed { i, w -> if (i == 0) w.copy(text = "hello!") else w })
     }
 
     @Test fun sentenceFormat() {
-        fun withFirst(en: String) = { u: CourseUnit -> u.copy(sent = u.sent.mapIndexed { i, s -> if (i == 0) s.copy(en = en) else s }) }
+        fun withFirst(text: String) = { u: CourseUnit -> u.copy(sent = u.sent.mapIndexed { i, s -> if (i == 0) s.copy(text = text) else s }) }
         assertReported("does not start with a capital letter", withFirst("i see a cat."))
         assertReported("punctuation other than", withFirst("I see: a cat."))
         assertReported("fewer than 2 words", withFirst("Yes."))
-        assertReported("double space in en", withFirst("I  see a cat."))
-        assertReported("space before punctuation in en", withFirst("I see a cat ."))
+        assertReported("double space in text", withFirst("I  see a cat."))
+        assertReported("space before punctuation in text", withFirst("I see a cat ."))
     }
 
     @Test fun quizOptions() {
@@ -70,12 +71,14 @@ class ContentValidatorTest {
     }
 
     @Test fun spanishNeedsOpeningMarks() {
-        fun spanish(en: String) = base.copy(language = "es", units = listOf(unit.copy(sent = unit.sent.mapIndexed { i, s -> if (i == 0) s.copy(en = en) else s })))
+        // the same course with the IDs of a Spanish one
+        val es = Json.decodeFromString(Course.serializer(), Json.encodeToString(Course.serializer(), base).replace("\"en.", "\"es.")).copy(language = "es")
+        fun spanish(text: String) = es.copy(units = es.units.map { u -> u.copy(sent = u.sent.mapIndexed { i, s -> if (i == 0) s.copy(text = text) else s }) })
         assertEquals(emptyList(), ContentValidator.validate(spanish("¿Cómo estás?")))
         assertEquals(emptyList(), ContentValidator.validate(spanish("¡Hola, Ana!")))
         assertTrue(ContentValidator.validate(spanish("Cómo estás?")).any { "'?' without a matching '¿'" in it })
         assertTrue(ContentValidator.validate(spanish("¿cómo estás?")).any { "capital letter" in it })
         // English has no opening marks
-        assertEquals(emptyList(), ContentValidator.validate(base.copy(units = listOf(unit.copy(sent = unit.sent.mapIndexed { i, s -> if (i == 0) s.copy(en = "How are you?") else s })))))
+        assertEquals(emptyList(), ContentValidator.validate(base.copy(units = listOf(unit.copy(sent = unit.sent.mapIndexed { i, s -> if (i == 0) s.copy(text = "How are you?") else s })))))
     }
 }

@@ -86,7 +86,7 @@ internal fun ResultStats(r: LessonResult) = StatGrid(listOf(
 private fun NewWords(app: AppController, words: List<Word>) {
     SectionCard {
         Text(stringResource(Res.string.done_new_words), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 10.dp))
-        WordStrip(app, words) { app.platform.tts.speak(it.en) }
+        WordStrip(app, words) { app.platform.tts.speak(it.text) }
     }
 }
 

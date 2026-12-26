@@ -3,19 +3,30 @@ package pl.lisio.app.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/**
+ * Code of a course: the target language, and for courses not explained in Polish also the language they are explained in:
+ * `en`, `es`, `pl-en` (ADR-0015). Content IDs and file names start with it, and so do the keys of the progress.
+ */
+fun courseId(language: String, from: String): String = if (from == "pl") language else "$language-$from"
+
 /** Content IDs (`id` fields) are stable: never changed or reused. See ADR-0004 and [ContentIds]. */
 @Serializable
 data class Course(
     val level: String,
     val units: List<CourseUnit>,
     val pairs: List<PairGroup> = emptyList(),
-    /** Target language code (ADR-0012); matches the content ID prefix. */
+    /** Target language code (ADR-0012). */
     val language: String = "en",
+    /** Language of the explanations and translations (ADR-0015). */
+    val from: String = "pl",
     /** Unseen texts for the final exam of the level; null = the level has no exam. */
     val exam: ExamPool? = null,
     /** Real-life situations, one per section, in the order of [sections] (#121). */
     val tasks: List<Situation> = emptyList(),
 ) {
+    /** Code of the course, see [courseId]. */
+    val id: String get() = courseId(language, from)
+
     /** Unit ranges of the sections, in path order: a section starts at a unit with [CourseUnit.sec]. */
     val sections: List<IntRange> by lazy {
         val starts = units.indices.filter { it == 0 || units[it].sec != null }
@@ -46,7 +57,7 @@ data class ExamPool(val tasks: List<ExamTask>)
 data class ExamTask(val id: String, val skill: String, val title: String, val who: List<Speaker> = emptyList(), val lines: List<ExamLine>, val q: List<Quiz>)
 
 @Serializable
-data class ExamLine(val who: String = "", val en: String)
+data class ExamLine(val who: String = "", val text: String)
 
 @Serializable
 data class CourseUnit(
@@ -71,7 +82,7 @@ data class CourseUnit(
 
 @Serializable
 data class Word(
-    val en: String, val pl: String, val alts: List<String> = emptyList(), val id: String = "",
+    val text: String, val translation: String, val alts: List<String> = emptyList(), val id: String = "",
     /** Picture key: `files/pics/<img>.webp`, described in `art/pictures.tsv`. Courses share pictures. */
     val img: String = "",
     /** Example sentence for words that need context ("because"). */
@@ -83,10 +94,10 @@ data class Word(
 
 @Serializable
 data class Sentence(
-    val en: String, val pl: String, val id: String = "",
-    /** Other correct translations of [pl]; "(a|b)" lists choices, an empty choice may be left out (see `SentenceChecker`). */
+    val text: String, val translation: String, val id: String = "",
+    /** Other correct versions of [text]; "(a|b)" lists choices, an empty choice may be left out (see `SentenceChecker`). */
     val alts: List<String> = emptyList(),
-    /** Extra sentences only: word id → its form in [en] (written by `scripts/word_coverage.py`). */
+    /** Extra sentences only: word id → its form in [text] (written by `scripts/word_coverage.py`). */
     @SerialName("w") val words: Map<String, String> = emptyMap(),
 )
 
@@ -115,11 +126,11 @@ data class Quiz(
 
 /**
  * Grammar to be typed. [kind]: "gap" (type the missing form), "fix" (correct the sentence), "ask" (make a question),
- * "neg" (make a negative). [alts] lists the other correct answers, [pl] the intended meaning when it is needed.
+ * "neg" (make a negative). [alts] lists the other correct answers, [translation] the intended meaning when it is needed.
  */
 @Serializable
 data class TypedGrammar(
-    val kind: String, val q: String, val a: String, val alts: List<String> = emptyList(), val pl: String = "",
+    val kind: String, val q: String, val a: String, val alts: List<String> = emptyList(), val translation: String = "",
     /** Explanation, when the one of the question does not fit. */
     val why: String = "",
 ) {
@@ -146,13 +157,13 @@ data class Story(
 data class Speaker(val id: String, val name: String, val avatar: String, val pitch: Float = 1f)
 
 @Serializable
-data class StoryLine(val who: String, val en: String, val pl: String)
+data class StoryLine(val who: String, val text: String, val translation: String)
 
 @Serializable
 data class StoryQuestion(val at: Int, val q: String, val o: List<String>, val id: String = "")
 
 @Serializable
-data class Role(val pl: String, val ai: String, val start: String)
+data class Role(val title: String, val ai: String, val start: String)
 
 @Serializable
 data class WriteTask(val p: String, val ex: String)
@@ -161,4 +172,4 @@ data class WriteTask(val p: String, val ex: String)
 data class PairGroup(val sound: String, val tip: String, val pairs: List<MinimalPair>)
 
 @Serializable
-data class MinimalPair(val a: String, val b: String, val aPl: String, val bPl: String)
+data class MinimalPair(val a: String, val b: String, val aTranslation: String, val bTranslation: String)

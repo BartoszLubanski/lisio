@@ -89,15 +89,15 @@ def contains(text, form):
 
 def texts(unit):
     """Sentences the learner meets in this unit."""
-    out = [s["en"] for s in unit["sent"]] + [l["en"] for l in unit["story"]["lines"]]
-    out += [w["ex"]["en"] for w in unit["words"] if w.get("ex")]
-    return out + [s["en"] for s in unit.get("more", [])]
+    out = [s["text"] for s in unit["sent"]] + [l["text"] for l in unit["story"]["lines"]]
+    out += [w["ex"]["text"] for w in unit["words"] if w.get("ex")]
+    return out + [s["text"] for s in unit.get("more", [])]
 
 
 def taught(unit):
-    out = [w["en"] for w in unit["words"]] + [a for w in unit["words"] for a in w.get("alts", [])]
+    out = [w["text"] for w in unit["words"]] + [a for w in unit["words"] for a in w.get("alts", [])]
     out += texts({**unit, "more": []})
-    out += [e["en"] for c in unit["gram"]["cards"] for e in c.get("ex", [])]
+    out += [e["text"] for c in unit["gram"]["cards"] for e in c.get("ex", [])]
     return {t for x in out for t in tokens(x)}
 
 
@@ -136,10 +136,10 @@ def report(course, lang, show, below=()):
     for n, u in enumerate(course["units"], 1):
         known |= taught(u)
         for s in u.get("more", []):
-            for t in tokens(s["en"]):
+            for t in tokens(s["text"]):
                 if t not in known and t not in names and not (regular(t, known, done + n) if lang == "en" else regular_es(t, known, done + n)):
                     problems += 1
-                    print(f"{lang} unit {n}: '{t}' is not taught yet: {s['en']}")
+                    print(f"{lang} unit {n}: '{t}' is not taught yet: {s['text']}")
     starts = [n for n, u in enumerate(course["units"], 1) if n == 1 or u.get("sec")] + [len(course["units"]) + 1]
     for i, task in enumerate(course.get("tasks", [])):
         end = starts[i + 1] - 1
@@ -153,31 +153,31 @@ def report(course, lang, show, below=()):
     low = 0
     for n, u in enumerate(course["units"], 1):
         for w in u["words"]:
-            fs = set().union(*(forms(x, lang) for x in [w["en"]] + w.get("alts", [])))
+            fs = set().union(*(forms(x, lang) for x in [w["text"]] + w.get("alts", [])))
             found = {t.lower() for _, t in corpus if any(contains(t, f) for f in fs)}
             if len(found) < GOAL:
                 low += 1
                 if show:
-                    print(f"{lang} {n:2} {w['en']} ({w['pl']}): {len(found)}")
+                    print(f"{lang} {n:2} {w['text']} ({w['translation']}): {len(found)}")
     print(f"{lang}: {len(corpus)} sentences, {low} words in fewer than {GOAL}, {problems} untaught words")
     return problems, low
 
 
 def link_words(course, lang, below=()):
     """Fills "w" of the extra sentences: the app uses it to ask for a word inside a new sentence."""
-    words = {w["id"]: (w["en"], forms(w["en"], lang)) for u in below for w in u["words"]}
+    words = {w["id"]: (w["text"], forms(w["text"], lang)) for u in below for w in u["words"]}
     for u in course["units"]:
         for w in u["words"]:
-            words.setdefault(w["id"], (w["en"], forms(w["en"], lang)))
+            words.setdefault(w["id"], (w["text"], forms(w["text"], lang)))
         for s in u.get("more", []):
             found = {}
             for key, (_, fs) in words.items():
-                if key in OTHER_SENSE and re.search(OTHER_SENSE[key], s["en"]):
+                if key in OTHER_SENSE and re.search(OTHER_SENSE[key], s["text"]):
                     continue
-                hits = [f for f in fs if not f.startswith("'") and contains(s["en"], f)]
+                hits = [f for f in fs if not f.startswith("'") and contains(s["text"], f)]
                 if hits:
                     form = max(hits, key=len)
-                    if len(re.findall(r"(?<!\w)" + re.escape(form) + r"(?!\w)", s["en"].lower())) == 1:
+                    if len(re.findall(r"(?<!\w)" + re.escape(form) + r"(?!\w)", s["text"].lower())) == 1:
                         found[key] = form
             # "single room" and not also "room"
             s["w"] = {k: v for k, v in found.items() if not any(v != o and contains(o, v) for o in found.values())}
@@ -186,14 +186,16 @@ def link_words(course, lang, below=()):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     failed = 0
-    below = {}  # language: units of the levels already read, the files come in the order of the levels
-    for path in sorted(FILES.glob("??-??.json")):
+    below = {}  # course: units of the levels already read, the files come in the order of the levels
+    for path in sorted(FILES.glob("*-??.json")):
         course = json.loads(path.read_text(encoding="utf-8"))
-        earlier = below.setdefault(path.name[:2], [])
+        code = path.stem.rsplit("-", 1)[0]  # "en", or "pl-en" for Polish explained in English
+        lang = code[:2]
+        earlier = below.setdefault(code, [])
         if "--write" in sys.argv:
-            link_words(course, path.name[:2], earlier)
+            link_words(course, lang, earlier)
             path.write_text(json.dumps(course, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="")
-        problems, low = report(course, path.name[:2], "--list" in sys.argv, earlier)
+        problems, low = report(course, lang, "--list" in sys.argv, earlier)
         failed += problems + (low if any(u.get("more") for u in course["units"]) else 0)
         earlier += course["units"]
     sys.exit(1 if failed else 0)

@@ -22,7 +22,7 @@ class ContextTest {
 
     @Test fun strongWordIsWrittenInANewSentence() {
         val ex = review(state(Skill.WRITE)) as Ex.Type
-        assertEquals("foos", ex.w.en)
+        assertEquals("foos", ex.w.text)
         assertEquals(key, ex.key)
         assertTrue(ex.w.alts.isEmpty(), "variants of the base form do not fit an inflected gap")
         assertTrue(ex.extraSentence in extra.map { it.id })

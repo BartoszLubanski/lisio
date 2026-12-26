@@ -1,5 +1,6 @@
 package pl.lisio.app
 
+import pl.lisio.app.logic.Memory
 import pl.lisio.app.model.*
 import kotlin.test.*
 
@@ -44,5 +45,21 @@ class ContentIdsTest {
         assertTrue(problems.any { "missing id" in it }, problems.toString())
         assertTrue(problems.any { "bad id format 'en.w.Dog'" in it }, problems.toString())
         assertTrue(problems.any { "duplicate id 'en.u01.unit'" in it }, problems.toString())
+    }
+
+    /** Polish explained in English is another course than Polish or English (ADR-0015). */
+    @Test
+    fun idsStartWithTheCodeOfTheCourse() {
+        assertEquals(listOf("en", "es", "pl-en"), listOf("en" to "pl", "es" to "pl", "pl" to "en").map { (language, from) -> courseId(language, from) })
+        val english = course(unit(1, listOf(Word("cat", "kot", id = "en.w.cat"))))
+        val u = english.units[0]
+        val polish = english.copy(language = "pl", from = "en", units = listOf(u.copy(
+            id = "pl-en.u01.greetings", words = listOf(Word("kot", "cat", id = "pl-en.w.kot")), sent = u.sent.map { it.copy(id = "pl-en.s.u01.01") },
+            gram = u.gram.copy(quiz = u.gram.quiz.map { it.copy(id = "pl-en.g.u01.01") }), story = u.story.copy(q = u.story.q.map { it.copy(id = "pl-en.q.u01.01") }),
+        )))
+        assertEquals("pl-en", polish.id)
+        assertEquals(emptyList(), ContentIds.validate(polish))
+        assertEquals(listOf('w', 's', 'g', null), listOf("pl-en.w.kot", "pl-en.s.u01.01", "pl-en.g.u01.01", "pl-en.u01.greetings").map(Memory::kindOf))
+        assertEquals(5, ContentIds.validate(english.copy(language = "es")).count { "belongs to another course" in it })
     }
 }

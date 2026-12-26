@@ -51,21 +51,21 @@ object ContentValidator {
             if (u.sent.size < MIN_SENTENCES) p += "$at: ${u.sent.size} sentences, expected at least $MIN_SENTENCES"
 
             u.words.forEach { w ->
-                val what = "$at, word '${w.en}'"
-                text(p, what, "en", w.en)
-                text(p, what, "pl", w.pl)
-                w.ex?.let { text(p, what, "ex.en", it.en); text(p, what, "ex.pl", it.pl) }
-                if (WORD_PUNCTUATION.containsMatchIn(w.en)) p += "$what: punctuation in en"
+                val what = "$at, word '${w.text}'"
+                text(p, what, "text", w.text)
+                text(p, what, "translation", w.translation)
+                w.ex?.let { text(p, what, "ex.text", it.text); text(p, what, "ex.translation", it.translation) }
+                if (WORD_PUNCTUATION.containsMatchIn(w.text)) p += "$what: punctuation in text"
             }
             (u.sent + u.more).forEach { s ->
-                val what = "$at, sentence '${s.en}'"
-                text(p, what, "en", s.en)
-                text(p, what, "pl", s.pl)
-                if (s.en.trimStart(*lang.openingMarks.toCharArray()).firstOrNull()?.isUpperCase() != true) p += "$what: does not start with a capital letter"
-                pairedMarks(p, what, s.en, lang)
-                if (SENTENCE_FORBIDDEN.containsMatchIn(s.en)) p += "$what: punctuation other than . , ! ?"
+                val what = "$at, sentence '${s.text}'"
+                text(p, what, "text", s.text)
+                text(p, what, "translation", s.translation)
+                if (s.text.trimStart(*lang.openingMarks.toCharArray()).firstOrNull()?.isUpperCase() != true) p += "$what: does not start with a capital letter"
+                pairedMarks(p, what, s.text, lang)
+                if (SENTENCE_FORBIDDEN.containsMatchIn(s.text)) p += "$what: punctuation other than . , ! ?"
                 s.alts.forEach { a -> if (a.count { it == '(' } != a.count { it == ')' } || '|' in expandChoices(a).first()) p += "$what: broken choices in '$a'" }
-                if (s.en.split(' ').count { it.any(Char::isLetterOrDigit) } < 2) p += "$what: fewer than 2 words"
+                if (s.text.split(' ').count { it.any(Char::isLetterOrDigit) } < 2) p += "$what: fewer than 2 words"
             }
 
             u.gram.quiz.forEach { q -> options(p, "$at, grammar question '${q.q}'", q.o); gap(p, "$at, grammar question '${q.q}'", q.q) }
@@ -78,9 +78,9 @@ object ContentValidator {
             u.story.lines.forEachIndexed { i, l ->
                 val what = "$at, story line ${i + 1}"
                 if (l.who !in speakers) p += "$what: unknown speaker '${l.who}'"
-                text(p, what, "en", l.en)
-                text(p, what, "pl", l.pl)
-                pairedMarks(p, what, l.en, lang)
+                text(p, what, "text", l.text)
+                text(p, what, "translation", l.translation)
+                pairedMarks(p, what, l.text, lang)
             }
             u.story.q.forEach { q ->
                 val what = "$at, story question '${q.q}'"
@@ -114,7 +114,7 @@ object ContentValidator {
                 if (t.skill !in setOf("listen", "read")) p += "$at: unknown skill '${t.skill}'"
                 t.who.forEach { if (it.avatar !in ArtKeys.AVATARS) p += "$at: unknown avatar '${it.avatar}'" }
                 val speakers = t.who.map { it.id }.toSet()
-                t.lines.forEach { if (t.skill == "listen" && it.who !in speakers) p += "$at: unknown speaker '${it.who}'"; text(p, at, "en", it.en) }
+                t.lines.forEach { if (t.skill == "listen" && it.who !in speakers) p += "$at: unknown speaker '${it.who}'"; text(p, at, "text", it.text) }
                 t.q.forEach { options(p, "$at, question '${it.q}'", it.o) }
             }
         }
@@ -154,9 +154,9 @@ object ContentValidator {
     private fun typed(p: MutableList<String>, what: String, g: TypedGrammar, checker: SentenceChecker) {
         if (g.kind !in TypedGrammar.KINDS) p += "$what: unknown kind '${g.kind}'"
         if (GAP_RUN.findAll(g.q).count() != (if (g.kind == TypedGrammar.GAP) 1 else 0)) p += "$what: wrong number of gaps for '${g.kind}'"
-        if (g.a.isBlank() || (g.kind == "fix" && g.pl.isBlank())) p += "$what: empty answer or meaning"
+        if (g.a.isBlank() || (g.kind == "fix" && g.translation.isBlank())) p += "$what: empty answer or meaning"
         (listOf(g.a) + g.alts).forEach { if (checker.check(it, g) !is SentenceResult.Correct) p += "$what: '$it' is not accepted" }
-        val prompt = Sentence(g.a, g.pl, alts = g.alts)
+        val prompt = Sentence(g.a, g.translation, alts = g.alts)
         if (g.kind != TypedGrammar.GAP && checker.check(g.q, prompt).let { it is SentenceResult.Correct || it is SentenceResult.Almost }) p += "$what: the prompt itself passes as the answer"
     }
 

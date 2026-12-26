@@ -35,9 +35,9 @@ internal fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, foote
     if (ex.tag == null) Tag(stringResource(Res.string.tag_word))
     Title(stringResource(Res.string.ex_pick_title))
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 18.dp)) {
-        SayButton(app, ex.w.en)
+        SayButton(app, ex.w.text)
         Spacer(Modifier.width(14.dp))
-        Text(foreign(ex.w.en), autoSize = WholeWords(28.sp), fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.Text)
+        Text(foreign(ex.w.text), autoSize = WholeWords(28.sp), fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.Text)
     }
     // the size stays when the feedback sheet comes up and takes some of the room
     val room = LocalExerciseHeight.current
@@ -53,7 +53,7 @@ internal fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, foote
                         val i = r * 2 + c
                         val state = optionState(locked, right = w == ex.w, selected = sel == i)
                         OptionCard(Modifier.width(side), selected = sel == i, state = state, radius = 22.dp, line = if (sel == i || state == OptState.Right) 4.dp else 1.dp, onClick = if (locked) null else ({ sel = i })) {
-                            WordPicture(w.img, Modifier.fillMaxWidth().padding(6.dp).semantics { contentDescription = w.pl }, corner = 16.dp, debug = app.platform.debugBuild)
+                            WordPicture(w.img, Modifier.fillMaxWidth().padding(6.dp).semantics { contentDescription = w.translation }, corner = 16.dp, debug = app.platform.debugBuild)
                             if (state != OptState.Normal || sel == i) OptionMark(state, Modifier.align(Alignment.TopEnd).padding(12.dp))
                             if (app.showKeyHints) KeyHint(i, sel == i, Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(7.dp)).background(C.Surface))
                         }
@@ -64,20 +64,20 @@ internal fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, foote
     }
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
-    footer.onCheck = { lc.submit(ex.opts[sel] == ex.w, answer = ex.w.en + " – " + ex.w.pl, mnemonicWord = ex.w, given = ex.opts[sel].pl) }
+    footer.onCheck = { lc.submit(ex.opts[sel] == ex.w, answer = ex.w.text + " – " + ex.w.translation, mnemonicWord = ex.w, given = ex.opts[sel].translation) }
 }
 
 @Composable
 internal fun ChoiceEx(
-    app: AppController, lc: LessonController, title: String, en: String, opts: List<String>, right: Int,
+    app: AppController, lc: LessonController, title: String, text: String, opts: List<String>, right: Int,
     footer: FooterState, locked: Boolean, onResult: (Int) -> kotlin.Unit,
 ) {
     var sel by remember { mutableStateOf(-1) }
     Title(title)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 22.dp)) {
-        SayButton(app, en)
+        SayButton(app, text)
         Spacer(Modifier.width(14.dp))
-        Text(foreign(en), autoSize = WholeWords(24.sp), fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Text)
+        Text(foreign(text), autoSize = WholeWords(24.sp), fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Text)
     }
     OptionList(opts, sel, locked, app.showKeyHints, right) { sel = it }
     footer.ready = sel >= 0
@@ -106,11 +106,11 @@ internal fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx,
     Title(stringResource(Res.string.ex_pair_title))
     ListenButtons(app, ex.target)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        listOf(ex.pair.a to ex.pair.aPl, ex.pair.b to ex.pair.bPl).forEachIndexed { i, (en, pl) ->
+        listOf(ex.pair.a to ex.pair.aTranslation, ex.pair.b to ex.pair.bTranslation).forEachIndexed { i, (text, translation) ->
             OptionCard(Modifier.weight(1f), selected = sel == i, onClick = if (locked) null else ({ sel = i })) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(foreign(en), autoSize = WholeWords(24.sp), fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Text)
-                    Text(pl, fontSize = 14.sp, color = C.Muted, fontWeight = FontWeight.Bold)
+                    Text(foreign(text), autoSize = WholeWords(24.sp), fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Text)
+                    Text(translation, fontSize = 14.sp, color = C.Muted, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -120,7 +120,7 @@ internal fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx,
     footer.onOption = { i -> if (!locked && i in 0..1) sel = i }
     footer.onCheck = {
         val ok = (sel == 0) == ex.targetIsA
-        lc.submit(ok, answer = "${ex.target} (${if (ex.targetIsA) ex.pair.aPl else ex.pair.bPl})", why = raw(stripTags(ex.group.tip)), markKey = false)
+        lc.submit(ok, answer = "${ex.target} (${if (ex.targetIsA) ex.pair.aTranslation else ex.pair.bTranslation})", why = raw(stripTags(ex.group.tip)), markKey = false)
     }
 }
 
@@ -128,13 +128,13 @@ internal fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx,
 internal fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, footer: FooterState) {
     val left = remember { ex.pairs.shuffled() }
     val right = remember { ex.pairs.shuffled() }
-    val round = remember { MatchRound(ex.pairs.map { it.en }) }
+    val round = remember { MatchRound(ex.pairs.map { it.text }) }
     var version by remember { mutableStateOf(0) } // bumps after every pick, so the round's state is re-read
     var wrong by remember { mutableStateOf<Pair<String, String>?>(null) }
     var lastWrong by remember { mutableStateOf<Pair<Word, Word>?>(null) } // explained until the next correct pair
     footer.hidden = lc.feedback == null
     val unit = app.known.units[ex.ui]
-    fun keyOf(en: String) = unit.words.first { it.en == en }.id
+    fun keyOf(text: String) = unit.words.first { it.text == text }.id
     /** [missedBefore]: the left item had a wrong attempt before this pick (only its first attempt is recorded in memory). */
     fun after(l: String?, r: String?, missedBefore: Boolean, outcome: MatchRound.Outcome) {
         version++
@@ -145,7 +145,7 @@ internal fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foo
                 if (!missedBefore) lc.markMatch(keyOf(wl), false)
                 lc.matchMistake()
                 wrong = wl to wr
-                lastWrong = ex.pairs.first { it.en == l } to ex.pairs.first { it.en == r }
+                lastWrong = ex.pairs.first { it.text == l } to ex.pairs.first { it.text == r }
             }
             MatchRound.Outcome.NONE -> {}
         }
@@ -163,27 +163,27 @@ internal fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foo
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             left.forEach { w ->
-                val st = when { round.isMatched(w.en) -> OptState.Gone; wrong?.first == w.en -> OptState.Wrong; else -> OptState.Normal }
-                OptionCard(Modifier.fillMaxWidth().heightIn(min = 56.dp), selected = round.left == w.en, state = st, onClick = {
-                    app.sayTapped(w.en)
+                val st = when { round.isMatched(w.text) -> OptState.Gone; wrong?.first == w.text -> OptState.Wrong; else -> OptState.Normal }
+                OptionCard(Modifier.fillMaxWidth().heightIn(min = 56.dp), selected = round.left == w.text, state = st, onClick = {
+                    app.sayTapped(w.text)
                     val r = round.right
-                    val before = round.wasMissed(w.en)
-                    after(w.en, r, before, round.pickLeft(w.en))
+                    val before = round.wasMissed(w.text)
+                    after(w.text, r, before, round.pickLeft(w.text))
                 }) {
-                    Text(foreign(w.en), Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(16.sp), fontSize = 16.sp,
+                    Text(foreign(w.text), Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(16.sp), fontSize = 16.sp,
                         color = if (st == OptState.Gone) C.Muted.copy(alpha = 0.6f) else C.Text)
                 }
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             right.forEach { w ->
-                val st = when { round.isMatched(w.en) -> OptState.Gone; wrong?.second == w.en -> OptState.Wrong; else -> OptState.Normal }
-                OptionCard(Modifier.fillMaxWidth().heightIn(min = 56.dp), selected = round.right == w.en, state = st, onClick = {
+                val st = when { round.isMatched(w.text) -> OptState.Gone; wrong?.second == w.text -> OptState.Wrong; else -> OptState.Normal }
+                OptionCard(Modifier.fillMaxWidth().heightIn(min = 56.dp), selected = round.right == w.text, state = st, onClick = {
                     val l = round.left
                     val before = l != null && round.wasMissed(l)
-                    after(l, w.en, before, round.pickRight(w.en))
+                    after(l, w.text, before, round.pickRight(w.text))
                 }) {
-                    Text(w.pl, Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(16.sp), fontSize = 16.sp,
+                    Text(w.translation, Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(16.sp), fontSize = 16.sp,
                         color = if (st == OptState.Gone) C.Muted.copy(alpha = 0.6f) else C.Text)
                 }
             }
@@ -193,7 +193,7 @@ internal fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foo
     val explained = lastWrong
     if (explained != null) {
         val (l, r) = explained
-        HintLine(stringResource(Res.string.ex_match_wrong, l.en, l.pl, r.pl, r.en), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        HintLine(stringResource(Res.string.ex_match_wrong, l.text, l.translation, r.translation, r.text), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     } else Text(stringResource(Res.string.ex_match_hint), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 }

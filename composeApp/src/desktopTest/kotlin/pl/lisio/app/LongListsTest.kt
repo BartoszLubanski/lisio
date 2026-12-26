@@ -86,7 +86,7 @@ class LongListsTest : ScreenShots() {
         val a = app().also { it.tab = Tab.Words }
         Page(a).use { page ->
             page.tap(new)
-            val words = course.units.flatMap { it.words }.map { it.en }.toSet()
+            val words = course.units.flatMap { it.words }.map { it.text }.toSet()
             val built = page.texts.count { text -> text.substringBefore(' ') in words || text in words }
             assertTrue(built in 5..60, "$built of ${words.size} words")
         }
@@ -97,11 +97,11 @@ class LongListsTest : ScreenShots() {
         Page(a).use { page ->
             val unit = course.units[0]
             page.tap(unit.title)
-            assertTrue(page.shows(unit.words[1].pl))
+            assertTrue(page.shows(unit.words[1].translation))
             page.wheel(60f)
-            assertTrue(!page.shows(unit.words[1].pl), "the unit is far above the screen")
+            assertTrue(!page.shows(unit.words[1].translation), "the unit is far above the screen")
             page.wheel(-60f)
-            assertTrue(page.shows(unit.words[1].pl))
+            assertTrue(page.shows(unit.words[1].translation))
         }
     }
 }

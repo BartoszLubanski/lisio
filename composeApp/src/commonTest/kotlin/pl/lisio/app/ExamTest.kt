@@ -16,7 +16,7 @@ import kotlin.random.Random
 import kotlin.test.*
 
 class ExamTest {
-    private fun task(kind: String, n: Int) = ExamTask("en.x.$kind$n", kind, "T", lines = listOf(ExamLine(en = "Text.")), q = List(3) { Quiz("Q$n$it", listOf("a", "b", "c"), id = "en.x.$kind$n.$it") })
+    private fun task(kind: String, n: Int) = ExamTask("en.x.$kind$n", kind, "T", lines = listOf(ExamLine(text = "Text.")), q = List(3) { Quiz("Q$n$it", listOf("a", "b", "c"), id = "en.x.$kind$n.$it") })
     private val course = EngineV2Test.testCourse(20).let { c ->
         c.copy(
             units = c.units.mapIndexed { i, u -> if (i % 5 == 0) u.copy(sec = "A1.${i / 5 + 1}") else u },

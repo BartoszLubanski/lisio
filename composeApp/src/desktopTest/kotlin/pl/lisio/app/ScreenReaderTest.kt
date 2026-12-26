@@ -56,25 +56,25 @@ class ScreenReaderTest : ScreenShots() {
         val (a, lc) = lessonAt { it is Ex.Pick }
         val ex = lc.current as Ex.Pick
         read({ LessonScreen(a, lc) }) { scene ->
-            assertEquals(ex.opts.map { it.pl }, scene.options().map { it.words })
+            assertEquals(ex.opts.map { it.translation }, scene.options().map { it.words })
             assertTrue(scene.options().none { it[SemanticsProperties.Selected] == true })
             val wrong = ex.opts.indexOfFirst { it != ex.w }
             scene.options()[wrong].click(); settle(scene)
             assertEquals(listOf(wrong), scene.options().indices.filter { scene.options()[it][SemanticsProperties.Selected] == true })
             scene.spoken().single { it.words == "Sprawdź" }.click(); settle(scene)
-            assertEquals("${ex.opts[wrong].pl} Zła odpowiedź", scene.options()[wrong].words)
-            assertEquals("${ex.w.pl} Dobra odpowiedź", scene.options()[ex.opts.indexOf(ex.w)].words)
+            assertEquals("${ex.opts[wrong].translation} Zła odpowiedź", scene.options()[wrong].words)
+            assertEquals("${ex.w.translation} Dobra odpowiedź", scene.options()[ex.opts.indexOf(ex.w)].words)
             assertTrue(scene.options().none { it.config.contains(SemanticsProperties.StateDescription) }, "a new state would be read out before the result")
             val said = scene.spoken().single { it[SemanticsProperties.LiveRegion] == LiveRegionMode.Polite }
-            assertEquals(ex.w.en + " – " + ex.w.pl, assertNotNull(lc.feedback).answer)
-            assertTrue(said.words.isNotBlank() && ex.w.pl in said.words, "the result is read out with the right answer: ${said.words}")
+            assertEquals(ex.w.text + " – " + ex.w.translation, assertNotNull(lc.feedback).answer)
+            assertTrue(said.words.isNotBlank() && ex.w.translation in said.words, "the result is read out with the right answer: ${said.words}")
         }
     }
 
     @Test fun theNameOfAPictureDoesNotGiveTheAnswerAway() {
         val (a, lc) = lessonAt { it is Ex.Pick }
         val ex = lc.current as Ex.Pick
-        read({ LessonScreen(a, lc) }) { scene -> assertTrue(scene.options().none { ex.w.en in it.words.split(' ') }) }
+        read({ LessonScreen(a, lc) }) { scene -> assertTrue(scene.options().none { ex.w.text in it.words.split(' ') }) }
     }
 
     @Test fun matchedPairsAreNotReadAgain() {
@@ -83,9 +83,9 @@ class ScreenReaderTest : ScreenShots() {
         read({ LessonScreen(a, lc) }) { scene ->
             assertEquals(ex.pairs.size * 2, scene.options().size)
             val w = ex.pairs.first()
-            scene.options().single { it.words == w.en }.click(); settle(scene)
-            assertEquals(listOf(w.en), scene.options().filter { it[SemanticsProperties.Selected] == true }.map { it.words })
-            scene.options().single { it.words == w.pl }.click(); settle(scene)
+            scene.options().single { it.words == w.text }.click(); settle(scene)
+            assertEquals(listOf(w.text), scene.options().filter { it[SemanticsProperties.Selected] == true }.map { it.words })
+            scene.options().single { it.words == w.translation }.click(); settle(scene)
             assertEquals(ex.pairs.size * 2 - 2, scene.options().size)
         }
     }
@@ -135,11 +135,11 @@ class ScreenReaderTest : ScreenShots() {
 
     @Test fun nothingReadsOutUnderscores() {
         val unit = course.units[0]
-        val word = unit.words.first { w -> unit.sent.any { w.en in it.en.lowercase().split(' ', '!', ',', '.', '?') } }
+        val word = unit.words.first { w -> unit.sent.any { w.text in it.text.lowercase().split(' ', '!', ',', '.', '?') } }
         val typed = course.units.flatMap { it.gram.quiz }.firstNotNullOf { q -> q.typed?.takeIf { "___" in it.q } }
         val tasks = listOf(
             task { it is Ex.Gq && "___" in it.q }.second.current, task { it is Ex.Fill }.second.current,
-            Ex.Type(0, word, false, null, context = unit.sent.first { word.en in it.en.lowercase() }), Ex.Gw(0, typed, "", null),
+            Ex.Type(0, word, false, null, context = unit.sent.first { word.text in it.text.lowercase() }), Ex.Gw(0, typed, "", null),
         )
         for (ex in tasks) {
             val a = app()
@@ -171,13 +171,13 @@ class ScreenReaderTest : ScreenShots() {
         val w = (lc.current as Ex.Mc).w
         val inEnglish = @Composable { CompositionLocalProvider(LocalCourseLanguage provides "en-US") { LessonScreen(a, lc) } }
         read(inEnglish) { scene ->
-            assertEquals(listOf("en-US"), scene.spoken().first { it.words == w.en }.languages())
+            assertEquals(listOf("en-US"), scene.spoken().first { it.words == w.text }.languages())
             assertTrue(scene.options().all { it.languages().isEmpty() }, "the meanings are Polish")
         }
         val (b, match) = task { it is Ex.Match }
         read({ CompositionLocalProvider(LocalCourseLanguage provides "en-US") { LessonScreen(b, match) } }) { scene ->
             val pairs = (match.current as Ex.Match).pairs
-            assertEquals(pairs.map { it.en }.toSet(), scene.options().filter { it.languages() == listOf("en-US") }.map { it.words }.toSet())
+            assertEquals(pairs.map { it.text }.toSet(), scene.options().filter { it.languages() == listOf("en-US") }.map { it.words }.toSet())
         }
     }
 
@@ -188,7 +188,7 @@ class ScreenReaderTest : ScreenShots() {
             services.spoken.clear()
             read({ LessonScreen(a, lc) }) { scene ->
                 Thread.sleep(350); settle(scene)
-                lc.submit(true, speakOnOk = (lc.current as Ex.Pick).w.en); settle(scene)
+                lc.submit(true, speakOnOk = (lc.current as Ex.Pick).w.text); settle(scene)
                 assertEquals(reader, services.spoken.isEmpty(), "screen reader=$reader: ${services.spoken}")
                 scene.spoken().first { "Odsłuchaj" in it.words && it.clickable }.click()
                 assertTrue(services.spoken.isNotEmpty(), "the button always speaks")

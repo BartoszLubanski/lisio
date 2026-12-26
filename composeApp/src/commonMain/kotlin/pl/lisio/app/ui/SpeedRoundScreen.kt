@@ -143,7 +143,7 @@ fun SpeedRoundScreen(app: AppController, s: SpeedSession) {
                 Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).pageWidth().padding(horizontal = 18.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
-                Text(foreign(s.question.word.en), Modifier.taskStart().asHeading().padding(bottom = if (tall) 28.dp else 12.dp), autoSize = WholeWords(34.sp), fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                Text(foreign(s.question.word.text), Modifier.taskStart().asHeading().padding(bottom = if (tall) 28.dp else 12.dp), autoSize = WholeWords(34.sp), fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                 SpeedOptions(app, s, if (tall) 116.dp else 92.dp)
                 if (roomy) StreakFlames(s.streak)
             }
@@ -234,10 +234,10 @@ fun SpeedRoundDone(app: AppController, r: LessonResult, speed: SpeedResult) {
         if (speed.missed.isNotEmpty()) SectionCard {
             Text(stringResource(Res.string.speed_missed), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.asHeading().padding(bottom = 6.dp))
             speed.missed.forEach { w ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.platform.tts.speak(w.en) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.platform.tts.speak(w.text) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     LisIcon(LisIcons.Speaker, C.BlueText, 20.dp)
-                    Text(foreign(w.en), Modifier.weight(1f).padding(start = 10.dp), fontWeight = FontWeight.Black, fontSize = 16.sp)
-                    Text(w.pl, Modifier.weight(1f), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.End)
+                    Text(foreign(w.text), Modifier.weight(1f).padding(start = 10.dp), fontWeight = FontWeight.Black, fontSize = 16.sp)
+                    Text(w.translation, Modifier.weight(1f), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.End)
                 }
             }
         }

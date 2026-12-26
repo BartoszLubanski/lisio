@@ -155,7 +155,7 @@ fun CourseCompleteScreen(app: AppController, onContinue: () -> kotlin.Unit) {
             GhostBtn(stringResource(Res.string.moment_course_review, st.level), Modifier.fillMaxWidth(), onClick = onContinue)
         },
     ) {
-        Tag(stringResource(Res.string.moment_course_tag, LanguageNames.name(app.courseInfo.id), st.level), C.OkText)
+        Tag(stringResource(Res.string.moment_course_tag, LanguageNames.name(app.courseInfo.language), st.level), C.OkText)
         PageHeading(stringResource(Res.string.moment_course_title), stringResource(Res.string.moment_course_text, c?.units?.size ?: 0), C.PrimaryText)
         StatGrid(listOf(
             Stat("$words", counted(Res.array.moment_stat_words, words), C.OkText),

@@ -31,7 +31,7 @@ class SentenceChecker(course: Course) {
     /** Every word form used in the course: such a word is a different word, not a typo. */
     private val known: Set<String> by lazy {
         val texts = course.units.flatMap { u ->
-            u.words.flatMap { listOf(it.en) + it.alts } + u.sent.flatMap { s -> listOf(s.en) + s.alts.flatMap(::expandChoices) } + u.story.lines.map { it.en }
+            u.words.flatMap { listOf(it.text) + it.alts } + u.sent.flatMap { s -> listOf(s.text) + s.alts.flatMap(::expandChoices) } + u.story.lines.map { it.text }
         }
         texts.flatMapTo(HashSet()) { rules.canonical(it) }
     }
@@ -40,7 +40,7 @@ class SentenceChecker(course: Course) {
         val a = rules.canonical(answer)
         if (a.isEmpty()) return SentenceResult.Wrong
         rules.brokenForm(answer)?.let { return SentenceResult.Close(SentenceResult.Problem.WORD, it) }
-        val model = rules.canonical(s.en)
+        val model = rules.canonical(s.text)
         if (a == model) return SentenceResult.Correct(same = true)
         val goods = listOf(model) + s.alts.flatMap(::expandChoices).map(rules::canonical)
         if (a in goods) return SentenceResult.Correct(same = false)
@@ -60,7 +60,7 @@ class SentenceChecker(course: Course) {
         if (g.kind != TypedGrammar.GAP) {
             // sending the sentence back unchanged is never right, however close it is
             if (rules.canonical(answer) == rules.canonical(g.q)) return SentenceResult.Wrong
-            return check(answer, Sentence(g.a, g.pl, alts = g.alts))
+            return check(answer, Sentence(g.a, g.translation, alts = g.alts))
         }
         fun plain(s: String) = s.lowercase().replace('’', '\'').replace(Regex("[^\\p{L}\\p{N}' ]"), " ").replace(Regex(" +"), " ").trim()
         val a = plain(answer)
@@ -75,7 +75,7 @@ class SentenceChecker(course: Course) {
 
     /** Words the course writes with a small letter: they are not names. */
     private val lowercase: Set<String> by lazy {
-        val texts = course.units.flatMap { u -> u.words.map { it.en } + u.sent.map { it.en } + u.story.lines.map { it.en } }
+        val texts = course.units.flatMap { u -> u.words.map { it.text } + u.sent.map { it.text } + u.story.lines.map { it.text } }
         texts.flatMap { it.split(' ') }.filter { it.firstOrNull()?.isLowerCase() == true }.flatMapTo(HashSet()) { rules.canonical(it) }
     }
 
@@ -102,11 +102,11 @@ class SentenceChecker(course: Course) {
 
     /** Type of the mistake in a wrong answer, or null when it is not certain (#115). */
     fun diagnose(answer: String, s: Sentence): MistakeType? =
-        Mistakes.diagnose(rules.canonical(answer), (listOf(s.en) + s.alts.flatMap(::expandChoices)).map(rules::canonical), language)
+        Mistakes.diagnose(rules.canonical(answer), (listOf(s.text) + s.alts.flatMap(::expandChoices)).map(rules::canonical), language)
 
     fun diagnose(answer: String, g: TypedGrammar): MistakeType? {
-        if (g.kind != TypedGrammar.GAP) return diagnose(answer, Sentence(g.a, g.pl, alts = g.alts))
-        return diagnose(g.copy(a = answer.trim()).full, Sentence(g.full, g.pl, alts = g.alts.map { g.copy(a = it).full }))
+        if (g.kind != TypedGrammar.GAP) return diagnose(answer, Sentence(g.a, g.translation, alts = g.alts))
+        return diagnose(g.copy(a = answer.trim()).full, Sentence(g.full, g.translation, alts = g.alts.map { g.copy(a = it).full }))
     }
 
     private fun isTypo(mine: String, good: String): Boolean =

@@ -187,16 +187,16 @@ fun FunBox(html: String) {
 fun ExampleList(app: AppController, items: List<Pair<String, String>>) {
     val voice = app.platform.tts.available
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEach { (en, pl) ->
-            OptionCard(Modifier.fillMaxWidth(), onClick = { if (voice) app.platform.tts.speak(en) else app.voiceHelp = true }) {
+        items.forEach { (text, translation) ->
+            OptionCard(Modifier.fillMaxWidth(), onClick = { if (voice) app.platform.tts.speak(text) else app.voiceHelp = true }) {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(36.dp).clip(CircleShape).background(if (voice) C.OkLight else C.Soft), contentAlignment = Alignment.Center) {
                         LisIcon(if (voice) LisIcons.Speaker else LisIcons.SpeakerOff, if (voice) C.OkDeep else C.Muted, 19.dp)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text(foreign(en), fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
-                        Text(pl, color = C.Muted, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(foreign(text), fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
+                        Text(translation, color = C.Muted, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

@@ -66,7 +66,7 @@ fun OnboardingScreen(app: AppController) {
                 courses.forEach { info ->
                     Choice(selected = course == info.id, onClick = { course = info.id }) {
                         Column {
-                            Text(LanguageNames.name(info.id), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                            Text(LanguageNames.name(info.language), fontWeight = FontWeight.Black, fontSize = 18.sp)
                             ExplainedIn(info)
                         }
                     }

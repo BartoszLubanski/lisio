@@ -41,11 +41,11 @@ internal fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foo
     Tag(stringResource(Res.string.tag_speak))
     if (ex.shadow) {
         Title(stringResource(Res.string.ex_shadow_title))
-        ListenButtons(app, ex.s.en)
+        ListenButtons(app, ex.s.text)
         ShadowText(app, ex.s, heard, open = stage == "revealed" || lc.feedback != null)
     } else {
-        Title(stringResource(Res.string.ex_speak_title, LanguageNames.adverb(app.courseInfo.id)))
-        FoxBubble(ex.s.pl)
+        Title(stringResource(Res.string.ex_speak_title, LanguageNames.adverb(app.courseInfo.language)))
+        FoxBubble(ex.s.translation)
     }
     fun listen() {
         app.platform.tts.stop() // otherwise the microphone hears the phone
@@ -53,13 +53,13 @@ internal fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foo
         app.platform.stt.listen { results ->
             if (!alive[0]) return@listen
             if (results.isNullOrEmpty()) { stage = "nothing"; return@listen }
-            val best = results.maxBy { speechScore(ex.s.en, it, app.lang) }
+            val best = results.maxBy { speechScore(ex.s.text, it, app.lang) }
             val again = heard != null
             heard = best
             when {
-                speechScore(ex.s.en, best, app.lang) >= 0.8 -> lc.submit(true, note = text(Res.string.feedback_heard, best), speakOnOk = null)
+                speechScore(ex.s.text, best, app.lang) >= 0.8 -> lc.submit(true, note = text(Res.string.feedback_heard, best), speakOnOk = null)
                 // second failed attempt: show the model answer and record a mistake
-                again -> lc.submit(false, answer = ex.s.en, yours = best, soft = true)
+                again -> lc.submit(false, answer = ex.s.text, yours = best, soft = true)
                 else -> stage = "mic"
             }
         }
@@ -72,7 +72,7 @@ internal fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foo
             MicButton(listening) { listen() }
             heard?.takeIf { lc.feedback == null }?.let { HintLine(stringResource(Res.string.ex_speak_heard_retry, it), Modifier.padding(bottom = 12.dp)) }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                if (!ex.shadow) Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.platform.tts.speak(ex.s.en) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!ex.shadow) Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.platform.tts.speak(ex.s.text) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     LisIcon(LisIcons.Speaker, C.OkText, 20.dp, null)
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(Res.string.ex_speak_listen_model), color = C.OkText, fontWeight = FontWeight.Black)
@@ -98,18 +98,18 @@ internal fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foo
         }
         "self" -> {
             Text(stringResource(if (ex.shadow) Res.string.ex_shadow_self_text else Res.string.ex_speak_self_text), color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 14.dp))
-            GhostBtn(stringResource(if (ex.shadow) Res.string.ex_shadow_compare else Res.string.ex_speak_show_answer), Modifier.fillMaxWidth()) { app.platform.tts.speak(ex.s.en); stage = "revealed" }
+            GhostBtn(stringResource(if (ex.shadow) Res.string.ex_shadow_compare else Res.string.ex_speak_show_answer), Modifier.fillMaxWidth()) { app.platform.tts.speak(ex.s.text); stage = "revealed" }
         }
         "revealed" -> {
             if (!ex.shadow) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.OkLight).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                SayButton(app, ex.s.en)
+                SayButton(app, ex.s.text)
                 Spacer(Modifier.width(12.dp))
-                Text(foreign(ex.s.en), fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text)
+                Text(foreign(ex.s.text), fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text)
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Btn3D(stringResource(Res.string.ex_speak_wrong), Modifier.weight(1f), color = C.Bad, shadow = C.BadDark) {
-                    footer.hidden = false; lc.submit(false, answer = ex.s.en, soft = true, why = text(Res.string.feedback_say_again))
+                    footer.hidden = false; lc.submit(false, answer = ex.s.text, soft = true, why = text(Res.string.feedback_say_again))
                 }
                 Btn3D(stringResource(Res.string.ex_speak_right), Modifier.weight(1f), color = C.Ok, shadow = C.OkDark) {
                     footer.hidden = false; lc.submit(true)
@@ -137,14 +137,14 @@ private fun ShadowText(app: AppController, s: Sentence, heard: String?, open: Bo
         return
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        val words = if (heard == null) s.en.split(" ").map { it to true } else recognisedWords(s.en, heard, app.lang)
-        FlowRow(Modifier.says(foreign(s.en)), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+        val words = if (heard == null) s.text.split(" ").map { it to true } else recognisedWords(s.text, heard, app.lang)
+        FlowRow(Modifier.says(foreign(s.text)), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
             words.forEach { (w, ok) ->
                 Text(w, fontSize = 21.sp, fontWeight = FontWeight.Black, color = if (ok) C.Text else C.BadText,
                     textDecoration = if (ok) null else TextDecoration.Underline)
             }
         }
-        Text(s.pl, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+        Text(s.translation, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
         if (words.any { !it.second }) Text(stringResource(Res.string.ex_shadow_missed), color = C.BadText, fontWeight = FontWeight.Bold, fontSize = 13.sp,
             textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
     }

@@ -19,15 +19,15 @@ class CourseCatalogTest {
 
     @Test fun everyCourseHasLanguageNamesAndAProfile() {
         CourseCatalog.all.forEach { info ->
-            assertTrue(info.id in pl.lisio.app.ui.LanguageNames.codes, "${info.id}: add lang_${info.id}_* strings to LanguageNames")
+            assertTrue(info.language in pl.lisio.app.ui.LanguageNames.codes, "${info.id}: add lang_${info.language}_* strings to LanguageNames")
             assertTrue(info.from in pl.lisio.app.ui.LanguageNames.codes, "${info.id}: add lang_${info.from}_* strings to LanguageNames")
-            assertEquals(info.id, pl.lisio.app.logic.LanguageProfiles.of(info.id).code, "${info.id}: add a LanguageProfile")
+            assertEquals(info.language, pl.lisio.app.logic.LanguageProfiles.of(info.language).code, "${info.id}: add a LanguageProfile")
         }
     }
 
     /** ADR-0015: the learner sees first what they can read; the order of the catalog decides the rest. */
     @Test fun coursesExplainedInTheLanguageOfTheInterfaceComeFirst() {
-        val list = listOf(CourseInfo("en", "GB", emptyList()), CourseInfo("es", "ES", emptyList()), CourseInfo("pl-en", "PL", emptyList(), from = "en"))
+        val list = listOf(CourseInfo("en", "GB", emptyList()), CourseInfo("es", "ES", emptyList()), CourseInfo("pl", "PL", emptyList(), from = "en"))
         assertEquals(listOf("en", "es", "pl-en"), list.explainedFirst("pl").map { it.id })
         assertEquals(listOf("pl-en", "en", "es"), list.explainedFirst("en").map { it.id })
     }
@@ -39,7 +39,7 @@ class CourseCatalogTest {
             info.levels.forEach { lf ->
                 assertEquals("files/${info.id}-${lf.level.lowercase()}.json", lf.file, "file naming")
                 val course = json.decodeFromString(Course.serializer(), resource(lf.file).readText())
-                assertEquals(info.id, course.language, "${lf.file}: language")
+                assertEquals(info.language to info.from, course.language to course.from, "${lf.file}: languages")
                 assertEquals(lf.level, course.level, "${lf.file}: level")
                 assertTrue(course.units.all { it.id.startsWith("${info.id}.") }, "${lf.file}: ID prefix")
             }

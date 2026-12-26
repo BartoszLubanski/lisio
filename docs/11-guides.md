@@ -25,7 +25,7 @@ Step-by-step instructions for the most common changes. They describe the **curre
 
 ## New level (e.g. A2)
 
-1. Add `composeResources/files/<lang>-<level>.json` in the same format, with `"level": "A2"`. Then run `python scripts/assign_content_ids.py`:
+1. Add `composeResources/files/<course>-<level>.json` in the same format, with `"level": "A2"`. Then run `python scripts/assign_content_ids.py`:
    every level has its own hundred of unit numbers (A2 from `en.u101`), so nothing collides with the levels below.
 2. Add a `LevelFile` to the course in `CourseCatalog`. With `visible = false` the level is open only in debug builds, so it can grow unit by unit.
 3. Run `python scripts/word_coverage.py --write`. Words of the levels below count as taught.

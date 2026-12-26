@@ -196,6 +196,7 @@ Common A1 word lists hold roughly 500 words, so the size matches the level the a
 
 The first 22 units (IDs `u01`–`u22`) have 10 words each. The 26 units added in #110 (`u23`–`u48`) have 12 words, 3 grammar cards, 6 questions and a story of 8 lines with 3 questions.
 Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing task.
+
 ### Spanish A1
 
 Spanish A1 grows to the same plan of 48 units, with grammar chosen for Spanish and not copied from the English course. Today it has 28 units: 292 words, 280 sentences,

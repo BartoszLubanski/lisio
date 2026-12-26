@@ -135,7 +135,7 @@ Decision: [ADR-0015](adr/0015-interface-languages.md). Today's courses stay expl
 
 | Task | Size | Status |
 |---|---|---|
-| `LessonEngine` (pure domain) extracted from `LessonController` + tests | M | ⬜ |
+| Rules of a lesson as a pure state (`LessonState`), out of `LessonController`, + tests (#245) | M | ✅ |
 | **Asynchronous** repositories (`suspend`/`Flow`) + immutable state + `StateFlow` instead of `Store.version` | L | ⬜ |
 | ViewModels per screen; screens without `AppController`; `Navigator` | L | ⬜ |
 | SQLDelight (Android, iOS, JVM, web); answer log in a `review_log` table ([ADR-0008](adr/0008-data-persistence.md)) | L | ⬜ |
@@ -255,7 +255,7 @@ Every item has an owner stage in the roadmap. New debt is added here (or as a `t
 | D4 | No `stop_reason` handling; small `max_tokens` with the model's default thinking | `ai/Claude.kt` (`send`) | 🟡 (AI postponed) | 9 |
 | D22 | AI XP can be farmed by repeating ("Check with AI", role-play summary) | `ui/AiScreens.kt` | 🟡 (AI postponed) | 9 |
 | D7 | `AppController` as a god object; screens depend on it | `ui/AppController.kt`, all `ui/*Screen.kt` | 🟠 cost of change | 3 |
-| D8 | Lesson logic mixed with UI and navigation | `ui/LessonController.kt` | 🟠 untested rules | 3 |
+| D8 | ~~Lesson logic mixed with UI and navigation~~ the rules are in `LessonState` since #245 | `ui/LessonController.kt` | ✅ paid | 3 |
 | D9 | Mutable state + `version` counter | `data/AppState.kt` | 🟡 refresh bugs | 3 |
 | D21 | Synchronous data access (blocks SQLDelight in the browser) | `data/AppState.kt` (`Store`) | 🟠 blocks web | 3 |
 | D10 | Exercise types as strings | `logic/Exercises.kt` (`plans`, `word()`, `sentence()`) | 🟡 | 3 |

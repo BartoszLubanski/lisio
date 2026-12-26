@@ -10,7 +10,8 @@ Code:
 - [`logic/Planner.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Planner.kt): daily planner
 - [`logic/Placement.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Placement.kt): placement test
 - [`logic/Streak.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Streak.kt): streak, goal, streak freezes
-- [`ui/LessonController.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt): lesson flow
+- [`logic/LessonState.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt): rules of a lesson (queue, hearts, repeats, end)
+- [`ui/LessonController.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt): connects a lesson with memory, sounds and screens
 - Tests: [`EngineV2Test.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt), [`CourseContentTest.kt`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app/CourseContentTest.kt)
 
 UI labels below are quoted in English; in the app they are Polish (e.g. "Learn" is „Ucz się”).
@@ -107,7 +108,7 @@ A **"soft" mistake** (`soft = true`) costs no heart and the task does not come b
 
 **"I can't listen / speak now"** under listening steps (dictation, listen-and-build, pronunciation pair) and the
 speaking step skips the current step and drops the remaining steps of that kind from the lesson queue
-(`LessonController.skipSteps`). Nothing is saved to memory, no heart is lost and the lesson total shrinks accordingly.
+(`LessonState.skip`). Nothing is saved to memory, no heart is lost and the lesson total shrinks accordingly.
 Not offered in the placement test.
 
 **Stories are heard first.** Lines without a question ahead of them show their text at once. "Nie mogę teraz słuchać, pokaż tekst"
@@ -133,7 +134,7 @@ ones are stored when the lesson is finished. The lesson counts as done and nothi
 Levels finished before stay finished: they neither lock again nor collect new tasks. Without speech recognition, speaking uses
 self-assessment, so the list can always be emptied; listening needs a voice on the device.
 
-## 4. Lesson flow (`LessonController`)
+## 4. Lesson flow (`LessonState`, `LessonController`)
 
 ```mermaid
 stateDiagram-v2

@@ -30,7 +30,7 @@ The project's shared vocabulary. Code uses the names from the "In code" column; 
 | **Strength** | `Memory.strength` | Siła (paski) | 0–4, derived from the recall probability; bars in the word list |
 | **Warm-up** | `ExerciseFactory.warmUp` | 🔥 Rozgrzewka | Up to 3 due items from other units at the start of a vocabulary lesson |
 | **Adaptive exercise** | `ExerciseFactory.adaptive` | — | Exercise type matched to the item's box (recognition → recall) |
-| **Hearts** | `LessonController.hearts` | Serca | 5 per lesson; a hard mistake takes a heart |
+| **Hearts** | `LessonState.hearts` | Serca | 5 per lesson; a hard mistake takes a heart |
 | **Soft mistake** | `submit(soft = true)` | — | A mistake that costs no heart and the task does not come back (speech, story) |
 | **XP** | `AppState.xp` | XP | Experience points for lessons and sessions |
 | **Daily goal** | `AppState.goal` | Cel dnia | XP to earn per day (20 by default) |

@@ -24,7 +24,7 @@ pl.lisio.app
 ├─ di/                 AppGraph
 ├─ domain/
 │  ├─ content/         domain content models (ItemId, Unit, Lesson…)
-│  ├─ lesson/          LessonEngine, LessonPlanner, ExerciseKind, AnswerChecker
+│  ├─ lesson/          LessonState, LessonPlanner, ExerciseKind, AnswerChecker
 │  ├─ memory/          Scheduler, LeitnerScheduler, ItemMemory
 │  └─ progress/        Gamification (XP, streak, goal)
 ├─ data/
@@ -59,7 +59,7 @@ pl.lisio.app
 
 | Level | What | Where | Tools | Coverage goal |
 |---|---|---|---|---|
-| Domain unit tests | `Memory`/`Scheduler`, `normAnswer`, `speechScore`, `parseRich`, `ExerciseFactory`/`LessonPlanner`, `LessonEngine`, XP and streak | `commonTest` | `kotlin.test` | ≥ 80% of domain lines |
+| Domain unit tests | `Memory`/`Scheduler`, `normAnswer`, `speechScore`, `parseRich`, `ExerciseFactory`/`LessonPlanner`, `LessonState`, XP and streak | `commonTest` | `kotlin.test` | ≥ 80% of domain lines |
 | Content | validation of every package ([03](03-course-content.md#44-validation)) | `commonTest` / `androidHostTest` | `kotlin.test` + JSON loading | 100% of packages |
 | Migrations | saved JSON of an old version → new | `commonTest` | `kotlin.test` | every migration |
 | ViewModels | event → state | `commonTest` | `kotlinx-coroutines-test`, fake repositories | key flows (lesson, session) |
@@ -74,7 +74,7 @@ Today (32 tests), run by the pre-push hook before every push and by CI on every 
 ### Most important missing tests (in this order)
 
 1. **Full schema validation of `en-a1.json`** (rules from [03](03-course-content.md#44-validation)): uniqueness, `story.q.at`, speakers, allowed HTML.
-2. **`LessonController`/`LessonEngine`**: hearts, first encounter without penalty, failed tasks coming back, soft mistakes, finishing, the placement test in a lesson. Not possible without Compose today; requires extracting `LessonEngine` ([02](02-architecture.md#lesson-engine-as-a-pure-state-machine)).
+2. ✅ **Rules of a lesson** ([`LessonStateTest.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/LessonStateTest.kt), #245): hearts, first encounter without penalty, failed tasks coming back, soft mistakes, skipping, finishing, the placement test.
 3. **Day boundaries and time zones** in `Streak` (DST changes, travel).
 
 ### Test conventions

@@ -1,7 +1,6 @@
 package pl.lisio.app.ui
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pl.lisio.app.data.DayStat
@@ -18,6 +17,7 @@ import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.ExTag
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Journal
+import pl.lisio.app.logic.LessonState
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.PlacementTest
 import pl.lisio.app.logic.Planner
@@ -80,7 +80,7 @@ private val PRAISE = listOf(
 )
 
 /**
- * Lesson engine: step queue, hearts, repeating failed tasks at the end, saving to memory and the answer log.
+ * Connects the rules of a lesson ([LessonState]) with memory, the answer log, sounds and screens.
  * Grading rules: see the learning engine chapter of the wiki (engine v2, ADR-0009).
  */
 class LessonController(
@@ -89,46 +89,41 @@ class LessonController(
     private val replaced: List<Pair<QuietSkill, String>> = emptyList(),
 ) {
     private val postponedBefore = app.postponedCount()
-    val queue = steps.toMutableList()
-    var total = steps.size
-        private set
-    var idx by mutableIntStateOf(0)
-        private set
-    var stepId by mutableIntStateOf(0)
-        private set
-    var correct by mutableIntStateOf(0)
-        private set
-    var hearts by mutableIntStateOf(5)
-        private set
+    private val placement: PlacementTest? get() = (mode as? LessonMode.Placement)?.test
+    private val isPlacement get() = placement != null
+    private val isCheck get() = mode is LessonMode.Check
+
+    private var state by mutableStateOf(asksOnce().let { LessonState(steps, repeats = !it, heartsOn = !it && app.st.hearts) })
+    val queue: List<Ex> get() = state.queue
+    val total: Int get() = state.total
+    /** Number of the current task from 0; a new one means a new task. */
+    val stepId: Int get() = state.index
+    val correct: Int get() = state.done
+    val hearts: Int get() = state.hearts
+    val mistakes: Int get() = state.mistakes
+    /** Whether hearts apply in this lesson (the no-hearts setting turns them off). */
+    val heartsOn: Boolean get() = state.heartsOn
+    val current: Ex get() = state.current
+    val progress: Float get() = correct.toFloat() / maxOf(total, placement?.expectedQuestions ?: 0, 1)
+
     var feedback by mutableStateOf<Feedback?>(null)
         private set
     var outOfHearts by mutableStateOf(false)
-    var mistakes = 0
-        private set
-    private var combo = 0
-    private val failed = mutableSetOf<Ex>() // tasks answered wrong at least once
     private val time = ActiveTime(app.now())
 
     /** Mistakes session (#96): the earlier wrong answer to the current task; not shown again when the task comes back at the end. */
     private val earlier: Map<Ex, EarlierMistake> = app.known.takeIf { (mode as? LessonMode.Session)?.kind == SessionKind.MISTAKES }
         ?.let { c -> steps.mapNotNull { ex -> EarlierMistake.of(app.st, ex, c)?.let { ex to it } }.toMap() }.orEmpty()
-    val earlierMistake: EarlierMistake? get() = earlier[current]?.takeIf { idx < firstRound }
+    val earlierMistake: EarlierMistake? get() = earlier[current]?.takeIf { stepId < firstRound }
     private val firstRound = steps.size
     private val memoryBefore = app.wordStrengths()
-
-    private val placement: PlacementTest? get() = (mode as? LessonMode.Placement)?.test
-    private val isPlacement get() = placement != null
-    private val isCheck get() = mode is LessonMode.Check
 
     /** New lessons and reviews postpone skipped tasks; voluntary training, replays and finished levels do not. */
     private val postpones = !app.levelFinished() &&
         ((mode as? LessonMode.Lesson)?.replay == false || (mode as? LessonMode.Session)?.kind == SessionKind.REVIEW)
 
-    /** Whether hearts apply in this lesson (the no-hearts setting turns them off). */
-    val heartsOn: Boolean get() = app.st.hearts && !isPlacement && !isCheck
-
-    val current: Ex get() = queue[idx]
-    val progress: Float get() = correct.toFloat() / maxOf(total, placement?.expectedQuestions ?: 0, 1)
+    /** The placement test and the mastery check: no hearts, every task once. */
+    private fun asksOnce() = isPlacement || isCheck
 
     /** Saves an answer to the item's memory and the answer log. */
     fun mark(key: String?, grade: Grade, effort: Effort, code: String, mistake: MistakeType? = null, given: String? = null) {
@@ -156,7 +151,7 @@ class LessonController(
     fun rate(grade: Grade) {
         val ex = (current as? Ex.Flash)?.takeIf { turned } ?: return
         mark(ex.key, grade, ex.effort, ex.code)
-        if (grade == Grade.AGAIN) { mistakes++; combo = 0; failed += ex; queue.add(ex) } else { correct++; combo++ }
+        state = if (grade == Grade.AGAIN) state.wrong(guess = true) else state.right()
         advance()
     }
 
@@ -164,7 +159,7 @@ class LessonController(
     fun markMatch(key: String, ok: Boolean) = mark(key, if (ok) Grade.GOOD else Grade.AGAIN, Effort.RECOGNITION, "match")
 
     /** Read-only step (grammar card, story line). */
-    fun cardNext() { correct++; advance() }
+    fun cardNext() { state = state.read(); advance() }
 
     /**
      * Submits an answer.
@@ -197,20 +192,13 @@ class LessonController(
         if (ok && !storyText) Postponed.settle(app.st, ex)
         if (app.st.sound) app.platform.beep(ok)
         if (ok) {
-            correct++; combo++
+            state = state.right()
+            val combo = state.combo
             if (speakOnOk != null && app.speaksAlone) app.platform.tts.speak(speakOnOk)
             if (combo == 5 || combo == 8 || combo == 12) app.showToast(text(Res.string.toast_combo, combo))
             feedback = Feedback(true, text(PRAISE.random()), note = note, why = why, mnemonicWord = mnemonicWord)
         } else {
-            mistakes++; combo = 0
-            failed += ex
-            when {
-                soft || isPlacement || isCheck -> correct++
-                else -> {
-                    if (heartsOn && !firstTime) hearts--
-                    queue.add(ex)
-                }
-            }
+            state = state.wrong(soft, guess = firstTime)
             val title = when {
                 soft -> text(Res.string.feedback_soft)
                 firstTime && !isPlacement -> text(Res.string.feedback_new)
@@ -224,10 +212,7 @@ class LessonController(
     /** The placement test generates the next question based on the answer. */
     private fun onPlacementAnswer(test: PlacementTest, ok: Boolean) {
         test.answer(ok)
-        if (!test.finished) {
-            queue.add(app.factory().placementQuestion(test.currentUnit, test.step))
-            total = queue.size
-        }
+        if (!test.finished) state = state.ask(app.factory().placementQuestion(test.currentUnit, test.step))
     }
 
     /** Placement test: "I don't know" counts as a wrong answer and moves on without feedback. */
@@ -249,13 +234,13 @@ class LessonController(
         if (postpones) {
             postponeRemaining(needs)
         }
-        total -= dropRemaining(queue, idx, needs)
+        state = state.skip(needs)
         if (total <= 0) { app.goHome(); return } // nothing was done, so there is nothing to reward
         advance()
     }
 
     private fun postponeRemaining(needs: (Ex) -> Boolean) {
-        queue.drop(idx).filter(needs).forEach { ex ->
+        queue.drop(stepId).filter(needs).forEach { ex ->
             val skill = ex.quietSkill
             val key = ex.quietKey
             if (skill != null && key != null) Postponed.add(app.st, skill, key)
@@ -275,18 +260,19 @@ class LessonController(
     }
 
     /** For the matching exercise: a mistake does not end the task. */
-    fun matchMistake() { mistakes++; if (app.st.sound) app.platform.beep(false) }
+    fun matchMistake() { state = state.slip(); if (app.st.sound) app.platform.beep(false) }
 
     /** Out of hearts: turns hearts off (setting) and continues the lesson. */
     fun continueWithoutHearts() {
         app.store.update { hearts = false }
+        state = state.withoutHearts()
         outOfHearts = false
         advance()
     }
 
     fun next() {
         feedback = null
-        if (heartsOn && hearts <= 0) { outOfHearts = true; return }
+        if (state.outOfHearts) { outOfHearts = true; return }
         advance()
     }
 
@@ -296,10 +282,8 @@ class LessonController(
 
     private fun advance() {
         time.step(app.now())
-        if (correct >= total || idx + 1 >= queue.size) { finish(); return }
-        turned = false
-        idx++
-        stepId++
+        state = state.next()
+        if (state.finished) finish() else turned = false
     }
 
     fun restart() {
@@ -342,7 +326,7 @@ class LessonController(
             is LessonMode.Check -> {
                 xp = 10 + if (perfect) 5 else 0
                 st.sessions++
-                val ok = total - failed.size
+                val ok = state.firstTry
                 val unit = app.known.units[m.unit]
                 candoConfirmed = Mastery.finish(st, unit.id, ok, total, app.now())
                 if (candoConfirmed) cando = unit.cando
@@ -395,13 +379,12 @@ class LessonController(
         val rewards = app.reward(xp)
         if (rewards.goalHit && !isCheck) sub = text(Res.string.done_goal_hit)
         val subtitle = sub ?: plural(Res.array.done_streak, st.streak)
-        val acc = if (isCheck) (total - failed.size) * 100 / maxOf(1, total) else (total * 100) / maxOf(1, total + mistakes)
+        val acc = if (isCheck) state.firstTry * 100 / maxOf(1, total) else state.accuracy
         if (st.sound) app.platform.beep(true)
-        val tasks = total
         app.screen = Screen.Done(
             LessonResult(
                 title, subtitle, xp, acc, secs, cando, candoConfirmed, placement, kind,
-                tasks = tasks, firstTry = (tasks - failed.size).coerceAtLeast(0), goalHit = rewards.goalHit, courseDone = courseDone, achievements = rewards.achievements,
+                tasks = total, firstTry = state.firstTry, goalHit = rewards.goalHit, courseDone = courseDone, achievements = rewards.achievements,
                 memory = (memoryBefore to app.wordStrengths()).takeIf { (a, b) -> kind != ResultKind.LESSON && a != b },
                 art = ScreenArt.of(app, mode), words = queue.mapNotNull { newWord(it) }.distinct(),
             ),
@@ -414,14 +397,4 @@ private fun newWord(ex: Ex): Word? = when {
     ex is Ex.Pick && ex.tag == ExTag.NewWord -> ex.w
     ex is Ex.Mc && ex.tag == ExTag.NewWord -> ex.w
     else -> null
-}
-
-/**
- * Removes the steps after [from] that match [needs] and returns how many distinct unfinished steps
- * (from [from] on, the current one included) were dropped, so the lesson total can shrink by that much.
- */
-internal fun dropRemaining(queue: MutableList<Ex>, from: Int, needs: (Ex) -> Boolean): Int {
-    val dropped = queue.subList(from, queue.size).filter(needs).distinct().size
-    for (i in queue.lastIndex downTo from + 1) if (needs(queue[i])) queue.removeAt(i)
-    return dropped
 }

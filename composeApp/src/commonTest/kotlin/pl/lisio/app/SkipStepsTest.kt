@@ -1,11 +1,11 @@
 package pl.lisio.app
 
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.LessonState
 import pl.lisio.app.logic.needsListening
 import pl.lisio.app.logic.needsSpeaking
 import pl.lisio.app.model.Sentence
 import pl.lisio.app.model.Word
-import pl.lisio.app.ui.dropRemaining
 import kotlin.test.*
 
 class SkipStepsTest {
@@ -28,16 +28,16 @@ class SkipStepsTest {
     @Test
     fun skippingDropsLaterListeningStepsAndCountsDistinctOnes() {
         // the dictation failed earlier and came back at the end of the queue
-        val queue = mutableListOf<Ex>(typed, dictation, speak, listenBuild, typed, dictation)
-        val dropped = dropRemaining(queue, from = 1) { it.needsListening() }
-        assertEquals(2, dropped) // the current dictation (counted once) and the listening build
-        assertEquals(listOf<Ex>(typed, dictation, speak, typed), queue) // current step stays until the lesson moves on
+        val lesson = LessonState(listOf(typed, dictation, speak, listenBuild)).right().next().wrong()
+        val s = lesson.skip { it.needsListening() }
+        assertEquals(lesson.total - 2, s.total) // the current dictation (counted once) and the listening build
+        assertEquals(listOf(typed, dictation, speak), s.queue) // the current step stays until the lesson moves on
     }
 
     @Test
     fun skippingSpeakingKeepsOtherSteps() {
-        val queue = mutableListOf<Ex>(speak, typed, speak.copy(key = "e"))
-        assertEquals(2, dropRemaining(queue, from = 0) { it.needsSpeaking() })
-        assertEquals(listOf<Ex>(speak, typed), queue)
+        val s = LessonState(listOf(speak, typed, speak.copy(key = "e"))).skip { it.needsSpeaking() }
+        assertEquals(1, s.total)
+        assertEquals(listOf(speak, typed), s.queue)
     }
 }

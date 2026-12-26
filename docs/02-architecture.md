@@ -48,6 +48,7 @@ composeApp/src/
 │     ├─ logic/Planner.kt       daily planner (the "Learn" button)
 │     ├─ logic/Placement.kt     adaptive placement test
 │     ├─ logic/Streak.kt        streak, daily goal, streak freezes
+│     ├─ logic/LessonState.kt   rules of a lesson: queue, hearts, repeats, end
 │     ├─ logic/Text.kt          answer normalization, speech scoring, content HTML parser
 │     ├─ ai/Claude.kt           Messages API client + ready-made prompts (Prompts)
 │     ├─ platform/              platform service interfaces (PlatformServices, Tts, ...)
@@ -79,7 +80,8 @@ flowchart TD
 ```
 
 - **`AppController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/AppController.kt)) ties everything together: the course, `Store`, the AI client, platform services, navigation (`Screen`, `Tab`), toast, progress counters and lesson start.
-- **`LessonController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt)) is the engine of a single lesson: step queue, hearts, repeating failed tasks, saving to memory, XP and switching to the result screen.
+- **`LessonState`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt)) holds the rules of a single lesson: step queue, hearts, repeating failed tasks, skipping, the end. It is immutable, and every rule is a function that returns the next state.
+- **`LessonController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt)) connects it with memory, the answer log, sounds, XP and the result screen.
 - **Compose state** is `mutableStateOf` fields in the controllers. `Store.version` is a counter that forces recomposition after `AppState` changes.
 - **Long lists** are lazy (`ListTab` in `HomeScreen.kt`), because a decoded picture takes about 1 MB. Filter the data before the list is built. Never leave a composable loop early (`return@forEach`) for hidden rows: the state of the rows gets mixed up and the app crashes (#216).
 - **Navigation** is a `sealed class Screen` in a single `when` in `App.kt`, without a back stack.
@@ -104,7 +106,7 @@ flowchart TD
 |---|---|---|---|
 | A1 | ~~**Progress keys based on position**~~ fixed in #18: keys are stable content IDs ([ADR-0004](adr/0004-stable-content-ids.md)) | — | — |
 | A2 | **`AppController` does everything** | Every screen depends on the whole app. Hard to test and to preview (`@Preview`) | `ui/AppController.kt` |
-| A3 | **Lesson engine mixed with UI and navigation** | `LessonController` sets `app.screen`, plays sounds, saves state. Lesson rules cannot be tested without Compose | `ui/LessonController.kt` |
+| A3 | ~~**Lesson engine mixed with UI and navigation**~~ the rules of a lesson are in `logic/LessonState.kt` since #245. `LessonController` still opens the result screen itself, until screens have ViewModels (step 8) | — | `ui/LessonController.kt` |
 | A4 | **Mutable `AppState` + `version` counter** | Changing a field without `save()` does not refresh the UI. No atomicity, easy to get inconsistent | `data/AppState.kt` |
 | A5 | **Saving the whole state as one JSON on every answer** | At C1–C2 (thousands of items) saving gets slow. Limited answer history | `Store.save()` |
 | A6 | **No state versioning or migrations** | Changing the shape of `AppState` can silently reset progress (`catch → AppState()`) | `Store.load()` |
@@ -128,7 +130,7 @@ flowchart TB
         Screens[Screens: stateless composables] --> VM[ViewModel: UiState + onEvent]
     end
     subgraph domain [Domain: pure Kotlin]
-        Engine[LessonEngine]
+        Engine[LessonState]
         Planner[LessonPlanner]
         SRS[Scheduler: reviews]
         Check[AnswerChecker]
@@ -154,7 +156,7 @@ flowchart TB
 
 | Layer | Package | Contains | Must not |
 |---|---|---|---|
-| **Domain** | `pl.lisio.app.domain` | Domain models (`ItemId`, `ItemMemory`, `LessonPlan`, `Exercise`), `LessonEngine` (lesson state machine), `LessonPlanner` (today's `ExerciseFactory`), `Scheduler` (today's `Memory`), `AnswerChecker`, XP and streak rules | import `androidx.compose.*`, `io.ktor.*`, `platform.*`; read the clock other than through `Clock` |
+| **Domain** | `pl.lisio.app.domain` | Domain models (`ItemId`, `ItemMemory`, `LessonPlan`, `Exercise`), `LessonState` (lesson state machine), `LessonPlanner` (today's `ExerciseFactory`), `Scheduler` (today's `Memory`), `AnswerChecker`, XP and streak rules | import `androidx.compose.*`, `io.ktor.*`, `platform.*`; read the clock other than through `Clock` |
 | **Data** | `pl.lisio.app.data` | Repositories (interface + implementation), content DTOs (`@Serializable`), state migrations, AI client | know screens or ViewModels |
 | **Presentation** | `pl.lisio.app.feature.<name>` | `XxxScreen` (composable), `XxxViewModel`, `XxxUiState`, `XxxEvent` | contain learning rules (e.g. how much XP a lesson gives) |
 | **Design system** | `pl.lisio.app.designsystem` | Theme, colors, typography, components (`Btn3D`, `OptionCard`, ...) | depend on app features |
@@ -179,7 +181,7 @@ sealed interface LessonEvent {
 }
 
 class LessonViewModel(
-    private val engine: LessonEngine,
+    private val lesson: LessonState,
     private val progress: ProgressRepository,
     private val effects: LessonEffects,      // sound, text-to-speech: injected, easy to replace in tests
 ) : ViewModel() {
@@ -199,16 +201,21 @@ fun LessonScreen(state: LessonUiState, onEvent: (LessonEvent) -> Unit) { ... }  
 
 ### Lesson engine as a pure state machine
 
+Done in #245, as an immutable state instead of a class with a state inside: a ViewModel can publish it as it is, and a test needs no fakes.
+
 ```kotlin
-// domain/lesson/LessonEngine.kt: no Compose, no platform
-class LessonEngine(plan: LessonPlan, private val rules: LessonRules) {
-    fun current(): Exercise
-    fun submit(result: AnswerResult): EngineUpdate   // returns: feedback, whether to take a heart, whether to repeat the task
-    fun next(): EngineState                            // Running | OutOfHearts | Finished(LessonOutcome)
+// logic/LessonState.kt: no Compose, no platform
+data class LessonState(val queue: List<Ex>, val repeats: Boolean, val heartsOn: Boolean, val hearts: Int, ...) {
+    fun right(): LessonState
+    fun wrong(soft: Boolean, guess: Boolean): LessonState   // takes a heart, puts the task at the end
+    fun skip(needs: (Ex) -> Boolean): LessonState
+    fun next(): LessonState                                 // the next task, or finished = true
 }
 ```
 
-`LessonOutcome` (XP, accuracy, time, answers) goes to `ProgressRepository` and `Gamification`.
+Still in `LessonController`: XP, the texts of the feedback and what a finished lesson changes in the progress.
+
+The target: a `LessonOutcome` (XP, accuracy, time, answers) goes to `ProgressRepository` and `Gamification`.
 The result screen gets a ready object. This makes all lesson logic (hearts, repeating mistakes, "soft" mistakes in stories, the placement test) unit-testable.
 
 ### Navigation
@@ -286,7 +293,7 @@ Every step leaves a working app. Details and status are in [12](12-roadmap-and-t
 | 3 | **Stable content IDs + progress key migration** ([ADR-0004](adr/0004-stable-content-ids.md)) | A1 | 1 |
 | 4 | `schemaVersion` in saved state + migrations | A6 | 1 |
 | 5 | Desktop target + `DesktopServices` + wide window layout | — | 2 |
-| 6 | Extract `LessonEngine` from `LessonController` + tests | A3 | 3 |
+| 6 | ✅ Rules of a lesson (`LessonState`) out of `LessonController` + tests (#245) | A3 | 3 |
 | 7 | **Asynchronous** repositories instead of direct `Store` access; immutable state + `StateFlow` | A4, A11 | 3 |
 | 8 | ViewModels per screen; screens without `AppController`; `Navigator` | A2, A10 | 3 |
 | 9 | SQLDelight + answer log ([ADR-0008](adr/0008-data-persistence.md)) | A5 | 3 |

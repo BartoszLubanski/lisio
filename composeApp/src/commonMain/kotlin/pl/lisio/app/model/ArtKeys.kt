@@ -15,9 +15,11 @@ object ArtKeys {
         // English A2
         "small-talk", "looks", "character", "childhood", "family-history", "dream-home", "moving", "neighbours",
         "cooking", "tastes", "fruit", "street-market", "fitting-room", "online-shopping", "dining-out", "house-party",
+        "directions", "public-transport", "airport", "holiday-plans", "sightseeing", "hostel", "driving", "cultures",
+        "exams", "language-learning", "job-hunting", "office", "professions", "devices", "internet", "problems",
     )
     /** Section scenes at the top of a stretch of the path: `files/art/scene-<key>.webp`. */
-    val SCENES = setOf("town", "home", "street", "park", "station", "lake", "suburb", "market")
+    val SCENES = setOf("town", "home", "street", "park", "station", "lake", "suburb", "market", "harbour", "campus")
     /** Pictures of people who speak in stories, conversations and exam tasks: `files/art/avatar-<key>.webp`. */
     val AVATARS = setOf(
         "girl", "boy", "kid", "woman", "man", "grandma", "grandpa", "teacher", "doctor", "waiter", "saleswoman",

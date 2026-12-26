@@ -664,3 +664,195 @@ costume	person	One child in a green dinosaur costume with a tail and a hood with
 join	scene	Three friends at a table wave and point to an empty chair, a woman with a cup walks towards them, close view, the people fill most of the picture	a pale cafe
 midnight	object	One big round wall clock with only one single long black hand that points straight up to the top of the clock face, a full moon and stars in the dark blue night sky behind it	a dark blue night
 host	scene	A smiling man in an apron opens the door wide and welcomes two guests with flowers, close view, the people fill most of the picture	a pale house entrance
+traffic-lights	object	One large traffic light with red, yellow and green lamps, the green lamp shines	a pale street with houses
+crossroads	place	Aerial view of a crossroads, two straight grey roads with white dashed lines cross each other in the middle like a plus sign, four corners with small houses and trees	green trees
+roundabout	place	A round road junction with a green circle with flowers in the middle and two cars driving around it, seen from above	pale fields
+pavement	action	A woman with a dog walks on a wide grey pavement next to a road with a car, close view, the person fills most of the picture	a pale street
+straight-on	object	A long straight road that leads to the horizon with a big white arrow pointing forward painted on it	pale green fields
+cross	action	A man with a briefcase walks across the street on a white striped crossing, close view, the person fills most of the picture	a pale street
+tunnel	object	A train comes out of a dark round tunnel in a green hill	a pale sky
+tower	object	One tall round stone tower with small windows and a flag on the top	a pale old town
+statue	object	One stone statue of a man on a horse standing on a high base	a pale town square
+fountain	object	One large round stone fountain with water splashing up	a pale town square
+town-hall	object	One old town hall, a wide building with arches, a square clock tower with a pointed green roof and a flag, wide stairs, no cross	a pale town square
+building	object	One tall modern building with many rows of windows and a glass entrance	a pale sky
+platform	scene	Three people with suitcases stand on a railway platform and wait, the train arrives, close view, the people fill most of the picture	a pale station roof
+timetable	action	A woman stands in front of a big board with rows of lines and small clocks at a station and points at one line, close view, the person fills most of the picture	a pale station
+delay	scene	Bored travellers sit on their suitcases on an empty platform, a man looks at his watch, close view, the people fill most of the picture	a pale station
+miss-the-bus	place	A red city bus drives away on the right, behind it on the left a man with a bag runs after it with one arm up	a pale street
+passenger	person	A woman with a handbag sits in a bus seat and looks out of the large window	a pale street outside
+seat	object	One row of two empty blue train seats next to a window	a pale landscape outside
+get-on	place	Side view of a red city bus with an open front door, a woman with a backpack stands on the pavement with one foot on the step and goes in, her back to us	a pale bus stop
+get-off	action	A man with a backpack steps down out of a tram onto the pavement, seen from the front, close view, the person fills most of the picture	a pale street
+return-ticket	object	Two train tickets with a big arrow pointing right and a big arrow pointing left between two small towns	a pale map
+tram	object	One red and cream city tram on rails, seen from the side	a pale city street
+journey	object	A long road winds through green hills from a small village to a far city, a red car on it	a pale sky
+change-trains	place	A platform between two trains, a blue train on the left and a red train on the right, a woman with a suitcase walks from the blue train to the red train	a pale station
+flight	object	A white plane flies above the clouds, a curved dotted line behind it	a pale blue sky
+gate	scene	Travellers with small suitcases wait in line at a desk in an airport, a glass door and a plane outside, close view, the people fill most of the picture	a pale airport hall
+departures	object	A big blue airport sign with a white plane pointing up	a pale airport hall
+arrivals	scene	A man with flowers opens his arms to a woman who comes out of an airport door with a suitcase, close view, the people fill most of the picture	a pale airport hall
+hand-luggage	object	One small blue cabin suitcase with a long handle and four wheels standing next to a backpack in front of plane seats	a pale plane cabin
+security-check	scene	A traveller puts his bag into a grey tray on a belt, a guard in uniform stands behind it, close view, the people fill most of the picture	a pale airport
+take-off	object	One white plane rises steeply from the runway, its nose up, wheels just above the ground	a pale airport and sky
+land	object	Side view of one white passenger plane just above the ground, wheels down, nose slightly up, small white smoke where the back wheels touch the runway	a pale airport
+abroad	action	A woman with a suitcase and a camera looks at a big round temple with palms in a foreign warm city, close view, the person fills most of the picture	a pale warm sky
+window-seat	action	A man in a plane seat looks out of the oval window at clouds, close view, the person fills most of the picture	a pale plane cabin
+fly	object	A flock of five wild geese fly in a V shape in the sky	a pale sky with hills
+tent	object	One large orange tent with an open door	a pale meadow with trees
+campsite	place	A campsite with four colourful tents, a campfire and a camper van between trees	a lake
+sleeping-bag	action	A man lies in a blue sleeping bag on the ground, only his face is visible, asleep, close view, the person fills most of the picture	a pale tent
+sunglasses	object	One large pair of black sunglasses lying on yellow sand next to a shell	a pale beach
+sun-cream	object	One closed orange plastic bottle of sun lotion with a flip cap and a sun symbol, lying on a striped beach towel next to a straw hat	a pale beach
+sunbathe	action	A woman in a light long-sleeved beach dress and a sun hat lies on a deck chair in the sun, close view, the person fills most of the picture	a pale beach with the sea
+souvenir	object	A small stall shelf with a snow globe with a tower inside, a painted plate and a small wooden boat	a pale holiday town
+guide	scene	A woman with a raised small red flag talks to a group of tourists and points at an old building, close view, the people fill most of the picture	a pale old town
+sightseeing	scene	Two tourists with a camera and a hat sit on the top deck of an open red bus and look at an old temple, close view, the people fill most of the picture	a pale old city
+tour	scene	A small boat full of tourists goes on a river between old houses, a guide with a microphone stands at the front, close view, the people fill most of the picture	a pale old town
+postcard	object	One postcard with a beach and a palm tree on it, pinned to a board	a pale wall
+adventure	action	A woman with a big backpack and a map stands on a rock and looks at a wild green valley with a waterfall, close view, the person fills most of the picture	a pale sky
+castle	object	One old stone castle with towers and a gate on a hill	a pale sky with hills
+palace	object	One long white palace with columns, many windows and a garden with flower beds in front	a pale sky
+ruins	object	Broken stone columns and walls of an ancient temple on dry grass	a pale warm sky
+gallery	scene	Two visitors stand in front of three big framed abstract pictures on a white wall, close view, the people fill most of the picture	a pale gallery hall
+painting	object	One large painting of a sunny landscape in a wide golden frame hanging on a wall	a pale wall
+exhibition	scene	Visitors walk between glass cases with old vases and masks in a big hall, close view, the people fill most of the picture	a pale museum
+entrance	action	A woman walks through a big open door into a building, seen from behind, a green arrow points at the door, close view, the person fills most of the picture	a pale building
+exit	object	One door with a green sign above it that shows a running figure and an arrow	a pale corridor
+ticket-office	scene	A man buys a ticket at a small window, a clerk behind the glass gives it to him, close view, the people fill most of the picture	a pale old building
+crowd	scene	A big crowd of people stands close together on a square, seen from a little above, close view, the people fill most of the picture	a pale town square
+ancient	object	One complete ancient Greek temple with rows of white columns on a hill	a pale blue sky
+famous	scene	A woman in a long elegant red dress with sleeves smiles on a red carpet, photographers with cameras behind her, close view, the people fill most of the picture	a pale evening hall
+hostel	scene	A room with three bunk beds and backpacks, a young man sits on a lower bed and talks to another, close view, the people fill most of the picture	a pale room
+view	place	A wide view from a balcony over a blue bay with mountains, small boats and white houses, a small woman seen from behind at the railing	a pale sky
+check-in	scene	A couple with suitcases at a hotel desk gets a key from a smiling receptionist, close view, the people fill most of the picture	a pale hotel hall
+check-out	place	A man with a suitcase on wheels walks out of the glass door of a hotel and waves goodbye to the receptionist behind him	a pale hotel hall
+included	object	A hotel breakfast tray with a croissant, juice and coffee on a bed next to a room key	a pale hotel room
+air-conditioning	object	One plain white air conditioner without any letters high on a wall, light blue wavy lines of cold air come out of it	a pale room with a hot sun in the window
+blanket	object	One thick folded red checked blanket on the end of a bed	a pale bedroom
+pillow	object	One large soft white pillow on a bed	a pale bedroom
+hairdryer	object	One large pink hairdryer that blows air	a pale bathroom shelf
+socket	object	One white electric wall socket with two round holes and a plug with a cable just in front of it	a pale wall
+available	scene	A receptionist points with an open hand at an open door of an empty tidy hotel room and invites a guest, close view, the people fill most of the picture	a pale corridor
+lock	action	A man turns a key in the lock of a closed front door, seen from the side, close view, the person fills most of the picture	a pale hallway
+driving-licence	object	One pink plastic card with a small portrait of a man and a small car symbol, car keys next to it	a pale table
+petrol-station	place	A petrol station with a flat roof, two fuel pumps and a car	a pale road
+motorway	place	A wide straight motorway with many lanes, cars and lorries, and a bridge over it	green fields
+car-park	place	A big car park with rows of colourful parked cars, seen from above at an angle	a pale building
+traffic-jam	place	Many colourful cars stand bumper to bumper in three long rows on a city street, red brake lights, nobody on the street	a pale city
+speed-limit	object	One round road sign on a post, white with a thick red ring and the black number 50 in the middle, next to a road	a pale road with fields
+seat-belt	action	A woman in a car seat pulls a black seat belt across her chest and fastens it, close view, the person fills most of the picture	a pale car window
+tyre	object	One large black rubber car tyre standing upright	a pale garage
+engine	object	One large grey car engine with pipes and belts under the open bonnet of a red car	a pale garage
+wheel	object	One wooden wagon wheel with spokes leaning against a wall	a pale barn
+lorry	object	One big green lorry with a long trailer, seen from the side	a pale road
+motorbike	object	One large red motorbike with a black seat, seen from the side	a pale road
+culture	scene	A woman in a long red dress with sleeves dances flamenco while a man plays the guitar, close view, the people fill most of the picture	a pale old Spanish yard
+tradition	scene	A family paints colourful Easter eggs at a table with a basket and spring flowers, close view, the people fill most of the picture	a pale kitchen
+foreign	object	Coins and banknotes in different colours and shapes, three small flags and a globe	a pale table
+tourist	person	A tourist with a hat, a camera around his neck and a folded map in his hands looks around	a pale old town
+border	place	A road closed by one long thin red and white striped barrier pole, a small guard house next to it, green hills behind	pale hills
+capital	object	A map of a country with one large red star on the main city and small dots for other towns	a pale table
+flag	object	One large plain green and yellow striped flag waving on a tall pole	a pale sky
+population	object	Many small simple figures of people in different colours standing on a large map of a country	a pale table
+continent	object	A flat map with only one big green continent, Africa, in the middle of a blue sea	a pale shelf
+festival	scene	People with raised hands in front of an open-air stage with colourful lights and flags, close view, the people fill most of the picture	a pale evening sky
+nationality	scene	Four smiling people from different parts of the world in different traditional clothes stand side by side, close view, the people fill most of the picture	a plain pale wall
+world	object	The round planet Earth with blue seas and green lands, a small plane and a small ship around it	a pale sky with a few stars
+subject	object	A row of school books with symbols on the covers: a globe, a triangle, a flask and a music note	a pale classroom
+maths	object	A triangle, a circle and a cube drawn with chalk on a green board, a compass and a set square next to them	a pale classroom
+science	object	Two glass flasks with green and blue liquid and a microscope on a table	a pale laboratory
+history	object	One silver knight's helmet and an old paper scroll with a red wax seal next to a stack of old books	a pale museum room
+geography	object	A globe standing on an open atlas with maps	a pale classroom
+art	object	A painter's palette with colours, brushes in a jar and a small canvas on an easel	a pale studio
+exam	scene	Students sit at separate desks in rows and write on paper in silence, a teacher stands in front, close view, the people fill most of the picture	a pale hall
+mark	action	A happy girl shows a sheet of paper with a big gold star on it, close view, the person fills most of the picture	a pale classroom
+pass	action	A happy student jumps with joy and holds a rolled diploma with a red ribbon, close view, the person fills most of the picture	a pale school building
+fail	action	A sad student sits on a step with his head in his hands, a paper with a big red cross lies next to him, close view, the person fills most of the picture	a pale school building
+revise	action	A student sits at night at a desk with piles of books and coloured notes and reads, close view, the person fills most of the picture	a pale room with a lamp
+university	place	A big old university building with columns, wide stairs and students with books	green lawns
+dictionary	object	One very thick closed dictionary with coloured index tabs along the pages	a pale desk
+translate	action	A woman with headphones sits between two people and speaks into a small microphone, two speech bubbles in different colours, close view, the person fills most of the picture	a pale conference room
+spell	action	A girl puts three square wooden tiles with the letters C, A, T in a row on a table, close view, the person fills most of the picture	a pale room
+grammar	object	Colourful puzzle pieces that join into one row on an open exercise book	a pale desk
+improve	action	A man climbs up big steps that look like piles of books, each step higher, a small flag at the top, close view, the person fills most of the picture	a pale sky
+practise	action	A girl plays scales on a piano with a serious face, a clock on the piano, close view, the person fills most of the picture	a pale living room
+fluent	scene	A smiling woman talks fast and easily with two foreign friends, large speech bubbles between them, close view, the people fill most of the picture	a pale terrace
+mean	action	A man points at one word in an open book and looks up with a questioning face, close view, the person fills most of the picture	a pale library
+explain	scene	A teacher explains a drawing on a board to one student and points at it, close view, the people fill most of the picture	a pale classroom
+accent	person	A man with a beret and a striped shirt speaks, a speech bubble with a small tower in it	a plain pale wall
+beginner	action	A man on ice skates for the first time holds on to the fence with both hands, his legs apart, close view, the person fills most of the picture	a pale ice rink
+correct	object	One sheet of paper with a big green check mark and a green pen next to it	a pale desk
+apply-for	action	A woman at a desk fills in a form and puts it into an envelope, a laptop next to her, close view, the person fills most of the picture	a pale room
+interview	scene	A young man in a suit sits on a chair opposite a woman and a man behind a desk with papers, close view, the people fill most of the picture	a pale office
+experience	person	An older carpenter with grey hair and a leather apron stands in front of many tools and wooden chairs he has made	a pale workshop
+cv	object	One big white sheet of paper seen from the front, a small portrait photo in the top corner, grey lines and dots below it, a blue pen lies on it	a pale desk
+salary	object	One open envelope with banknotes in it next to a calendar page with one day in a red circle	a pale desk
+full-time	object	One big simple round clock, the whole clock face is filled with solid orange, two dark hands	a pale office
+part-time	object	One big simple round clock, exactly the right half of the clock face is filled with solid orange, the left half is white, two dark hands	a pale cafe
+unemployed	action	A sad man in a shirt sits on a park bench on a working day, an open folder with papers next to him, his hand on his forehead, close view, the person fills most of the picture	a pale living room
+skill	action	A man juggles with five coloured balls, focused and calm face, close view, the person fills most of the picture	a pale park
+career	action	A woman in a suit climbs a tall ladder that leans against a high office building, close view, the person fills most of the picture	a pale sky
+hire	scene	A manager shakes hands with a happy new worker and gives him a badge, close view, the people fill most of the picture	a pale office
+quit	action	A man with a box full of his office things and a plant walks happily out of an office door, close view, the person fills most of the picture	a pale office
+project	scene	Three colleagues stand around a table with a big plan and a small model of a house, close view, the people fill most of the picture	a pale office
+deadline	object	A calendar page with one day in a thick red circle and an alarm clock in front of it	a pale desk
+report	object	One thick stapled report with a chart with coloured bars on the cover	a pale desk
+printer	object	One white office printer with a sheet of paper coming out	a pale office
+print	action	A woman stands at a big office printer and takes warm printed pages out of it, close view, the person fills most of the picture	a pale office
+document	object	A sheet of paper with grey lines, a blue stamp and a paper clip	a pale desk
+copy	object	Two identical sheets of paper with the same drawing of a green tree, one lies next to the other on a copy machine	a pale office
+sign	action	A man writes his signature at the bottom of a paper with a fountain pen, close view, the person fills most of the picture	a pale desk
+reply	action	A woman types an answer on a laptop, an envelope with a curved arrow above the screen, close view, the person fills most of the picture	a pale office
+prepare	action	A man puts plates, a jug of water and papers on a big table before the guests come, close view, the person fills most of the picture	a pale meeting room
+presentation	scene	A woman stands in front of a big screen with a simple coloured chart and speaks to four sitting people, close view, the people fill most of the picture	a pale meeting room
+client	scene	A man in a suit shows a plan to a woman with a handbag across a desk, close view, the people fill most of the picture	a pale office
+lawyer	person	A woman in a black robe with a white collar holds a thick law book, a pair of golden scales next to her	a pale court room
+journalist	scene	A woman reporter holds a microphone with a blue foam ball towards a man in a suit who speaks, a notebook in her other hand, close view, the people fill most of the picture	a pale street
+actor	person	A man in an old royal costume stands on a theatre stage and speaks with one arm raised	a pale red curtain
+scientist	person	A woman in a white coat and safety glasses looks into a microscope	a pale laboratory
+hairdresser	scene	A hairdresser cuts the hair of a sitting woman with scissors in front of a mirror, close view, the people fill most of the picture	a pale hair salon
+plumber	action	A man in blue overalls lies under a kitchen sink and repairs a pipe with a big spanner, close view, the person fills most of the picture	a pale kitchen
+electrician	action	A man in overalls and a yellow helmet stands on a ladder and connects the cables of a ceiling lamp, close view, the person fills most of the picture	a pale room
+builder	action	A woman in a yellow helmet and an orange vest lays red bricks on a wall, close view, the person fills most of the picture	a pale building site
+photographer	action	A man looks through a big camera with a long lens on a tripod, close view, the person fills most of the picture	a pale studio
+writer	action	A woman with glasses sits at an old typewriter, a pile of paper and a cup next to her, close view, the person fills most of the picture	a pale room with bookshelves
+astronaut	person	An astronaut in a white space suit with an open helmet stands and waves	a dark blue sky with stars and a grey moon ground
+cleaner	action	A man in a green uniform mops the floor of an office hall, a yellow bucket next to him, close view, the person fills most of the picture	a pale office hall
+screen	object	One large computer screen on a stand that shows a simple landscape	a pale desk
+keyboard	object	One white computer keyboard with many blank keys, seen from above at an angle	a pale desk
+laptop	object	One open silver laptop with a blue screen	a pale desk
+tablet	action	A woman on a sofa draws with a finger on a flat tablet on her knees, close view, the person fills most of the picture	a pale living room
+charger	object	One white phone charger with a cable connected to a phone	a pale table
+battery	object	One large green and black battery standing upright	a pale table
+app	object	One large phone, on its screen six big square icons with round corners in different plain colours: a sun, a music note, a heart, a clock, a letter, a camera	a pale table
+download	object	A laptop with a big blue arrow pointing down onto a small tray on the screen	a pale desk
+click	object	A computer mouse with a hand on it and a white arrow cursor with small lines around its tip	a pale desk
+headphones	object	One large pair of orange headphones	a pale desk
+button	object	One big round red button on a grey box, a finger is just above it	a pale table
+search	action	A woman kneels on the floor and looks into a big open box, things from the box lie around her, she looks for something, close view, the person fills most of the picture	a pale living room
+account	object	A laptop screen that shows a round portrait of a smiling woman and a small house icon	a pale desk
+log-in	object	A phone with a green open padlock on the screen and a small key next to it	a pale table
+log-out	object	One phone, on its screen a big simple symbol: an open door frame and a thick red arrow that points out of it to the right	a pale desk
+delete	object	A sheet of paper that falls into an open rubbish bin on a computer screen	a pale desk
+save	object	A computer screen with a folder, a sheet of paper goes into it, a green check mark next to it	a pale desk
+post	action	A young woman takes a picture of her plate with a phone, small hearts fly up from the phone, close view, the person fills most of the picture	a pale cafe
+follow	animal	One mother duck walks in front and four small yellow ducklings follow her in a line	a pale meadow with a pond
+link	object	Two large metal chain links joined together, one blue and one orange	a pale desk
+virus	object	One round green virus ball with small spikes, seen big through a magnifying glass	a pale table
+stranger	scene	An unknown man in a long coat, hat and dark glasses stands at a garden gate, a boy looks at him from the house window, close view, the people fill most of the picture	a pale street
+private	object	One diary with a small golden lock on it and a small key	a pale desk
+update	object	A phone screen with two curved green arrows that form a circle	a pale table
+problem	scene	A man and a woman stand next to a car with smoke coming out of the open bonnet and look worried, close view, the people fill most of the picture	a pale road
+solve	action	A woman puts the last piece into a big colourful puzzle on a table, close view, the person fills most of the picture	a pale room
+advice	scene	An older man sits next to a sad young man on a bench and talks to him kindly, one hand on his shoulder, close view, the people fill most of the picture	a pale park
+opinion	scene	A man shows thumbs up and a woman next to him shows thumbs down in front of a modern colourful sculpture, close view, the people fill most of the picture	a pale gallery
+agree	scene	Two colleagues smile, nod and shake hands over a table, close view, the people fill most of the picture	a pale office
+disagree	scene	A man and a woman stand face to face, one with crossed arms shakes his head, two speech bubbles in red and blue, close view, the people fill most of the picture	a pale office
+reason	action	A detective with a magnifying glass follows small wet footprints on the floor to a puddle under a pipe, close view, the person fills most of the picture	a pale corridor
+decide	action	A man stands in front of two different doors, a green one and a yellow one, and thinks, close view, the person fills most of the picture	a plain pale wall
+hope	action	A woman looks at the sky through a window after the rain with a hopeful smile, hands together, close view, the person fills most of the picture	a pale window with a small rainbow
+believe	scene	A boy with chocolate on his face says no and his mother looks at him with a raised eyebrow, an empty box of chocolates on the table, close view, the people fill most of the picture	a pale kitchen
+sure	action	A confident woman with one hand on her hip shows thumbs up, close view, the person fills most of the picture	a plain pale wall
+argue	scene	A man and a woman argue in a kitchen, both with angry faces and raised hands, close view, the people fill most of the picture	a pale kitchen
+boarding-pass	object	One big white rectangular card with rounded corners, on it a small blue plane symbol, short grey lines and a black barcode along the right edge, seen from the front	a pale table

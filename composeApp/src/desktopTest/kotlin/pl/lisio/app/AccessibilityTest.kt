@@ -13,8 +13,10 @@ import org.jetbrains.skia.Bitmap
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.SessionKind
+import pl.lisio.app.logic.SpeedRound
 import pl.lisio.app.ui.*
 import kotlin.math.abs
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -46,8 +48,8 @@ class AccessibilityTest : ScreenShots() {
         look("result of a part", 780) { DoneScreen(a, done.copy(words = emptyList(), cando = listOf("Potrafię się przywitać i pożegnać o każdej porze dnia"), candoConfirmed = true)) }
         look("goal", 780) { GoalReachedScreen(a) {} }
         look("badge", 780) { AchievementUnlockedScreen(a, "streak_7") {} }
-        val fast = busy(ThemeMode.LIGHT).also { it.startSpeedRound() }
-        val round = assertNotNull(fast.speed)
+        val fast = busy(ThemeMode.LIGHT)
+        val round = SpeedSession(course, SpeedRound.known(fast.st, course), Random(1))
         look("speed round, start", 780) { SpeedRoundScreen(fast, round) }
         round.started = true
         look("speed round", 780) { SpeedRoundScreen(fast, round) }
@@ -104,20 +106,47 @@ class AccessibilityTest : ScreenShots() {
     }
 
     /** With a system font of 200% words may get a bit smaller, but none is broken in two and no title is cut at the side. */
-    @Test fun aFontTwiceAsLargeBreaksNoWord() {
-        val faults = faults(font = 2f) { _, scene ->
-            scene.spoken().flatMap { n ->
-                val layouts = mutableListOf<TextLayoutResult>()
-                n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
-                layouts.flatMap { l ->
-                    val text = l.layoutInput.text.text
-                    val broken = (0 until l.lineCount - 1).map { l.getLineEnd(it) }.filter { it in 1 until text.length && text[it - 1].isLetter() && text[it].isLetter() }
-                    val wide = l.lineCount == 1 && l.multiParagraph.maxIntrinsicWidth > l.size.width + 3 && l.layoutInput.softWrap && ' ' in text
-                    broken.map { "'${text.take(it)}|${text.drop(it)}'" } + if (wide) listOf("cut: '$text'") else emptyList()
-                }
+    @Test fun aFontTwiceAsLargeBreaksNoWord() = assertEquals(emptyList(), faults(font = 2f) { _, scene -> brokenWords(scene) })
+
+    /** Which words are asked is a matter of chance, so the longest meanings of the course are checked one by one (#249). */
+    @Test fun aFontTwiceAsLargeBreaksNoLongAnswerOfASpeedRound() {
+        val a = busy(ThemeMode.LIGHT)
+        val longest = course.units.flatMap { it.words }.sortedByDescending { w -> w.pl.split(' ').maxOf { it.length } }.take(12)
+        val faults = longest.flatMap { w ->
+            val round = SpeedSession(course, listOf(w.id), Random(1)).apply { started = true }
+            TestScene(360, 780, Density(1f, 2f)) { LisTheme { WindowFrame { SpeedRoundScreen(a, round) } } }.use { scene ->
+                repeat(20) { Thread.sleep(5); scene.render((it + 1) * 1_000_000L) }
+                assertTrue(scene.spoken().any { w.pl in it.words }, "${w.pl} is on the screen")
+                brokenWords(scene)
             }
         }
         assertEquals(emptyList(), faults)
+    }
+
+    @Test fun aFontTwiceAsLargeBreaksNoLongWordOfALesson() {
+        val a = busy(ThemeMode.LIGHT)
+        fun longest(text: String) = text.split(' ').maxOf { it.length }
+        val sentences = course.units.flatMap { it.sent }.sortedByDescending { longest(it.pl) }.take(6).map { Ex.Write(0, it, it.id) }
+        val facts = course.units.map { it.gram.funFact }.sortedByDescending(::longest).take(6).map { Ex.GFun(it) }
+        val faults = (sentences + facts).flatMap { ex ->
+            val lc = LessonController(a, listOf(ex), LessonMode.Lesson(0, 1, replay = false))
+            TestScene(360, 780, Density(1f, 2f)) { LisTheme { WindowFrame { LessonScreen(a, lc) } } }.use { scene ->
+                repeat(20) { Thread.sleep(5); scene.render((it + 1) * 60_000_000L) }
+                brokenWords(scene)
+            }
+        }
+        assertEquals(emptyList(), faults)
+    }
+
+    private fun brokenWords(scene: TestScene): List<String> = scene.spoken().flatMap { n ->
+        val layouts = mutableListOf<TextLayoutResult>()
+        n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+        layouts.flatMap { l ->
+            val text = l.layoutInput.text.text
+            val broken = (0 until l.lineCount - 1).map { l.getLineEnd(it) }.filter { it in 1 until text.length && text[it - 1].isLetter() && text[it].isLetter() }
+            val wide = l.lineCount == 1 && l.multiParagraph.maxIntrinsicWidth > l.size.width + 3 && l.layoutInput.softWrap && ' ' in text
+            broken.map { "'${text.take(it)}|${text.drop(it)}'" } + if (wide) listOf("cut: '$text'") else emptyList()
+        }
     }
 
     private class Walk(val scene: TestScene) {

@@ -1,5 +1,6 @@
 package pl.lisio.app.ui
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.graphics.graphicsLayer
@@ -349,8 +350,10 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
 @Composable
 fun FunBox(html: String) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.FunBg).border(2.dp, C.FunBorder, RoundedCornerShape(18.dp)).padding(16.dp)) {
-        Fox(40.dp)
-        Spacer(Modifier.width(12.dp))
+        if (LocalDensity.current.fontScale < LARGE_FONT) {
+            Fox(40.dp)
+            Spacer(Modifier.width(12.dp))
+        }
         RichText(html, boldColor = C.GoldDeep)
     }
 }

@@ -178,9 +178,10 @@ class AccessibilityTest : ScreenShots() {
     @Test fun theElementWithTheKeyboardFocusCanBeSeen() {
         val a = busy(ThemeMode.LIGHT)
         a.tab = Tab.Profile
-        for (content in listOf<@Composable () -> kotlin.Unit>({ HomeScreen(a) }, { OnboardingScreen(app()) })) walk(content) {
+        // how often Tab moves to another element: the welcome screen has only its button
+        for ((times, content) in listOf<Pair<Int, @Composable () -> kotlin.Unit>>(8 to { HomeScreen(a) }, 1 to { OnboardingScreen(app()) }, 4 to { CoursePickerScreen(app()) })) walk(content) {
             var before = settle()
-            repeat(8) {
+            repeat(times) {
                 val after = press(Key.Tab)
                 val n = assertNotNull(focused(), "Tab goes to something")
                 assertTrue(change(before, after, n) > 100, "'${n.words}' looks nearly the same with the focus")

@@ -20,6 +20,9 @@ class FirebaseAuthTest : ScreenShots() {
     private val users = mutableMapOf("ewa@example.com" to "stare-haslo")
     private val calls = mutableListOf<Pair<String, Map<String, String>>>()
     private var refreshes = 0
+    /** Language of the app, and the one the last e-mail was asked for in. */
+    private var language = "pl"
+    private var mailLanguage: String? = null
     /** Answer for the next request instead of the normal one: status and body. */
     private var next: Pair<Int, String>? = null
 
@@ -30,6 +33,7 @@ class FirebaseAuthTest : ScreenShots() {
             val fields = if (action == "token") body.split('&').associate { it.substringBefore('=') to URLDecoder.decode(it.substringAfter('='), "UTF-8") }
                 else Json.parseToJsonElement(body).jsonObject.mapValues { it.value.jsonPrimitive.content }
             synchronized(calls) { calls += action to fields }
+            if (action == "sendOobCode") mailLanguage = x.requestHeaders.getFirst("X-Firebase-Locale")
             val (status, answer) = next?.also { next = null } ?: if (x.requestURI.query != "key=web-key") error("API key not valid.") else answer(action, fields)
             val bytes = answer.encodeToByteArray()
             x.sendResponseHeaders(status, bytes.size.toLong())
@@ -53,7 +57,7 @@ class FirebaseAuthTest : ScreenShots() {
     private val services = FakeServices()
     private val clock = TestTimeSource()
     private fun auth(address: String = "http://127.0.0.1:${server.address.port}") =
-        FirebaseAuth(Firebase("test", "web-key", "$address/v1/accounts", "$address/v1/token"), services.secrets, clock)
+        FirebaseAuth(Firebase("test", "web-key", "$address/v1/accounts", "$address/v1/token"), services.secrets, clock, { language })
 
     @AfterTest fun stop() = server.stop(0)
 
@@ -134,6 +138,10 @@ class FirebaseAuthTest : ScreenShots() {
     @Test fun resetDoesNotTellWhoHasAnAccount() = runBlocking {
         auth().resetPassword(" ewa@example.com ")
         assertEquals("sendOobCode" to mapOf("requestType" to "PASSWORD_RESET", "email" to "ewa@example.com"), calls.single())
+        assertEquals("pl", mailLanguage)
+        language = "en"
+        auth().resetPassword("ewa@example.com")
+        assertEquals("en", mailLanguage, "the e-mail comes in the language of the app")
         next = error("EMAIL_NOT_FOUND")
         auth().resetPassword("nikt@example.com")
         next = error("INVALID_EMAIL")

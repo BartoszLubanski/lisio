@@ -5,7 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import pl.lisio.app.platform.PlatformLanguage
 
-/** Interface language setting saved in `AppState.language` (ADR-0015). It has nothing to do with the language of the course. */
+/** Values of `AppState.language` and `AppState.appLanguage`: the language the learner learns in, which is also that of the interface (ADR-0016). */
 object AppLanguage {
     const val SYSTEM = "system"
     const val POLISH = "pl"

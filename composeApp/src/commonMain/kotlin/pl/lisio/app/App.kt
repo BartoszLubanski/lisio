@@ -47,13 +47,13 @@ private val courseJson = Json { ignoreUnknownKeys = true }
 fun App(platform: PlatformServices) {
     val store = remember { Store(platform) }
     val scope = rememberCoroutineScope()
-    val auth = remember { if (platform.accounts != Accounts.NONE) FirebaseAuth(LISIO_FIREBASE, platform.secrets) else null }
+    val auth = remember { if (platform.accounts != Accounts.NONE) FirebaseAuth(LISIO_FIREBASE, platform.secrets, language = { store.state.appLanguage }) else null }
     val sync = remember { auth?.let { Sync(store, platform, it, FirestoreSync(LISIO_FIREBASE, it), scope) } }
     if (store.needsUpdate) {
         LisTheme { WindowFrame { UpdateAppScreen() } }
         return
     }
-    WithLanguage(store.state.language) { SelectedCourse(platform, store, auth, sync) }
+    WithLanguage(store.state.appLanguage) { SelectedCourse(platform, store, auth, sync) }
 }
 
 /** Loads the selected course and shows the app. */

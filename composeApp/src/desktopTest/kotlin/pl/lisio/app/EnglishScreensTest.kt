@@ -1,11 +1,12 @@
 package pl.lisio.app
 
 import androidx.compose.runtime.Composable
+import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.ui.*
 import kotlin.test.Test
 
-/** The main screens with the English interface (#228), at the same sizes as the Polish ones: `composeApp/build/screens/device-english-*.png`. */
-class EnglishScreensTest : ScreenShots() {
+/** The main screens for somebody who learns in English, so with the Polish course (ADR-0016): `composeApp/build/screens/device-english-*.png`. */
+class EnglishScreensTest : ScreenShots(CourseCatalog.all.first { it.from == "en" }) {
     private fun english(name: String, content: @Composable (AppController) -> kotlin.Unit) =
         everywhere("english-$name") { a -> WithLanguage(AppLanguage.ENGLISH) { content(a) } }
 
@@ -20,8 +21,10 @@ class EnglishScreensTest : ScreenShots() {
     }
 
     @Test fun pages() {
+        english("grammar") { ReaderScreen(it, 1) }
+        english("lesson") { a -> a.startLesson(1, 3); LessonScreen(a, a.lesson!!) }
         english("stats") { StatsScreen(it) }
         english("achievements") { AchievementsScreen(it) }
-        english("word") { WordDetailScreen(it, 3, 0) }
+        english("word") { WordDetailScreen(it, 2, 0) }
     }
 }

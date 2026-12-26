@@ -3,10 +3,13 @@ package pl.lisio.app
 import pl.lisio.app.data.Changes
 import pl.lisio.app.data.StateStorage
 import pl.lisio.app.data.Store
+import pl.lisio.app.logic.Streak
 import kotlin.test.*
 
 /** What the store adds to the progress, so it can be merged with another device (#210). */
 class StoreIdentityTest : ScreenShots() {
+    private fun Store.earn(xp: Int) = update { Streak.addXp(this, today(), xp) }
+
     @Test fun theIdentityIsKeptOutsideTheProgress() {
         val phone = FakeServices()
         val id = Store(phone).state.device
@@ -17,14 +20,14 @@ class StoreIdentityTest : ScreenShots() {
 
     @Test fun aBackupOnAnotherPhoneGetsItsOwnIdentity() {
         val old = FakeServices()
-        Store(old).addXp(30)
+        Store(old).earn(30)
         val new = FakeServices().also { it.saved += old.saved } // a backup has the progress, but not the secrets
         val store = Store(new)
         val st = store.state
         assertEquals(30, st.xp)
         assertNotEquals(Store(old).state.device, st.device)
         assertEquals(30, st.others.getValue(Store(old).state.device).xp)
-        store.addXp(5)
+        store.earn(5)
         val again = Store(new).state
         assertEquals(35, again.xp)
         assertEquals(1, again.others.size)
@@ -40,7 +43,7 @@ class StoreIdentityTest : ScreenShots() {
         assertEquals(services.nowMillis() / 100_000, store.state.changed.getValue(Changes.SETTINGS) / 100_000)
         val loaded = Store(services)
         val before = loaded.state.changed.toMap()
-        loaded.save()
+        loaded.update { }
         assertEquals(before, loaded.state.changed.toMap(), "loading is not a change")
     }
 

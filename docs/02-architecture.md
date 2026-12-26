@@ -74,7 +74,7 @@ flowchart TD
     EF --> Mem[Memory]
     AC --> LC[LessonController]
     LC -->|mark| Mem
-    LC -->|save, addXp| Store
+    LC -->|update| Store
     Screens[Compose screens] -->|read and call| AC
     Screens --> LC
 ```
@@ -107,7 +107,7 @@ flowchart TD
 | A1 | ~~**Progress keys based on position**~~ fixed in #18: keys are stable content IDs ([ADR-0004](adr/0004-stable-content-ids.md)) | — | — |
 | A2 | **`AppController` does everything** | Every screen depends on the whole app. Hard to test and to preview (`@Preview`) | `ui/AppController.kt` |
 | A3 | ~~**Lesson engine mixed with UI and navigation**~~ the rules of a lesson are in `logic/LessonState.kt` since #245. `LessonController` still opens the result screen itself, until screens have ViewModels (step 8) | — | `ui/LessonController.kt` |
-| A4 | **Mutable `AppState` + `version` counter** | Changing a field without `save()` does not refresh the UI. No atomicity, easy to get inconsistent | `data/AppState.kt` |
+| A4 | **Mutable `AppState` + `version` counter** | A change and its save are one step since #256 (`Store.update`), but nothing stops a screen from changing a field outside of it: that does not refresh the UI and is not saved | `data/AppState.kt` |
 | A5 | **Saving the whole state as one JSON on every answer** | At C1–C2 (thousands of items) saving gets slow. Limited answer history | `Store.save()` |
 | A6 | **No state versioning or migrations** | Changing the shape of `AppState` can silently reset progress (`catch → AppState()`) | `Store.load()` |
 | A7 | **API key in the app** | Not acceptable in a store ([06](06-ai.md)); AI is postponed, so releases hide it behind a feature flag | `ai/Claude.kt` |
@@ -294,7 +294,7 @@ Every step leaves a working app. Details and status are in [12](12-roadmap-and-t
 | 4 | `schemaVersion` in saved state + migrations | A6 | 1 |
 | 5 | Desktop target + `DesktopServices` + wide window layout | — | 2 |
 | 6 | ✅ Rules of a lesson (`LessonState`) out of `LessonController` + tests (#245) | A3 | 3 |
-| 7 | **Asynchronous** repositories instead of direct `Store` access; immutable state + `StateFlow`. In parts: ✅ records in the state are immutable (#254), then `AppState` itself, `StateFlow`, asynchronous saving | A4, A11 | 3 |
+| 7 | **Asynchronous** repositories instead of direct `Store` access; immutable state + `StateFlow`. In parts: ✅ records in the state are immutable (#254), ✅ every change goes through `Store.update` (#256), then `AppState` itself, `StateFlow`, asynchronous saving | A4, A11 | 3 |
 | 8 | ViewModels per screen; screens without `AppController`; `Navigator` | A2, A10 | 3 |
 | 9 | SQLDelight + answer log ([ADR-0008](adr/0008-data-persistence.md)) | A5 | 3 |
 | 10 | ✅ Exercise kinds as an enum (#247); UI strings in resources (#6) | A8, A9 | 3 |

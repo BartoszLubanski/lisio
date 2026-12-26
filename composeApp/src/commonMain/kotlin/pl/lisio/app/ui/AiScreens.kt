@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import pl.lisio.app.logic.Mastery
+import pl.lisio.app.logic.Streak
 import pl.lisio.app.ai.ChatMsg
 import pl.lisio.app.ai.Prompts
 import org.jetbrains.compose.resources.stringResource
@@ -145,9 +146,7 @@ fun ChatScreen(app: AppController, ui: Int) {
             try {
                 val transcript = messages.joinToString("\n") { (if (it.role == "user") "Learner: " else "Partner: ") + it.text }
                 summary = app.ai.send(Prompts.roleplaySummary(app.st.level), listOf(ChatMsg("user", transcript)), 400)
-                app.store.addXp(15)
-                app.st.sessions++
-                app.store.save()
+                app.store.update { Streak.addXp(this, app.store.today(), 15); sessions++ }
             } catch (e: Exception) { error = e.message }
             busy = false
         }
@@ -253,7 +252,7 @@ fun WriteScreen(app: AppController, ui: Int) {
                     scope.launch {
                         val result = runCatching { app.ai.send(Prompts.writingFeedback(app.st.level, task?.p ?: u.title), listOf(ChatMsg("user", text)), 500) }
                         feedback = result.getOrElse { it.message ?: "" }
-                        if (result.isSuccess) { app.store.addXp(10); app.st.sessions++; app.store.save() }
+                        if (result.isSuccess) app.store.update { Streak.addXp(this, app.store.today(), 10); sessions++ }
                         busy = false
                     }
                 }

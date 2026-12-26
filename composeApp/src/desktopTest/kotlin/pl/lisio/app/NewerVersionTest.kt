@@ -2,6 +2,7 @@ package pl.lisio.app
 
 import pl.lisio.app.data.StateStorage
 import pl.lisio.app.data.Store
+import pl.lisio.app.logic.Streak
 import pl.lisio.app.ui.LisTheme
 import pl.lisio.app.ui.ThemeMode
 import pl.lisio.app.ui.UpdateAppScreen
@@ -36,7 +37,7 @@ class NewerVersionTest : ScreenShots() {
         val store = Store(services)
         assertTrue(store.needsUpdate)
         store.rollDay()
-        store.addXp(50)
+        store.update { Streak.addXp(this, store.today(), 50) }
         store.update { goal = 30 }
         store.flush()
         assertFalse(store.saveFailed)

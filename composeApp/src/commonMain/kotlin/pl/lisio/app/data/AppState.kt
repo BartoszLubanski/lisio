@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import pl.lisio.app.logic.Streak
-import pl.lisio.app.logic.XpResult
 import pl.lisio.app.platform.PlatformServices
 import kotlin.uuid.Uuid
 
@@ -214,7 +213,7 @@ class Store(private val platform: PlatformServices) {
     private fun deviceId(): String = platform.secrets.getString(DEVICE_ID)
         ?: Uuid.random().toHexString().also { platform.secrets.putString(DEVICE_ID, it) }
 
-    fun save() {
+    private fun save() {
         saved = Changes.stamp(state, saved, platform.nowMillis())
         if (!needsUpdate) saveFailed = !worked { platform.storage.putString(StateStorage.KEY, StateStorage.encode(state)) }
         version++
@@ -228,10 +227,11 @@ class Store(private val platform: PlatformServices) {
 
     private inline fun worked(write: () -> Boolean): Boolean = try { write() } catch (_: Exception) { false }
 
-    inline fun update(block: AppState.() -> kotlin.Unit) {
-        state.block()
-        save()
-    }
+    /**
+     * The only way to change the progress: [block] and saving it are one step, so nothing waits unsaved (#256).
+     * Things that belong together, like the counters and the points of a finished lesson, go into one block.
+     */
+    fun <T> update(block: AppState.() -> T): T = state.block().also { save() }
 
     /** Goes on with [next], the progress joined with that of other devices. Its dates are right already and are not renewed. */
     fun replace(next: AppState) {
@@ -263,14 +263,7 @@ class Store(private val platform: PlatformServices) {
     /** Notices a new day: daily XP starts again, and a freeze saves a broken streak or the streak is reset. */
     fun rollDay() {
         if (state.dayIdx == today()) return
-        Streak.roll(state, today())
-        save()
-    }
-
-    fun addXp(amount: Int): XpResult {
-        val r = Streak.addXp(state, today(), amount)
-        save()
-        return r
+        update { Streak.roll(this, today()) }
     }
 
     companion object {

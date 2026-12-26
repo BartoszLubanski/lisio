@@ -34,4 +34,5 @@ Six months later it explains **why** something is done the way it is.
 | [0012](0012-multiple-target-languages.md) | Multiple target languages (Spanish first) | Accepted |
 | [0013](0013-memory-per-skill.md) | Memory per skill inside one schedule | Accepted |
 | [0014](0014-minimum-system-versions.md) | Minimum system versions: few and recent | Accepted |
-| [0015](0015-interface-languages.md) | Interface languages, and courses for speakers of other languages | Accepted |
+| [0015](0015-interface-languages.md) | Interface languages, and courses for speakers of other languages | Accepted, partly replaced by 0016 |
+| [0016](0016-language-to-learn-in.md) | The language you learn in decides the interface and the courses | Accepted |

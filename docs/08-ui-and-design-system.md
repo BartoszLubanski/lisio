@@ -177,10 +177,10 @@ The helpers are in [`ui/Accessibility.kt`](../composeApp/src/commonMain/kotlin/p
 UI strings live in `composeResources/values/strings.xml` (English, the default) and `values-pl/strings.xml` (Polish) and are used through
 `stringResource(Res.string.xxx)`. A new text goes to both files, at the same place; `StringsTest` compares keys, arguments and forms.
 
-The language of the interface ([ADR-0015](adr/0015-interface-languages.md), #228) is the choice from the welcome screen or Profile → "Język aplikacji"
-(`AppState.language`), otherwise the language of the system: Polish on a Polish device, English everywhere else. It is independent of the
-course, whose translations and explanations stay in Polish. When the two differ, the course picker says "Explained in Polish" (`ExplainedIn`, #229),
-and courses explained in the language of the interface come first. `WithLanguage` wraps the app and changes the texts at once, without a restart;
+The app is in the language the learner learns in ([ADR-0016](adr/0016-language-to-learn-in.md), #284): the one the chosen course is explained in
+(`AppState.appLanguage`). It is the first question of the first start and a choice in Profile above the courses (`LearningLanguageChoice`,
+`AppController.learnIn`); only courses explained in it are offered. Before a course is chosen, the app uses the pick of the first start or the language
+of the system: Polish on a Polish device, English everywhere else. `WithLanguage` wraps the app and changes the texts at once, without a restart;
 Compose has no common API for it (CMP-4197), so `PlatformLanguage` changes the language that Compose asks the platform for.
 The web page shows its first message before the app starts, so `index.html` has both languages and reads the choice from `localStorage`.
 

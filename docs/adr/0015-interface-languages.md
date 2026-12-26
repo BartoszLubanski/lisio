@@ -1,6 +1,6 @@
 # 0015. Interface languages, and courses for speakers of other languages
 
-- **Status:** Accepted
+- **Status:** Accepted; points 1 and 5 are replaced by [ADR-0016](0016-language-to-learn-in.md)
 - **Date:** 2026-12-26
 
 ## Context

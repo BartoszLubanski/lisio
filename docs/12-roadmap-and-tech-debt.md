@@ -105,7 +105,7 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 
 ## Stage 1.8: Interface languages
 
-Decision: [ADR-0015](adr/0015-interface-languages.md). Today's courses stay explained in Polish.
+Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-language-to-learn-in.md).
 
 | Task | Size | Status |
 |---|---|---|
@@ -114,7 +114,8 @@ Decision: [ADR-0015](adr/0015-interface-languages.md). Today's courses stay expl
 | Courses know the language they are explained in (#229) | S | ✅ |
 | Neutral names of content fields, course codes like `pl-en` (#230) | M | ✅ |
 | Polish as a target language: answer checking and content tools (#231) | M | ✅ |
-| Polish A1 for English speakers, plan and pilot of three units, hidden (#232) | L | ✅ to be read by the maintainer |
+| Polish A1 for English speakers, plan and pilot of three units (#232) | L | ✅ to be read by the maintainer |
+| One choice of the language to learn in, for the interface and the courses; the pilot offered as beta (#284) | M | ✅ |
 | Polish A1 for English speakers, units 4–48 ([plan](03-course-content.md#polish-a1-for-english-speakers)) | L | ⬜ after the pilot is read |
 
 ## Stage 2: Desktop

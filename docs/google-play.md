@@ -91,7 +91,7 @@ The courses are explained in Polish, so the text says it first.
 - **Full description:**
 
 ```
-Lisio teaches English and Spanish from the beginning to people who speak Polish. The app can be switched to English, but the lessons are explained in Polish.
+Lisio teaches English and Spanish from the beginning to people who speak Polish. If you speak English, you can try the beginning of a Polish course: the whole app is then in English (beta, 3 units so far).
 
 • English A1 and A2: 96 units, more than 1100 words, section tests and a final exam at each level.
 • Spanish A1: 48 units, more than 530 words, section tests and a final exam.

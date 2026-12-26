@@ -42,7 +42,7 @@ Consequences:
 1. **Offline first.** The whole course, reviews and progress work without internet. Account, sync and AI are extras, not requirements.
 2. **Short and daily.** A lesson takes 2–4 minutes. The daily goal and streak encourage regularity, not marathons.
 3. **A mistake is information, not punishment.** Every mistake has an explanation ("why"), and a failed task returns at the end of the lesson.
-4. **The learner's own language when teaching, the target language when practicing.** Today's courses are explained in Polish; the material is in the language being learned.
+4. **The learner's own language when teaching, the target language when practicing.** English and Spanish are explained in Polish, Polish in English; the material is in the language being learned.
 5. **Content separate from code.** A new level is a new content file, not new code.
 6. **Privacy by default.** Progress stays on the device. We do not collect personal data without a clear need and consent.
 
@@ -59,7 +59,7 @@ Consequences:
 ### Planned
 - Web from the same code (desktop already works) ([ADR-0010](adr/0010-target-platforms.md)).
 - An optional account and progress sync across devices ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
-- English interface with a switch, later courses for speakers of other languages, first Polish for English speakers ([ADR-0015](adr/0015-interface-languages.md)).
+- The whole of Polish A1 for English speakers, three units are ready ([ADR-0016](adr/0016-language-to-learn-in.md)).
 - Downloadable content packs ([03](03-course-content.md#46-word-pictures)).
 
 ### Not doing (for now)

@@ -190,6 +190,15 @@ class CourseContentTest {
         assertTrue(pool.count { it.skill == Exam.LISTEN } == 6 && pool.count { it.skill == Exam.READ } == 6)
     }
 
+    /** Saved results name a section by its number. "Wśród ludzi" (#276) was added before "W świecie", which keeps the number 3 it always had. */
+    @Test fun sectionsKeepTheirNumbersInSavedResults() {
+        fun keys(c: Course) = c.sections.withIndex().associate { (i, units) -> c.units[units.first].sec!!.substringAfter("· ") to Exam.key(c, i) }
+        val spanish = keys(courses.first { it.language == "es" })
+        assertEquals("A1#3", spanish["W świecie"])
+        assertEquals("A1#4", spanish["Wśród ludzi"])
+        assertEquals(english.sections.indices.map { "A1#$it" }, keys(english).values.toList())
+    }
+
     @Test fun placementQuestionsExistForEveryUnit() {
         for (course in courses) {
         val f = ExerciseFactory(course, AppState(), audioOn = true, now = 0, rnd = Random(1))

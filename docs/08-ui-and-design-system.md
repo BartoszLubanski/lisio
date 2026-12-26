@@ -72,7 +72,7 @@ Android status and navigation bar icons follow the app theme (`PlatformSystemBar
 | `FoxBubble` | fox speech bubble with the text to translate |
 | `Pill` | small badge (counters) |
 | `SectionCard` | section card on tab screens |
-| `FunBox`, `ExampleList`, `OptionList`, `ListenButtons` | in `LessonScreen.kt`, also used in `AiScreens.kt`; to be moved to components |
+| `FunBox`, `ExampleList`, `OptionList`, `ListenButtons` | in `ExerciseParts.kt`: parts of exercises, also used by the exam, the speed round and `AiScreens.kt` |
 
 Components with pictures ([`ui/Illustrated.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Illustrated.kt),
 [`ui/Art.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Art.kt)):

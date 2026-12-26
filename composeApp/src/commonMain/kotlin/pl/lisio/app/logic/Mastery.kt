@@ -18,7 +18,7 @@ object Mastery {
 
     /** The last lesson of the unit is done: the check waits [DELAY_DAYS] days. */
     fun schedule(st: AppState, unitId: String, now: Long) {
-        st.checks.getOrPut(unitId) { UnitCheck(due = now + DELAY_DAYS * Memory.DAY) }
+        if (unitId !in st.checks) st.checks[unitId] = UnitCheck(due = now + DELAY_DAYS * Memory.DAY)
     }
 
     /** Index of the unit whose check waits the longest, or null. */
@@ -30,17 +30,15 @@ object Mastery {
 
     /** Opened: whoever leaves it unfinished is asked again the next day, so the main button is never stuck on it. */
     fun open(st: AppState, unitId: String, now: Long) {
-        val c = st.checks.getOrPut(unitId) { UnitCheck() }
-        c.due = maxOf(c.due, now + Memory.DAY)
+        val c = st.checks[unitId] ?: UnitCheck()
+        st.checks[unitId] = c.copy(due = maxOf(c.due, now + Memory.DAY))
     }
 
     /** Saves the result and returns whether the unit is confirmed. A later failure does not take a confirmation away. */
     fun finish(st: AppState, unitId: String, ok: Int, total: Int, now: Long): Boolean {
-        val c = st.checks.getOrPut(unitId) { UnitCheck() }
+        val c = st.checks[unitId] ?: UnitCheck()
         val pass = total > 0 && ok >= total * PASS
-        c.tries++
-        c.passed = c.passed || pass
-        c.due = now + RETRY_DAYS * Memory.DAY
+        st.checks[unitId] = UnitCheck(due = now + RETRY_DAYS * Memory.DAY, passed = c.passed || pass, tries = c.tries + 1)
         return pass
     }
 }

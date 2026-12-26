@@ -45,7 +45,7 @@ object StateMerge {
         ).apply {
             Shares.put(this, joined(Shares.all(a), Shares.all(b), Share(), Shares::newer))
             courses += joined(a.courses, b.courses, CourseProgress(), ::course)
-            (a.courses.keys + b.courses.keys).forEach { id -> courses.getValue(id).level = later(a, b, Changes.level(id)) { it.levelOf(id) }.levelOf(id) }
+            (a.courses.keys + b.courses.keys).forEach { id -> courses[id] = courses.getValue(id).copy(level = later(a, b, Changes.level(id)) { it.levelOf(id) }.levelOf(id)) }
             mem += joined(a.mem, b.mem, Mem(), ::memory)
             log += answers(a.log + b.log)
             done += a.done + b.done
@@ -132,7 +132,7 @@ object StateMerge {
         return st.copy(
             mem = st.mem.mapValuesTo(mutableMapOf()) { (_, m) ->
                 val ahead = (m.last - now).coerceAtLeast(0)
-                m.copy(due = m.due - ahead, last = m.last - ahead, f = minOf(m.f, now), s = m.s.mapValuesTo(mutableMapOf()) { (_, s) -> s.copy(last = minOf(s.last, now)) })
+                m.copy(due = m.due - ahead, last = m.last - ahead, f = minOf(m.f, now), s = m.s.mapValues { (_, s) -> s.copy(last = minOf(s.last, now)) })
             },
             log = st.log.mapTo(mutableListOf()) { if (it.t > now) it.copy(t = now) else it },
             achievements = st.achievements.mapValuesTo(mutableMapOf()) { minOf(it.value, now) },

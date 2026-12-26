@@ -12,6 +12,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import pl.lisio.app.data.Mem
 import pl.lisio.app.data.Store
+import pl.lisio.app.data.changeAll
 import pl.lisio.app.logic.AnswerOutcome
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Grade
@@ -145,7 +146,7 @@ class DeviceScreensTest : ScreenShots() {
     @Test fun flashcards() {
         fun review(a: AppController): LessonController {
             a.st.log.clear()
-            a.st.mem.values.forEach { it.due = a.now() + 9 * Memory.DAY }
+            a.st.mem.changeAll { it.copy(due = a.now() + 9 * Memory.DAY) }
             course.units[2].words.forEach { a.st.mem[it.id] = Mem(b = 3, due = 0, last = a.now() - 5 * Memory.DAY, lastOk = true) }
             a.startSession(SessionKind.REVIEW)
             return assertNotNull(a.lesson).also { lc -> until(lc) { it is Ex.Flash } }
@@ -178,7 +179,7 @@ class DeviceScreensTest : ScreenShots() {
     /** Mistakes session (#96): the earlier answer above the task, only until it is answered. */
     @Test fun earlierMistake() {
         fun mistakes(a: AppController): LessonController {
-            a.st.mem.values.forEach { it.lastOk = true }
+            a.st.mem.changeAll { it.copy(lastOk = true) }
             val s = course.units[8].sent[0]
             a.st.mem[s.id] = Mem(b = 1, last = a.now(), lastOk = false)
             val outcome = AnswerOutcome(wasNew = false, wasReview = false, boxBefore = 2, boxAfter = 1)

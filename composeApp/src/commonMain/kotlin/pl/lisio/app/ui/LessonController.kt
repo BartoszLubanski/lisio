@@ -3,7 +3,6 @@ package pl.lisio.app.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import pl.lisio.app.data.DayStat
 import pl.lisio.app.logic.Mastery
 import pl.lisio.app.logic.MistakeType
 import pl.lisio.app.logic.Postponed
@@ -375,7 +374,7 @@ class LessonController(
             }
         }
         val secs = time.seconds(app.now())
-        st.days.getOrPut(app.store.today()) { DayStat() }.seconds += secs
+        st.changeDay(app.store.today()) { copy(seconds = seconds + secs) }
         if (courseDone) st.levelsDone++
         val rewards = app.reward(xp)
         if (rewards.goalHit && !isCheck) sub = text(Res.string.done_goal_hit)

@@ -120,7 +120,7 @@ class SpeedRoundTest {
 
     @Test fun recordIsSavedPerCourse() {
         val st = AppState()
-        st.progress.speedBest = 17
+        st.changeProgress { copy(speedBest = 17) }
         val loaded = Json.decodeFromString(AppState.serializer(), StateStorage.encode(st))
         assertEquals(17, loaded.progress.speedBest)
         assertEquals(0, Json.decodeFromString(CourseProgress.serializer(), """{"level":"A1"}""").speedBest, "progress saved by an older version")

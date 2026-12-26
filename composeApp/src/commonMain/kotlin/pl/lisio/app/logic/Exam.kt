@@ -133,12 +133,10 @@ object Exam {
 
     /** Saves the attempt; returns true when the test is passed for the first time. */
     fun record(st: AppState, key: String, score: ExamScore): Boolean {
-        val r = st.progress.exams.getOrPut(key) { ExamRecord() }
-        val first = score.passed && !r.passed
-        r.tries++
-        r.best = maxOf(r.best, score.percent)
-        r.passed = r.passed || score.passed
-        return first
+        val r = st.progress.exams[key] ?: ExamRecord()
+        val next = ExamRecord(best = maxOf(r.best, score.percent), passed = r.passed || score.passed, tries = r.tries + 1)
+        st.changeProgress { copy(exams = exams + (key to next)) }
+        return score.passed && !r.passed
     }
 
     fun passed(st: AppState, key: String): Boolean = st.progress.exams[key]?.passed == true

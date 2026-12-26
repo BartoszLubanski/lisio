@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import pl.lisio.app.ai.ClaudeClient
-import pl.lisio.app.data.DayStat
 import pl.lisio.app.data.LoadProblem
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Achievements
@@ -388,9 +387,9 @@ class AppController(
     fun finishSpeedRound(s: SpeedSession) {
         if (s.answered == 0) { goHome(); return }
         val before = st.progress.speedBest
-        st.progress.speedBest = maxOf(before, s.right)
+        st.changeProgress { copy(speedBest = maxOf(before, s.right)) }
         st.sessions++
-        st.days.getOrPut(store.today()) { DayStat() }.seconds += SpeedRound.SECONDS
+        st.changeDay(store.today()) { copy(seconds = seconds + SpeedRound.SECONDS) }
         val rewards = reward(SpeedRound.xp(s.right)) // guessing for a minute gives no points
         speed = null
         screen = Screen.Done(

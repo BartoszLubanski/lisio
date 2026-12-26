@@ -13,7 +13,7 @@ class SkillsTest {
     private val word = course.units[0].words[0].id
     private val sent = course.units[0].sent[0].id
     private fun box(st: AppState, key: String, s: Skill) = st.mem[key]?.s?.get(s.code)?.b ?: 0
-    private fun mem(b: Int, vararg s: Pair<Skill, Int>) = Mem(b = b, s = s.associate { it.first.code to SkillMem(it.second) }.toMutableMap())
+    private fun mem(b: Int, vararg s: Pair<Skill, Int>) = Mem(b = b, s = s.associate { it.first.code to SkillMem(it.second) })
 
     @Test fun everySkillHasItsOwnBox() {
         val st = AppState()
@@ -49,7 +49,7 @@ class SkillsTest {
         assertEquals(ExerciseKind.TYPE, review(st, word).first)
         st.mem[sent] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 3)
         assertEquals(ExerciseKind.SHADOW, review(st, sent).first)
-        st.mem.getValue(sent).s["s"] = SkillMem(1)
+        st.mem[sent] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 3, Skill.SAY to 1)
         assertEquals(ExerciseKind.SPEAK, review(st, sent).first)
         st.mem[sent] = mem(3, Skill.HEAR to 3, Skill.WRITE to 3, Skill.SAY to 3)
         assertTrue(review(st, sent).first in setOf(ExerciseKind.FILL, ExerciseKind.CHOOSE_SENTENCE))

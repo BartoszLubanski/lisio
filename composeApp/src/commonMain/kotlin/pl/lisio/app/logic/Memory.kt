@@ -72,17 +72,16 @@ object Memory {
         skill: Skill = if (effort == Effort.RECALL) Skill.WRITE else Skill.RECOGNISE,
     ): AnswerOutcome {
         val existing = st.mem[key]
-        val m = existing ?: Mem(f = now).also { st.mem[key] = it }
-        val before = m.b
+        val m = existing ?: Mem(f = now)
+        val right = grade != Grade.AGAIN
+        val box = boxAfter(m, grade, effort, now)
+        st.mem[key] = m.copy(
+            b = box, due = if (right) now + interval(box) else now, last = now,
+            n = m.n + 1, bad = if (right) m.bad else m.bad + 1, lastOk = right,
+            s = skillsAfter(m.s, skill, grade, now),
+        )
         val wasReview = existing != null && m.due <= now && now - m.last >= REVIEW_GAP
-        m.n++
-        if (grade == Grade.AGAIN) m.bad++
-        m.b = boxAfter(m, grade, effort, now)
-        m.due = if (grade == Grade.AGAIN) now else now + interval(m.b)
-        m.lastOk = grade != Grade.AGAIN
-        m.last = now
-        answerSkill(m, skill, grade, now)
-        return AnswerOutcome(wasNew = existing == null, wasReview = wasReview, boxBefore = before, boxAfter = m.b)
+        return AnswerOutcome(wasNew = existing == null, wasReview = wasReview, boxBefore = m.b, boxAfter = box)
     }
 
     private fun boxAfter(m: Mem, grade: Grade, effort: Effort, now: Long): Int = when (grade) {
@@ -105,33 +104,24 @@ object Memory {
      */
     fun recogniseQuickly(st: AppState, key: String, ok: Boolean, now: Long): AnswerOutcome {
         val m = st.mem.getValue(key)
-        m.n++
-        if (!ok) {
-            m.bad++
-            m.due = now
-            m.last = now
-            m.lastOk = false
-        }
-        answerSkill(m, Skill.RECOGNISE, if (ok) Grade.GOOD else Grade.AGAIN, now)
+        val answered = m.copy(n = m.n + 1, s = skillsAfter(m.s, Skill.RECOGNISE, if (ok) Grade.GOOD else Grade.AGAIN, now))
+        st.mem[key] = if (ok) answered else answered.copy(bad = m.bad + 1, due = now, last = now, lastOk = false)
         return AnswerOutcome(wasNew = false, wasReview = false, boxBefore = m.b, boxAfter = m.b)
     }
 
-    private fun answerSkill(m: Mem, skill: Skill, grade: Grade, now: Long) {
-        val s = m.s.getOrPut(skill.code) { SkillMem() }
-        when (grade) {
-            Grade.AGAIN -> s.b = s.b / 2
-            Grade.HARD -> if (s.b == 0) s.b = 1
-            Grade.GOOD, Grade.EASY -> if (s.b < MAX_BOX && (s.b == 0 || now - s.last >= interval(s.b) / 2)) s.b++
+    private fun skillsAfter(skills: Map<String, SkillMem>, skill: Skill, grade: Grade, now: Long): Map<String, SkillMem> {
+        val s = skills[skill.code] ?: SkillMem()
+        val right = grade != Grade.AGAIN
+        val box = when (grade) {
+            Grade.AGAIN -> s.b / 2
+            Grade.HARD -> maxOf(s.b, 1)
+            Grade.GOOD, Grade.EASY -> if (s.b < MAX_BOX && (s.b == 0 || now - s.last >= interval(s.b) / 2)) s.b + 1 else s.b
         }
-        s.last = now
-        s.ok = grade != Grade.AGAIN
+        val trained = skills + (skill.code to SkillMem(box, now, right))
+        if (skill != Skill.WRITE || !right) return trained
         // whoever can write it also recognises it; hearing and saying prove nothing else
-        if (skill == Skill.WRITE && s.ok) {
-            val r = m.s.getOrPut(Skill.RECOGNISE.code) { SkillMem() }
-            r.b = maxOf(r.b, s.b)
-            r.last = now
-            r.ok = true
-        }
+        val recognised = skills[Skill.RECOGNISE.code]?.b ?: 0
+        return trained + (Skill.RECOGNISE.code to SkillMem(maxOf(recognised, box), now, ok = true))
     }
 
     /** Skills of the item from the weakest: lowest box, then the longest not trained. */
@@ -150,7 +140,7 @@ object Memory {
     fun seed(st: AppState, key: String, box: Int, due: Long, now: Long) {
         if (key in st.mem) return
         // the test only asks to recognise; the other skills are checked by the first reviews
-        st.mem[key] = Mem(b = box, due = due, last = now, f = now, s = mutableMapOf(Skill.RECOGNISE.code to SkillMem(box, now)))
+        st.mem[key] = Mem(b = box, due = due, last = now, f = now, s = mapOf(Skill.RECOGNISE.code to SkillMem(box, now)))
     }
 
     /** Estimated recall probability: p = 2^(-Δ/h). */

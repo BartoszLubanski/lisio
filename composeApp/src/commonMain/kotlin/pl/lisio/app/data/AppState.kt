@@ -10,25 +10,27 @@ import pl.lisio.app.logic.XpResult
 import pl.lisio.app.platform.PlatformServices
 import kotlin.uuid.Uuid
 
+// The records below do not change: an answer puts a new one into the state, so a copy of the state stays as it was (#254).
+
 /** Memory state of a single item (word / sentence / grammar question). */
 @Serializable
 data class Mem(
-    var b: Int = 0,          // box 0–7
-    var due: Long = 0,       // when to review next (ms)
-    var last: Long = 0,      // last answer (ms)
-    var n: Int = 0,          // number of answers
-    var bad: Int = 0,        // number of mistakes
-    var lastOk: Boolean? = null,
-    var f: Long = 0,         // first encounter (ms); 0 = saved before learning engine v2
-    val s: MutableMap<String, SkillMem> = mutableMapOf(), // strength per skill, key = Skill.code (#118)
+    val b: Int = 0,          // box 0–7
+    val due: Long = 0,       // when to review next (ms)
+    val last: Long = 0,      // last answer (ms)
+    val n: Int = 0,          // number of answers
+    val bad: Int = 0,        // number of mistakes
+    val lastOk: Boolean? = null,
+    val f: Long = 0,         // first encounter (ms); 0 = saved before learning engine v2
+    val s: Map<String, SkillMem> = emptyMap(), // strength per skill, key = Skill.code (#118)
 )
 
 /** Strength of one skill of an item; the item itself decides when to review (ADR-0013). */
 @Serializable
 data class SkillMem(
-    var b: Int = 0,          // box 0–7
-    var last: Long = 0,      // last answer with this skill (ms)
-    var ok: Boolean = true,  // was it correct
+    val b: Int = 0,          // box 0–7
+    val last: Long = 0,      // last answer with this skill (ms)
+    val ok: Boolean = true,  // was it correct
 )
 
 /** Answer log entry (the last [pl.lisio.app.logic.Journal.LOG_MAX] answers are kept). */
@@ -47,43 +49,43 @@ data class Ans(
 /** Statistics for one local day. */
 @Serializable
 data class DayStat(
-    var answers: Int = 0,
-    var good: Int = 0,       // HARD + GOOD
-    var reviews: Int = 0,    // answers to due reviews
-    var reviewsOk: Int = 0,
-    var newItems: Int = 0,   // items encountered for the first time
-    var xp: Int = 0,         // XP earned that day (#85)
-    var seconds: Int = 0,    // time spent in lessons and sessions (#85)
+    val answers: Int = 0,
+    val good: Int = 0,       // HARD + GOOD
+    val reviews: Int = 0,    // answers to due reviews
+    val reviewsOk: Int = 0,
+    val newItems: Int = 0,   // items encountered for the first time
+    val xp: Int = 0,         // XP earned that day (#85)
+    val seconds: Int = 0,    // time spent in lessons and sessions (#85)
 )
 
 /** What one device has added to the counters of [AppState], so that merging adds up and never counts twice (#210). */
 @Serializable
 data class Share(
-    var xp: Int = 0,
-    var lessons: Int = 0,
-    var sessions: Int = 0,
-    var perfectLessons: Int = 0,
-    val days: MutableMap<Long, DayStat> = mutableMapOf(),
+    val xp: Int = 0,
+    val lessons: Int = 0,
+    val sessions: Int = 0,
+    val perfectLessons: Int = 0,
+    val days: Map<Long, DayStat> = emptyMap(),
 )
 
 /** Progress that belongs to one course (target language, ADR-0012). */
 @Serializable
 data class CourseProgress(
-    var level: String = "A1",
-    var placementDone: Boolean = false,
+    val level: String = "A1",
+    val placementDone: Boolean = false,
     /** Section tests ("A1#2") and final exams ("A1"), see [pl.lisio.app.logic.Exam]. */
-    val exams: MutableMap<String, ExamRecord> = mutableMapOf(),
+    val exams: Map<String, ExamRecord> = emptyMap(),
     /** Most right answers in one speed round (#90). */
-    var speedBest: Int = 0,
+    val speedBest: Int = 0,
 )
 
 /** Result history of one test: best score in percent, whether it was ever passed, number of attempts. */
 @Serializable
-data class ExamRecord(var best: Int = 0, var passed: Boolean = false, var tries: Int = 0)
+data class ExamRecord(val best: Int = 0, val passed: Boolean = false, val tries: Int = 0)
 
 /** Mastery check of a unit (#119), see [pl.lisio.app.logic.Mastery]. */
 @Serializable
-data class UnitCheck(var due: Long = 0, var passed: Boolean = false, var tries: Int = 0)
+data class UnitCheck(val due: Long = 0, val passed: Boolean = false, val tries: Int = 0)
 
 @Serializable
 data class AppState(
@@ -137,16 +139,20 @@ data class AppState(
     // Item memory, done, log and writes are shared maps: their keys carry the language prefix (ADR-0004).
     // XP, streak, goal and settings are shared by all courses on purpose (ADR-0012).
 
-    /** Progress of the selected course (created on first use). */
-    val progress: CourseProgress get() = courses.getOrPut(course) { CourseProgress() }
+    /** Progress of the selected course; empty when it was only opened. */
+    val progress: CourseProgress get() = courses[course] ?: CourseProgress()
+
+    fun changeProgress(change: CourseProgress.() -> CourseProgress) { courses[course] = progress.change() }
+
+    fun changeDay(day: Long, change: DayStat.() -> DayStat) { days[day] = (days[day] ?: DayStat()).change() }
 
     var level: String
         get() = progress.level
-        set(value) { progress.level = value }
+        set(value) = changeProgress { copy(level = value) }
 
     var placementDone: Boolean
         get() = progress.placementDone
-        set(value) { progress.placementDone = value }
+        set(value) = changeProgress { copy(placementDone = value) }
 }
 
 private const val API_KEY = "api-key"

@@ -11,9 +11,9 @@ object Shares {
         lessons = st.lessons - total(st.others.values) { it.lessons },
         sessions = st.sessions - total(st.others.values) { it.sessions },
         perfectLessons = st.perfectLessons - total(st.others.values) { it.perfectLessons },
-        days = st.days.mapValuesTo(mutableMapOf()) { (day, sum) ->
+        days = st.days.mapValues { (day, sum) ->
             combine(sum, sum(st.others.values.mapNotNull { it.days[day] })) { a, b -> (a - b).coerceAtLeast(0) }
-        }.apply { values.removeAll { it == DayStat() } }, // days learned only on other devices
+        }.filterValues { it != DayStat() }, // the others are days learned only on other devices
     ).atLeastZero()
 
     /** Parts of all devices that added something, this one included. */
@@ -22,7 +22,7 @@ object Shares {
     /** The larger of both values everywhere: the counters of one device only grow, so the larger one is the newer one. */
     fun newer(a: Share, b: Share): Share = Share(
         maxOf(a.xp, b.xp), maxOf(a.lessons, b.lessons), maxOf(a.sessions, b.sessions), maxOf(a.perfectLessons, b.perfectLessons),
-        (a.days.keys + b.days.keys).associateWithTo(mutableMapOf()) { combine(a.days[it] ?: DayStat(), b.days[it] ?: DayStat(), ::maxOf) },
+        (a.days.keys + b.days.keys).associateWith { combine(a.days[it] ?: DayStat(), b.days[it] ?: DayStat(), ::maxOf) },
     )
 
     /** Writes the parts of all devices and their totals into [st]. */
@@ -48,9 +48,9 @@ object Shares {
         if (shares.isNotEmpty()) put(st, shares)
     }
 
-    private fun Share.atLeastZero() = apply {
-        xp = xp.coerceAtLeast(0); lessons = lessons.coerceAtLeast(0); sessions = sessions.coerceAtLeast(0); perfectLessons = perfectLessons.coerceAtLeast(0)
-    }
+    private fun Share.atLeastZero() = copy(
+        xp = xp.coerceAtLeast(0), lessons = lessons.coerceAtLeast(0), sessions = sessions.coerceAtLeast(0), perfectLessons = perfectLessons.coerceAtLeast(0),
+    )
 
     private fun total(shares: Collection<Share>, value: (Share) -> Int): Int = shares.sumOf { value(it).toLong() }.toCount()
     private fun sum(days: List<DayStat>): DayStat = days.fold(DayStat()) { a, b -> combine(a, b) { x, y -> (x.toLong() + y).toCount() } }

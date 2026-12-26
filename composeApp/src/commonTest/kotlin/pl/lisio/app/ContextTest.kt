@@ -15,8 +15,7 @@ class ContextTest {
     private val extra = listOf("Two foos sleep.", "The foos eat.").mapIndexed { i, en -> Sentence(en, "pl$i", "en.x.u01.0${i + 1}", words = mapOf(key to "foos")) }
     private val course = base.copy(units = base.units.mapIndexed { i, u -> if (i == 0) u.copy(more = extra) else u })
     private fun state(weakest: Skill, box: Int = 3) = AppState().apply {
-        mem[key] = Mem(b = box, s = listOf(Skill.WRITE, Skill.HEAR, Skill.RECOGNISE).associate { it.code to SkillMem(if (it == weakest) 1 else 3) }.toMutableMap())
-        if (box < 2) mem.getValue(key).s["r"] = SkillMem(1)
+        mem[key] = Mem(b = box, s = listOf(Skill.WRITE, Skill.HEAR, Skill.RECOGNISE).associate { it.code to SkillMem(if (it == weakest || it == Skill.RECOGNISE && box < 2) 1 else 3) })
     }
     private fun review(st: AppState, seed: Int = 1) = assertNotNull(ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(seed)).adaptive(key))
 

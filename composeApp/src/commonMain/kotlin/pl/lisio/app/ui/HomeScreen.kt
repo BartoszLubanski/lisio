@@ -7,6 +7,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.animation.core.animateFloatAsState
@@ -42,7 +44,10 @@ import pl.lisio.app.logic.Planner
 import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.Streak
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.model.CourseUnit
+import pl.lisio.app.model.Word
 import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.resources.*
 
@@ -89,8 +94,8 @@ private fun TabWithTopBar(app: AppController, path: LazyListState, modifier: Mod
         when (app.tab) {
             Tab.Learn -> PathTab(app, path, topInset = status + TOP_BAR)
             Tab.Train -> ScrollTab(status) { TrainTab(app) }
-            Tab.Grammar -> ScrollTab(status) { GrammarTab(app) }
-            Tab.Words -> ScrollTab(status) { WordsTab(app) }
+            Tab.Grammar -> GrammarTab(app, status)
+            Tab.Words -> WordsTab(app, status)
             Tab.Profile -> ScrollTab(status) { ProfileTab(app) }
         }
         val atTop by remember { derivedStateOf { path.firstVisibleItemIndex == 0 && path.firstVisibleItemScrollOffset < 40 } }
@@ -107,6 +112,16 @@ private fun ScrollTab(status: Dp, content: @Composable ColumnScope.() -> kotlin.
         Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp), content = content)
     }
 }
+
+/** A tab with a long list: only the rows near the screen are built, because every picture takes about 1 MB (#216). Rows are added with [row]. */
+@Composable
+private fun ListTab(status: Dp, content: LazyListScope.() -> kotlin.Unit) = LazyColumn(
+    Modifier.fillMaxSize(), contentPadding = PaddingValues(top = status + TOP_BAR + 4.dp, bottom = 16.dp),
+    horizontalAlignment = Alignment.CenterHorizontally, content = content,
+)
+
+private fun LazyListScope.row(key: String, content: @Composable ColumnScope.() -> kotlin.Unit) =
+    item(key) { Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 16.dp), content = content) }
 
 /** Course and level (opens the choice), streak and points. */
 @Composable
@@ -210,106 +225,137 @@ internal fun SoonBox(icon: ImageVector, title: String, text: String, extra: @Com
 }
 
 // ============================ GRAMMAR / WORDS ============================
+// The lists are filtered before they are built. Leaving the loop early for a hidden unit crashed the app when the filter changed (#216).
 @Composable
-private fun GrammarTab(app: AppController) {
-    val course = app.course ?: run { Text(stringResource(Res.string.common_level_wip), color = C.Muted); return }
-    Title(stringResource(Res.string.grammar_title, app.st.level))
-    Text(stringResource(Res.string.grammar_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
+private fun GrammarTab(app: AppController, status: Dp) {
+    val course = app.course ?: return LevelInProgress(status)
     var query by remember { mutableStateOf("") }
-    OutlinedTextField(
-        query, { query = it }, Modifier.fillMaxWidth().padding(bottom = 8.dp), singleLine = true,
-        placeholder = { Text(stringResource(Res.string.grammar_search)) },
-        leadingIcon = { LisIcon(LisIcons.Search, C.Muted, 20.dp) },
-        shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Line, focusedContainerColor = C.Surface, unfocusedContainerColor = C.Surface),
-    )
     val q = query.trim().lowercase()
-    course.units.forEachIndexed { ui, u ->
-        val matches = q.isEmpty() || q in u.gram.topic.lowercase() || q in u.title.lowercase()
-        if (q.isEmpty()) u.sec?.let { SectionDivider(it) }
-        if (!matches) return@forEachIndexed
-        val shape = RoundedCornerShape(20.dp)
-        Row(
-            Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(shape).background(C.Surface).border(1.dp, C.Line, shape)
-                .clickable(role = Role.Button) { app.screen = Screen.Reader(ui) }.padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TopicCover(u.cover, Modifier.size(84.dp, 60.dp), corner = 13.dp)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.grammar_unit_label, ui + 1, u.title), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                Text(u.gram.topic, fontWeight = FontWeight.Black, fontSize = 17.sp)
+    val shown = course.units.withIndex().filter { (_, u) -> q.isEmpty() || q in u.gram.topic.lowercase() || q in u.title.lowercase() }
+    ListTab(status) {
+        row("top") {
+            Title(stringResource(Res.string.grammar_title, app.st.level))
+            Text(stringResource(Res.string.grammar_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
+            OutlinedTextField(
+                query, { query = it }, Modifier.fillMaxWidth().padding(bottom = 8.dp), singleLine = true,
+                placeholder = { Text(stringResource(Res.string.grammar_search)) },
+                leadingIcon = { LisIcon(LisIcons.Search, C.Muted, 20.dp) },
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Line, focusedContainerColor = C.Surface, unfocusedContainerColor = C.Surface),
+            )
+        }
+        shown.forEach { (ui, u) ->
+            row(u.id) {
+                if (q.isEmpty()) u.sec?.let { SectionDivider(it) }
+                GrammarTopic(ui, u, app.isDone(ui, 0)) { app.screen = Screen.Reader(ui) }
             }
-            Spacer(Modifier.width(8.dp))
-            if (app.isDone(ui, 0)) DoneMark(26.dp)
-            else LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp)
         }
     }
 }
 
 @Composable
-private fun WordsTab(app: AppController) {
-    val course = app.course ?: run { Text(stringResource(Res.string.common_level_wip), color = C.Muted); return }
+private fun GrammarTopic(ui: Int, u: CourseUnit, done: Boolean, onClick: () -> kotlin.Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(shape).background(C.Surface).border(1.dp, C.Line, shape)
+            .clickable(role = Role.Button, onClick = onClick).padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TopicCover(u.cover, Modifier.size(84.dp, 60.dp), corner = 13.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(Res.string.grammar_unit_label, ui + 1, u.title), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+            Text(u.gram.topic, fontWeight = FontWeight.Black, fontSize = 17.sp)
+        }
+        Spacer(Modifier.width(8.dp))
+        if (done) DoneMark(26.dp)
+        else LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp)
+    }
+}
+
+@Composable
+private fun LevelInProgress(status: Dp) = ScrollTab(status) { Text(stringResource(Res.string.common_level_wip), color = C.Muted) }
+
+private enum class WordFilter(val label: StringResource) {
+    ALL(Res.string.words_filter_all), FADING(Res.string.words_filter_fading), NEW(Res.string.words_filter_new);
+
+    /** [strength] as in [Memory.strength]. */
+    fun shows(strength: Int) = when (this) { ALL -> true; FADING -> strength in 1..2; NEW -> strength == 0 }
+}
+
+@Composable
+private fun WordsTab(app: AppController, status: Dp) {
+    val course = app.course ?: return LevelInProgress(status)
     val st = app.st
     val now = app.now()
-    Title(stringResource(Res.string.words_title, st.level))
-    Text(stringResource(Res.string.words_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
-    if (course.units.indices.none { ui -> course.units[ui].words.indices.any { st.mem[Memory.keyWord(course, ui, it)] != null } }) {
-        PictureCard("in-class", stringResource(Res.string.empty_words_title), stringResource(Res.string.empty_words_text), stringResource(Res.string.empty_start_first)) {
-            app.startPlan(app.plan())
-        }
-        Spacer(Modifier.height(12.dp))
-    }
-    var filter by remember { mutableStateOf(0) } // 0 = all, 1 = fading (strength 1–2), 2 = new
-    FlowRow(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Res.string.words_filter_all, Res.string.words_filter_fading, Res.string.words_filter_new).forEachIndexed { i, label ->
-            val on = filter == i
-            Text(
-                stringResource(label),
-                Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) C.Ink else C.Surface).border(1.dp, if (on) C.Ink else C.Line, RoundedCornerShape(14.dp))
-                    .clickable(role = Role.RadioButton) { filter = i }.semantics { selected = on }.padding(horizontal = 16.dp, vertical = 11.dp),
-                color = if (on) Color.White else C.Text, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1,
-            )
-        }
-    }
-    course.units.forEachIndexed { ui, u ->
-        var open by remember(ui) { mutableStateOf(false) }
-        val known = u.words.indices.count { st.mem[Memory.keyWord(course, ui, it)] != null }
-        val shown = u.words.indices.filter { wi ->
-            val s = Memory.strength(st, Memory.keyWord(course, ui, wi), now)
-            when (filter) { 1 -> s in 1..2; 2 -> s == 0; else -> true }
-        }
-        if (shown.isEmpty()) return@forEachIndexed
-        val expanded = open || filter != 0
-        SectionCard(onClick = { open = !open }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TopicCover(u.cover, Modifier.size(84.dp, 56.dp), corner = 13.dp)
-                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    Text(u.title, fontWeight = FontWeight.Black, fontSize = 17.sp, lineHeight = 21.sp)
-                    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ProgressBar(known.toFloat() / u.words.size, Modifier.weight(1f), height = 7.dp)
-                        Text(stringResource(Res.string.session_header_count, known, u.words.size), Modifier.padding(start = 8.dp), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                    }
+    var filter by remember { mutableStateOf(WordFilter.ALL) }
+    val open = remember { mutableStateMapOf<String, Boolean>() } // here and not in the rows, which are forgotten far from the screen
+    val strengths = course.units.mapIndexed { ui, u -> u.words.indices.map { Memory.strength(st, Memory.keyWord(course, ui, it), now) } }
+    ListTab(status) {
+        row("top") {
+            Title(stringResource(Res.string.words_title, st.level))
+            Text(stringResource(Res.string.words_intro), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 12.dp))
+            if (strengths.all { unit -> unit.all { it == 0 } }) {
+                PictureCard("in-class", stringResource(Res.string.empty_words_title), stringResource(Res.string.empty_words_text), stringResource(Res.string.empty_start_first)) {
+                    app.startPlan(app.plan())
                 }
-                LisIcon(if (expanded) LisIcons.ChevronUp else LisIcons.ChevronDown, C.Muted, 20.dp)
+                Spacer(Modifier.height(12.dp))
             }
-            if (expanded) Spacer(Modifier.height(6.dp))
-            if (expanded) shown.forEach { wi ->
-                val w = u.words[wi]
-                val s = Memory.strength(st, Memory.keyWord(course, ui, wi), now)
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.screen = Screen.WordDetail(ui, wi) }.padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    WordPicture(w.img, Modifier.size(60.dp), corner = 14.dp, debug = app.platform.debugBuild)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(w.en, fontWeight = FontWeight.Black, fontSize = 17.sp)
-                        Text(w.pl, color = C.Muted, fontSize = 14.sp)
-                    }
-                    if (s > 0) StrengthBars(s) else Pill(stringResource(Res.string.words_new), C.PrimaryLight, C.Primary)
-                    if (app.platform.tts.available) { Spacer(Modifier.width(10.dp)); SpeakerButton(44.dp) { app.platform.tts.speak(w.en) } }
+            FlowRow(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                WordFilter.entries.forEach { f ->
+                    val on = filter == f
+                    Text(
+                        stringResource(f.label),
+                        Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) C.Ink else C.Surface).border(1.dp, if (on) C.Ink else C.Line, RoundedCornerShape(14.dp))
+                            .clickable(role = Role.RadioButton) { filter = f }.semantics { selected = on }.padding(horizontal = 16.dp, vertical = 11.dp),
+                        color = if (on) Color.White else C.Text, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1,
+                    )
                 }
             }
         }
+        course.units.forEachIndexed { ui, u ->
+            val shown = u.words.indices.filter { filter.shows(strengths[ui][it]) }
+            if (shown.isNotEmpty()) row(u.id) {
+                UnitWords(app, ui, u, strengths[ui], shown, expanded = open[u.id] == true || filter != WordFilter.ALL) { open[u.id] = open[u.id] != true }
+            }
+        }
+    }
+}
+
+/** A unit in the list of words: its cover, how many words are known and, when [expanded], the words [shown] by the filter. */
+@Composable
+private fun UnitWords(app: AppController, ui: Int, u: CourseUnit, strengths: List<Int>, shown: List<Int>, expanded: Boolean, onClick: () -> kotlin.Unit) {
+    val known = strengths.count { it > 0 }
+    SectionCard(onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TopicCover(u.cover, Modifier.size(84.dp, 56.dp), corner = 13.dp)
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(u.title, fontWeight = FontWeight.Black, fontSize = 17.sp, lineHeight = 21.sp)
+                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ProgressBar(known.toFloat() / u.words.size, Modifier.weight(1f), height = 7.dp)
+                    Text(stringResource(Res.string.session_header_count, known, u.words.size), Modifier.padding(start = 8.dp), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                }
+            }
+            LisIcon(if (expanded) LisIcons.ChevronUp else LisIcons.ChevronDown, C.Muted, 20.dp)
+        }
+        if (expanded) {
+            Spacer(Modifier.height(6.dp))
+            shown.forEach { wi -> key(wi) { WordRow(app, u.words[wi], strengths[wi]) { app.screen = Screen.WordDetail(ui, wi) } } }
+        }
+    }
+}
+
+@Composable
+private fun WordRow(app: AppController, w: Word, strength: Int, onClick: () -> kotlin.Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        WordPicture(w.img, Modifier.size(60.dp), corner = 14.dp, debug = app.platform.debugBuild)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(w.en, fontWeight = FontWeight.Black, fontSize = 17.sp)
+            Text(w.pl, color = C.Muted, fontSize = 14.sp)
+        }
+        if (strength > 0) StrengthBars(strength) else Pill(stringResource(Res.string.words_new), C.PrimaryLight, C.Primary)
+        if (app.platform.tts.available) { Spacer(Modifier.width(10.dp)); SpeakerButton(44.dp) { app.platform.tts.speak(w.en) } }
     }
 }
 

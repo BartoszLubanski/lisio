@@ -36,6 +36,9 @@ class TestScene(width: Int, height: Int, density: Density = Density(1f), content
         scene.sendPointerEvent(PointerEventType.Release, at)
     }
 
+    /** Turns the mouse wheel; a positive [by] goes down the page. */
+    fun wheel(at: Offset, by: Float) = scene.sendPointerEvent(PointerEventType.Scroll, at, scrollDelta = Offset(0f, by))
+
     /** What a screen reader gets, in reading order; texts inside one button are merged like on a phone. */
     fun spoken(): List<SemanticsNode> {
         fun all(n: SemanticsNode): List<SemanticsNode> = listOf(n) + n.children.flatMap(::all)

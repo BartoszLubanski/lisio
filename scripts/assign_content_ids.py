@@ -25,6 +25,7 @@ import re
 import sys
 import unicodedata
 
+LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]
 CONTENT_DIR = "composeApp/src/commonMain/composeResources/files"
 
 
@@ -60,10 +61,12 @@ def number_items(items: list, prefix: str) -> list:
 def assign(course: dict) -> dict:
     lang = course.get("language", "en")
     units = []
-    # the unit number in IDs is permanent and says nothing about the position: a new unit gets the next free one
+    # the unit number in IDs is permanent and says nothing about the position: a new unit gets the next free one.
+    # Levels share the prefix, so every level has its own hundred: A1 from 1, A2 from 101.
+    base = max(LEVELS.index(course.get("level", "A1")), 0) * 100
     number = re.compile(rf"^{lang}\.u(\d+)\.")
     used = [int(m[1]) for m in (number.match(unit.get("id", "")) for unit in course["units"]) if m]
-    free = max(used, default=0) + 1
+    free = max(used, default=base) + 1
     for unit in course["units"]:
         m = number.match(unit.get("id", ""))
         u = f"u{int(m[1]) if m else free:02d}"

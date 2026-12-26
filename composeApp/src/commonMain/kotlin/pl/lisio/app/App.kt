@@ -57,14 +57,18 @@ fun App(platform: PlatformServices) {
     }
     store.version // reload when the selected course changes
     val info = CourseCatalog.find(store.state.course) ?: CourseCatalog.default
-    val file = info.file(store.state.level) ?: info.levels.first().file
-    var course by remember { mutableStateOf<Course?>(null) }
+    val levels = info.ready(hidden = platform.debugBuild)
+    val level = levels.firstOrNull { it.level == store.state.level } ?: levels.first()
+    /** The course up to the chosen level: the last one is the level itself, the ones before it feed the reviews. */
+    var courses by remember { mutableStateOf<List<Course>>(emptyList()) }
     var loadError by remember { mutableStateOf<String?>(null) }
     val loadErrorFallback = stringResource(Res.string.app_load_error)
-    LaunchedEffect(file) {
+    LaunchedEffect(level) {
         try {
-            val bytes = Res.readBytes(file)
-            course = courseJson.decodeFromString(Course.serializer(), bytes.decodeToString())
+            courses = levels.take(levels.indexOf(level) + 1).map { l ->
+                courses.firstOrNull { it.language == info.id && it.level == l.level }
+                    ?: courseJson.decodeFromString(Course.serializer(), Res.readBytes(l.file).decodeToString())
+            }
         } catch (e: Exception) {
             loadError = e.message ?: loadErrorFallback
         }
@@ -78,8 +82,8 @@ fun App(platform: PlatformServices) {
         // Screens fill the window, because their pictures do (#144, #145), and keep their own content readable;
         // from WIDE_BREAKPOINT Home and the lesson use two columns (#87)
         WindowFrame {
-        val c = course?.takeIf { it.language == info.id }
-        val app = c?.let { remember(it) { AppController(platform, store, info, it, auth, sync) } }
+        val c = courses.lastOrNull()?.takeIf { it.language == info.id && it.level == level.level }
+        val app = c?.let { remember(it) { AppController(platform, store, info, it, auth, sync, earlier = courses.dropLast(1)) } }
         Box(Modifier.fillMaxHeight().widthIn(max = if (app == null || app.screen.isText) MAX_CONTENT_WIDTH else Dp.Infinity)) {
         if (c == null) {
             Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {

@@ -189,24 +189,22 @@ object Memory {
     /** Where the item with this key is in the course (null = not in this course). */
     fun parse(key: String, course: Course): Ref? = index(course)[key]
 
-    private var indexedCourse: Course? = null
-    private var itemIndex: Map<String, Ref> = emptyMap()
+    /** The last two course objects: the level, and everything known up to it. */
+    private var indexes: List<Pair<Course, Map<String, Ref>>> = emptyList()
 
     /** ID → position, built once per course object. A word shared by several units maps to its first unit. */
     private fun index(course: Course): Map<String, Ref> {
-        if (indexedCourse !== course) {
-            val map = mutableMapOf<String, Ref>()
-            course.units.forEachIndexed { ui, u ->
-                u.words.forEachIndexed { i, w -> map.getOrPut(w.id) { Ref('w', ui, i) } }
-                u.sent.forEachIndexed { i, s -> map.getOrPut(s.id) { Ref('s', ui, i) } }
-                u.gram.quiz.forEachIndexed { i, q -> map.getOrPut(q.id) { Ref('g', ui, i) } }
-                u.story.q.forEachIndexed { i, q -> map.getOrPut(q.id) { Ref('q', ui, i) } } // never in memory, only postponed
-            }
-            map.remove("")
-            itemIndex = map
-            indexedCourse = course
+        indexes.firstOrNull { it.first === course }?.let { return it.second }
+        val map = mutableMapOf<String, Ref>()
+        course.units.forEachIndexed { ui, u ->
+            u.words.forEachIndexed { i, w -> map.getOrPut(w.id) { Ref('w', ui, i) } }
+            u.sent.forEachIndexed { i, s -> map.getOrPut(s.id) { Ref('s', ui, i) } }
+            u.gram.quiz.forEachIndexed { i, q -> map.getOrPut(q.id) { Ref('g', ui, i) } }
+            u.story.q.forEachIndexed { i, q -> map.getOrPut(q.id) { Ref('q', ui, i) } } // never in memory, only postponed
         }
-        return itemIndex
+        map.remove("")
+        indexes = (listOf(course to map) + indexes).take(2)
+        return map
     }
 
     fun levelKeys(st: AppState, course: Course): List<String> =

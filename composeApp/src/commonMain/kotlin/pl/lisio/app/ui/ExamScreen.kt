@@ -51,7 +51,7 @@ class ExamSession(private val app: AppController, val section: Int?, val questio
     var started by mutableStateOf(false)
     var idx by mutableIntStateOf(0)
         private set
-    private val checker by lazy { SentenceChecker(app.course!!) }
+    private val checker by lazy { SentenceChecker(app.known) }
     val answers = mutableListOf<ExamAnswer>()
     var score by mutableStateOf<ExamScore?>(null)
         private set

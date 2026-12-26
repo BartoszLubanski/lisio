@@ -1,7 +1,7 @@
 package pl.lisio.app.model
 
-/** A level of a course and the bundled content file it is loaded from. */
-data class LevelFile(val level: String, val file: String)
+/** A level of a course and the bundled content file it is loaded from. [visible] = false hides a level that is still being written. */
+data class LevelFile(val level: String, val file: String, val visible: Boolean = true)
 
 /**
  * A course: one target language taught to Polish speakers (ADR-0012).
@@ -10,6 +10,9 @@ data class LevelFile(val level: String, val file: String)
  */
 data class CourseInfo(val id: String, val flag: String, val levels: List<LevelFile>, val visible: Boolean = true) {
     fun file(level: String): String? = levels.firstOrNull { it.level == level }?.file
+
+    /** Levels the learner can choose, from the easiest; [hidden] = also those still being written (debug builds). */
+    fun ready(hidden: Boolean): List<LevelFile> = levels.filter { it.visible || hidden }
 }
 
 /** All courses bundled with the app. Content files: `files/<lang>-<level>.json`. */

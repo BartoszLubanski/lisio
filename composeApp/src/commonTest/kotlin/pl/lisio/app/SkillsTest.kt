@@ -39,51 +39,51 @@ class SkillsTest {
     }
 
     private fun review(st: AppState, key: String, audio: Boolean = true) =
-        ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(3)).let { f -> assertNotNull(f.adaptive(key)).code to f.replaced.toList() }
+        ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(3)).let { f -> assertNotNull(f.adaptive(key)).kind to f.replaced.toList() }
 
     @Test fun reviewTrainsTheWeakestSkill() {
         val st = AppState()
         st.mem[word] = mem(3, Skill.RECOGNISE to 3, Skill.WRITE to 3)
-        assertEquals("dict", review(st, word).first)
+        assertEquals(ExerciseKind.DICTATION, review(st, word).first)
         st.mem[word] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 1)
-        assertEquals("type", review(st, word).first)
+        assertEquals(ExerciseKind.TYPE, review(st, word).first)
         st.mem[sent] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 3)
-        assertEquals("shadow", review(st, sent).first)
+        assertEquals(ExerciseKind.SHADOW, review(st, sent).first)
         st.mem.getValue(sent).s["s"] = SkillMem(1)
-        assertEquals("speak", review(st, sent).first)
+        assertEquals(ExerciseKind.SPEAK, review(st, sent).first)
         st.mem[sent] = mem(3, Skill.HEAR to 3, Skill.WRITE to 3, Skill.SAY to 3)
-        assertTrue(review(st, sent).first in setOf("fill", "mcs"))
+        assertTrue(review(st, sent).first in setOf(ExerciseKind.FILL, ExerciseKind.CHOOSE_SENTENCE))
     }
 
     @Test fun weakItemIsRecognisedFirst() {
         val st = AppState()
         st.mem[word] = mem(1, Skill.RECOGNISE to 1)
-        repeat(10) { assertTrue(review(st, word).first in setOf("pick", "mc")) }
+        repeat(10) { assertTrue(review(st, word).first in setOf(ExerciseKind.PICK, ExerciseKind.CHOOSE)) }
         // known well by eye, failed by ear: the ear is trained, not the eye again
         st.mem[word] = mem(1, Skill.RECOGNISE to 3, Skill.WRITE to 3, Skill.HEAR to 1)
-        assertEquals("dict", review(st, word).first)
+        assertEquals(ExerciseKind.DICTATION, review(st, word).first)
     }
 
     @Test fun skillWithoutSoundIsPostponedAndTheNextOneTrained() {
         val st = AppState()
         st.mem[word] = mem(3, Skill.RECOGNISE to 3, Skill.WRITE to 2)
-        assertEquals("type" to listOf(QuietSkill.LISTEN to word), review(st, word, audio = false))
+        assertEquals(ExerciseKind.TYPE to listOf(QuietSkill.LISTEN to word), review(st, word, audio = false))
         st.speak = false
         st.mem[sent] = mem(3, Skill.RECOGNISE to 3, Skill.HEAR to 3, Skill.WRITE to 2)
-        assertEquals("write" to listOf(QuietSkill.SPEAK to sent), review(st, sent))
+        assertEquals(ExerciseKind.WRITE to listOf(QuietSkill.SPEAK to sent), review(st, sent))
     }
 
     @Test fun sentenceIsRepeatedAfterTheSpeakerFirst() {
-        fun speak(st: AppState, audio: Boolean) = ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(1)).sentence("speak", 0, course.units[0].sent[0]) as Ex.Speak
+        fun speak(st: AppState, audio: Boolean) = ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(1)).sentence(ExerciseKind.SPEAK, 0, course.units[0].sent[0]) as Ex.Speak
         val st = AppState()
         val first = speak(st, true)
         assertTrue(first.shadow && first.needsSpeaking() && first.effort == Effort.RECOGNITION)
         assertFalse(speak(st, false).shadow, "nothing to repeat without sound")
-        Memory.answer(st, sent, Grade.GOOD, first.effort, 0, Skill.ofExercise(first.code))
+        Memory.answer(st, sent, Grade.GOOD, first.effort, 0, first.kind.skill)
         assertFalse(speak(st, true).shadow)
         st.speak = false
         val f = ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(1))
-        assertTrue(f.sentence("speak", 0, course.units[0].sent[0]) is Ex.Build)
+        assertTrue(f.sentence(ExerciseKind.SPEAK, 0, course.units[0].sent[0]) is Ex.Build)
         assertEquals(listOf(QuietSkill.SPEAK to sent), f.replaced)
     }
 

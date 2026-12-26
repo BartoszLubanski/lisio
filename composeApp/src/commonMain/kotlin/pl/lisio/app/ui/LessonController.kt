@@ -15,6 +15,7 @@ import pl.lisio.app.logic.EarlierMistake
 import pl.lisio.app.logic.Effort
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.ExTag
+import pl.lisio.app.logic.ExerciseKind
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.LessonState
@@ -126,11 +127,11 @@ class LessonController(
     private fun asksOnce() = isPlacement || isCheck
 
     /** Saves an answer to the item's memory and the answer log. */
-    fun mark(key: String?, grade: Grade, effort: Effort, code: String, mistake: MistakeType? = null, given: String? = null) {
+    fun mark(key: String?, grade: Grade, effort: Effort, kind: ExerciseKind, mistake: MistakeType? = null, given: String? = null) {
         if (key == null) return
         val now = app.now()
-        val outcome = Memory.answer(app.st, key, grade, effort, now, Skill.ofExercise(code))
-        Journal.record(app.st, key, code, grade, outcome, now, app.store.today(), mistake, given)
+        val outcome = Memory.answer(app.st, key, grade, effort, now, kind.skill)
+        Journal.record(app.st, key, kind, grade, outcome, now, app.store.today(), mistake, given)
         app.store.save()
     }
 
@@ -150,13 +151,13 @@ class LessonController(
      */
     fun rate(grade: Grade) {
         val ex = (current as? Ex.Flash)?.takeIf { turned } ?: return
-        mark(ex.key, grade, ex.effort, ex.code)
+        mark(ex.key, grade, ex.effort, ex.kind)
         state = if (grade == Grade.AGAIN) state.wrong(guess = true) else state.right()
         advance()
     }
 
     /** A single pair in the matching exercise (recognition). */
-    fun markMatch(key: String, ok: Boolean) = mark(key, if (ok) Grade.GOOD else Grade.AGAIN, Effort.RECOGNITION, "match")
+    fun markMatch(key: String, ok: Boolean) = mark(key, if (ok) Grade.GOOD else Grade.AGAIN, Effort.RECOGNITION, ExerciseKind.MATCH)
 
     /** Read-only step (grammar card, story line). */
     fun cardNext() { state = state.read(); advance() }
@@ -187,7 +188,7 @@ class LessonController(
         // first encounter with a word = a guess (pretest): no penalty for a mistake, the feedback teaches.
         // Sentences and grammar questions come after the words / rule were introduced, so mistakes there are a real signal.
         val firstTime = ex.key?.let { Memory.kindOf(it) == 'w' && it !in app.st.mem } == true
-        if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.code, mistake, given)
+        if (markKey && !isPlacement) mark(ex.key, g, ex.effort, ex.kind, mistake, given)
         ex.extraSentence?.let { app.st.met += it }
         if (ok && !storyText) Postponed.settle(app.st, ex)
         if (app.st.sound) app.platform.beep(ok)

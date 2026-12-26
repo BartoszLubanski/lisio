@@ -23,7 +23,7 @@ class StateMergeTest {
 
         fun answer(key: String, ok: Boolean = true) = act {
             val grade = if (ok) Grade.GOOD else Grade.AGAIN
-            Journal.record(this, key, "type", grade, Memory.answer(this, key, grade, Effort.RECALL, time), time, day)
+            Journal.record(this, key, ExerciseKind.TYPE, grade, Memory.answer(this, key, grade, Effort.RECALL, time), time, day)
         }
 
         fun lesson(xp: Int = 10) = act { Streak.addXp(this, day, xp); lessons++; days.getValue(day).seconds += 60 }

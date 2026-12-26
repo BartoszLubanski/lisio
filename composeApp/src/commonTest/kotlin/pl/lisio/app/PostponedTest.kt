@@ -17,9 +17,9 @@ class PostponedTest {
         assertFalse(Postponed.add(st, QuietSkill.LISTEN, s.id))
         Postponed.add(st, QuietSkill.SPEAK, s.id)
         assertEquals(2, Postponed.count(st, course))
-        Postponed.settle(st, factory(st).sentence("build", 0, s)) // tiles without sound settle nothing
+        Postponed.settle(st, factory(st).sentence(ExerciseKind.BUILD, 0, s)) // tiles without sound settle nothing
         assertEquals(2, Postponed.count(st, course))
-        Postponed.settle(st, factory(st).sentence("listen", 0, s))
+        Postponed.settle(st, factory(st).sentence(ExerciseKind.LISTEN, 0, s))
         assertEquals(listOf(s.id), Postponed.keys(st, course, QuietSkill.SPEAK))
         assertEquals(1, Postponed.count(st, course))
     }

@@ -17,9 +17,9 @@ object Journal {
     /** Target accuracy range for due reviews (about 85% = optimal difficulty). */
     val TARGET_REVIEW_ACCURACY = 0.80..0.90
 
-    fun record(st: AppState, key: String, code: String, grade: Grade, outcome: AnswerOutcome, now: Long, day: Long, mistake: MistakeType? = null, given: String? = null) {
+    fun record(st: AppState, key: String, kind: ExerciseKind, grade: Grade, outcome: AnswerOutcome, now: Long, day: Long, mistake: MistakeType? = null, given: String? = null) {
         val wrong = given?.trim()?.take(ANSWER_MAX)?.takeIf { grade == Grade.AGAIN && it.isNotEmpty() }
-        st.log.add(Ans(key, code, grade.ordinal, outcome.wasReview, outcome.boxBefore, now, mistake?.code, wrong))
+        st.log.add(Ans(key, kind.code, grade.ordinal, outcome.wasReview, outcome.boxBefore, now, mistake?.code, wrong))
         if (st.log.size > LOG_MAX) st.log.subList(0, st.log.size - LOG_MAX).clear()
 
         val d = st.days.getOrPut(day) { DayStat() }

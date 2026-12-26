@@ -89,7 +89,7 @@ class EngineV2Test {
         val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
         val st = AppState(freezes = 1, newPerDay = 15, hearts = false)
         val o = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, 0)
-        Journal.record(st, w, "type", Grade.GOOD, o, 0, day = 20_000)
+        Journal.record(st, w, ExerciseKind.TYPE, Grade.GOOD, o, 0, day = 20_000)
         val back = json.decodeFromString(AppState.serializer(), json.encodeToString(AppState.serializer(), st))
         assertEquals(st, back)
         assertEquals(1, back.days[20_000L]!!.newItems)
@@ -118,7 +118,7 @@ class EngineV2Test {
         val today = 100L
         fun ans(key: String, grade: Grade, t: Long) {
             val o = Memory.answer(st, key, grade, Effort.RECALL, t)
-            Journal.record(st, key, "type", grade, o, t, today)
+            Journal.record(st, key, ExerciseKind.TYPE, grade, o, t, today)
         }
         ans("w|A1|0|1", Grade.GOOD, 0)
         ans("w|A1|0|2", Grade.AGAIN, 0)
@@ -134,7 +134,7 @@ class EngineV2Test {
         val st = AppState()
         repeat(Journal.LOG_MAX + 50) { i ->
             val o = Memory.answer(st, "w|A1|0|${i % 10}", Grade.GOOD, Effort.RECALL, i.toLong())
-            Journal.record(st, "w|A1|0|${i % 10}", "type", Grade.GOOD, o, i.toLong(), 1)
+            Journal.record(st, "w|A1|0|${i % 10}", ExerciseKind.TYPE, Grade.GOOD, o, i.toLong(), 1)
         }
         assertEquals(Journal.LOG_MAX, st.log.size)
     }
@@ -290,14 +290,14 @@ class EngineV2Test {
         assertTrue(review(AppState()).none { it is Ex.Write })
         val st = AppState().apply { course.units[0].sent.forEach { mem[it.id] = Mem(b = 1) } }
         val typed = review(st).filterIsInstance<Ex.Write>()
-        assertTrue(typed.isNotEmpty() && typed.all { it.effort == Effort.RECALL && it.code == "write" && it.key != null })
+        assertTrue(typed.isNotEmpty() && typed.all { it.effort == Effort.RECALL && it.kind == ExerciseKind.WRITE && it.key != null })
     }
 
     @Test fun exerciseEffortClassification() {
         val wd = Word("cat", "kot", img = "cat")
         assertEquals(Effort.RECOGNITION, Ex.Pick(0, wd, listOf(wd), null).effort)
         assertEquals(Effort.RECALL, Ex.Type(0, wd, dictation = true, key = null).effort)
-        assertEquals("dict", Ex.Type(0, wd, dictation = true, key = null).code)
+        assertEquals(ExerciseKind.DICTATION, Ex.Type(0, wd, dictation = true, key = null).kind)
     }
 
     companion object {

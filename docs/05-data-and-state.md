@@ -129,7 +129,7 @@ CREATE TABLE writing (
 
 ### Ready for sync
 
-The progress of two devices can already be joined, see [§6](#6-merging-progress-from-two-devices). Time is always in ms UTC; the local day is computed when reading.
+The progress of two devices can be joined ([§6](#6-merging-progress-from-two-devices)) and exchanged through an account ([§7](#7-sync-with-the-account)). Time is always in ms UTC; the local day is computed when reading.
 
 ## 4. Migrations
 
@@ -165,17 +165,19 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
   - **Android backup**: with backup switched on in the phone, the progress (with the learner's own texts) goes to the learner's Google account.
   - **Microphone**: the speech service of the phone or the browser recognises the speech and may send the recording to its maker, for example Google.
   - **Reading aloud in a browser**: some voices of Chrome and Edge work online, so the text that is read, which comes from the course, goes to Google or Microsoft.
-  - **Account** (optional, #212; debug builds only until the sync is ready): the e-mail address and the password go to Firebase Authentication when the learner creates an
+  - **Account** (optional, #212; debug builds only for now): the e-mail address and the password go to Firebase Authentication when the learner creates an
     account, signs in or deletes the account, and the address alone for a new password. Google also gets the IP address and the kind of browser or client.
     Firebase Authentication [runs only in the USA](https://firebase.google.com/support/privacy), whatever region the database has. The sign-up screen says so. Before that, nothing is sent to Firebase.
+    With an account the progress goes to Cloud Firestore (#213). What the learner wrote stays on the device: the texts of "Napisz o sobie" and the wrong answers in the log.
   - **AI** (debug builds only): texts of role-plays and "Write about yourself", after the learner deliberately uses the feature.
 - Secrets are kept apart from the progress (`PlatformServices.secrets`, #185): on Android in `lisio-secrets.xml`, which `res/xml/data_extraction_rules.xml`
   leaves out of backups and device transfer; on desktop in the `secrets` folder. On iOS they are still in `NSUserDefaults`: move them to the Keychain before AI is shown in releases.
 - The login (`secrets`, key `login`) is the id of the account, the e-mail address and the refresh token. The password is never saved. The token for requests is valid for an hour
   and stays in memory. Signing out removes the login; so does an answer of the server that the login is no longer valid, but not a missing connection.
   Whoever has the refresh token has the account, so on iOS it needs the Keychain before the account is shown in releases.
-- Deleting the account (password asked again) removes it at Firebase. The progress stays on the device.
-- "Reset progress" (`Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, the API key, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone and theme. The onboarding then asks for the goal and the reminder again.
+- Deleting the account (password asked again) first removes the progress from the server, then the account at Firebase. The progress stays on the device.
+- "Reset progress" (`AppController.startAgain`, `Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, the API key, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone and theme. The onboarding then asks for the goal and the reminder again.
+  Signed in, it also counts on the server and on every other device of the account, and the question says so. Signed out, the account keeps its progress.
 - Before adding analytics: the age group decision ([01](01-vision-and-goals.md#who-it-is-for)), a privacy policy and the Google Play "Data safety" form.
 
 ## 6. Merging progress from two devices
@@ -214,3 +216,42 @@ The clock of the device must not be used here: it may be the wrong one.
 
 Known limits: `levelsDone` and the number of attempts at a test take the larger value, not the sum. A streak longer than the 90 days of statistics can
 come out shorter when three devices exchange old states in an unlucky order.
+
+## 7. Sync with the account
+
+`Sync` keeps the progress of the device and the copy on the account the same (#213). The device is always right for the learner: learning never waits for
+the network, and without a connection the progress waits on the device.
+
+**One round:** read the revision of the copy → if another device has written, load it and join it with the progress ([§6](#6-merging-progress-from-two-devices)) →
+write back the parts that the copy did not know, on the condition that its revision is still the same → otherwise begin again.
+
+| When | |
+|---|---|
+| the app starts or comes to the front | `App`, `AppController.onResume` |
+| a lesson, session, test, conversation or speed round is finished | `AppController.reward` |
+| after signing in, after "Reset progress", "Spróbuj ponownie" in the profile | |
+| not during a lesson | the progress under it must not be exchanged; the round waits until the lesson is over or left |
+
+**On the server** (`FirestoreSync`, `SyncFormat`):
+
+| Document | Content |
+|---|---|
+| `learners/{account}` | `schema` (version of the state format), `parts` (names of the parts), `saved` (time of the server) |
+| `learners/{account}/parts/{name}` | `json`: a piece of the state. `main.0` = counters, lessons, settings; `log.0` = answer log; `mem-en.0`, `mem-es.0` = memory by language |
+
+- A document of Firestore holds at most 1 MiB, so a part is cut after 300,000 characters (`.0`, `.1`, …). After a lesson only the changed parts are sent.
+- All writes of a round are one commit, and every commit changes the first document. Its time of change is the revision of the whole copy.
+- The same progress gives the same text on every device, so a device that has nothing to add writes nothing.
+- The time for the merge is the time of the server's answer, never the clock of the device.
+- A copy with a newer `schema` is neither read nor overwritten: the profile asks for an update, and `firestore.rules` refuse an older `schema` too. An older one is migrated like a saved state.
+- Everything that arrives goes through `StateCheck`.
+
+**Whose progress is it?** The secrets keep the id of the account the progress belongs to (`progress-owner`), also after signing out. When somebody signs in to
+another account, nothing is joined by itself: the learner chooses in the profile whether the progress is added to this account or removed from the device.
+Progress made without an account is joined at once.
+
+**Access rules** are in [`firestore.rules`](../firestore.rules): everyone reads and writes only their own documents, and only in this form. They are published by
+hand (Firebase console → Firestore Database → Rules) after every change of the file.
+
+Known limits: there are no tests of the rules themselves, because they need the Firebase emulator. After "Reset progress" without a connection the other devices
+keep the old progress until this device is online again. The learner's own texts are on one device only, until there is a separate consent for them.

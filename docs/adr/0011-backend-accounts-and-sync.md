@@ -17,7 +17,7 @@ AI features are postponed ([ADR-0006](0006-ai-proxy-server.md)), so the backend 
 2. **Backend behind interfaces** (`AuthRepository`, `SyncRepository`). No screen or learning engine knows the provider.
 3. **Optional account.** Nothing is sent before the learner creates an account, so there is no anonymous account in the background. The progress made without an account **is kept** and joined with the account.
 4. **Whole states are exchanged** after a lesson or session and at the start, not after every answer. Both sides are joined by a pure function that gives the same result in any order ([05 §6](../05-data-and-state.md#6-merging-progress-from-two-devices), #210).
-5. **What goes to the server:** profile (level, goal, new-item limit, age group), item memory (one record/document per level or item), the log and daily statistics, "Napisz o sobie" (Write about yourself) texts (only with consent).
+5. **What goes to the server:** profile (level, goal, new-item limit, age group), item memory (one record/document per level or item), the log and daily statistics, "Napisz o sobie" (Write about yourself) texts (only with consent; until the app asks for it, these texts and the wrong answers stay on the device, #213).
    **What does not:** course content (file packages + CDN), AI conversations, secrets.
 6. **Images and content**: file packages in the provider's file storage with a CDN, referenced by stable ID ([03](../03-course-content.md)). A1 stays in the app.
 7. **Requirements:** the progress in an EU region, account deletion in the app, a privacy policy, "Sign in with Apple" on iOS when Google sign-in is offered, access rules "everyone sees only their own data".

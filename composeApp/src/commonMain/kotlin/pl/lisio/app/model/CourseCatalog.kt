@@ -4,11 +4,12 @@ package pl.lisio.app.model
 data class LevelFile(val level: String, val file: String, val visible: Boolean = true)
 
 /**
- * A course: one target language taught to Polish speakers (ADR-0012).
- * [id] is the language code, also used as the content ID prefix (`en.w.mother`).
+ * A course: one target language (ADR-0012) explained in one language (ADR-0015).
+ * [id] is the code of the target language, also used as the content ID prefix (`en.w.mother`).
+ * [from] is the language of translations, grammar cards and story questions. It has nothing to do with the language of the interface.
  * [visible] = false hides a course whose first level is not complete yet.
  */
-data class CourseInfo(val id: String, val flag: String, val levels: List<LevelFile>, val visible: Boolean = true) {
+data class CourseInfo(val id: String, val flag: String, val levels: List<LevelFile>, val visible: Boolean = true, val from: String = "pl") {
     fun file(level: String): String? = levels.firstOrNull { it.level == level }?.file
 
     /** Levels the learner can choose, from the easiest; [hidden] = also those still being written (debug builds). */
@@ -27,3 +28,6 @@ object CourseCatalog {
 
     fun find(id: String): CourseInfo? = all.firstOrNull { it.id == id }
 }
+
+/** Courses explained in [language] first, the rest after them; both groups keep their order. */
+fun List<CourseInfo>.explainedFirst(language: String): List<CourseInfo> = sortedBy { it.from != language }

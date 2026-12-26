@@ -69,6 +69,14 @@ class AppLanguageTest {
         }
     }
 
+    /** Otherwise the result of a test would depend on the test before it. */
+    @Test
+    fun aSceneGivesTheLanguageBack() {
+        Locale.setDefault(Locale.forLanguageTag("pl-PL"))
+        texts(AppLanguage.ENGLISH)
+        assertEquals("pl-PL", Locale.getDefault().toLanguageTag())
+    }
+
     @Test
     fun changeWorksAtOnceAndKeepsTheScreen() {
         var setting by mutableStateOf(AppLanguage.POLISH)

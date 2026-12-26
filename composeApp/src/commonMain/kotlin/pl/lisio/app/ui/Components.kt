@@ -43,6 +43,7 @@ import pl.lisio.app.resources.Res
 import pl.lisio.app.resources.cd_listen
 import pl.lisio.app.resources.cd_strength
 import pl.lisio.app.resources.cd_listen_slow
+import pl.lisio.app.resources.listen_slow
 import pl.lisio.app.logic.RichBlock
 import pl.lisio.app.logic.Span
 import pl.lisio.app.logic.parseRich

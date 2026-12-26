@@ -35,7 +35,7 @@ data class SkillMem(
 @Serializable
 data class Ans(
     val k: String,           // item key
-    val x: String,           // exercise code (Ex.code)
+    val x: String,           // kind of the task (ExerciseKind.code)
     val g: Int,              // grade: 0 = AGAIN, 1 = HARD, 2 = GOOD, 3 = EASY
     val r: Boolean,          // review of a due item (came back after a break)
     val b: Int,              // box before the answer

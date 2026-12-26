@@ -1,15 +1,19 @@
 package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
+import pl.lisio.app.logic.ExerciseKind.*
 
 /** Numbers for the statistics screen (#85), from the daily statistics and the answer log. */
 object Stats {
     /** Exercise groups shown in "accuracy by exercise". */
-    enum class Category(val codes: Set<String>) {
-        CHOICE(setOf("pick", "mc", "mcs", "fill", "gq", "sq", "match", SpeedRound.CODE)),
-        LISTENING(setOf("dict", "listen", "pair")),
-        TYPING(setOf("type", "build", "write", "gw")),
-        SPEAKING(setOf("speak")),
+    enum class Category(vararg kinds: ExerciseKind) {
+        CHOICE(PICK, CHOOSE, CHOOSE_SENTENCE, FILL, RULE, STORY, MATCH, SPEED),
+        LISTENING(DICTATION, LISTEN, PAIR),
+        TYPING(TYPE, BUILD, WRITE, WRITE_RULE),
+        SPEAKING(SPEAK);
+
+        /** Codes in the answer log. */
+        val codes: Set<String> = kinds.map { it.code }.toSet()
     }
 
     /** XP per day for the last [days] days, oldest first (today last). */

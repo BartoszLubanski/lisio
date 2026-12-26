@@ -88,7 +88,7 @@ A state saved without the field means "on", so nobody who learned before loses a
 | `Sq` | Story question; the lines since the previous question can only be heard (`byEar`) until it is answered | — | recognition | — | "soft" mistake |
 | `PairEx` | Which word do you hear? | listening → choice | recognition | — | pronunciation practice, not saved to memory |
 
-`Ex.effort` (recognition / recall) and `Ex.code` (answer log code) are defined in `Exercises.kt`.
+`Ex.effort` (recognition / recall) is defined in `Exercises.kt`. `Ex.kind` is an `ExerciseKind`: its code goes to the answer log and never changes, its skill is what the task trains.
 
 ### Typed sentences
 
@@ -242,7 +242,7 @@ Word details show the strength of each skill.
 ## 6. Answer log and metrics (`Journal`)
 
 Every answer with a key goes to:
-- the **answer log** `AppState.log` (last 1,000 entries): key, exercise code, grade, whether it was a due review, box before the answer, time;
+- the **answer log** `AppState.log` (last 1,000 entries): key, code of the exercise kind, grade, whether it was a due review, box before the answer, time;
 - **daily statistics** `AppState.days` (90 days): answers, correct answers, due reviews and their accuracy, new items.
 
 A **due review** = the item was due (`due ≤ now`) and at least 6 hours passed since the last answer (not the same session). Only these answers measure retention.

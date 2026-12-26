@@ -1,5 +1,6 @@
 package pl.lisio.app.logic
 
+import pl.lisio.app.logic.ExerciseKind.*
 import pl.lisio.app.data.AppState
 import pl.lisio.app.model.*
 import kotlin.random.Random
@@ -51,24 +52,23 @@ sealed class Ex {
     /** Is this step read-only (nothing to check)? */
     val isCard get() = this is GCard || this is GFun || this is SLine
 
-    /** Short exercise type code (answer log). */
-    val code: String get() = when (this) {
-        is Pick -> "pick"
-        is Mc -> "mc"
-        is Type -> if (dictation) "dict" else "type"
-        is Mcs -> "mcs"
-        is Fill -> "fill"
-        is Build -> if (listen) "listen" else "build"
-        is Write -> "write"
-        is Speak -> if (shadow) "shadow" else "speak"
-        is Flash -> Flashcards.CODE
-        is Match -> "match"
-        is Gq -> "gq"
-        is Gw -> "gw"
-        is Sq -> "sq"
-        is PairEx -> "pair"
-        is GMist -> "mist"
-        is GCard, is GFun, is SLine -> "card"
+    val kind: ExerciseKind get() = when (this) {
+        is Pick -> PICK
+        is Mc -> CHOOSE
+        is Type -> if (dictation) DICTATION else TYPE
+        is Mcs -> CHOOSE_SENTENCE
+        is Fill -> FILL
+        is Build -> if (listen) LISTEN else BUILD
+        is Write -> WRITE
+        is Speak -> if (shadow) SHADOW else SPEAK
+        is Flash -> FLASHCARD
+        is Match -> MATCH
+        is Gq -> RULE
+        is Gw -> WRITE_RULE
+        is Sq -> STORY
+        is PairEx -> PAIR
+        is GMist -> COMMON_MISTAKE
+        is GCard, is GFun, is SLine -> CARD
     }
 
     /** Picking from options (recognition) or producing the answer (recall). */
@@ -125,40 +125,40 @@ class ExerciseFactory(
     }
 
     // ---------- single exercises ----------
-    fun word(type: String, ui: Int, w: Word, tag: ExTag? = null): Ex {
+    fun word(kind: ExerciseKind, ui: Int, w: Word, tag: ExTag? = null): Ex {
         val unit = u(ui)
         val key = w.id
         val others = unit.words.filter { it.pictured && !SimilarPictures.similar(it.img, w.img) } // for picture options
-        var t = type
-        if (t == "dict" && !audioOn) { t = "type"; replaced += QuietSkill.LISTEN to key }
-        if (t == "pick" && (!w.pictured || others.size < 3)) t = "mc"
+        var t = kind
+        if (t == DICTATION && !audioOn) { t = TYPE; replaced += QuietSkill.LISTEN to key }
+        if (t == PICK && (!w.pictured || others.size < 3)) t = CHOOSE
         return when (t) {
-            "pick" -> Ex.Pick(ui, w, (listOf(w) + others.sample(3)).shuffled(rnd), key, tag)
-            "mc" -> Ex.Mc(ui, w, (listOf(w) + unit.words.filter { it != w }.sample(3)).shuffled(rnd), key, tag)
-            "dict" -> Ex.Type(ui, w, true, key, tag)
+            PICK -> Ex.Pick(ui, w, (listOf(w) + others.sample(3)).shuffled(rnd), key, tag)
+            CHOOSE -> Ex.Mc(ui, w, (listOf(w) + unit.words.filter { it != w }.sample(3)).shuffled(rnd), key, tag)
+            DICTATION -> Ex.Type(ui, w, true, key, tag)
             else -> Ex.Type(ui, w, false, key, tag)
         }
     }
 
-    fun sentence(type: String, ui: Int, s: Sentence, tag: ExTag? = null, speakOn: Boolean = st.speak): Ex {
+    fun sentence(kind: ExerciseKind, ui: Int, s: Sentence, tag: ExTag? = null, speakOn: Boolean = st.speak): Ex {
         val unit = u(ui)
         val idx = unit.sent.indexOf(s)
         val key = if (idx >= 0) Memory.keySent(course, ui, idx) else null
-        var t = type
-        if (t == "listen" && !audioOn) { t = "build"; key?.let { replaced += QuietSkill.LISTEN to it } }
-        if (t == "speak" && !speakOn) { t = "build"; key?.let { replaced += QuietSkill.SPEAK to it } }
+        var t = kind
+        if (t == LISTEN && !audioOn) { t = BUILD; key?.let { replaced += QuietSkill.LISTEN to it } }
+        if (t == SPEAK && !speakOn) { t = BUILD; key?.let { replaced += QuietSkill.SPEAK to it } }
         // tiles until the sentence has been answered correctly at least once
-        if (t == "write" && (st.mem[key]?.b ?: 0) < 1) t = "build"
+        if (t == WRITE && (st.mem[key]?.b ?: 0) < 1) t = BUILD
         return when (t) {
-            "mcs" -> Ex.Mcs(ui, s, (listOf(s) + unit.sent.filter { it != s }.sample(2)).shuffled(rnd), key, tag)
-            "fill" -> fill(ui, s, key, tag)
-            "write" -> Ex.Write(ui, s, key, tag)
+            CHOOSE_SENTENCE -> Ex.Mcs(ui, s, (listOf(s) + unit.sent.filter { it != s }.sample(2)).shuffled(rnd), key, tag)
+            FILL -> fill(ui, s, key, tag)
+            WRITE -> Ex.Write(ui, s, key, tag)
             // repeated after the speaker until it has been said well once
-            "speak" -> Ex.Speak(ui, s, key, tag, shadow = audioOn && (st.mem[key]?.s?.get(Skill.SAY.code)?.b ?: 0) < 1)
+            SPEAK -> Ex.Speak(ui, s, key, tag, shadow = audioOn && (st.mem[key]?.s?.get(Skill.SAY.code)?.b ?: 0) < 1)
             else -> {
                 val tk = tokens(s.en, lang)
                 val extra = poolFor(unit, tk).sample(if (tk.size <= 3) 2 else 3)
-                Ex.Build(ui, s, tk, (tk + extra).shuffled(rnd), t == "listen", key, tag)
+                Ex.Build(ui, s, tk, (tk + extra).shuffled(rnd), t == LISTEN, key, tag)
             }
         }
     }
@@ -233,18 +233,18 @@ class ExerciseFactory(
                 val inContext = if (weak || skill == Skill.HEAR) null else wordInContext(key, r.unit, unit.words[r.index], skill == Skill.WRITE, tag)
                 if (inContext != null) return inContext
                 val t = when (skill) {
-                    Skill.HEAR -> "dict"
-                    Skill.RECOGNISE -> if (rnd.nextBoolean()) "pick" else "mc"
-                    else -> "type"
+                    Skill.HEAR -> DICTATION
+                    Skill.RECOGNISE -> if (rnd.nextBoolean()) PICK else CHOOSE
+                    else -> TYPE
                 }
                 word(t, r.unit, unit.words[r.index], tag)
             }
             's' -> {
                 val t = when (skillToTrain(key)) {
-                    Skill.HEAR -> "listen"
-                    Skill.SAY -> "speak"
-                    Skill.WRITE -> "write"
-                    Skill.RECOGNISE -> if (weak) (if (rnd.nextInt(3) > 0) "build" else "mcs") else listOf("fill", "mcs").pick()
+                    Skill.HEAR -> LISTEN
+                    Skill.SAY -> SPEAK
+                    Skill.WRITE -> WRITE
+                    Skill.RECOGNISE -> if (weak) (if (rnd.nextInt(3) > 0) BUILD else CHOOSE_SENTENCE) else listOf(FILL, CHOOSE_SENTENCE).pick()
                 }
                 sentence(t, r.unit, unit.sent[r.index], tag)
             }
@@ -253,11 +253,11 @@ class ExerciseFactory(
     }
 
     // ---------- lessons ----------
-    private val plans = listOf(
-        listOf("pick", "pick", "mc", "pick", "match", "build", "type", "pick", "mc", "fill"),
-        listOf("pick", "mc", "match", "pick", "build", "type", "dict", "mc", "fill", "build"),
-        listOf("build", "fill", "mcs", "gq", "listen", "speak", "build", "match", "type", "listen", "fill"),
-        listOf("type", "build", "gq", "fill", "dict", "mcs", "speak", "write", "pgq", "prev", "type", "fill", "listen", "prev", "write"),
+    private val plans: List<List<PlanStep>> = listOf(
+        listOf(PICK, PICK, CHOOSE, PICK, MATCH, BUILD, TYPE, PICK, CHOOSE, FILL),
+        listOf(PICK, CHOOSE, MATCH, PICK, BUILD, TYPE, DICTATION, CHOOSE, FILL, BUILD),
+        listOf(BUILD, FILL, CHOOSE_SENTENCE, RULE, LISTEN, SPEAK, BUILD, MATCH, TYPE, LISTEN, FILL),
+        listOf(TYPE, BUILD, RULE, FILL, DICTATION, CHOOSE_SENTENCE, SPEAK, WRITE, Earlier.RULE, Earlier.WORD, TYPE, FILL, LISTEN, Earlier.WORD, WRITE),
     )
 
     /** Label for the first encounter with a new word. */
@@ -297,37 +297,37 @@ class ExerciseFactory(
         val seen = w.indices.filter { Memory.keyWord(course, ui, it) in st.mem }.map { w[it] }.toMutableSet()
 
         /** First encounter with a word: always recognition (no penalty for mistakes) with the "new word" label. */
-        fun newAware(t: String, wd: Word): Ex {
+        fun newAware(t: ExerciseKind, wd: Word): Ex {
             if (wd in seen) return word(t, ui, wd)
             seen += wd
-            val easy = if (t == "type" || t == "dict") (if (wd.pictured) "pick" else "mc") else t
+            val easy = if (t == TYPE || t == DICTATION) (if (wd.pictured) PICK else CHOOSE) else t
             return word(easy, ui, wd, NEW_TAG)
         }
 
-        return plans[l].mapNotNull { t ->
-            when (t) {
-                "gq" -> if (unit.gram.quiz.isEmpty()) null else grammar(ui, ngq.next())
-                "pgq" -> when {
-                    ui > 0 -> {
-                        val uj = rnd.nextInt(ui)
-                        val qz = u(uj).gram.quiz
-                        if (qz.isEmpty()) null else grammar(uj, rnd.nextInt(qz.size), ExTag.GrammarFromUnit(u(uj).title))
-                    }
-                    unit.gram.quiz.isNotEmpty() -> grammar(ui, ngq.next())
-                    else -> null
-                }
-                "prev" -> if (ui == 0) newAware("type", nw.next()) else {
+        fun task(kind: ExerciseKind): Ex? = when (kind) {
+            RULE -> if (unit.gram.quiz.isEmpty()) null else grammar(ui, ngq.next())
+            MATCH -> {
+                val pairs = if (l >= 2) w.sample(5) else sub
+                seen += pairs
+                Ex.Match(ui, pairs)
+            }
+            PICK, CHOOSE, TYPE, DICTATION -> newAware(kind, nw.next())
+            CHOOSE_SENTENCE -> sentence(kind, ui, nsAll.next())
+            else -> sentence(kind, ui, ns.next())
+        }
+
+        return plans[l].mapNotNull { step ->
+            when (step) {
+                is ExerciseKind -> task(step)
+                Earlier.RULE -> if (ui == 0) task(RULE) else {
                     val uj = rnd.nextInt(ui)
-                    word(if (rnd.nextBoolean()) "type" else "mc", uj, u(uj).words.pick(), ExTag.FromUnit(u(uj).title))
+                    val qz = u(uj).gram.quiz
+                    if (qz.isEmpty()) null else grammar(uj, rnd.nextInt(qz.size), ExTag.GrammarFromUnit(u(uj).title))
                 }
-                "match" -> {
-                    val pairs = if (l >= 2) w.sample(5) else sub
-                    seen += pairs
-                    Ex.Match(ui, pairs)
+                Earlier.WORD -> if (ui == 0) task(TYPE) else {
+                    val uj = rnd.nextInt(ui)
+                    word(if (rnd.nextBoolean()) TYPE else CHOOSE, uj, u(uj).words.pick(), ExTag.FromUnit(u(uj).title))
                 }
-                "pick", "mc", "type", "dict" -> newAware(t, nw.next())
-                "mcs" -> sentence(t, ui, nsAll.next())
-                else -> sentence(t, ui, ns.next())
             }
         }
     }
@@ -401,19 +401,19 @@ class ExerciseFactory(
                     // the same thing that went wrong is asked again, so the earlier answer can stand next to the task
                     val asked = EarlierMistake.askedFor(st, k)
                     when (r.type) {
-                        'w' -> word(if (asked == Asked.WORD || asked == null && rnd.nextBoolean()) "type" else "mc", r.unit, u(r.unit).words[r.index])
-                        's' -> sentence(if (asked == Asked.MEANING) "mcs" else "build", r.unit, u(r.unit).sent[r.index])
+                        'w' -> word(if (asked == Asked.WORD || asked == null && rnd.nextBoolean()) TYPE else CHOOSE, r.unit, u(r.unit).words[r.index])
+                        's' -> sentence(if (asked == Asked.MEANING) CHOOSE_SENTENCE else BUILD, r.unit, u(r.unit).sent[r.index])
                         else -> grammar(r.unit, r.index)
                     }
                 }
             SessionKind.LISTEN -> {
                 val pu = practiceUnits()
-                List(10) { i -> val ui = pu.pick(); if (i % 2 == 1) word("dict", ui, u(ui).words.pick()) else sentence("listen", ui, u(ui).sent.pick()) }
+                List(10) { i -> val ui = pu.pick(); if (i % 2 == 1) word(DICTATION, ui, u(ui).words.pick()) else sentence(LISTEN, ui, u(ui).sent.pick()) }
             }
             SessionKind.SPEAK -> {
                 val learned = keys.filter { Memory.kindOf(it) == 's' }
-                if (learned.size >= 5) learned.sample(8).mapNotNull { k -> Memory.parse(k, course)?.let { sentence("speak", it.unit, u(it.unit).sent[it.index], speakOn = true) } }
-                else { val pu = practiceUnits(); List(8) { val ui = pu.pick(); sentence("speak", ui, u(ui).sent.pick(), speakOn = true) } }
+                if (learned.size >= 5) learned.sample(8).mapNotNull { k -> Memory.parse(k, course)?.let { sentence(SPEAK, it.unit, u(it.unit).sent[it.index], speakOn = true) } }
+                else { val pu = practiceUnits(); List(8) { val ui = pu.pick(); sentence(SPEAK, ui, u(ui).sent.pick(), speakOn = true) } }
             }
             SessionKind.GRAMMAR -> {
                 val gu = course.units.indices.filter { Memory.lessonKey(course, it, 0) in st.done }
@@ -454,7 +454,7 @@ class ExerciseFactory(
         val sentences = unit.sent.sample(2).map { Ex.Write(ui, it, it.id) }
         val rules = unit.gram.quiz.indices.sortedBy { unit.gram.quiz[it].typed == null }.let { all -> all.takeWhile { unit.gram.quiz[it].typed != null }.ifEmpty { all } }
             .sample(2).map { i -> unit.gram.quiz[i].let { q -> q.typed?.let { Ex.Gw(ui, it, it.why.ifEmpty { q.why }, q.id) } ?: gram(ui, i) } }
-        val words = unit.words.sample(Mastery.TASKS - sentences.size - rules.size).map { word("type", ui, it) }
+        val words = unit.words.sample(Mastery.TASKS - sentences.size - rules.size).map { word(TYPE, ui, it) }
         return (words + sentences + rules).shuffled(rnd)
     }
 
@@ -463,9 +463,9 @@ class ExerciseFactory(
         val r = Memory.parse(k, course) ?: return@mapNotNull null
         when {
             r.type == 'q' -> storyQuestion(r.unit, u(r.unit).story.q[r.index]).copy(reveal = true)
-            r.type == 'w' -> word("dict", r.unit, u(r.unit).words[r.index])
+            r.type == 'w' -> word(DICTATION, r.unit, u(r.unit).words[r.index])
             r.type != 's' -> null
-            else -> sentence(if (skill == QuietSkill.LISTEN) "listen" else "speak", r.unit, u(r.unit).sent[r.index], speakOn = true)
+            else -> sentence(if (skill == QuietSkill.LISTEN) LISTEN else SPEAK, r.unit, u(r.unit).sent[r.index], speakOn = true)
         }
     }
 
@@ -476,7 +476,7 @@ class ExerciseFactory(
     fun placementQuestion(ui: Int, n: Int): Ex {
         val unit = u(ui)
         val tag = ExTag.Test(ui + 1)
-        return if (n == 0 || unit.gram.quiz.isEmpty()) word("mc", ui, unit.words.pick(), tag)
+        return if (n == 0 || unit.gram.quiz.isEmpty()) word(CHOOSE, ui, unit.words.pick(), tag)
         else gram(ui, rnd.nextInt(unit.gram.quiz.size), tag)
     }
 }

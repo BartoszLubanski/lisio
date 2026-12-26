@@ -10,6 +10,7 @@ import pl.lisio.app.logic.EarlierMistake
 import pl.lisio.app.logic.Effort
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.ExerciseFactory
+import pl.lisio.app.logic.ExerciseKind
 import pl.lisio.app.logic.Flashcards
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Journal
@@ -63,9 +64,9 @@ class FlashcardTest {
 
     /** The learner's own rating is never the only proof: after a card the app asks itself. */
     @Test fun neverTwoCardsInARow() {
-        val st = AppState().apply { words.take(12).forEach { mem[it] = known(); log.add(Ans(it, Flashcards.CODE, 2, true, 2, 0)) } }
+        val st = AppState().apply { words.take(12).forEach { mem[it] = known(); log.add(Ans(it, ExerciseKind.FLASHCARD.code, 2, true, 2, 0)) } }
         assertTrue(Flashcards.choose(st, words.take(12), now, Random(1)).isEmpty())
-        words.take(6).forEach { st.log.add(Ans(it, "type", 2, true, 3, 1)) }
+        words.take(6).forEach { st.log.add(Ans(it, ExerciseKind.TYPE.code, 2, true, 3, 1)) }
         val cards = Flashcards.choose(st, words.take(12), now, Random(1))
         assertEquals(3, cards.size)
         assertTrue(cards.all { it in words.take(6) })
@@ -76,7 +77,7 @@ class FlashcardTest {
             val st = AppState().apply { mem[words[0]] = known(box) }
             for (r in Flashcards.ratings(st, words[0], now)) {
                 val copy = AppState().apply { mem[words[0]] = known(box) }
-                Memory.answer(copy, words[0], r.grade, Effort.RECALL, now, Skill.ofExercise(Flashcards.CODE))
+                Memory.answer(copy, words[0], r.grade, Effort.RECALL, now, ExerciseKind.FLASHCARD.skill)
                 assertEquals(r.delay, copy.mem.getValue(words[0]).due - now, "box $box, ${r.grade}")
             }
         }
@@ -95,7 +96,7 @@ class FlashcardTest {
 
     @Test fun ratingDoesNotProveWriting() {
         val st = AppState().apply { mem[words[0]] = known(3) }
-        Memory.answer(st, words[0], Grade.EASY, Effort.RECALL, now, Skill.ofExercise(Flashcards.CODE))
+        Memory.answer(st, words[0], Grade.EASY, Effort.RECALL, now, ExerciseKind.FLASHCARD.skill)
         val m = st.mem.getValue(words[0])
         assertEquals(5, m.b)
         assertEquals(4, m.s.getValue(Skill.RECOGNISE.code).b)
@@ -104,17 +105,17 @@ class FlashcardTest {
 
     // ---------- earlier mistakes ----------
     private val outcome = AnswerOutcome(wasNew = false, wasReview = false, boxBefore = 2, boxAfter = 1)
-    private fun wrong(key: String, code: String, given: String?, type: MistakeType? = null) = AppState().apply {
+    private fun wrong(key: String, kind: ExerciseKind, given: String?, type: MistakeType? = null) = AppState().apply {
         mem[key] = Mem(b = 1, last = 1, lastOk = false)
-        Journal.record(this, key, code, Grade.AGAIN, outcome, 1, 0, type, given)
+        Journal.record(this, key, kind, Grade.AGAIN, outcome, 1, 0, type, given)
     }
     private fun mistakes(st: AppState, seed: Int = 1) = ExerciseFactory(course, st, audioOn = true, now = now, rnd = Random(seed)).session(SessionKind.MISTAKES).single()
 
     @Test fun onlyWrongAnswersAreKept() {
         val st = AppState()
-        Journal.record(st, "a", "type", Grade.GOOD, outcome, 0, 0, given = "right")
-        Journal.record(st, "a", "type", Grade.AGAIN, outcome, 0, 0, given = "  ")
-        Journal.record(st, "a", "type", Grade.AGAIN, outcome, 0, 0, given = " x".repeat(100))
+        Journal.record(st, "a", ExerciseKind.TYPE, Grade.GOOD, outcome, 0, 0, given = "right")
+        Journal.record(st, "a", ExerciseKind.TYPE, Grade.AGAIN, outcome, 0, 0, given = "  ")
+        Journal.record(st, "a", ExerciseKind.TYPE, Grade.AGAIN, outcome, 0, 0, given = " x".repeat(100))
         assertEquals(listOf(null, null), st.log.take(2).map { it.a })
         assertEquals(Journal.ANSWER_MAX, assertNotNull(st.log[2].a).length)
     }
@@ -122,31 +123,31 @@ class FlashcardTest {
     /** The same thing is asked again, so the earlier answer makes sense next to the task. */
     @Test fun theTaskThatWentWrongComesBack() {
         repeat(10) { seed ->
-            assertEquals("mc", mistakes(wrong(words[0], "pick", "słowo01"), seed).code)
-            assertEquals("type", mistakes(wrong(words[0], "dict", "wrod"), seed).code)
-            assertEquals("mcs", mistakes(wrong(sent, "mcs", "Widzę kota."), seed).code)
-            assertEquals("build", mistakes(wrong(sent, "write", "I see"), seed).code)
+            assertEquals(ExerciseKind.CHOOSE, mistakes(wrong(words[0], ExerciseKind.PICK, "słowo01"), seed).kind)
+            assertEquals(ExerciseKind.TYPE, mistakes(wrong(words[0], ExerciseKind.DICTATION, "wrod"), seed).kind)
+            assertEquals(ExerciseKind.CHOOSE_SENTENCE, mistakes(wrong(sent, ExerciseKind.CHOOSE_SENTENCE, "Widzę kota."), seed).kind)
+            assertEquals(ExerciseKind.BUILD, mistakes(wrong(sent, ExerciseKind.WRITE, "I see"), seed).kind)
         }
     }
 
     @Test fun earlierAnswerFitsTheTask() {
         fun earlier(st: AppState, ex: Ex = mistakes(st)) = EarlierMistake.of(st, ex, course)
-        assertEquals("wrod", earlier(wrong(words[0], "type", "wrod"))?.answer)
-        val order = assertNotNull(earlier(wrong(sent, "build", "I word00 see today", MistakeType.ORDER)))
+        assertEquals("wrod", earlier(wrong(words[0], ExerciseKind.TYPE, "wrod"))?.answer)
+        val order = assertNotNull(earlier(wrong(sent, ExerciseKind.BUILD, "I word00 see today", MistakeType.ORDER)))
         assertEquals("I word00 see today" to MistakeType.ORDER, order.answer to order.type)
         // a sentence with a rule: the type is shown even when the answer belongs to another kind of task
-        val st = wrong(sent, "speak", null, MistakeType.ARTICLE_MISSING)
+        val st = wrong(sent, ExerciseKind.SPEAK, null, MistakeType.ARTICLE_MISSING)
         assertEquals(null to MistakeType.ARTICLE_MISSING, earlier(st)?.let { it.answer to it.type })
-        val meaning = wrong(words[0], "mc", "słowo01")
+        val meaning = wrong(words[0], ExerciseKind.CHOOSE, "słowo01")
         assertNull(earlier(meaning, Ex.Type(0, course.units[0].words[0], false, words[0])), "a Polish meaning next to a word to write")
-        assertNull(earlier(wrong(words[0], Flashcards.CODE, null)))
-        assertNull(earlier(wrong(words[0], "type", "wrod").apply { log.add(Ans(words[0], "type", 2, false, 1, 2)) }, Ex.Type(0, course.units[0].words[0], false, words[0])), "corrected since")
+        assertNull(earlier(wrong(words[0], ExerciseKind.FLASHCARD, null)))
+        assertNull(earlier(wrong(words[0], ExerciseKind.TYPE, "wrod").apply { log.add(Ans(words[0], ExerciseKind.TYPE.code, 2, false, 1, 2)) }, Ex.Type(0, course.units[0].words[0], false, words[0])), "corrected since")
     }
 
     /** A sentence added to the course as another correct version is no longer a mistake. */
     @Test fun acceptedAnswerIsNotShownAsAMistake() {
-        assertNull(EarlierMistake.of(wrong(sent, "write", "I see word00 today"), mistakes(wrong(sent, "write", "x")), course))
-        assertNull(EarlierMistake.of(wrong(words[0], "type", "Word00"), Ex.Type(0, course.units[0].words[0], false, words[0]), course))
+        assertNull(EarlierMistake.of(wrong(sent, ExerciseKind.WRITE, "I see word00 today"), mistakes(wrong(sent, ExerciseKind.WRITE, "x")), course))
+        assertNull(EarlierMistake.of(wrong(words[0], ExerciseKind.TYPE, "Word00"), Ex.Type(0, course.units[0].words[0], false, words[0]), course))
     }
 
     @Test fun answersSavedByAnOlderVersion() {

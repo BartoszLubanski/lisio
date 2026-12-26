@@ -182,7 +182,7 @@ class DeviceScreensTest : ScreenShots() {
             val s = course.units[8].sent[0]
             a.st.mem[s.id] = Mem(b = 1, last = a.now(), lastOk = false)
             val outcome = AnswerOutcome(wasNew = false, wasReview = false, boxBefore = 2, boxAfter = 1)
-            Journal.record(a.st, s.id, "write", Grade.AGAIN, outcome, a.now() - Memory.DAY, 0, MistakeType.ARTICLE_MISSING, s.en.replace(" the ", " ").replace(" a ", " ") + " yes")
+            Journal.record(a.st, s.id, pl.lisio.app.logic.ExerciseKind.WRITE, Grade.AGAIN, outcome, a.now() - Memory.DAY, 0, MistakeType.ARTICLE_MISSING, s.en.replace(" the ", " ").replace(" a ", " ") + " yes")
             a.startSession(SessionKind.MISTAKES)
             return assertNotNull(a.lesson)
         }

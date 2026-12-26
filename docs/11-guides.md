@@ -47,7 +47,7 @@ The card shows the first two pairs as examples, so put the clearest ones first.
 Example: "Pick what is missing in the picture".
 
 1. **Model**: add a class to `sealed class Ex` in [`logic/Exercises.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Exercises.kt). If the exercise checks knowledge of an item, override `key` (memory key) and `tag`.
-   Add a branch to `Ex.code` (answer log code) and, if it is a recall exercise, to `Ex.effort` (default is recognition, i.e. capped at box 2, [04 §5](04-learning-engine.md#5-item-memory-memory)).
+   Add an entry to `ExerciseKind` (a new code for the answer log, the skill it trains), a branch to `Ex.kind` and, if it is a recall exercise, to `Ex.effort` (default is recognition, i.e. capped at box 2, [04 §5](04-learning-engine.md#5-item-memory-memory)).
 2. **Generation**: in `ExerciseFactory` add a branch that creates the exercise (e.g. a new code in `word()`/`sentence()`) and use it in a lesson plan (`plans`) or in `adaptive()`.
    Remember a fallback variant when data or a service is missing (like `pick` → `mc` without pictures).
 3. **View**: in [`ui/LessonScreen.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonScreen.kt) add a branch in `ExerciseView` (`when (ex)`) and a composable `XxxEx(app, lc, ex, footer, locked)`.

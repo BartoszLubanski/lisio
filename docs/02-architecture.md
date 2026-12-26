@@ -113,7 +113,7 @@ flowchart TD
 | A7 | **API key in the app** | Not acceptable in a store ([06](06-ai.md)); AI is postponed, so releases hide it behind a feature flag | `ai/Claude.kt` |
 | A11 | **Synchronous data access** | SQLDelight in the browser is asynchronous only, so the current `Store` blocks web | `data/AppState.kt` |
 | A8 | ~~**UI strings hardcoded**~~ fixed in #6 and #15: all UI strings in `strings.xml`, English and Polish since #228 | — | — |
-| A9 | **Exercise types as strings** (`"pick"`, `"mc"`, `"dict"`) | A typo compiles without an error | `ExerciseFactory.plans` |
+| A9 | ~~**Exercise types as strings**~~ fixed in #247: `ExerciseKind` | — | — |
 | A10 | **State lost when the process is killed** | Android may kill the app in the background and an ongoing lesson is lost | `App.kt` (`remember`) |
 
 ---
@@ -297,7 +297,7 @@ Every step leaves a working app. Details and status are in [12](12-roadmap-and-t
 | 7 | **Asynchronous** repositories instead of direct `Store` access; immutable state + `StateFlow` | A4, A11 | 3 |
 | 8 | ViewModels per screen; screens without `AppController`; `Navigator` | A2, A10 | 3 |
 | 9 | SQLDelight + answer log ([ADR-0008](adr/0008-data-persistence.md)) | A5 | 3 |
-| 10 | Exercise type enums; UI strings in resources | A8, A9 | 3 |
+| 10 | ✅ Exercise kinds as an enum (#247); UI strings in resources (#6) | A8, A9 | 3 |
 | 11 | Web target + `WebServices` + website deployment | — | 4 |
 | 12 | `AuthRepository` / `SyncRepository` and the backend ([ADR-0011](adr/0011-backend-accounts-and-sync.md)) | — | 5 |
 | 13 | AI proxy server ([ADR-0006](adr/0006-ai-proxy-server.md)) | A7 | 9 |

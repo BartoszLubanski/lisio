@@ -149,7 +149,7 @@ class ScreensTest : ScreenShots() {
             val lc = assertNotNull(a.lesson)
             while (a.screen == Screen.Lesson) {
                 val ex = lc.current
-                val name = "step-$ui-${ex.code}"
+                val name = "step-$ui-${ex.kind.code}"
                 val fresh = seen.add(name)
                 if (fresh) shot(name, a.st.theme, 360, 720) { LessonScreen(a, lc) }
                 val word = (ex as? Ex.Pick)?.w ?: (ex as? Ex.Mc)?.w ?: (ex as? Ex.Type)?.w

@@ -32,6 +32,7 @@ import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExamQuestion
 import pl.lisio.app.logic.ExamScore
 import pl.lisio.app.logic.ExamSkill
+import pl.lisio.app.logic.ExerciseKind
 import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Journal
@@ -83,7 +84,7 @@ class ExamSession(private val app: AppController, val section: Int?, val questio
             val typed = a.question.typed
             val skill = if (a.question.byEar) Skill.HEAR else if (typed) Skill.WRITE else Skill.RECOGNISE
             val outcome = Memory.answer(st, key, grade, if (typed) Effort.RECALL else Effort.RECOGNITION, now, skill)
-            Journal.record(st, key, "exam", grade, outcome, now, app.store.today())
+            Journal.record(st, key, ExerciseKind.EXAM, grade, outcome, now, app.store.today())
         }
         firstPass = Exam.record(st, Exam.key(course, section), result)
         if (firstPass && section == null) st.levelsDone++

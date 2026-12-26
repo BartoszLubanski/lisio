@@ -8,7 +8,6 @@ import kotlin.random.Random
  * a card takes at most every fourth place, never follows another card of the same word and trains no more than recognition.
  */
 object Flashcards {
-    const val CODE = "flash"
     /** Weaker words are asked by the app itself. */
     const val MIN_BOX = 2
 
@@ -17,7 +16,7 @@ object Flashcards {
         val last = st.log.associate { it.k to it.x }
         return review.filter { k ->
             val m = st.mem.getValue(k)
-            Memory.kindOf(k) == 'w' && m.due <= now && m.b >= MIN_BOX && m.lastOk != false && last[k] != CODE
+            Memory.kindOf(k) == 'w' && m.due <= now && m.b >= MIN_BOX && m.lastOk != false && last[k] != ExerciseKind.FLASHCARD.code
         }.shuffled(rnd).take(review.size / 4).toSet()
     }
 

@@ -139,7 +139,7 @@ Decision: [ADR-0015](adr/0015-interface-languages.md). Today's courses stay expl
 | **Asynchronous** repositories (`suspend`/`Flow`) + immutable state + `StateFlow` instead of `Store.version` | L | ⬜ |
 | ViewModels per screen; screens without `AppController`; `Navigator` | L | ⬜ |
 | SQLDelight (Android, iOS, JVM, web); answer log in a `review_log` table ([ADR-0008](adr/0008-data-persistence.md)) | L | ⬜ |
-| `enum ExerciseKind` instead of strings | S | ⬜ |
+| `enum ExerciseKind` instead of strings (#247) | S | ✅ |
 | `kotlinx-datetime` + `Clock` | S | ⬜ |
 
 ## Stage 4: Web
@@ -258,7 +258,7 @@ Every item has an owner stage in the roadmap. New debt is added here (or as a `t
 | D8 | ~~Lesson logic mixed with UI and navigation~~ the rules are in `LessonState` since #245 | `ui/LessonController.kt` | ✅ paid | 3 |
 | D9 | Mutable state + `version` counter | `data/AppState.kt` | 🟡 refresh bugs | 3 |
 | D21 | Synchronous data access (blocks SQLDelight in the browser) | `data/AppState.kt` (`Store`) | 🟠 blocks web | 3 |
-| D10 | Exercise types as strings | `logic/Exercises.kt` (`plans`, `word()`, `sentence()`) | 🟡 | 3 |
+| D10 | ~~Exercise types as strings~~ an enum since #247 | `logic/ExerciseKind.kt` | ✅ paid | 3 |
 | D11 | UI strings in code | `ui/*.kt` (about 170 lines) | 🟡 no i18n | 1 (#6) |
 | D15 | TTS engine never shut down; services hold the `Activity` | `AndroidServices.kt`, `MainActivity.kt` | 🟡 | 3 |
 | D17 | Answer log only in `AppState` (1,000 entries, whole state saved on every answer) | `data/AppState.kt`, `logic/Journal.kt` | 🟡 short history, save cost | 3 |

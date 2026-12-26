@@ -18,6 +18,29 @@
         #start progress { width: 200px; height: 10px; accent-color: #C4501A; }
         #start button { font: inherit; color: #fff; background: #C4501A; border: 0; border-radius: 16px; padding: 12px 24px; }
         @media (prefers-color-scheme: dark) { body { background: #1A1728; color: #F3EFF8; } }
+        /* The form for signing in (WebSignIn.kt sets the texts, the colours and the size of the letters). */
+        @font-face { font-family: Nunito; src: url(composeResources/pl.lisio.app.resources/font/nunito.ttf); font-weight: 200 1000; }
+        #sign-in { width: 100%; height: 100%; max-width: none; max-height: none; box-sizing: border-box; margin: 0; padding: 0; border: 0; overflow: auto; background: var(--ground); color: var(--text); font-family: Nunito, system-ui, sans-serif; font-weight: 700; line-height: 1.4; }
+        #sign-in header { display: flex; align-items: center; gap: .75em; padding: .75em 1em; border-bottom: 2px solid var(--line); }
+        #sign-in h1 { margin: 0; font-size: 1.06em; font-weight: 900; outline: 0; }
+        #sign-in form { max-width: 34em; margin: 0 auto; padding: 1.1em; display: flex; flex-direction: column; gap: .9em; }
+        #sign-in label { display: flex; flex-direction: column; gap: .3em; }
+        #sign-in input[type=email], #sign-in input[type=password], #sign-in input[type=text] { box-sizing: border-box; width: 100%; min-height: 3.4em; padding: 0 1em; border: 2px solid var(--muted); border-radius: 1em; background: transparent; color: inherit; font: inherit; }
+        #sign-in .age { flex-direction: row; align-items: center; gap: .7em; min-height: 3em; }
+        #sign-in .age input { width: 1.4em; height: 1.4em; margin: 0; accent-color: var(--primary); }
+        #sign-in p { margin: 0; }
+        #sign-in .note { color: var(--muted); font-size: .9em; }
+        #sign-in .problem { color: var(--bad); }
+        #sign-in .notice { color: var(--ok); }
+        #sign-in button { min-height: 3em; padding: 0 .5em; border: 0; border-radius: 1em; background: transparent; color: var(--link); font: inherit; cursor: pointer; }
+        #sign-in .submit { background: var(--primary); color: #fff; font-weight: 900; border-bottom: 5px solid var(--primary-dark); }
+        #sign-in button:disabled { opacity: .6; cursor: default; }
+        #sign-in .more { display: flex; flex-wrap: wrap; justify-content: space-between; }
+        #sign-in .show { align-self: flex-start; margin-top: -.6em; }
+        #sign-in .close { min-width: 3em; padding: 0; color: var(--muted); }
+        #sign-in .close svg { display: block; width: 1.5em; height: 1.5em; margin: auto; }
+        #sign-in :is(button, input):focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+        #sign-in [hidden] { display: none; }
     </style>
     <!-- Both files come from the build; the map tells the browser where the modules of the libraries are, so it goes first. -->
     <script src="importmap-loader.js"></script>
@@ -31,6 +54,26 @@
     <progress id="start-bar" max="100" aria-label="Loading"></progress>
     <button id="start-again" hidden onclick="location.reload()">Try again</button>
 </div>
+<!-- Real fields, because browsers and password managers do not see the ones that Compose draws. Outside the page until the learner wants to sign in. -->
+<template id="sign-in-form">
+    <dialog id="sign-in" aria-labelledby="sign-in-title">
+        <header>
+            <button type="button" class="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <h1 id="sign-in-title" tabindex="-1"></h1>
+        </header>
+        <form method="post" novalidate>
+            <label><span class="email"></span><input type="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next"></label>
+            <label><span class="password"></span><input type="password" name="password" enterkeyhint="done"></label>
+            <button type="button" class="show"></button>
+            <label class="age"><input type="checkbox" name="age"><span></span></label>
+            <p class="note"></p>
+            <p class="problem" role="alert"></p>
+            <p class="notice" role="status"></p>
+            <button type="submit" class="submit"></button>
+            <div class="more"><button type="button" class="change"></button><button type="button" class="forgot"></button></div>
+        </form>
+    </dialog>
+</template>
 <noscript><style>#start { display: none; }</style><p>Lisio needs JavaScript. Włącz JavaScript, żeby uruchomić Lisio.</p></noscript>
 <script>
     // Old syntax on purpose: a browser that is too old has to understand this part.

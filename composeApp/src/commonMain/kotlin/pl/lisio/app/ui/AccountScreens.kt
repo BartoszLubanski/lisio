@@ -19,6 +19,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentType
@@ -39,6 +41,7 @@ import pl.lisio.app.account.AuthException
 import pl.lisio.app.account.AuthProblem
 import pl.lisio.app.account.AuthRepository
 import pl.lisio.app.platform.PlatformBackHandler
+import pl.lisio.app.platform.SignInForm
 import pl.lisio.app.resources.*
 import pl.lisio.app.sync.Sync
 import pl.lisio.app.sync.SyncException
@@ -180,6 +183,8 @@ fun SignInScreen(app: AppController, create: Boolean) {
 
     fun ready(problem: StringResource?) = (problem == null).also { if (!it) request.error = problem }
     fun emailProblem() = Res.string.account_error_bad_email.takeUnless { '@' in email.trim().drop(1).dropLast(1) }
+    fun change() { request.error = null; linkSent = false; app.screen = Screen.SignIn(!create) }
+    fun forgot() { if (ready(emailProblem())) request.run { linkSent = false; auth.resetPassword(email); linkSent = true } }
 
     fun submit() {
         linkSent = false
@@ -195,6 +200,39 @@ fun SignInScreen(app: AppController, create: Boolean) {
             app.goHome()
             app.showToast(text(if (create) Res.string.account_created else Res.string.account_welcome))
         }
+    }
+
+    app.platform.signInPage?.let { page ->
+        val form = SignInForm(
+            title = stringResource(if (create) Res.string.account_create else Res.string.account_sign_in),
+            email = stringResource(Res.string.account_email),
+            password = if (create) stringResource(Res.string.account_password_new, MIN_PASSWORD) else stringResource(Res.string.account_password),
+            create = create,
+            showPassword = stringResource(Res.string.account_password_show),
+            hidePassword = stringResource(Res.string.account_password_hide),
+            age = if (create) stringResource(Res.string.account_age, MIN_AGE) else null,
+            note = if (create) stringResource(Res.string.account_what_is_sent) else null,
+            submit = stringResource(if (request.busy) Res.string.account_wait else if (create) Res.string.account_create else Res.string.account_sign_in),
+            change = stringResource(if (create) Res.string.account_have_one else Res.string.account_have_none),
+            forgot = stringResource(Res.string.account_forgot),
+            close = stringResource(Res.string.cd_close),
+            problem = request.error?.let { stringResource(it) },
+            notice = if (linkSent) stringResource(Res.string.account_reset_sent) else null,
+            busy = request.busy,
+            dark = C.IsDark,
+            colors = mapOf(
+                "ground" to C.Ground, "text" to C.Text, "muted" to C.Muted, "line" to C.Line, "primary" to C.Primary, "primary-dark" to C.PrimaryDark,
+                "link" to C.PrimaryText, "bad" to C.BadText, "ok" to C.OkText,
+            ).mapValues { (_, color) -> color.hex() },
+            onSubmit = { e, p, old -> email = e; password = p; oldEnough = old; submit() },
+            onForgot = { email = it; forgot() },
+            onChange = ::change,
+            onClose = { app.back() },
+        )
+        SideEffect { page.show(form) }
+        DisposableEffect(page) { onDispose { page.hide() } }
+        Box(Modifier.fillMaxSize().background(C.Ground))
+        return
     }
 
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().imePadding()) {
@@ -232,16 +270,19 @@ fun SignInScreen(app: AppController, create: Boolean) {
             )
             Spacer(Modifier.height(12.dp))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton({ request.error = null; linkSent = false; app.screen = Screen.SignIn(!create) }, enabled = !request.busy) {
+                TextButton(::change, enabled = !request.busy) {
                     Text(stringResource(if (create) Res.string.account_have_one else Res.string.account_have_none), color = C.PrimaryText, fontWeight = FontWeight.Bold)
                 }
-                TextButton({ if (ready(emailProblem())) request.run { linkSent = false; auth.resetPassword(email); linkSent = true } }, enabled = !request.busy) {
+                TextButton(::forgot, enabled = !request.busy) {
                     Text(stringResource(Res.string.account_forgot), color = C.PrimaryText, fontWeight = FontWeight.Bold)
                 }
             }
         }
     }
 }
+
+/** `#rrggbb`, for the style sheet of a web page. */
+internal fun Color.hex(): String = "#" + (toArgb() and 0xFFFFFF).toString(16).padStart(6, '0')
 
 private val FieldShape = RoundedCornerShape(16.dp)
 

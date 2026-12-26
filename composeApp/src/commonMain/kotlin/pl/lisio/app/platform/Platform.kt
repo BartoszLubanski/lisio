@@ -34,6 +34,9 @@ interface PlatformServices {
     /** The system asks for less motion. */
     val reducedMotion: Boolean get() = false
 
+    /** The form for signing in when it is not drawn by the app, only in a browser. */
+    val signInPage: SignInPage? get() = null
+
     /** Short sound after an answer. */
     fun beep(ok: Boolean)
 

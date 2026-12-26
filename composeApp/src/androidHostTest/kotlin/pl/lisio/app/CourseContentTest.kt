@@ -196,6 +196,7 @@ class CourseContentTest {
         val spanish = keys(courses.first { it.language == "es" })
         assertEquals("A1#3", spanish["W świecie"])
         assertEquals("A1#4", spanish["Wśród ludzi"])
+        assertEquals("A1#5", spanish["Opowieści"])
         assertEquals(english.sections.indices.map { "A1#$it" }, keys(english).values.toList())
     }
 

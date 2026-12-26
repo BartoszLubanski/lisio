@@ -40,7 +40,7 @@ UI labels below are quoted in English; in the app they are Polish (e.g. "Learn" 
 ## 2. Course structure
 
 ```
-Level (A1) → Section (A1.1…A1.4) → Unit (22) → Lesson (6 per unit) → Step (exercise or card)
+Level (A1) → Section (A1.1…A1.6) → Unit (48) → Lesson (6 per unit) → Step (exercise or card)
 ```
 
 ### Six lessons per unit

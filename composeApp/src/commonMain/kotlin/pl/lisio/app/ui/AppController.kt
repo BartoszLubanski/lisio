@@ -33,6 +33,8 @@ import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.resources.*
 import org.jetbrains.compose.resources.StringResource
 import androidx.compose.ui.graphics.vector.ImageVector
+import pl.lisio.app.sync.Sync
+import pl.lisio.app.sync.SyncStatus
 
 sealed class Screen {
     data object Home : Screen()
@@ -106,6 +108,8 @@ class AppController(
     private val loaded: Course,
     /** Null = the account is not offered in this build. */
     val auth: AuthRepository? = null,
+    /** Exchanges the progress with the account; null together with [auth]. */
+    val sync: Sync? = null,
 ) {
     val ai = ClaudeClient { store.apiKey }
 
@@ -132,6 +136,7 @@ class AppController(
         // achievements reached before they existed are added silently; new ones are celebrated after a lesson
         if (Achievements.check(store.state, now()).isNotEmpty()) store.save()
         noticeSavedStreak()
+        sync?.busy = { unfinished != null }
     }
 
     /** Call when the app comes to the front. The system keeps it in memory for days, so a new day often comes without a new start. */
@@ -139,6 +144,7 @@ class AppController(
         store.rollDay()
         lesson?.resume()
         noticeSavedStreak()
+        sync?.request()
     }
 
     /** Call when the app goes to the background. */
@@ -317,6 +323,7 @@ class AppController(
         if (r?.freezeEarned == true) showToast(text(Res.string.toast_freeze_earned))
         val unlocked = Achievements.check(st, now()).map { it.id }
         store.save()
+        sync?.request() // the lesson is over by the time the server answers
         return Rewards(xp, r?.goalHit == true, unlocked)
     }
 
@@ -419,6 +426,13 @@ class AppController(
         exam = null
         screen = Screen.Home
         noticeSavedStreak()
+        if (sync?.status == SyncStatus.WAITING) sync.request() // a lesson that was left had held it up
+    }
+
+    /** Removes the progress, with an account also from the server and the other devices. */
+    fun startAgain() {
+        store.reset()
+        sync?.startedAgain()
     }
 
     /** Schedules or cancels the daily reminder. The UI passes the resolved notification texts. Without the permission the switch goes back to off (#173). */

@@ -26,9 +26,12 @@ interface AuthRepository {
     /** Forgets the login on this device. The progress stays. */
     fun signOut()
 
-    /** Deletes the account for good. The password is asked again, because a phone may lie around unlocked. */
-    suspend fun delete(password: String)
+    /**
+     * Deletes the account for good. The password is asked again, because a phone may lie around unlocked.
+     * [before] removes what belongs to the account while it still exists; when it fails, the account stays.
+     */
+    suspend fun delete(password: String, before: suspend () -> kotlin.Unit = {})
 
-    /** Proof for the server that the request comes from [account]; valid for some minutes at least. */
-    suspend fun token(): String
+    /** Proof for the server that the request comes from [account]. [fresh] = a new one, which the server gives only to an account that still exists. */
+    suspend fun token(fresh: Boolean = false): String
 }

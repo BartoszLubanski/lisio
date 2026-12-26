@@ -20,6 +20,7 @@ import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.platform.*
+import pl.lisio.app.sync.Sync
 import pl.lisio.app.ui.*
 import java.io.File
 import kotlin.test.Test
@@ -91,10 +92,10 @@ abstract class ScreenShots {
 
     protected val out = File(if (File("composeApp").isDirectory) "composeApp/build/screens" else "build/screens").apply { mkdirs() }
 
-    protected fun app(theme: String = ThemeMode.LIGHT, heard: String? = null, services: FakeServices = FakeServices(heard), auth: AuthRepository? = null): AppController {
+    protected fun app(theme: String = ThemeMode.LIGHT, heard: String? = null, services: FakeServices = FakeServices(heard), auth: AuthRepository? = null, sync: ((Store) -> Sync)? = null): AppController {
         val store = Store(services)
         store.update { onboarded = true; this.theme = theme }
-        return AppController(services, store, CourseCatalog.default, course, auth)
+        return AppController(services, store, CourseCatalog.default, course, auth, sync?.invoke(store))
     }
 
     /** Renders [content] until resources and entry animations settle and saves the picture. */

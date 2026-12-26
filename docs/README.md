@@ -36,7 +36,7 @@ The course content is a JSON file in the app resources (today only level A1: 48 
 Learner progress is stored locally on the device. Reviews use a box system (Leitner) with answer grades,
 a cap for recognition-only practice and a daily planner that sends the learner to reviews first (learning engine v2, [ADR-0009](adr/0009-learning-engine-v2.md)).
 AI features (role-plays, writing feedback, mnemonics) call the Claude API. They are **postponed** and will be hidden in releases. The app works fully offline.
-An optional account and progress sync across devices are planned ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
+An optional account keeps the progress the same on every device; for now only debug builds show it ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
 
 ## Project status (2026-12-25)
 

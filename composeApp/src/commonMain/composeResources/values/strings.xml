@@ -480,6 +480,7 @@
     <string name="profile_reset">Zacznij od nowa</string>
     <string name="profile_reset_title">Zacząć od nowa?</string>
     <string name="profile_reset_text">Cały postęp, XP, seria i pamięć słówek zostaną usunięte.</string>
+    <string name="profile_reset_text_account">Cały postęp, XP, seria i pamięć słówek zostaną usunięte, także na koncie i na innych urządzeniach z tym kontem.</string>
     <string name="profile_reset_confirm">Usuń postęp</string>
 
     <!-- learning statistics -->
@@ -894,7 +895,7 @@
     <string name="account_password_show">Pokaż hasło</string>
     <string name="account_password_hide">Ukryj hasło</string>
     <string name="account_forgot">Nie pamiętam hasła</string>
-    <string name="account_what_is_sent">Logowanie obsługuje Google Firebase, więc wpisane dane trafią do centrum danych w USA. Hasła nie zapisujemy na tym urządzeniu. Bez konta aplikacja niczego tam nie wysyła.</string>
+    <string name="account_what_is_sent">Logowanie obsługuje Google Firebase, więc adres e-mail i hasło trafią do centrum danych w USA. Postępy w nauce też zapisują się w Firebase. Własne teksty i treść błędnych odpowiedzi zostają na tym urządzeniu. Hasła nie zapisujemy na tym urządzeniu. Bez konta aplikacja niczego tam nie wysyła.</string>
     <string name="account_age">Mam co najmniej %1$d lat</string>
     <string name="account_wait">Chwileczkę…</string>
     <string name="account_signed_in_as">Zalogowano jako</string>
@@ -905,8 +906,18 @@
     <string name="account_reset_sent">Jeśli ten adres ma konto, za chwilę przyjdzie na niego link do ustawienia nowego hasła. Sprawdź też folder ze spamem.</string>
     <string name="account_delete">Usuń konto</string>
     <string name="account_delete_title">Usunąć konto?</string>
-    <string name="account_delete_text">Konta nie da się odzyskać. Postępy na tym urządzeniu zostają. Wpisz hasło, żeby potwierdzić.</string>
+    <string name="account_delete_text">Konta nie da się odzyskać. Zapisane na nim postępy znikną, a te na tym urządzeniu zostają. Wpisz hasło, żeby potwierdzić.</string>
     <string name="account_deleted">Konto usunięte</string>
+    <string name="sync_waiting">Postępy czekają na zapisanie na koncie.</string>
+    <string name="sync_working">Zapisuję postępy na koncie…</string>
+    <string name="sync_done">Postępy są zapisane na koncie.</string>
+    <string name="sync_offline">Brak połączenia. Postępy są na tym urządzeniu i trafią na konto, gdy wróci internet.</string>
+    <string name="sync_failed">Nie udało się zapisać postępów na koncie. Są na tym urządzeniu, a aplikacja spróbuje ponownie.</string>
+    <string name="sync_update_app">Na koncie są postępy z nowszej wersji aplikacji. Zaktualizuj Lisio, żeby zobaczyć je tutaj.</string>
+    <string name="sync_other_account">Postępy na tym urządzeniu należą do innego konta. Możesz dodać je do tego konta albo usunąć z urządzenia. Na tamtym koncie zostaje to, co już jest na nim zapisane.</string>
+    <string name="sync_other_join">Dodaj do tego konta</string>
+    <string name="sync_other_remove">Usuń z urządzenia</string>
+    <string name="sync_again">Spróbuj ponownie</string>
     <string name="account_error_email_taken">Ten adres ma już konto. Zaloguj się albo ustaw nowe hasło.</string>
     <string name="account_error_wrong_login">Adres e-mail lub hasło się nie zgadza.</string>
     <string name="account_error_wrong_password">To hasło się nie zgadza.</string>

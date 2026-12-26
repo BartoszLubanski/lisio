@@ -40,6 +40,9 @@ import pl.lisio.app.account.AuthProblem
 import pl.lisio.app.account.AuthRepository
 import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.resources.*
+import pl.lisio.app.sync.Sync
+import pl.lisio.app.sync.SyncException
+import pl.lisio.app.sync.SyncStatus
 
 private const val MIN_PASSWORD = 8
 /** Below this age a parent would have to agree (GDPR in Poland). */
@@ -67,7 +70,15 @@ private class Request(private val scope: CoroutineScope) {
         busy = true
         error = null
         scope.launch {
-            try { action() } catch (e: AuthException) { error = e.problem.message } finally { busy = false }
+            try {
+                action()
+            } catch (e: AuthException) {
+                error = e.problem.message
+            } catch (_: SyncException) {
+                error = AuthProblem.UNKNOWN.message
+            } finally {
+                busy = false
+            }
         }
     }
 }
@@ -93,6 +104,7 @@ internal fun AccountCard(app: AppController, auth: AuthRepository) = SectionCard
     } else {
         Text(stringResource(Res.string.account_signed_in_as), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Text(account.email, fontWeight = FontWeight.ExtraBold)
+        app.sync?.let { SavedOnAccount(it.status, it) }
         Spacer(Modifier.height(12.dp))
         GhostBtn(stringResource(Res.string.account_sign_out), Modifier.fillMaxWidth()) { auth.signOut(); app.showToast(text(Res.string.account_signed_out)) }
         Spacer(Modifier.height(8.dp))
@@ -102,13 +114,42 @@ internal fun AccountCard(app: AppController, auth: AuthRepository) = SectionCard
     }
 }
 
+private val SyncStatus.message: StringResource get() = when (this) {
+    SyncStatus.WAITING -> Res.string.sync_waiting
+    SyncStatus.WORKING -> Res.string.sync_working
+    SyncStatus.DONE -> Res.string.sync_done
+    SyncStatus.OFFLINE -> Res.string.sync_offline
+    SyncStatus.UPDATE_APP -> Res.string.sync_update_app
+    SyncStatus.OTHER_ACCOUNT -> Res.string.sync_other_account
+    SyncStatus.FAILED -> Res.string.sync_failed
+}
+
+/** Whether the progress is on the account, and what the learner can do when it is not (#213). */
+@Composable
+internal fun SavedOnAccount(status: SyncStatus, sync: Sync) {
+    Text(
+        stringResource(status.message), Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        color = if (status == SyncStatus.DONE) C.OkText else C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp,
+    )
+    if (status == SyncStatus.OFFLINE || status == SyncStatus.FAILED) {
+        Spacer(Modifier.height(12.dp))
+        GhostBtn(stringResource(Res.string.sync_again), Modifier.fillMaxWidth()) { sync.request() }
+    }
+    if (status == SyncStatus.OTHER_ACCOUNT) {
+        Spacer(Modifier.height(12.dp))
+        Btn3D(stringResource(Res.string.sync_other_join), Modifier.fillMaxWidth()) { sync.useProgress(join = true) }
+        Spacer(Modifier.height(8.dp))
+        GhostBtn(stringResource(Res.string.sync_other_remove), Modifier.fillMaxWidth()) { sync.useProgress(join = false) }
+    }
+}
+
 @Composable
 private fun DeleteAccount(app: AppController, auth: AuthRepository, onClose: () -> kotlin.Unit) {
     var password by remember { mutableStateOf("") }
     val request = rememberRequest()
     fun delete() {
         if (password.isEmpty()) request.error = Res.string.account_error_no_password
-        else request.run { auth.delete(password); onClose(); app.showToast(text(Res.string.account_deleted)) }
+        else request.run { auth.delete(password) { app.sync?.erase() }; onClose(); app.showToast(text(Res.string.account_deleted)) }
     }
     AlertDialog(
         onDismissRequest = { if (!request.busy) onClose() },
@@ -150,6 +191,7 @@ fun SignInScreen(app: AppController, create: Boolean) {
         }
         if (ready(problem)) request.run {
             if (create) auth.signUp(email, password) else auth.signIn(email, password)
+            app.sync?.request()
             app.goHome()
             app.showToast(text(if (create) Res.string.account_created else Res.string.account_welcome))
         }

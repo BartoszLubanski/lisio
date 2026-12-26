@@ -47,7 +47,7 @@ object StateMerge {
             courses += joined(a.courses, b.courses, CourseProgress(), ::course)
             (a.courses.keys + b.courses.keys).forEach { id -> courses.getValue(id).level = later(a, b, Changes.level(id)) { it.levelOf(id) }.levelOf(id) }
             mem += joined(a.mem, b.mem, Mem(), ::memory)
-            log += (a.log + b.log).distinct().sortedWith(compareBy({ it.t }, { it.toString() })).takeLast(Journal.LOG_MAX)
+            log += answers(a.log + b.log)
             done += a.done + b.done
             met += a.met + b.met
             situations += a.situations + b.situations
@@ -90,6 +90,10 @@ object StateMerge {
         exams = joined(a.exams, b.exams, ExamRecord()) { x, y -> ExamRecord(maxOf(x.best, y.best), x.passed || y.passed, maxOf(x.tries, y.tries)) },
         speedBest = maxOf(a.speedBest, b.speedBest),
     )
+
+    /** The server keeps the log without what the learner wrote, so the same answer may come once with it and once without. */
+    private fun answers(all: List<Ans>): List<Ans> = all.groupBy { it.copy(a = null) }.values.map { same -> same.maxBy { it.a.orEmpty() } }
+        .sortedWith(compareBy({ it.t }, { it.toString() })).takeLast(Journal.LOG_MAX)
 
     private fun check(a: UnitCheck, b: UnitCheck): UnitCheck {
         val last = maxOf(a, b, compareBy(UnitCheck::tries, UnitCheck::due))

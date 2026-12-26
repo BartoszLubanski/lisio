@@ -435,8 +435,8 @@ private fun ProfileTab(app: AppController) {
     if (confirmReset) AlertDialog(
         onDismissRequest = { confirmReset = false },
         title = { Text(stringResource(Res.string.profile_reset_title)) },
-        text = { Text(stringResource(Res.string.profile_reset_text)) },
-        confirmButton = { TextButton({ confirmReset = false; app.store.reset() }) { Text(stringResource(Res.string.profile_reset_confirm), color = C.BadText) } },
+        text = { Text(stringResource(if (app.auth?.account == null) Res.string.profile_reset_text else Res.string.profile_reset_text_account)) },
+        confirmButton = { TextButton({ confirmReset = false; app.startAgain() }) { Text(stringResource(Res.string.profile_reset_confirm), color = C.BadText) } },
         dismissButton = { TextButton({ confirmReset = false }) { Text(stringResource(Res.string.common_cancel)) } },
     )
 }

@@ -86,7 +86,8 @@ flowchart TD
 - **DI** is manual: the platform passes `PlatformServices` to `App()`, and `AppController` creates the rest.
 - **Account** (#212): screens know only `AuthRepository`. `FirebaseAuth` implements it with the web API of Firebase Authentication and Ktor
   ([ADR-0011](adr/0011-backend-accounts-and-sync.md)). `App` creates it once, next to `Store`, because it outlives a change of the course. The address of the
-  project is in `account/Firebase.kt` and nowhere else. Until the sync is ready (#213), release builds show no account.
+  project is in `account/Firebase.kt` and nowhere else. Only debug builds show the account, until password managers work in the published web version (#214).
+- **Sync** (#213): `Sync` exchanges the progress with the account through `SyncRepository` (`FirestoreSync`), see [05 §7](05-data-and-state.md#7-sync-with-the-account).
 
 ### What is good and stays
 

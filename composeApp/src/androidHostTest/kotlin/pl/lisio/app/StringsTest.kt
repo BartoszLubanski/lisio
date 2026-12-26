@@ -26,10 +26,14 @@ class StringsTest {
         for ((language, xml) in files) assertEquals(language, texts(xml)["app_language"])
     }
 
+    /** Polish examples for people who learn Polish. */
+    private val explainPolish = listOf("sie", "accusative", "genitive", "instrumental", "person", "agreement").flatMap { listOf("mistake_$it", "mistake_${it}_tip") }
+
     @Test
     fun englishTextsAreTranslated() {
         val left = (texts(files.getValue("en")).toList() + arrays(files.getValue("en")).map { it.key to it.value.joinToString() })
             .filter { (_, text) -> text.any { it in "ąćęłńśźżĄĆĘŁŃŚŹŻ" } || text.isBlank() }
+            .filter { (key, text) -> key !in explainPolish || text.isBlank() }
         assertEquals(emptyList(), left)
     }
 

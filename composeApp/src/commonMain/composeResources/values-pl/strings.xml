@@ -282,6 +282,18 @@
     <string name="mistake_gender_tip">Rodzajnik i przymiotnik muszą mieć ten sam rodzaj co rzeczownik.</string>
     <string name="mistake_verb_number">Gusta czy gustan</string>
     <string name="mistake_verb_number_tip">Czasownik zależy od rzeczy, o której mowa: jedna rzecz gusta, duele, cuesta, a kilka gustan, duelen, cuestan.</string>
+    <string name="mistake_sie">Brak się</string>
+    <string name="mistake_sie_tip">Ten czasownik potrzebuje się: nazywam się, uczę się.</string>
+    <string name="mistake_accusative">Biernik: kawa, ale lubię kawę</string>
+    <string name="mistake_accusative_tip">Po czasownikach takich jak mieć, lubić i pić słowo żeńskie na -a zmienia końcówkę na -ę: To jest kawa. Lubię kawę.</string>
+    <string name="mistake_genitive">Dopełniacz po nie</string>
+    <string name="mistake_genitive_tip">Gdy przy czasowniku stoi nie, dopełnienie znowu się zmienia: Mam kawę, ale Nie mam kawy.</string>
+    <string name="mistake_instrumental">Kim ktoś jest: jestem studentem</string>
+    <string name="mistake_instrumental_tip">Po być słowo, które mówi, kim ktoś jest, zmienia końcówkę: Jestem studentem. Ona jest studentką.</string>
+    <string name="mistake_person">Końcówki czasownika</string>
+    <string name="mistake_person_tip">Końcówka mówi, kto to robi: czytam, czytasz, czyta, czytamy, czytacie, czytają.</string>
+    <string name="mistake_agreement">Rodzaj męski, żeński i nijaki</string>
+    <string name="mistake_agreement_tip">Przymiotniki i słowa takie jak mój czy ten mają rodzaj rzeczownika: mój brat, moja siostra, moje dziecko.</string>
     <string name="session_placement">Test poziomujący</string>
 
     <!-- toasts -->
@@ -614,6 +626,7 @@
     <string name="ex_write_hint_word">Prawie! Sprawdź słowo „%1$s”.</string>
     <string name="ex_write_hint_one">Prawie! Jedno słowo się nie zgadza.</string>
     <string name="ex_build_hint">Dobre słowa, ale kolejność nie ta. Spróbuj jeszcze raz!</string>
+    <string name="ex_build_hint_free">Dobre słowa! Spróbuj ułożyć je w częściej spotykanej kolejności.</string>
     <string name="ex_speak_title">Powiedz to zdanie %1$s</string>
     <string name="ex_shadow_title">Posłuchaj i od razu powtórz</string>
     <string name="ex_shadow_show_text">Pokaż tekst</string>

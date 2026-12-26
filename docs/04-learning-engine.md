@@ -73,7 +73,7 @@ A state saved without the field means "on", so nobody who learned before loses a
 | `Type` (`dictation=true`) | Dictation | listening → EN | recall | word | without text-to-speech it becomes typing |
 | `Mcs` | What does this sentence mean? | EN → PL | recognition | sentence | 3 options |
 | `Fill` | Fill the gap | sentence with a gap | recognition | sentence | the gap prefers a word from the unit |
-| `Build` (`listen=false`) | Translate this sentence | PL → EN (tiles) | recall | sentence | **second chance** when the words are right but the order is wrong |
+| `Build` (`listen=false`) | Translate this sentence | PL → EN (tiles) | recall | sentence | another right order passes with a note; **second chance** when the words are right but the order is wrong |
 | `Build` (`listen=true`) | Listen and build | listening → EN | recall | sentence | without text-to-speech it becomes `Build` |
 | `Write` | Write the whole sentence | PL → target (keyboard) | recall | sentence | tiles (`Build`) until the sentence was answered correctly once; see [typed sentences](#typed-sentences) |
 | `Speak` (`shadow=true`) | Listen and repeat at once (#120) | listening → speech | recognition | sentence | used until the sentence has been said well once; text hidden until asked for or tried; words the recognition missed are underlined; without a microphone self-assessment |
@@ -96,6 +96,18 @@ A state saved without the field means "on", so nobody who learned before loses a
 contractions = full forms, `have got` = `have`, `have to` = `must`, time or place first = last, British = American words, digits = words,
 Spanish subject pronouns are optional. What the rules cannot know is listed in `Sentence.alts`.
 
+**Polish** (`PolishSentenceRules`, #231) needs more, because one English sentence has several right translations:
+
+| What | Right | Still a mistake |
+|---|---|---|
+| Gender of the speaker and of the listener: `versions` writes the whole sentence for the other gender | *Byłem zmęczony*, *Byłam zmęczona* | *Byłem zmęczona*; *On* for *Ona* |
+| Subject, when the verb ending names it | *Lubię kawę*, *Ja lubię kawę* | *Ja pije kawę* |
+| Time first, second or last | *Dziś idę do pracy*, *Idę dziś do pracy*, *Idę do pracy dziś* | *Idę do dziś pracy* |
+| Any other order, only where the content allows it: `Mama / jest / w domu` | *W domu jest mama* | *Mama w jest domu* |
+| Letters without tails, when the learner types without Polish letters at all | *pije kawe* for *piję kawę*, with a note | *Pije kawę*: the learner has the letters and wrote "he drinks" |
+
+The rules are careful on purpose: a time expression in another place or an order nobody listed gives a hint, not a mistake that costs a heart.
+
 | Answer | Result |
 |---|---|
 | the course sentence | good |
@@ -116,7 +128,9 @@ turns the rest of the story into reading and postpones its questions (stored und
 listening catch-up with the same hidden lines. When listening is off, the story is read as before and all its questions are postponed.
 
 **Mistake types (`Mistakes`, #115).** `SentenceChecker.diagnose` compares a wrong typed or built sentence with the correct ones
-and names mistakes typical for Polish speakers: a missing article or *to*, *he go*, *must to*, *I have 20 years*, `ser` / `estar`, *a el*…
+and names typical mistakes: a missing article or *to*, *he go*, *must to*, *I have 20 years*, `ser` / `estar`, *a el*…
+Each course has a register of its own (`REGISTERS`, by the code of the course), because the mistakes depend on both languages: an English speaker learning Polish
+writes *Lubię kawa*, *Nie mam kawę*, *Jestem student*, *mój siostra*. A course without a register names nothing.
 Only one difference and only patterns that leave no doubt count, and every correct version one step away must give the same type.
 Everything else stays **unknown**: a wrong explanation is worse than none. The type (also of a first try corrected after the hint) goes to the
 answer log (`Ans.m`) and its one-sentence explanation to the feedback. Three mistakes of one type among the last 150 answers show a card

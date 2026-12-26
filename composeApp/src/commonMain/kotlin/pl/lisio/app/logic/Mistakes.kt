@@ -2,7 +2,7 @@ package pl.lisio.app.logic
 
 import pl.lisio.app.data.AppState
 
-/** Mistakes typical for Polish speakers (#115). [code] goes to the answer log, so it must not change. */
+/** Typical mistakes of the learners of each course (#115, #231). [code] goes to the answer log, so it must not change. */
 enum class MistakeType(val code: String) {
     ARTICLE_MISSING("art-"), ARTICLE_EXTRA("art+"), ORDER("order"), PREPOSITION("prep"),
     // English
@@ -10,6 +10,8 @@ enum class MistakeType(val code: String) {
     SUBJECT_MISSING("subj-"), PLURAL("plural"), OBJECT_PRONOUN("objpron"),
     // Spanish
     SER_ESTAR("serestar"), HAY_ESTAR("hay"), TENER("tener"), CONTRACTION("aldel"), REFLEXIVE("refl"), GENDER("gender"), VERB_NUMBER("gustan"),
+    // Polish
+    SIE("sie"), ACCUSATIVE("acc"), GENITIVE("gen"), INSTRUMENTAL("instr"), PERSON("person"), AGREEMENT("agree"),
     ;
 
     companion object {
@@ -51,13 +53,28 @@ internal object Mistakes {
         }
     }
 
-    fun diagnose(a: List<String>, goods: List<List<String>>, language: String): MistakeType? {
+    /**
+     * The mistakes depend on both languages: a Pole forgets "a" in English, an English speaker forgets the cases in Polish.
+     * [whole] compares complete sentences, [one] a single difference, [order] = false where another order may be right as well.
+     */
+    private class Register(val whole: (List<String>, List<String>) -> MistakeType? = { _, _ -> null }, val order: Boolean = true, val one: (Diff, Set<String>) -> MistakeType?)
+
+    /** By the code of the course. */
+    private val REGISTERS = mapOf(
+        "en" to Register(::age) { d, _ -> english(d) },
+        "es" to Register(::contraction) { d, _ -> spanish(d) },
+        "pl-en" to Register(order = false, one = ::polish),
+    )
+
+    /** [known] = every word form of the course. */
+    fun diagnose(a: List<String>, goods: List<List<String>>, course: String, known: Set<String>): MistakeType? {
+        val register = REGISTERS[course] ?: return null
         if (a.size < 2 || a in goods) return null
-        goods.firstNotNullOfOrNull { g -> if (language == "es") contraction(a, g) else age(a, g) }?.let { return it }
+        goods.firstNotNullOfOrNull { g -> register.whole(a, g) }?.let { return it }
         val near = goods.mapNotNull { diff(a, it) }
-        if (near.isEmpty()) return MistakeType.ORDER.takeIf { goods.any { it.sorted() == a.sorted() } }
+        if (near.isEmpty()) return MistakeType.ORDER.takeIf { register.order && goods.any { it.sorted() == a.sorted() } }
         // several correct versions one step away must all point at the same type; otherwise nothing is certain
-        return near.map { if (language == "es") spanish(it) else english(it) }.toSet().singleOrNull()
+        return near.map { register.one(it, known) }.toSet().singleOrNull()
     }
 
     // ---------- English ----------
@@ -164,6 +181,47 @@ internal object Mistakes {
             // "el agua" is feminine all the same, so agreement would explain it wrongly
             otherGender(mine, good) && d.next !in setOf("agua", "aula", "hambre") -> MistakeType.GENDER
             mine in ES_PREPOSITIONS && good in ES_PREPOSITIONS -> MistakeType.PREPOSITION
+            else -> null
+        }
+    }
+    // ---------- Polish for English speakers ----------
+    private val PL_BE = setOf("jestem", "jesteś", "jest", "jesteśmy", "jesteście", "są")
+    private val PL_BE_ANY = PL_BE + setOf("byłem", "byłam", "byłeś", "byłaś", "był", "była", "było", "byli", "były", "będę", "będziesz", "będzie", "będą")
+    private val PL_ADJECTIVES = setOf(
+        "dobry", "zły", "nowy", "stary", "duży", "mały", "ładny", "młody", "wysoki", "niski", "polski", "angielski", "czerwony", "czarny", "biały", "zielony",
+        "niebieski", "żółty", "gorący", "zimny", "tani", "drogi", "smaczny", "świeży", "zmęczony", "głodny", "chory", "wesoły", "smutny", "wolny", "zajęty",
+    )
+    private val PL_GENDERS = listOf(
+        listOf("mój", "moja", "moje"), listOf("twój", "twoja", "twoje"), listOf("nasz", "nasza", "nasze"), listOf("wasz", "wasza", "wasze"),
+        listOf("ten", "ta", "to"), listOf("jaki", "jaka", "jakie"), listOf("jeden", "jedna", "jedno"), listOf("dwa", "dwie"),
+    ) + PL_ADJECTIVES.map { listOf(it, PolishSentenceRules.feminine(it), if (it.endsWith('i')) it + "e" else it.dropLast(1) + "e") }
+    /** Endings of ja, ty, on, my, wy, oni. */
+    private val PL_PERSONS = listOf(listOf("ę", "esz", "e", "emy", "ecie", "ą"), listOf("ę", "isz", "i", "imy", "icie", "ą"), listOf("ę", "ysz", "y", "ymy", "ycie", "ą"), listOf("m", "sz", "", "my", "cie", "ją"))
+
+    /** Another person of the same verb. At least one form must be clearly a verb (-sz, -cie, -am), because "dom" / "domy" ends the same way. */
+    private fun otherPerson(a: String, b: String): Boolean {
+        if (a in PL_BE && b in PL_BE) return true
+        if (listOf(a, b).none { it.endsWith("sz") || it.endsWith("cie") || it.endsWith("am") }) return false
+        return PL_PERSONS.any { row ->
+            row.any { x -> a.endsWith(x) && a.length - x.length >= 2 && row.any { y -> y != x && b == a.removeSuffix(x) + y } }
+        }
+    }
+
+    private fun polish(d: Diff, known: Set<String>): MistakeType? {
+        val good = d.good ?: return null
+        val mine = d.mine ?: return MistakeType.SIE.takeIf { good == "się" }
+        val before = d.sentence.take(d.at)
+        val stem = mine.dropLast(1)
+        return when {
+            // "w" / "we" and "z" / "ze" differ only in sound
+            mine in PolishSentenceRules.PREPOSITIONS && good in PolishSentenceRules.PREPOSITIONS -> MistakeType.PREPOSITION.takeIf { mine.removeSuffix("e") != good.removeSuffix("e") }
+            PL_GENDERS.any { mine in it && good in it } -> MistakeType.AGREEMENT
+            otherPerson(mine, good) -> MistakeType.PERSON
+            // a preposition asks for a case of its own, and there is no single rule to show
+            mine !in known || before.isEmpty() || before.last() in PolishSentenceRules.PREPOSITIONS -> null
+            before.takeLast(2).any { it in PL_BE } && "to" !in before && (good == mine + "em" || good == mine + "iem" || mine.endsWith('a') && good == stem + "ą") -> MistakeType.INSTRUMENTAL
+            "nie" in before && before.none { it in PL_BE_ANY } && (mine.endsWith('a') || mine.endsWith('ę')) && (good == stem + "y" || good == stem + "i") -> MistakeType.GENITIVE
+            mine.endsWith('a') && good == stem + "ę" -> MistakeType.ACCUSATIVE
             else -> null
         }
     }

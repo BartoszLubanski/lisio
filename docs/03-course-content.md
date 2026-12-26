@@ -63,8 +63,9 @@ Course
 | The unit number in IDs is not its position | New units can be inserted anywhere; `assign_content_ids.py` gives them the next free number | Reused IDs would mix up saved progress |
 | Unit `cover` and `scene` and speaker `avatar` are keys from `model/ArtKeys.kt` ([08 §4](08-ui-and-design-system.md#4-pictures-of-the-app)); the avatar fits the person (a waiter looks like a waiter) | The validator reports unknown keys, `ArtTest` missing pictures | — |
 | ≥ 4 words with a picture and no `ex` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
-| `sent.alts` lists every other natural version of `text`; `(a\|b)` = choice, `(a \|)` = may be left out | Typed sentences ([04](04-learning-engine.md#typed-sentences)) accept them | A correct answer is called wrong |
+| `sent.alts` lists every other natural version of `text`; `(a\|b)` = choice, `(a \|)` = may be left out, `a / b / c` = the parts may stand in any order (at most 4, every order must sound natural) | Typed sentences ([04](04-learning-engine.md#typed-sentences)) accept them | A correct answer is called wrong |
 | `more` uses only words and grammar taught in this or an earlier unit; every word appears in at least 3 different sentences | `python scripts/word_coverage.py` reports both, `--write` fills `w` after an edit | A review asks for something never taught |
+| Polish: `words[].forms` lists the other forms of a word that the course uses (*kawa*: `["kawę", "kawy", "kawą"]`) | `word_coverage.py` finds the word in a sentence, and a wrong form is not taken for a typo | A wrong ending counts as a slip |
 | `sent` has ≥ 7 items | Lesson II takes `subList(3, 7)` | Fewer sentences in the lesson |
 | `quiz[].typed`: `kind` is `gap`, `fix`, `ask` or `neg`; `a` + `alts` list **every** correct answer; `fix` has the meaning in `translation`; at least 3 per unit | Written grammar (`Ex.Gw`); the validator checks that the answers pass and the prompt itself does not | A correct answer is called wrong |
 | `story.q[].at` is within `1..lines.size` | The question appears after line `at` | The question never shows |

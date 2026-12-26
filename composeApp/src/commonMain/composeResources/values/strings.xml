@@ -280,6 +280,18 @@
     <string name="mistake_gender_tip">The article and the adjective must have the same gender as the noun.</string>
     <string name="mistake_verb_number">Gusta or gustan</string>
     <string name="mistake_verb_number_tip">The verb depends on the thing you talk about: gusta, duele, cuesta for one, gustan, duelen, cuestan for several.</string>
+    <string name="mistake_sie">Missing się</string>
+    <string name="mistake_sie_tip">This verb needs się: nazywam się, uczę się.</string>
+    <string name="mistake_accusative">The object: kawa, but lubię kawę</string>
+    <string name="mistake_accusative_tip">After verbs like mieć, lubić and pić, a feminine word in -a changes to -ę: To jest kawa. Lubię kawę.</string>
+    <string name="mistake_genitive">The object after nie</string>
+    <string name="mistake_genitive_tip">When the verb has nie, its object changes again: Mam kawę, but Nie mam kawy.</string>
+    <string name="mistake_instrumental">Who somebody is: jestem studentem</string>
+    <string name="mistake_instrumental_tip">After być, the word for who somebody is changes: Jestem studentem. Ona jest studentką.</string>
+    <string name="mistake_person">Verb endings</string>
+    <string name="mistake_person_tip">The ending says who does it: czytam, czytasz, czyta, czytamy, czytacie, czytają.</string>
+    <string name="mistake_agreement">Masculine, feminine and neuter</string>
+    <string name="mistake_agreement_tip">Adjectives and words like my or this take the gender of the noun: mój brat, moja siostra, moje dziecko.</string>
     <string name="session_placement">Placement test</string>
 
     <!-- toasts -->
@@ -599,6 +611,7 @@
     <string name="ex_write_hint_word">Almost! Check the word “%1$s”.</string>
     <string name="ex_write_hint_one">Almost! One word is not right.</string>
     <string name="ex_build_hint">The right words, but in the wrong order. Try again!</string>
+    <string name="ex_build_hint_free">The right words! Now try a more common order.</string>
     <string name="ex_speak_title">Say this sentence %1$s</string>
     <string name="ex_shadow_title">Listen and repeat right away</string>
     <string name="ex_shadow_show_text">Show the text</string>

@@ -45,7 +45,7 @@ private val CONTRACTIONS = listOf(
 
 /** Spoken words: the recognition writes "I am" for "I'm" and "10" for "ten", and both sound right. */
 private fun spoken(s: String, lang: LanguageProfile): List<String> {
-    val numbers = if (lang.code == "es") SpanishSentenceRules.NUMBERS else EnglishSentenceRules.NUMBERS
+    val numbers = SentenceRules.of(lang.code).numbers
     var t = s.lowercase().replace('’', '\'').replace(Regex("\\d+"), { numbers[it.value] ?: it.value })
     if (lang.code == "en") CONTRACTIONS.forEach { (a, b) -> t = t.replace(a, b) }
     return normAnswer(t, lang).split(" ").filter { it.isNotEmpty() }

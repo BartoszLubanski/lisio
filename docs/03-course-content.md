@@ -8,7 +8,7 @@ Course content is app content, so it stays in Polish (translations, explanations
 ## 1. Where it lives and how it gets into the app
 
 - File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
-- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, being written, hidden in releases) and Spanish A1 (`es-a1.json`, 22 units, Spain Spanish; AI-written and self-reviewed, no human review yet)
+- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam) and Spanish A1 (`es-a1.json`, 22 units, Spain Spanish; AI-written and self-reviewed, no human review yet)
 - Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<lang>-<level>.json`; the file has `"language": "en"`
 - Explanation language: `CourseInfo.from` (today always `pl`) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md))
 - Loading: `App.kt` reads the chosen level and the levels below it (`CourseInfo.ready`) → `Json { ignoreUnknownKeys = true }` → `Course`
@@ -206,8 +206,10 @@ A2 follows the plan of A1: 48 units in 6 sections. Every unit has 12 words with 
 | A2.2 · Smaki i zakupy | W kuchni, Posiłki i smaki, Owoce i warzywa, Na targu, Ubrania, Zakupy w internecie, W restauracji, Przyjęcie |
 | A2.3 · Miasto i podróże | Droga przez miasto, Transport, Na lotnisku, Wakacje, Zwiedzanie, W hostelu, Samochodem, Kraje i kultury |
 | A2.4 · Nauka, praca, technologia | Szkoła i egzaminy, Nauka języka, Szukam pracy, W biurze, Zawody, Komputer i telefon, Internet, Radzimy sobie |
+| A2.5 · Zdrowie, natura, sport | U lekarza, Wypadek, Sport, Forma i nawyki, Zwierzęta świata, Pogoda, Środowisko, Na wsi i w górach |
+| A2.6 · Świat wokół nas | Film i telewizja, Muzyka i książki, Jak to się robi?, Odkrycia, Kryminał, Pieniądze, Marzenia i przyszłość, Łączymy historię |
 
-The last two sections come in #225. Until then the level is hidden in releases (`visible = false`).
+The final exam draws its listening and reading tasks from 12, and every section ends with a real-life situation, like in A1.
 
 ### Reviewing texts
 

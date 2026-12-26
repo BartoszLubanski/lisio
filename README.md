@@ -14,7 +14,7 @@ It is a portfolio project built to commercial standards: a documented architectu
 
 ## What the app does
 
-- **Two A1 courses for Polish speakers:** English (48 units, 532 words, section tests and a final exam) and Spanish (22 units, 220 words).
+- **Courses for Polish speakers:** English A1 and A2 (48 units each, 1108 words together, section tests and final exams) and Spanish A1 (22 units, 220 words).
 - **A learning engine based on research** ([04](docs/04-learning-engine.md), [ADR-0009](docs/adr/0009-learning-engine-v2.md)): spaced repetition with
   answer grades, a separate memory for recognising, writing, hearing and saying a word ([ADR-0013](docs/adr/0013-memory-per-skill.md)),
   and a daily planner that keeps reviews manageable.
@@ -84,6 +84,7 @@ androidApp/        ← the Android application: MainActivity, icon, theme, versi
 composeApp/src/    ← the shared code
 ├─ commonMain/
 │  ├─ composeResources/files/en-a1.json   ← English A1 course (words, sentences, grammar, stories, role-plays…)
+│  ├─ composeResources/files/en-a2.json   ← English A2 course (same schema)
 │  ├─ composeResources/files/es-a1.json   ← Spanish A1 course (same schema)
 │  └─ kotlin/pl/lisio/app/
 │     ├─ App.kt            ← entry point: loads the course, navigation

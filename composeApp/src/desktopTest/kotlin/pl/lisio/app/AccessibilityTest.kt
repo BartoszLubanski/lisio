@@ -111,9 +111,9 @@ class AccessibilityTest : ScreenShots() {
     /** Which words are asked is a matter of chance, so the longest meanings of the course are checked one by one (#249). */
     @Test fun aFontTwiceAsLargeBreaksNoLongAnswerOfASpeedRound() {
         val a = busy(ThemeMode.LIGHT)
-        val longest = course.units.flatMap { it.words }.sortedByDescending { w -> w.pl.split(' ').maxOf { it.length } }.take(12)
-        val faults = longest.flatMap { w ->
-            val round = SpeedSession(course, listOf(w.id), Random(1)).apply { started = true }
+        val longest = levels().flatMap { c -> c.units.flatMap { it.words }.sortedByDescending { longestWord(it.pl) }.take(8).map { c to it } }
+        val faults = longest.flatMap { (c, w) ->
+            val round = SpeedSession(c, listOf(w.id), Random(1)).apply { started = true }
             TestScene(360, 780, Density(1f, 2f)) { LisTheme { WindowFrame { SpeedRoundScreen(a, round) } } }.use { scene ->
                 repeat(20) { Thread.sleep(5); scene.render((it + 1) * 1_000_000L) }
                 assertTrue(scene.spoken().any { w.pl in it.words }, "${w.pl} is on the screen")
@@ -125,10 +125,11 @@ class AccessibilityTest : ScreenShots() {
 
     @Test fun aFontTwiceAsLargeBreaksNoLongWordOfALesson() {
         val a = busy(ThemeMode.LIGHT)
-        fun longest(text: String) = text.split(' ').maxOf { it.length }
-        val sentences = course.units.flatMap { it.sent }.sortedByDescending { longest(it.pl) }.take(6).map { Ex.Write(0, it, it.id) }
-        val facts = course.units.map { it.gram.funFact }.sortedByDescending(::longest).take(6).map { Ex.GFun(it) }
-        val faults = (sentences + facts).flatMap { ex ->
+        val tasks = levels().flatMap { c ->
+            c.units.flatMap { it.sent }.sortedByDescending { longestWord(it.pl) }.take(4).map { Ex.Write(0, it, it.id) } +
+                c.units.map { it.gram.funFact }.sortedByDescending(::longestWord).take(4).map { Ex.GFun(it) }
+        }
+        val faults = tasks.flatMap { ex ->
             val lc = LessonController(a, listOf(ex), LessonMode.Lesson(0, 1, replay = false))
             TestScene(360, 780, Density(1f, 2f)) { LisTheme { WindowFrame { LessonScreen(a, lc) } } }.use { scene ->
                 repeat(20) { Thread.sleep(5); scene.render((it + 1) * 60_000_000L) }
@@ -137,6 +138,9 @@ class AccessibilityTest : ScreenShots() {
         }
         assertEquals(emptyList(), faults)
     }
+
+    private fun levels() = listOf(course, course("A2"))
+    private fun longestWord(text: String) = text.split(' ').maxOf { it.length }
 
     private fun brokenWords(scene: TestScene): List<String> = scene.spoken().flatMap { n ->
         val layouts = mutableListOf<TextLayoutResult>()

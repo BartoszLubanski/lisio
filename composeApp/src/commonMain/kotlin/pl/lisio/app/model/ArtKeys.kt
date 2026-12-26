@@ -17,9 +17,11 @@ object ArtKeys {
         "cooking", "tastes", "fruit", "street-market", "fitting-room", "online-shopping", "dining-out", "house-party",
         "directions", "public-transport", "airport", "holiday-plans", "sightseeing", "hostel", "driving", "cultures",
         "exams", "language-learning", "job-hunting", "office", "professions", "devices", "internet", "problems",
+        "at-the-doctor", "accident", "sport", "healthy-habits", "wild-animals", "storm", "environment", "countryside",
+        "film-tv", "arts", "how-its-made", "discoveries", "mystery", "money", "future", "my-story",
     )
     /** Section scenes at the top of a stretch of the path: `files/art/scene-<key>.webp`. */
-    val SCENES = setOf("town", "home", "street", "park", "station", "lake", "suburb", "market", "harbour", "campus")
+    val SCENES = setOf("town", "home", "street", "park", "station", "lake", "suburb", "market", "harbour", "campus", "valley", "city-night")
     /** Pictures of people who speak in stories, conversations and exam tasks: `files/art/avatar-<key>.webp`. */
     val AVATARS = setOf(
         "girl", "boy", "kid", "woman", "man", "grandma", "grandpa", "teacher", "doctor", "waiter", "saleswoman",

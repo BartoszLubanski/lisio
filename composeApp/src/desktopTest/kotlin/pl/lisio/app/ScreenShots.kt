@@ -89,7 +89,9 @@ abstract class ScreenShots {
         override fun tzOffsetMillis() = 0L
     }
 
-    protected val course: Course = CourseCatalog.default.file("A1")!!.let { path ->
+    protected val course: Course = course("A1")
+
+    protected fun course(level: String): Course = CourseCatalog.default.file(level)!!.let { path ->
         val f = listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first { it.exists() }
         Json { ignoreUnknownKeys = true }.decodeFromString(Course.serializer(), f.readText())
     }

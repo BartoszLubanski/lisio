@@ -909,6 +909,7 @@
     <string name="account_deleted">Konto usunięte</string>
     <string name="account_error_email_taken">Ten adres ma już konto. Zaloguj się albo ustaw nowe hasło.</string>
     <string name="account_error_wrong_login">Adres e-mail lub hasło się nie zgadza.</string>
+    <string name="account_error_wrong_password">To hasło się nie zgadza.</string>
     <string name="account_error_bad_email">Sprawdź adres e-mail.</string>
     <string name="account_error_weak_password">To hasło jest za krótkie lub zbyt łatwe. Wpisz inne, co najmniej 8 znaków.</string>
     <string name="account_error_no_password">Wpisz hasło.</string>

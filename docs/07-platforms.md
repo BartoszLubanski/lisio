@@ -160,6 +160,7 @@ Skia 3.1 MB, the app 1.9 MB, Nunito 0.3 MB, the English course 0.1 MB. Pictures 
 | 1 | Safari deletes the progress of a site that was not visited for 7 days | accounts and sync (stage 5); until then the README says so |
 | 2 | Not tried on real devices with Safari or Firefox | before the link goes into the README, open it on an iPhone and in Firefox |
 | 3 | Letters that arrive every 20 ms can change places (Compose 1.13); every 85 ms they are right, also on a processor slowed down four times | nobody types that fast, but programs that type for people do; try again after an upgrade |
+| 4 | Sign-in form (#212): browsers and password managers do not see the fields, because Compose draws them itself, so they neither fill in nor save the password. After Tab, letters typed within two frames (33 ms, more on a slow computer) still go to the previous field, so the start of a password could show up in the address | to be solved before the account is shown in the published web version |
 
 ## 6. Adding a new platform service
 

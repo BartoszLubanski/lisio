@@ -117,7 +117,7 @@ private fun DeleteAccount(app: AppController, auth: AuthRepository, onClose: () 
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(Res.string.account_delete_text), Modifier.padding(bottom = 12.dp))
                 PasswordField(password, { password = it }, stringResource(Res.string.account_password), ContentType.Password, ::delete)
-                Problem(request.error)
+                Problem(request.error.let { if (it == Res.string.account_error_wrong_login) Res.string.account_error_wrong_password else it }) // the address is known here
             }
         },
         confirmButton = {
@@ -205,7 +205,7 @@ private val FieldShape = RoundedCornerShape(16.dp)
 
 /** An empty field has nothing but its border, so the border is as dark as the one of the checkbox. */
 @Composable
-private fun fieldColors() = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Muted)
+private fun fieldColors() = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Muted, focusedLabelColor = C.PrimaryText)
 
 @Composable
 private fun PasswordField(value: String, onChange: (String) -> kotlin.Unit, label: String, type: ContentType, onDone: () -> kotlin.Unit) {

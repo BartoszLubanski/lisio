@@ -135,7 +135,7 @@ class AccountScreensTest : ScreenShots() {
             assertTrue("Wpisz hasło." in s)
             auth.problem = AuthProblem.WRONG_LOGIN
             s.type("Hasło", "zle"); s.click("Usuń konto")
-            assertTrue("hasło się nie zgadza" in s)
+            assertTrue("To hasło się nie zgadza." in s)
             assertNotNull(auth.account)
             auth.problem = null
             s.type("Hasło", "dobre"); s.click("Usuń konto")

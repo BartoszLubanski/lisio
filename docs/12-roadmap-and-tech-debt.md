@@ -111,7 +111,7 @@ Decision: [ADR-0015](adr/0015-interface-languages.md). Today's courses stay expl
 |---|---|---|
 | ADR-0015 and the plan (#226) | S | ✅ |
 | English interface with a switch (#228) | M | ✅ |
-| Courses know the language they are explained in (#229) | S | ⬜ |
+| Courses know the language they are explained in (#229) | S | ✅ |
 | Neutral names of content fields (#230) | M | ⬜ to decide |
 | Polish as a target language: answer checking and content tools (#231) | M | ⬜ to decide |
 | Polish A1 for English speakers, pilot of three units (#232) | L | ⬜ to decide |

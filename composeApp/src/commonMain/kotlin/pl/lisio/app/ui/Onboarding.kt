@@ -36,7 +36,7 @@ fun OnboardingScreen(app: AppController) {
     var hour by remember { mutableStateOf(18) }
     val reminderTitle = stringResource(Res.string.reminder_title)
     val reminderBody = stringResource(Res.string.reminder_body)
-    val courses = app.availableCourses
+    val courses = coursesToChoose(app)
     // step ids after the welcome screen; desktop and web have no reminders, so there is nothing to ask about (#198)
     val steps = listOfNotNull(1.takeIf { courses.size > 1 }, 2, 3.takeIf { app.platform.reminders.available })
 
@@ -66,7 +66,10 @@ fun OnboardingScreen(app: AppController) {
             1 -> StepPage(stringResource(Res.string.course_pick_title), stringResource(Res.string.course_pick_sub), Res.string.onb_next, { step = 2 }) {
                 courses.forEach { info ->
                     Choice(selected = course == info.id, onClick = { course = info.id }) {
-                        Text(LanguageNames.name(info.id), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                        Column {
+                            Text(LanguageNames.name(info.id), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                            ExplainedIn(info)
+                        }
                     }
                 }
             }

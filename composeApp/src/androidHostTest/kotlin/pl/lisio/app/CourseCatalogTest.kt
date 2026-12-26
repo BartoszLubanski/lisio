@@ -3,6 +3,8 @@ package pl.lisio.app
 import kotlinx.serialization.json.Json
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
+import pl.lisio.app.model.CourseInfo
+import pl.lisio.app.model.explainedFirst
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,11 +17,19 @@ class CourseCatalogTest {
     private fun resource(path: String): File =
         listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first { it.exists() }
 
-    @Test fun everyCourseHasPolishLanguageNamesAndAProfile() {
+    @Test fun everyCourseHasLanguageNamesAndAProfile() {
         CourseCatalog.all.forEach { info ->
             assertTrue(info.id in pl.lisio.app.ui.LanguageNames.codes, "${info.id}: add lang_${info.id}_* strings to LanguageNames")
+            assertTrue(info.from in pl.lisio.app.ui.LanguageNames.codes, "${info.id}: add lang_${info.from}_* strings to LanguageNames")
             assertEquals(info.id, pl.lisio.app.logic.LanguageProfiles.of(info.id).code, "${info.id}: add a LanguageProfile")
         }
+    }
+
+    /** ADR-0015: the learner sees first what they can read; the order of the catalog decides the rest. */
+    @Test fun coursesExplainedInTheLanguageOfTheInterfaceComeFirst() {
+        val list = listOf(CourseInfo("en", "GB", emptyList()), CourseInfo("es", "ES", emptyList()), CourseInfo("pl-en", "PL", emptyList(), from = "en"))
+        assertEquals(listOf("en", "es", "pl-en"), list.explainedFirst("pl").map { it.id })
+        assertEquals(listOf("pl-en", "en", "es"), list.explainedFirst("en").map { it.id })
     }
 
     @Test fun catalogFilesExistAndMatch() {

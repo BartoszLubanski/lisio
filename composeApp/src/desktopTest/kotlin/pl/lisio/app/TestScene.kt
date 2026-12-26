@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.Density
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Runnable
 import org.jetbrains.skia.Image
+import java.util.Locale
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.coroutines.CoroutineContext
 
@@ -20,6 +21,8 @@ import kotlin.coroutines.CoroutineContext
  * their texts and waits for them, but an unconfined task started inside another one runs only after the outer one ends.
  */
 class TestScene(width: Int, height: Int, density: Density = Density(1f), content: @Composable () -> kotlin.Unit) : AutoCloseable {
+    /** [content] may choose its own language (`WithLanguage`), which changes the whole process: the next test must not get it. */
+    private val language = Locale.getDefault()
     private val tasks = ConcurrentLinkedQueue<Runnable>()
     private val testThread = object : CoroutineDispatcher() {
         override fun dispatch(context: CoroutineContext, block: Runnable) { tasks += block }
@@ -45,5 +48,8 @@ class TestScene(width: Int, height: Int, density: Density = Density(1f), content
         return scene.semanticsOwners.flatMap { all(it.rootSemanticsNode) }
     }
 
-    override fun close() = scene.close()
+    override fun close() {
+        scene.close()
+        Locale.setDefault(language)
+    }
 }

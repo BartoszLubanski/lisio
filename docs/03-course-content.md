@@ -10,6 +10,7 @@ Course content is app content, so it stays in Polish (translations, explanations
 - File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
 - Courses: English A1 (`en-a1.json`, 48 units and a final exam) and Spanish A1 (`es-a1.json`, 22 units, Spain Spanish; AI-written and self-reviewed, no human review yet)
 - Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<lang>-<level>.json`; the file has `"language": "en"`
+- Explanation language: `CourseInfo.from` (today always `pl`) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md))
 - Loading: `App.kt` reads the chosen level and the levels below it (`CourseInfo.ready`) → `Json { ignoreUnknownKeys = true }` → `Course`
 - Models: [`model/Course.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/model/Course.kt)
 - Levels: `CourseInfo.levels`. A level with `visible = false` is still being written and opens only in debug builds. How to add one: [11](11-guides.md#new-level-eg-a2)

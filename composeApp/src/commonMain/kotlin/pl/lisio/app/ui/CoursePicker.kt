@@ -16,6 +16,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.model.CourseInfo
+import pl.lisio.app.model.explainedFirst
 import pl.lisio.app.resources.*
 
 /** First-run choice of the target language (shown only when more than one course is available, ADR-0012). */
@@ -35,11 +37,23 @@ private fun badgeColor(id: String) = when (id) {
     else -> C.Ink
 }
 
+/** The courses to choose from, those explained in the language of the interface first. */
+@Composable
+fun coursesToChoose(app: AppController): List<CourseInfo> = app.availableCourses.explainedFirst(stringResource(Res.string.app_language))
+
+/** "Explained in Polish": said before the learner starts, when the course is explained in another language than the interface (ADR-0015). */
+@Composable
+fun ExplainedIn(info: CourseInfo) {
+    val shown = stringResource(Res.string.app_language)
+    if (shown.isEmpty() || shown == info.from) return // empty = the texts are still loading
+    Text(stringResource(Res.string.course_explained, LanguageNames.adverb(info.from)), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+}
+
 /** One card per available course; the current one is marked. Used by the first-run picker and Profile. */
 @Composable
 fun CourseChoices(app: AppController) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        app.availableCourses.forEach { info ->
+        coursesToChoose(app).forEach { info ->
             val current = info.id == app.courseInfo.id
             OptionCard(Modifier.fillMaxWidth(), selected = current && app.st.courseChosen, onClick = { app.switchCourse(info.id) }) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -50,6 +64,7 @@ fun CourseChoices(app: AppController) {
                     Column(Modifier.weight(1f)) {
                         Text(LanguageNames.name(info.id), fontWeight = FontWeight.Black, fontSize = 18.sp)
                         Text(stringResource(Res.string.course_levels, info.levels.joinToString(", ") { it.level }), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        ExplainedIn(info)
                     }
                     if (!info.visible) { Pill(stringResource(Res.string.course_beta), C.PrimaryLight, C.PrimaryDeep); Spacer(Modifier.width(8.dp)) }
                     if (current && app.st.courseChosen) Box(Modifier.size(28.dp).clip(CircleShape).background(C.Primary), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Check, Color.White, 16.dp) }

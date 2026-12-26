@@ -18,6 +18,9 @@
     <string name="lang_es_name">Hiszpański</string>
     <string name="lang_es_adverb">po hiszpańsku</string>
     <string name="lang_es_genitive">hiszpańskiego</string>
+    <string name="lang_pl_name">Polski</string>
+    <string name="lang_pl_adverb">po polsku</string>
+    <string name="lang_pl_genitive">polskiego</string>
 
     <!-- onboarding (#81) -->
     <string name="onb_welcome_title">Cześć, jestem Lisio</string>
@@ -50,6 +53,7 @@
     <string name="profile_course">Kurs</string>
     <string name="course_beta">beta</string>
     <string name="course_levels">Poziomy: %1$s</string>
+    <string name="course_explained">Objaśnienia %1$s</string>
 
     <!-- accessibility labels of icon-only buttons -->
     <string name="voice_missing">Brak %1$s głosu</string>

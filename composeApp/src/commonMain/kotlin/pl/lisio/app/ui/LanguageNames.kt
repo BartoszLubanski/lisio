@@ -6,7 +6,7 @@ import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.*
 
 /**
- * Phrases that name a target language (ADR-0012). Polish needs several forms, so each one is its own string:
+ * Phrases that name the language of a course: the one it teaches (ADR-0012) or the one it is explained in (ADR-0015). Polish needs several forms, so each one is its own string:
  * name ("Angielski"), adverb ("po angielsku") and genitive ("angielskiego"). In English: "English", "in English", "English".
  */
 object LanguageNames {
@@ -15,9 +15,10 @@ object LanguageNames {
     private val forms = mapOf(
         "en" to Forms(Res.string.lang_en_name, Res.string.lang_en_adverb, Res.string.lang_en_genitive),
         "es" to Forms(Res.string.lang_es_name, Res.string.lang_es_adverb, Res.string.lang_es_genitive),
+        "pl" to Forms(Res.string.lang_pl_name, Res.string.lang_pl_adverb, Res.string.lang_pl_genitive),
     )
 
-    /** Languages with names in resources; every catalog course must be here. */
+    /** Languages with names in resources; both languages of every catalog course must be here. */
     val codes: Set<String> get() = forms.keys
 
     private fun of(code: String) = forms[code] ?: forms.getValue("en")

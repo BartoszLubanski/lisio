@@ -51,6 +51,22 @@ class OnboardingTest : ScreenShots() {
         }
     }
 
+    /** With English buttons the learner should know before the start that the course itself speaks Polish (#229). */
+    @Test fun theCourseSaysThatItIsExplainedInAnotherLanguage() {
+        for ((language, start, expected) in listOf(Triple("en", "Start", 2), Triple("pl", "Zacznij", 0))) {
+            val a = app()
+            a.store.update { onboarded = false; this.language = language }
+            TestScene(Device.S24.w, Device.S24.h) { WithLanguage(a.st.language) { OnboardingScreen(a) } }.use { scene ->
+                fun texts() = scene.spoken().mapNotNull { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }?.let { it to n } }
+                fun settle() = repeat(5) { scene.render(it * 100_000_000L); Thread.sleep(20) }
+                settle()
+                scene.click(texts().first { it.first == start }.second.boundsInRoot.center)
+                settle()
+                assertEquals(expected, texts().count { "Explained in Polish" in it.first }, "${texts().map { it.first }}")
+            }
+        }
+    }
+
     @Test fun withRemindersTheirHourIsAsked() {
         val services = FakeServices().apply { remindersAvailable = true }
         val (done, texts) = walk(services, "Zacznij", "Dalej", "Dalej")

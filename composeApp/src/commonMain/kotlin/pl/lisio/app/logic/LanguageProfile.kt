@@ -9,7 +9,7 @@ interface LanguageProfile {
     val code: String
     /** BCP 47 tag for text-to-speech and speech recognition. */
     val speechLocale: String
-    /** Letters (besides a–z) that belong to the language; used to tell target-language text from Polish. */
+    /** Letters (besides a–z) that belong to the language; used to tell target-language text from the explanations. */
     val extraLetters: String
 
     /** Typed answer → comparable form: lowercase, no punctuation, no leading article. */
@@ -20,11 +20,14 @@ interface LanguageProfile {
     val pairedMarks: Map<Char, Char> get() = emptyMap()
     /** Opening marks that may come before the first letter of a sentence. */
     val openingMarks: String get() = pairedMarks.values.joinToString("")
-    /** Characters offered in the typing bar (hard to type on a Polish keyboard): Spanish á é í ó ú ü ñ ¿ ¡. */
+    /** Characters offered in the typing bar (missing on many keyboards): Spanish á é í ó ú ü ñ ¿ ¡, Polish ą ć ę ł ń ó ś ź ż. */
     val typingExtras: String get() = extraLetters + openingMarks
 
     /** Removes diacritics for a lenient comparison (Spanish "canción" → "cancion"); identity for English. */
     fun foldAccents(s: String): String = s
+
+    /** The parts of a sentence can often change places, so the order of the course is one of several (Polish). */
+    val freeWordOrder: Boolean get() = false
 
     /** Whether a sentence-initial word keeps its capital letter when used as a tile (e.g. English "I", day names). */
     fun keepsCapital(token: String): Boolean
@@ -74,8 +77,17 @@ object SpanishProfile : SimpleLanguageProfile(
     override fun foldAccents(s: String) = s.map { folded[it] ?: it }.joinToString("")
 }
 
+object PolishProfile : SimpleLanguageProfile(
+    code = "pl", speechLocale = "pl-PL", extraLetters = "ąćęłńóśźż", leadingArticles = emptyList(), punctuation = ".,!?",
+) {
+    override val freeWordOrder get() = true
+
+    private val folded = mapOf('ą' to 'a', 'ć' to 'c', 'ę' to 'e', 'ł' to 'l', 'ń' to 'n', 'ó' to 'o', 'ś' to 's', 'ź' to 'z', 'ż' to 'z')
+    override fun foldAccents(s: String) = s.map { folded[it] ?: it }.joinToString("")
+}
+
 object LanguageProfiles {
-    private val all = listOf(EnglishProfile, SpanishProfile).associateBy { it.code }
+    private val all = listOf(EnglishProfile, SpanishProfile, PolishProfile).associateBy { it.code }
 
     /** Profile for a course language; unknown codes fall back to English rules. */
     fun of(code: String): LanguageProfile = all[code] ?: EnglishProfile

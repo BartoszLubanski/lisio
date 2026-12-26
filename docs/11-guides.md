@@ -28,7 +28,7 @@ Step-by-step instructions for the most common changes. They describe the **curre
 1. Add `composeResources/files/<course>-<level>.json` in the same format, with `"level": "A2"`. Then run `python scripts/assign_content_ids.py`:
    every level has its own hundred of unit numbers (A2 from `en.u101`), so nothing collides with the levels below.
 2. Add a `LevelFile` to the course in `CourseCatalog`. With `visible = false` the level is open only in debug builds, so it can grow unit by unit.
-3. Run `python scripts/word_coverage.py --write`. Words of the levels below count as taught.
+3. Run `python scripts/word_coverage.py --write`. Words of the levels below count as taught. In Polish every form has to be seen in a lesson first, and the forms of a word are listed in `forms`.
 4. Remove `visible = false` when the level is complete, with its final exam.
 
 How the app uses several levels: `App` loads the chosen level and all levels below it. `AppController.course` is the chosen level (path, words, grammar, exams).

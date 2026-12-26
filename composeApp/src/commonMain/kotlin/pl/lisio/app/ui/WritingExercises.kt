@@ -24,6 +24,7 @@ import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.isTypo
+import pl.lisio.app.logic.LanguageProfile
 import pl.lisio.app.logic.MistakeType
 import pl.lisio.app.model.TypedGrammar
 import pl.lisio.app.logic.levenshtein
@@ -116,7 +117,7 @@ internal fun WriteEx(app: AppController, lc: LessonController, ex: Ex.Write, foo
                 note = when { !r.same -> text(Res.string.feedback_other_version, ex.s.text); retry -> text(Res.string.feedback_second_try); else -> null },
             )
             is SentenceResult.Almost -> lc.submit(true, speakOnOk = ex.s.text, grade = Grade.HARD, note = almostNote(r, ex.s.text))
-            is SentenceResult.Close if !retry -> { type = found; hint = closeHint(r) }
+            is SentenceResult.Close if !retry -> { type = found; hint = closeHint(r, app.lang) }
             else -> lc.submit(false, answer = ex.s.text, yours = input.text.trim(), soft = true, mistake = found, why = found?.let { mistakeTip(it, app.lang) })
         }
     }
@@ -138,12 +139,15 @@ private fun almostNote(r: SentenceResult.Almost, model: String): UiText = text(
     }, model,
 )
 
-private fun closeHint(r: SentenceResult.Close): UiText = when (r.problem) {
-    SentenceResult.Problem.ORDER -> text(Res.string.ex_build_hint)
+private fun closeHint(r: SentenceResult.Close, lang: LanguageProfile): UiText = when (r.problem) {
+    SentenceResult.Problem.ORDER -> orderHint(lang)
     SentenceResult.Problem.MISSING -> text(Res.string.ex_write_hint_missing)
     SentenceResult.Problem.EXTRA -> text(Res.string.ex_write_hint_extra)
     SentenceResult.Problem.WORD -> r.word?.let { text(Res.string.ex_write_hint_word, it) } ?: text(Res.string.ex_write_hint_one)
 }
+
+/** Where the order is free, another one is not simply wrong. */
+private fun orderHint(lang: LanguageProfile): UiText = text(if (lang.freeWordOrder) Res.string.ex_build_hint_free else Res.string.ex_build_hint)
 
 /** Instruction of a typed grammar task. */
 internal fun grammarTitle(kind: String): StringResource = when (kind) {
@@ -176,7 +180,7 @@ internal fun GwEx(app: AppController, lc: LessonController, ex: Ex.Gw, footer: F
                 note = when { !r.same -> text(Res.string.feedback_other_version, ex.g.full); retry -> text(Res.string.feedback_second_try); else -> null },
             )
             is SentenceResult.Almost -> lc.submit(true, speakOnOk = speak, grade = Grade.HARD, note = almostNote(r, ex.g.full))
-            is SentenceResult.Close if !retry -> { type = found; hint = closeHint(r) }
+            is SentenceResult.Close if !retry -> { type = found; hint = closeHint(r, app.lang) }
             SentenceResult.Wrong if !retry -> { type = found; hint = text(Res.string.ex_grammar_hint) }
             else -> lc.submit(false, answer = ex.g.full, yours = input.text.trim(), why = raw(ex.why), soft = !gap, mistake = found)
         }
@@ -282,19 +286,21 @@ internal fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foo
     footer.ready = chosen.isNotEmpty()
     footer.onCheck = {
         val mine = chosen.joinToString(" ") { ex.tiles[it] }
-        val ok = mine.equals(ex.toks.joinToString(" "), ignoreCase = true)
+        val same = mine.equals(ex.toks.joinToString(" "), ignoreCase = true)
         val retry = hint != null
         val sameWords = chosen.map { ex.tiles[it].lowercase() }.sorted() == ex.toks.map { it.lowercase() }.sorted()
+        // what was heard has one order, a translation may have more
+        val ok = same || !ex.listen && sameWords && checker.check(mine, ex.s) is SentenceResult.Correct
         when {
             ok -> lc.submit(
                 true, speakOnOk = ex.s.text,
-                grade = if (retry) Grade.HARD else Grade.GOOD, mistake = if (retry) MistakeType.ORDER else null, note = if (retry) text(Res.string.feedback_second_try) else null,
+                grade = if (retry) Grade.HARD else Grade.GOOD, mistake = if (retry) MistakeType.ORDER else null, note = when { !same -> text(Res.string.feedback_other_version, ex.s.text); retry -> text(Res.string.feedback_second_try); else -> null },
             )
-            !retry && sameWords -> hint = text(Res.string.ex_build_hint)
+            !retry && sameWords -> hint = if (ex.listen) text(Res.string.ex_build_hint) else orderHint(app.lang)
             else -> {
                 // what was misheard says nothing about grammar
                 val found = if (ex.listen) null else checker.diagnose(mine, ex.s)
-                lc.submit(false, answer = ex.s.text + if (ex.listen) " – " + ex.s.translation else "", yours = mine, speakOnOk = ex.s.text, mistake = found, why = found?.let { mistakeTip(it, app.lang) })
+                lc.submit(false, answer = ex.s.text + if (ex.listen) " – " + ex.s.translation else "", yours = mine, speakOnOk = ex.s.text, soft = sameWords && !ex.listen && app.lang.freeWordOrder, mistake = found, why = found?.let { mistakeTip(it, app.lang) })
             }
         }
     }

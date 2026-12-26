@@ -1,5 +1,6 @@
 package pl.lisio.app.model
 
+import pl.lisio.app.logic.ANY_ORDER
 import pl.lisio.app.logic.Assessment
 import pl.lisio.app.logic.ScriptedPartner
 import pl.lisio.app.logic.LanguageProfile
@@ -16,6 +17,7 @@ object ContentValidator {
     val WORDS_PER_UNIT = setOf(10, 12) // even, so both vocabulary lessons get the same number
     const val MIN_PICTURED_WORDS = 4
     const val MIN_SENTENCES = 7
+    private const val MAX_PARTS = 4 // 24 orders
     private val GAP_RUN = Regex("_{3,}")
 
     private val ALLOWED_TAGS = setOf("b", "strong", "s", "br", "table", "tr", "td")
@@ -56,6 +58,7 @@ object ContentValidator {
                 text(p, what, "translation", w.translation)
                 w.ex?.let { text(p, what, "ex.text", it.text); text(p, what, "ex.translation", it.translation) }
                 if (WORD_PUNCTUATION.containsMatchIn(w.text)) p += "$what: punctuation in text"
+                w.forms.forEach { text(p, what, "forms", it) }
             }
             (u.sent + u.more).forEach { s ->
                 val what = "$at, sentence '${s.text}'"
@@ -64,6 +67,7 @@ object ContentValidator {
                 if (s.text.trimStart(*lang.openingMarks.toCharArray()).firstOrNull()?.isUpperCase() != true) p += "$what: does not start with a capital letter"
                 pairedMarks(p, what, s.text, lang)
                 if (SENTENCE_FORBIDDEN.containsMatchIn(s.text)) p += "$what: punctuation other than . , ! ?"
+                s.alts.forEach { a -> if (a.split(ANY_ORDER).size > MAX_PARTS || '/' in a.replace(ANY_ORDER, "")) p += "$what: at most $MAX_PARTS parts in any order, written 'a / b', in '$a'" }
                 s.alts.forEach { a -> if (a.count { it == '(' } != a.count { it == ')' } || '|' in expandChoices(a).first()) p += "$what: broken choices in '$a'" }
                 if (s.text.split(' ').count { it.any(Char::isLetterOrDigit) } < 2) p += "$what: fewer than 2 words"
             }

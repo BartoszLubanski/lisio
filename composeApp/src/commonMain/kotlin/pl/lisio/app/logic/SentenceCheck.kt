@@ -24,14 +24,14 @@ sealed interface SentenceResult {
  * "Yesterday I…" = "I… yesterday", British = American words. Translations that differ more are listed in [Sentence.alts].
  */
 class SentenceChecker(course: Course) {
-    private val language = course.language
+    private val courseId = course.id
     private val rules = SentenceRules.of(course.language)
     private val lang = LanguageProfiles.of(course.language)
 
     /** Every word form used in the course: such a word is a different word, not a typo. */
     private val known: Set<String> by lazy {
         val texts = course.units.flatMap { u ->
-            u.words.flatMap { listOf(it.text) + it.alts } + u.sent.flatMap { s -> listOf(s.text) + s.alts.flatMap(::expandChoices) } + u.story.lines.map { it.text }
+            u.words.flatMap { listOf(it.text) + it.alts + it.forms } + u.sent.flatMap { s -> listOf(s.text) + s.alts.flatMap(::expandChoices) } + u.story.lines.map { it.text }
         }
         texts.flatMapTo(HashSet()) { rules.canonical(it) }
     }
@@ -42,11 +42,15 @@ class SentenceChecker(course: Course) {
         rules.brokenForm(answer)?.let { return SentenceResult.Close(SentenceResult.Problem.WORD, it) }
         val model = rules.canonical(s.text)
         if (a == model) return SentenceResult.Correct(same = true)
-        val goods = listOf(model) + s.alts.flatMap(::expandChoices).map(rules::canonical)
+        val goods = goods(s)
         if (a in goods) return SentenceResult.Correct(same = false)
 
         val folded = a.map(lang::foldAccents)
-        if (goods.any { g -> g.map(lang::foldAccents) == folded }) return SentenceResult.Almost(SentenceResult.Detail.ACCENT)
+        val accents = goods.filter { g -> g.map(lang::foldAccents) == folded }
+        if (accents.isNotEmpty()) {
+            val otherForms = accents.map { g -> a.indices.firstOrNull { a[it] != g[it] && isOtherWord(a[it], g[it], answer) } }
+            return if (null in otherForms) SentenceResult.Almost(SentenceResult.Detail.ACCENT) else SentenceResult.Close(SentenceResult.Problem.WORD, asTyped(a[otherForms.first()!!], answer))
+        }
 
         val differences = goods.filter { it.size == a.size }.map { g -> a.indices.filter { a[it] != g[it] }.map { a[it] to g[it] } }
         if (differences.any { d -> d.size == 1 && rules.sameArticle(d[0].first, d[0].second) }) return SentenceResult.Almost(SentenceResult.Detail.ARTICLE)
@@ -54,6 +58,21 @@ class SentenceChecker(course: Course) {
 
         return closest(a, goods, answer)
     }
+
+    /** Every correct version of the sentence in the common form; the first one is the sentence of the course. */
+    private fun goods(s: Sentence): List<List<String>> = (listOf(s.text) + s.alts.flatMap(::expandChoices)).flatMap(rules::versions).map(rules::canonical).distinct()
+
+    /** The common form may contain words the learner did not type; show only their own. */
+    private fun asTyped(word: String, answer: String): String? =
+        answer.split(' ').map { w -> w.trim { !it.isLetterOrDigit() } }.firstOrNull { it.equals(word, ignoreCase = true) }
+
+    /**
+     * Where a letter makes another form ("pije" = he drinks, "piję" = I drink), it is only a spelling slip
+     * when the learner types without such letters at all: many foreign keyboards do not have them. A letter with a tail
+     * where the correct word has none is never such a slip.
+     */
+    private fun isOtherWord(word: String, good: String, answer: String): Boolean = rules.lettersMakeForms &&
+        (word.indices.any { word[it] != good[it] && word[it] in lang.extraLetters } || word in known && answer.lowercase().any { it in lang.extraLetters })
 
     /** Checks typed grammar: a single form must be exact (accents aside), a whole sentence follows the rules of [check]. */
     fun check(answer: String, g: TypedGrammar): SentenceResult {
@@ -65,7 +84,7 @@ class SentenceChecker(course: Course) {
         fun plain(s: String) = s.lowercase().replace('’', '\'').replace(Regex("[^\\p{L}\\p{N}' ]"), " ").replace(Regex(" +"), " ").trim()
         val a = plain(answer)
         val goods = (listOf(g.a) + g.alts).map(::plain)
-        val whole = goods.map { plain(g.copy(a = it).full) } // the learner may type the whole sentence
+        val whole = (listOf(g.a) + g.alts).flatMap { rules.versions(g.copy(a = it).full) }.map(::plain) // the learner may type the whole sentence
         return when {
             a in goods || a in whole -> SentenceResult.Correct(same = a == goods[0] || a == whole[0])
             (goods + whole).any { lang.foldAccents(it) == lang.foldAccents(a) } -> SentenceResult.Almost(SentenceResult.Detail.ACCENT)
@@ -83,7 +102,7 @@ class SentenceChecker(course: Course) {
     fun fits(answer: String, pattern: String): Boolean {
         if (rules.brokenForm(answer) != null) return false
         val a = rules.canonical(answer)
-        return expandChoices(pattern).any { option ->
+        return expandChoices(pattern).flatMap(rules::versions).any { option ->
             val p = rules.canonical(option.replace("*", OWN))
             val at = p.indexOf(OWN)
             if (at < 0) return@any p == a
@@ -102,7 +121,9 @@ class SentenceChecker(course: Course) {
 
     /** Type of the mistake in a wrong answer, or null when it is not certain (#115). */
     fun diagnose(answer: String, s: Sentence): MistakeType? =
-        Mistakes.diagnose(rules.canonical(answer), (listOf(s.text) + s.alts.flatMap(::expandChoices)).map(rules::canonical), language)
+        Mistakes.diagnose(rules.canonical(answer), goods(s), courseId, known)
+            // "Nie, lubię książki": this "nie" is an answer and changes nothing in the sentence; the common form has no commas
+            ?.takeIf { it != MistakeType.GENITIVE || !s.text.startsWith("Nie,") }
 
     fun diagnose(answer: String, g: TypedGrammar): MistakeType? {
         if (g.kind != TypedGrammar.GAP) return diagnose(answer, Sentence(g.a, g.translation, alts = g.alts))
@@ -127,9 +148,7 @@ class SentenceChecker(course: Course) {
         goods.forEach { g ->
             when (g.size - a.size) {
                 0 -> a.indices.singleOrNull { a[it] != g[it] }?.let { i ->
-                    // the common form may contain words the learner did not type; show only their own
-                    val word = answer.split(' ').map { w -> w.trim { !it.isLetterOrDigit() } }.firstOrNull { it.equals(a[i], ignoreCase = true) }
-                    return SentenceResult.Close(SentenceResult.Problem.WORD, word)
+                    return SentenceResult.Close(SentenceResult.Problem.WORD, asTyped(a[i], answer))
                 }
                 1 -> if (g.size > 2 && g.indices.any { i -> g.filterIndexed { j, _ -> j != i } == a }) return SentenceResult.Close(SentenceResult.Problem.MISSING)
                 -1 -> if (a.indices.any { i -> a.filterIndexed { j, _ -> j != i } == g }) return SentenceResult.Close(SentenceResult.Problem.EXTRA)
@@ -143,19 +162,34 @@ class SentenceChecker(course: Course) {
 
 private val CHOICE = Regex("""\(([^()]*\|[^()]*)\)""")
 
-/** "(I'm|I am) (fine|well)" → every combination. An empty option means the words may be left out. */
+/** Parts of a sentence that may stand in any order: "Lubię / kawę / rano". */
+const val ANY_ORDER = " / "
+
+/**
+ * "(I'm|I am) (fine|well)" → every combination. An empty option means the words may be left out.
+ * "Lubię / kawę / rano" → every order of the parts, for languages with a free word order.
+ */
 fun expandChoices(pattern: String): List<String> {
-    val m = CHOICE.find(pattern) ?: return listOf(pattern.replace(Regex(" {2,}"), " ").trim())
+    val m = CHOICE.find(pattern) ?: return orders(pattern.split(ANY_ORDER)).map { it.joinToString(" ").replace(Regex(" {2,}"), " ").trim() }
     return m.groupValues[1].split('|').flatMap { expandChoices(pattern.replaceRange(m.range, it)) }
 }
+
+private fun orders(parts: List<String>): List<List<String>> =
+    if (parts.size < 2) listOf(parts) else parts.indices.flatMap { i -> orders(parts.filterIndexed { j, _ -> j != i }).map { listOf(parts[i]) + it } }
 
 /** Common form of a sentence: two sentences with the same common form say the same in the same way. */
 abstract class SentenceRules {
     abstract fun canonical(s: String): List<String>
+    /** [s] and what else it can be without a choice in the content, e.g. the same said by a woman. */
+    open fun versions(s: String): List<String> = listOf(s)
+    /** Digits → words. */
+    abstract val numbers: Map<String, String>
     /** Both are articles that differ only in "a" / "the": Polish has no articles, so often both fit. */
     abstract fun sameArticle(a: String, b: String): Boolean
     /** A different grammatical form of the same word ("work" / "works") is a mistake, not a typo. */
     abstract fun isOtherForm(a: String, b: String): Boolean
+    /** Does a letter with a mark make another form of the word (Polish "pije" / "piję")? Then leaving it out is not always a spelling slip. */
+    open val lettersMakeForms: Boolean get() = false
 
     /** Words that turn the meaning round. */
     abstract val negations: Set<String>
@@ -167,12 +201,16 @@ abstract class SentenceRules {
         .replace(Regex("[^a-z0-9$letters' ]"), " ").replace(Regex("\\s+"), " ").trim()
 
     companion object {
-        fun of(language: String): SentenceRules = if (language == "es") SpanishSentenceRules else EnglishSentenceRules
+        fun of(language: String): SentenceRules = when (language) {
+            "es" -> SpanishSentenceRules
+            "pl" -> PolishSentenceRules
+            else -> EnglishSentenceRules
+        }
     }
 }
 
 object EnglishSentenceRules : SentenceRules() {
-    internal val NUMBERS = mapOf(
+    override val numbers = mapOf(
         "0" to "zero", "1" to "one", "2" to "two", "3" to "three", "4" to "four", "5" to "five", "6" to "six", "7" to "seven", "8" to "eight",
         "9" to "nine", "10" to "ten", "11" to "eleven", "12" to "twelve", "13" to "thirteen", "14" to "fourteen", "15" to "fifteen",
         "16" to "sixteen", "17" to "seventeen", "18" to "eighteen", "19" to "nineteen", "20" to "twenty", "30" to "thirty", "40" to "forty",
@@ -181,7 +219,7 @@ object EnglishSentenceRules : SentenceRules() {
     )
 
     /** Different spelling or an equally good word; whole words, applied to both sides. */
-    private val WORDS = NUMBERS + mapOf(
+    private val WORDS = numbers + mapOf(
         "hi" to "hello", "bye" to "goodbye", "goodnight" to "good night", "thanks" to "thank you", "ok" to "okay",
         "mum" to "mother", "mom" to "mother", "mam" to "mother", "dad" to "father", "grandma" to "grandmother", "grandpa" to "grandfather",
         "television" to "tv", "telephone" to "phone", "movie" to "film", "movies" to "films", "sick" to "ill", "vacation" to "holiday",
@@ -249,11 +287,11 @@ object EnglishSentenceRules : SentenceRules() {
 }
 
 object SpanishSentenceRules : SentenceRules() {
-    internal val NUMBERS = mapOf(
+    override val numbers = mapOf(
         "1" to "uno", "2" to "dos", "3" to "tres", "4" to "cuatro", "5" to "cinco", "6" to "seis", "7" to "siete", "8" to "ocho", "9" to "nueve", "10" to "diez",
         "12" to "doce", "20" to "veinte", "50" to "cincuenta", "70" to "setenta",
     )
-    private val WORDS = NUMBERS + mapOf(
+    private val WORDS = numbers + mapOf(
         "mamá" to "madre", "papá" to "padre", "carro" to "coche", "auto" to "coche", "jugo" to "zumo", "apartamento" to "piso", "televisión" to "tele",
         "bicicleta" to "bici", "boleto" to "billete", "cabello" to "pelo", "banana" to "plátano", "sandwich" to "sándwich",
     )

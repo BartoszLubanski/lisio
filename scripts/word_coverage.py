@@ -6,6 +6,8 @@
 
 A word form counts as taught in a unit when it appears in the word list, sentences, story or grammar examples of this
 unit or an earlier one, also in the levels below; regular forms (cats, works, working, worked) count from the unit that teaches the rule. A word is counted in every form it has in the course ("go", "goes", "went").
+Polish has too many endings for rules: the forms of a word are listed next to it ("forms": ["kawę", "kawy", "kawą"]), and a form counts as taught
+only when the learner has already seen it in a lesson.
 """
 import json
 import re
@@ -50,6 +52,11 @@ def tokens(text):
     return [t.strip("'") for t in re.findall(r"[\w']+", text.lower().replace("’", "'"))]
 
 
+def listed(word):
+    """Forms written in the content, because no rule gives them."""
+    return {f.lower() for f in word.get("forms", [])}
+
+
 def forms(word, lang):
     """Forms of a word or phrase that count as the same word."""
     w = word.lower().strip(" .!?¿¡…")
@@ -70,7 +77,7 @@ def forms(word, lang):
                 out |= {y + "ies" + tail, y + "ied" + tail}
         if tail:
             out |= {w + "s", w + "es"}
-    else:
+    elif lang == "es":
         w = re.sub(r"^(el|la|los|las|un|una|unos|unas) (?=\S)", "", w)
         out |= {w, w + "s", w + "es"} | {x for x in IRREGULAR["es"].get(word.lower(), "").split("|")}
         if w.endswith("z"):
@@ -121,6 +128,10 @@ def regular(token, known, unit):
     )
 
 
+def is_regular(token, known, unit, lang):
+    return {"en": regular, "es": regular_es}.get(lang, lambda *_: False)(token, known, unit)
+
+
 def regular_es(token, known, unit):
     """Plurals (unit 7) and gender of adjectives (unit 4)."""
     singular = {token} | ({token[:-1]} if token.endswith("s") else set()) | ({token[:-2]} if token.endswith("es") else set())
@@ -137,7 +148,7 @@ def report(course, lang, show, below=()):
         known |= taught(u)
         for s in u.get("more", []):
             for t in tokens(s["text"]):
-                if t not in known and t not in names and not (regular(t, known, done + n) if lang == "en" else regular_es(t, known, done + n)):
+                if t not in known and t not in names and not is_regular(t, known, done + n, lang):
                     problems += 1
                     print(f"{lang} unit {n}: '{t}' is not taught yet: {s['text']}")
     starts = [n for n, u in enumerate(course["units"], 1) if n == 1 or u.get("sec")] + [len(course["units"]) + 1]
@@ -146,14 +157,14 @@ def report(course, lang, show, below=()):
         known = set().union(*(taught(u) for u in [*below, *course["units"][:end]])) | names | set(tokens(task["name"]))
         for s in [task["end"]] + [x for turn in task["turns"] for x in (turn["line"], turn["model"])]:
             for t in tokens(s):
-                if t not in known and not (regular(t, known, done + end) if lang == "en" else regular_es(t, known, done + end)):
+                if t not in known and not is_regular(t, known, done + end, lang):
                     problems += 1
                     print(f"{lang} situation {task['id']}: '{t}' is not taught yet: {s}")
     corpus = [(n, t) for n, u in enumerate(course["units"], 1) for t in dict.fromkeys(texts(u))]
     low = 0
     for n, u in enumerate(course["units"], 1):
         for w in u["words"]:
-            fs = set().union(*(forms(x, lang) for x in [w["text"]] + w.get("alts", [])))
+            fs = set().union(*(forms(x, lang) for x in [w["text"]] + w.get("alts", [])), listed(w))
             found = {t.lower() for _, t in corpus if any(contains(t, f) for f in fs)}
             if len(found) < GOAL:
                 low += 1
@@ -165,10 +176,10 @@ def report(course, lang, show, below=()):
 
 def link_words(course, lang, below=()):
     """Fills "w" of the extra sentences: the app uses it to ask for a word inside a new sentence."""
-    words = {w["id"]: (w["text"], forms(w["text"], lang)) for u in below for w in u["words"]}
+    words = {w["id"]: (w["text"], forms(w["text"], lang) | listed(w)) for u in below for w in u["words"]}
     for u in course["units"]:
         for w in u["words"]:
-            words.setdefault(w["id"], (w["text"], forms(w["text"], lang)))
+            words.setdefault(w["id"], (w["text"], forms(w["text"], lang) | listed(w)))
         for s in u.get("more", []):
             found = {}
             for key, (_, fs) in words.items():

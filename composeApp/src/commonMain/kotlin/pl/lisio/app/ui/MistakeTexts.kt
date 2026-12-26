@@ -28,6 +28,12 @@ internal val MistakeType.title: StringResource get() = when (this) {
     MistakeType.REFLEXIVE -> Res.string.mistake_reflexive
     MistakeType.GENDER -> Res.string.mistake_gender
     MistakeType.VERB_NUMBER -> Res.string.mistake_verb_number
+    MistakeType.SIE -> Res.string.mistake_sie
+    MistakeType.ACCUSATIVE -> Res.string.mistake_accusative
+    MistakeType.GENITIVE -> Res.string.mistake_genitive
+    MistakeType.INSTRUMENTAL -> Res.string.mistake_instrumental
+    MistakeType.PERSON -> Res.string.mistake_person
+    MistakeType.AGREEMENT -> Res.string.mistake_agreement
 }
 
 /** One-sentence explanation of the mistake type. */
@@ -52,4 +58,10 @@ internal fun mistakeTip(type: MistakeType, lang: LanguageProfile): UiText = when
     MistakeType.REFLEXIVE -> text(Res.string.mistake_reflexive_tip)
     MistakeType.GENDER -> text(Res.string.mistake_gender_tip)
     MistakeType.VERB_NUMBER -> text(Res.string.mistake_verb_number_tip)
+    MistakeType.SIE -> text(Res.string.mistake_sie_tip)
+    MistakeType.ACCUSATIVE -> text(Res.string.mistake_accusative_tip)
+    MistakeType.GENITIVE -> text(Res.string.mistake_genitive_tip)
+    MistakeType.INSTRUMENTAL -> text(Res.string.mistake_instrumental_tip)
+    MistakeType.PERSON -> text(Res.string.mistake_person_tip)
+    MistakeType.AGREEMENT -> text(Res.string.mistake_agreement_tip)
 }

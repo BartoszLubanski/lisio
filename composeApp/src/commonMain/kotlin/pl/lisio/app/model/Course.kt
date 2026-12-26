@@ -87,6 +87,8 @@ data class Word(
     val img: String = "",
     /** Example sentence for words that need context ("because"). */
     val ex: Sentence? = null,
+    /** Other forms of the word when no rule gives them: Polish "kawa" → "kawę", "kawy", "kawą". Taught with the grammar, not with the word. */
+    val forms: List<String> = emptyList(),
 ) {
     /** The picture shows the word itself. With [ex] it shows the example sentence, so it cannot be guessed from the picture alone. */
     val pictured: Boolean get() = img.isNotEmpty() && ex == null
@@ -95,7 +97,7 @@ data class Word(
 @Serializable
 data class Sentence(
     val text: String, val translation: String, val id: String = "",
-    /** Other correct versions of [text]; "(a|b)" lists choices, an empty choice may be left out (see `SentenceChecker`). */
+    /** Other correct versions of [text]; "(a|b)" lists choices, an empty choice may be left out, "a / b / c" may stand in any order (see `SentenceChecker`). */
     val alts: List<String> = emptyList(),
     /** Extra sentences only: word id → its form in [text] (written by `scripts/word_coverage.py`). */
     @SerialName("w") val words: Map<String, String> = emptyMap(),

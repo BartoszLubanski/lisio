@@ -1,6 +1,6 @@
 # 0012. Multiple target languages (Spanish first)
 
-- **Status:** Accepted
+- **Status:** Accepted; the interface language (point 6) is decided in [ADR-0015](0015-interface-languages.md)
 - **Date:** 2026-11-22
 
 ## Context

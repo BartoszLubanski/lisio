@@ -45,6 +45,11 @@ IRREGULAR = {
 OTHER_SENSE = {
     "en.w.do": r"^(?!.*do the housework)", "en.w.go": r"\bgoing\b", "en.w.have": r"have lunch", "en.w.open": r"\bis open\b",
     "en.w.play": r"playing with", "en.w.about": r"excited about",
+    # la mañana / mañana, la tarde / tarde, el juego / juego: the article or the preposition tells them apart
+    "es.w.manana": r"(?i)\blas? mañanas?\b", "es.w.la-manana": r"(?i)^(?!.*\blas? mañanas?\b)",
+    "es.w.tarde": r"(?i)\b(las?|esta|buenas) tardes?\b", "es.w.la-tarde": r"(?i)^(?!.*\b(las?|esta|buenas) tardes?\b)",
+    "es.w.el-juego": r"(?i)\bjuego al?\b", "es.w.jugar": r"(?i)\b(un|este|el) juego\b",
+    "es.w.tener": r"(?i)\b(hambre|sed|miedo|que)\b", "es.w.hacer": r"(?i)\bhace (\w+ )?(frío|calor|sol|viento|tiempo)\b", "es.w.dar": r"\bde comer\b", "es.w.poner": r"(?i)\b[mts]e p",
 }
 
 

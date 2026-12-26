@@ -38,7 +38,7 @@ class SecretsTest : ScreenShots() {
         services.saved[StateStorage.KEY] = """{"schemaVersion":5,"xp":70,"apiKey":""}"""
         assertEquals("", Store(services).apiKey)
         assertFalse("apiKey" in progress())
-        assertTrue(services.savedSecrets.isEmpty())
+        assertFalse("api-key" in services.savedSecrets)
     }
 
     @Test fun keyCanBeChangedAndRemovedAndSurvivesAReset() {
@@ -47,6 +47,6 @@ class SecretsTest : ScreenShots() {
         store.reset()
         assertEquals("sk-1", store.apiKey)
         store.apiKey = ""
-        assertTrue(services.savedSecrets.isEmpty())
+        assertFalse("api-key" in services.savedSecrets)
     }
 }

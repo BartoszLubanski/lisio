@@ -1,7 +1,7 @@
 # 0011. Backend: accounts and progress sync
 
-- **Status:** Proposed (the provider is chosen when the "Account and sync" stage starts)
-- **Date:** 2026-11-21
+- **Status:** Accepted (Firebase, chosen by the maintainer on 2026-12-26)
+- **Date:** 2026-11-21, provider and points 3–5 on 2026-12-26
 
 ## Context
 
@@ -13,35 +13,30 @@ AI features are postponed ([ADR-0006](0006-ai-proxy-server.md)), so the backend 
 
 ### Provider-independent principles
 
-1. **Local-first.** The phone is the source of truth (SQLDelight, [ADR-0008](0008-data-persistence.md)), and learning works offline. The backend is for backup and sync.
+1. **Local-first.** The device is the source of truth, and learning works offline. The backend is for backup and sync. A local database ([ADR-0008](0008-data-persistence.md)) is not needed first.
 2. **Backend behind interfaces** (`AuthRepository`, `SyncRepository`). No screen or learning engine knows the provider.
-3. **Optional account.** At the start an anonymous account, invisible to the learner. The offer to create a real account appears at a good moment (e.g. after a 3-day streak). Linking Google, Apple or e-mail (passwordless link) **keeps the progress**.
-4. **Sync in batches** (after a lesson/session), not after every answer:
-   - the answer log is append-only, so it merges without conflicts,
-   - for item memory the newer answer (`last`) wins,
-   - settings: the newer change wins.
+3. **Optional account.** Nothing is sent before the learner creates an account, so there is no anonymous account in the background. The progress made without an account **is kept** and joined with the account.
+4. **Whole states are exchanged** after a lesson or session and at the start, not after every answer. Both sides are joined by a pure function that gives the same result in any order ([05 §6](../05-data-and-state.md#6-merging-progress-from-two-devices), #210).
 5. **What goes to the server:** profile (level, goal, new-item limit, age group), item memory (one record/document per level or item), the log and daily statistics, "Napisz o sobie" (Write about yourself) texts (only with consent).
    **What does not:** course content (file packages + CDN), AI conversations, secrets.
 6. **Images and content**: file packages in the provider's file storage with a CDN, referenced by stable ID ([03](../03-course-content.md)). A1 stays in the app.
 7. **Requirements:** data in an EU region, account deletion in the app, a privacy policy, "Sign in with Apple" on iOS when Google sign-in is offered, access rules "everyone sees only their own data".
 
-### Provider: Supabase recommended
+### Provider: Firebase, through its web API
 
-| Criterion | Supabase | Firebase |
+| Criterion | Firebase | Supabase |
 |---|---|---|
-| Kotlin Multiplatform client | `supabase-kt`, supports Android, Apple, JVM and wasmJs | no official one; GitLive (community) wraps the Android/iOS SDKs, desktop through an unofficial port of the Android SDK |
-| Data model | Postgres (SQL): easy analysis of the learning log, relations | Firestore (NoSQL): analysis through export to BigQuery |
-| Accounts | anonymous + identity linking, OAuth, e-mail | anonymous + linking, very mature |
-| Abuse protection | RLS (rules in the database) | rules + App Check (Play Integrity / App Attest) |
-| Remote config, A/B | none built in (a config table or an external service) | Remote Config + A/B Testing |
-| Crash reports | external (e.g. Sentry) | Crashlytics (Android/iOS only) |
-| Server functions | Edge Functions (TypeScript/Deno) | Cloud Functions (require the paid Blaze plan) |
-| Free plan | yes; inactive projects may be paused | yes; daily operation limits |
-| Portfolio value | SQL, Postgres, RLS | Google ecosystem, very common in Android job offers |
+| Free plan | daily limits, no payment card | **pauses a project after a week of low activity**; bad for a portfolio with few visitors |
+| Kotlin Multiplatform client | no official one; the community library GitLive has Android, iOS, JVM and since 3.0.0 (2026-12-07) wasmJs | `supabase-kt` (community) for all four platforms |
+| Data model | Firestore (documents): fits "one learner = one state" | Postgres (SQL): easier analysis of the learning log |
+| Abuse protection | security rules, App Check | rules in the database (RLS) |
+| Crash reports, analytics, remote settings | Crashlytics, Analytics, Remote Config | external services |
+| Portfolio value | very common in Android job offers | SQL, Postgres |
 
-**Recommendation:** **Supabase**, because it is the only one with a client for all four platforms, and an SQL database makes it easier to analyze learning effectiveness.
-Firebase remains a good choice if Remote Config/A/B and Crashlytics became the priority, or if desktop and web were dropped from the plans.
-The final choice is made when the stage starts ([12-roadmap](../12-roadmap-and-tech-debt.md)). Then this ADR changes its status to "Accepted" with the provider's name.
+**The client is the public web API** (Identity Toolkit for accounts, Firestore REST) called with Ktor, which the project already has on every platform.
+GitLive 3.0.0 was tried on 2026-12-26: desktop and Android compile, the web build does not. Our web version is built without webpack ([07 §5](../07-platforms.md#5-web)),
+and the Kotlin plugin cannot make an import map from the npm packages of Firebase (`Module @firebase/analytics-types not found`). The folder of npm packages also grew to 175 MB.
+The official Android and iOS SDKs stay possible for Crashlytics and Analytics, which do not exist on desktop anyway.
 
 ## Consequences
 
@@ -50,6 +45,7 @@ The final choice is made when the stage starts ([12-roadmap](../12-roadmap-and-t
 - ⚠️ Sync and account linking are the most complex part of the project (conflicts, offline, tests).
 - ⚠️ New legal obligations (privacy policy, account deletion, possibly parental consent).
 - ⚠️ Dependence on an external service and its free plan.
+- ⚠️ Without the SDK the app refreshes and stores the login itself, and App Check needs extra work on each platform.
 
 ## Alternatives considered
 
@@ -58,3 +54,4 @@ The final choice is made when the stage starts ([12-roadmap](../12-roadmap-and-t
 | Own server (Ktor + Postgres) | the most backend learning, but also the most work and maintenance (hosting, security, backups) |
 | No accounts (file export/import only) | simple, but no sync between devices and not very "production-like" |
 | Google Play Games / iCloud | only one platform |
+| Firebase with webpack in the web build | webpack and its npm packages only for this library, and a new build of the web version to check in every browser |

@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 import pl.lisio.app.logic.Streak
 import pl.lisio.app.logic.XpResult
 import pl.lisio.app.platform.PlatformServices
+import kotlin.uuid.Uuid
 
 /** Memory state of a single item (word / sentence / grammar question). */
 @Serializable
@@ -53,6 +54,16 @@ data class DayStat(
     var newItems: Int = 0,   // items encountered for the first time
     var xp: Int = 0,         // XP earned that day (#85)
     var seconds: Int = 0,    // time spent in lessons and sessions (#85)
+)
+
+/** What one device has added to the counters of [AppState], so that merging adds up and never counts twice (#210). */
+@Serializable
+data class Share(
+    var xp: Int = 0,
+    var lessons: Int = 0,
+    var sessions: Int = 0,
+    var perfectLessons: Int = 0,
+    val days: MutableMap<Long, DayStat> = mutableMapOf(),
 )
 
 /** Progress that belongs to one course (target language, ADR-0012). */
@@ -114,6 +125,12 @@ data class AppState(
     val met: MutableSet<String> = mutableSetOf(),            // extra sentences already met in reviews (#117)
     val voiceBannerClosed: MutableSet<String> = mutableSetOf(), // courses whose "missing voice" message was closed (#109)
     var theme: String = "system",                            // "system" | "light" | "dark" (#86)
+    // ---- merging with other devices (#210), see StateMerge ----
+    var device: String = "",                                 // the installation that adds to the counters above
+    val others: MutableMap<String, Share> = mutableMapOf(),  // device id -> its part of the counters; the rest is from this device
+    val changed: MutableMap<String, Long> = mutableMapOf(),  // when a value was last changed (ms), see Changes
+    val frozen: MutableSet<Long> = mutableSetOf(),           // days saved by a streak freeze
+    var resets: Int = 0,                                     // how often the progress was started again
     var schemaVersion: Int = StateMigrations.CURRENT,        // saved state format version (see StateMigrations)
 ) {
     // Item memory, done, log and writes are shared maps: their keys carry the language prefix (ADR-0004).
@@ -132,6 +149,7 @@ data class AppState(
 }
 
 private const val API_KEY = "api-key"
+private const val DEVICE_ID = "device-id"
 
 /**
  * Holds the app state, persists it and notifies Compose about changes (version counter).
@@ -139,6 +157,7 @@ private const val API_KEY = "api-key"
 class Store(private val platform: PlatformServices) {
     private val loaded = StateStorage.load(platform.storage)
     private var current: AppState = loaded.state
+    private var saved = Changes.facts(current)
 
     /**
      * The app state. Reading it also reads [version], so every composable that uses the state
@@ -175,6 +194,7 @@ class Store(private val platform: PlatformServices) {
         private set
 
     init {
+        Shares.moveTo(current, deviceId())
         // earlier versions saved the key together with the progress; the next save writes the progress without it
         if (loaded.secret != null) {
             if (loaded.secret.isNotBlank() && apiKey.isEmpty()) apiKey = loaded.secret
@@ -182,7 +202,12 @@ class Store(private val platform: PlatformServices) {
         }
     }
 
+    /** Kept with the secrets: a backup restored on another phone brings the progress, but not the identity of the old one. */
+    private fun deviceId(): String = platform.secrets.getString(DEVICE_ID)
+        ?: Uuid.random().toHexString().also { platform.secrets.putString(DEVICE_ID, it) }
+
     fun save() {
+        saved = Changes.stamp(state, saved, platform.nowMillis())
         if (!needsUpdate) saveFailed = !worked { platform.storage.putString(StateStorage.KEY, StateStorage.encode(state)) }
         version++
     }
@@ -207,7 +232,10 @@ class Store(private val platform: PlatformServices) {
             course = keep.course, unlockAll = keep.unlockAll, goal = keep.goal,
             newPerDay = keep.newPerDay, hearts = keep.hearts,
             audio = keep.audio, sound = keep.sound, speak = keep.speak, useMic = keep.useMic, theme = keep.theme,
+            device = keep.device, resets = keep.resets + 1,
+            changed = keep.changed.filterKeys { it == Changes.SETTINGS }.toMutableMap(),
         )
+        saved = Changes.facts(state)
         save()
         StateStorage.removeCopies(platform.storage)
         platform.reminders.cancel()

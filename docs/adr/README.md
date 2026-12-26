@@ -30,7 +30,7 @@ Six months later it explains **why** something is done the way it is.
 | [0008](0008-data-persistence.md) | Data persistence: SQLDelight + answer log | Proposed |
 | [0009](0009-learning-engine-v2.md) | Learning engine v2: answer grades, recognition cap, daily planner | Accepted |
 | [0010](0010-target-platforms.md) | Target platforms: Android, iOS, desktop and web | Accepted |
-| [0011](0011-backend-accounts-and-sync.md) | Backend: accounts and sync (recommendation: Supabase) | Proposed |
+| [0011](0011-backend-accounts-and-sync.md) | Backend: accounts and sync with Firebase | Accepted |
 | [0012](0012-multiple-target-languages.md) | Multiple target languages (Spanish first) | Accepted |
 | [0013](0013-memory-per-skill.md) | Memory per skill inside one schedule | Accepted |
 | [0014](0014-minimum-system-versions.md) | Minimum system versions: few and recent | Accepted |

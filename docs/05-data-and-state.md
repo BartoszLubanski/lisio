@@ -30,6 +30,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 | Speed round record (#90) | `speedBest: Int` per course | most right answers in one round |
 | Achievements (#85) | `achievements: Map<id, unlock time>`, `perfectLessons`, `levelsDone` (see `logic/Achievements.kt`) | stage 1.7 |
 | Answer log (engine v2) | `log: List<Ans>` (last 1,000 answers), `days: Map<day, DayStat>` (90 days) | about 70 KB with a full log |
+| Merging with other devices (#210) | `device` (id of this installation), `others: Map<device id, Share>` (what other devices added to the counters), `changed: Map<value, time>`, `frozen` (days saved by a streak freeze), `resets` | [§6](#6-merging-progress-from-two-devices) |
 | Secrets | none | the API key is outside the state, in `PlatformServices.secrets` (#185) |
 
 Since v2, `Mem` (item memory) has an `f` field: the time of the first encounter. Items saved earlier have `f = 0`.
@@ -126,11 +127,9 @@ CREATE TABLE writing (
 
 `review_log` is the source of truth for analytics and algorithm tuning. `item_memory` is a "view" computed from it (it can be rebuilt from the log).
 
-### Ready for sync (without building it)
+### Ready for sync
 
-- Every installation has a random `install_id` (UUID), saved on first launch.
-- Log entries are **append-only**, so they are easy to merge across devices.
-- Time is always in ms UTC; the local day is computed when reading.
+The progress of two devices can already be joined, see [§6](#6-merging-progress-from-two-devices). Time is always in ms UTC; the local day is computed when reading.
 
 ## 4. Migrations
 
@@ -171,3 +170,40 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
   leaves out of backups and device transfer; on desktop in the `secrets` folder. On iOS they are still in `NSUserDefaults`: move them to the Keychain before AI is shown in releases.
 - "Reset progress" (`Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, the API key, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone and theme. The onboarding then asks for the goal and the reminder again.
 - Before adding analytics: the age group decision ([01](01-vision-and-goals.md#who-it-is-for)), a privacy policy and the Google Play "Data safety" form.
+
+## 6. Merging progress from two devices
+
+`StateMerge.merge(mine, theirs, now, today)` joins two states of one learner (#210). It is a pure function without network, so the sync
+([ADR-0011](adr/0011-backend-accounts-and-sync.md)) only has to carry states back and forth. Three laws hold for everything that is shared,
+and `StateMergeTest` checks them on random histories of three devices:
+
+- the order does not matter: `a + b = b + a` and `(a + b) + c = a + (b + c)`,
+- merging the same state again changes nothing, so a repeated or interrupted exchange does no harm.
+
+| Kind of value | Rule |
+|---|---|
+| Counters: XP, lessons, sessions, lessons without a mistake, statistics of a day | the parts of all devices added up (`Shares`) |
+| Finished lessons, passed tests, achievements, situations, sentences met | done on either side = done; the better result, the earlier unlock time |
+| Item memory | the later answer wins, for the item and for each skill on its own; the first encounter is the earlier one |
+| Answer log | answers of both sides in the order of time, the last 1,000 |
+| Learning settings (goal, new items a day, hearts, test mode), course level, own texts, postponed tasks | the later change wins (`Changes`) |
+| Streak | counted again from the days learned on either device; a frozen day is a bridge |
+| Sound, reading aloud, microphone, reminder, theme, selected course | not merged, they belong to the device; only a new device takes over the course |
+
+**Counters.** The state keeps the totals, because the app shows them and counts them up. `others` says which part came from other devices; the rest
+is the part of `device`. The part of one device only grows, so of two values the larger one is the newer one, and nothing is counted twice.
+
+**Identity.** The id of the installation is random and kept with the secrets, outside the progress and the Android backup. So a backup restored on a new
+phone brings the progress, but counts as another device from then on. On iOS the secrets are still in `NSUserDefaults`, which are in the backup:
+two iPhones with the same backup would share the id until the secrets move to the Keychain.
+
+**Dates.** `Changes.stamp` compares the state with the last saved one in `Store.save` and dates what differs. Screens change the state as before and cannot
+forget a date. Values from before this version have no date and lose against any later change.
+
+**Wrong clock.** A phone set to 2030 would win every comparison until 2030. `now` therefore has to be the time of the server, and later times are cut to it.
+The clock of the device must not be used here: it may be the wrong one.
+
+**Reset.** "Reset progress" raises `resets`. The state with the higher number wins, and older progress of other devices is dropped instead of coming back; the settings stay.
+
+Known limits: `levelsDone` and the number of attempts at a test take the larger value, not the sum. A streak longer than the 90 days of statistics can
+come out shorter when three devices exchange old states in an unlucky order.

@@ -1,7 +1,6 @@
 package pl.lisio.app.data
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
@@ -158,21 +157,16 @@ private const val API_KEY = "api-key"
 private const val DEVICE_ID = "device-id"
 
 /**
- * Holds the app state, persists it and notifies Compose about changes (version counter).
+ * Holds the newest progress and saves it. Compose sees every change, because [state] is a snapshot state.
  */
 class Store(private val platform: PlatformServices) {
     // everything is unlocked from the start only for people who work on the app; saved progress keeps its setting (#236)
     private val loaded = StateStorage.load(platform.storage, fresh = { AppState(unlockAll = platform.debugBuild) })
-    private var current: AppState = Shares.moveTo(loaded.state, deviceId())
-    private var saved = Changes.facts(current)
 
-    /**
-     * The app state. Reading it also reads [version], so every composable that uses the state
-     * recomposes after a change, even when its parameters did not change (strong skipping).
-     */
-    var state: AppState
-        get() = current.also { version }
-        private set(value) { current = value }
+    /** The progress as it is now. It does not change: after an [update] read it again. */
+    var state: AppState by mutableStateOf(Shares.moveTo(loaded.state, deviceId()))
+        private set
+    private var saved = Changes.facts(state)
 
     /** Set when saved progress could not be read; the raw data was kept (see [StateStorage]). Reported once. */
     var loadProblem: LoadProblem? = loaded.problem
@@ -182,19 +176,16 @@ class Store(private val platform: PlatformServices) {
     val needsUpdate: Boolean = loaded.problem == LoadProblem.NEWER_VERSION
 
     /** The key of the AI service. It is not a part of the progress, so it is in no copy, backup or later sync (#185). */
-    var apiKey: String
-        get() = platform.secrets.getString(API_KEY).orEmpty().also { version }
-        set(value) {
-            if (value.isBlank()) platform.secrets.remove(API_KEY) else platform.secrets.putString(API_KEY, value)
-            version++
-        }
+    var apiKey: String by mutableStateOf(platform.secrets.getString(API_KEY).orEmpty())
+        private set
+
+    fun changeApiKey(value: String) {
+        if (value.isBlank()) platform.secrets.remove(API_KEY) else platform.secrets.putString(API_KEY, value)
+        apiKey = value
+    }
 
     /** Returns the load problem once, so it is not reported again after a course switch. */
     fun consumeLoadProblem(): LoadProblem? = loadProblem.also { loadProblem = null }
-
-    /** Changes after every modification; the UI reads it to recompose. */
-    var version by mutableIntStateOf(0)
-        private set
 
     /** True while the newest progress is not saved: the learner is told once, and every next save tries again (#167). */
     var saveFailed by mutableStateOf(false)
@@ -203,7 +194,7 @@ class Store(private val platform: PlatformServices) {
     init {
         // earlier versions saved the key together with the progress; the next save writes the progress without it
         if (loaded.secret != null) {
-            if (loaded.secret.isNotBlank() && apiKey.isEmpty()) apiKey = loaded.secret
+            if (loaded.secret.isNotBlank() && apiKey.isEmpty()) changeApiKey(loaded.secret)
             save()
         }
     }
@@ -213,10 +204,9 @@ class Store(private val platform: PlatformServices) {
         ?: Uuid.random().toHexString().also { platform.secrets.putString(DEVICE_ID, it) }
 
     private fun save() {
-        state = Changes.stamp(current, saved, platform.nowMillis())
-        saved = Changes.facts(current)
-        if (!needsUpdate) saveFailed = !worked { platform.storage.putString(StateStorage.KEY, StateStorage.encode(current)) }
-        version++
+        state = Changes.stamp(state, saved, platform.nowMillis())
+        saved = Changes.facts(state)
+        if (!needsUpdate) saveFailed = !worked { platform.storage.putString(StateStorage.KEY, StateStorage.encode(state)) }
     }
 
     /** Call when the app goes to the background: the last chance to save, and Android tells only here that writing failed. */
@@ -232,13 +222,13 @@ class Store(private val platform: PlatformServices) {
      * Things that belong together, like the counters and the points of a finished lesson, go into one step.
      */
     fun update(next: (AppState) -> AppState) {
-        state = next(current)
+        state = next(state)
         save()
     }
 
     /** Like [update], for a rule that also tells what it found out. */
     fun <T> change(rule: (AppState) -> Changed<T>): T {
-        val (next, result) = rule(current)
+        val (next, result) = rule(state)
         update { next }
         return result
     }

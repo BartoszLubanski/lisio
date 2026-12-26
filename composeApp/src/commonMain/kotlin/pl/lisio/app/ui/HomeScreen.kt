@@ -57,7 +57,6 @@ import pl.lisio.app.resources.*
 
 @Composable
 fun HomeScreen(app: AppController) {
-    app.store.version // subscribe to state changes
     var levels by remember { mutableStateOf(false) }
     val path = rememberLazyListState()
     if (LocalWide.current) WideHome(app, path) { levels = true }
@@ -441,7 +440,7 @@ private fun ProfileTab(app: AppController) {
         OutlinedTextField(keyDraft, { keyDraft = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("sk-ant-…") }, visualTransformation = PasswordVisualTransformation())
         Spacer(Modifier.height(8.dp))
         Btn3D(stringResource(if (app.store.apiKey.isBlank()) Res.string.profile_api_key_save else Res.string.profile_api_key_update), Modifier.fillMaxWidth()) {
-            app.store.apiKey = keyDraft.trim(); app.showToast(text(Res.string.toast_saved))
+            app.store.changeApiKey(keyDraft.trim()); app.showToast(text(Res.string.toast_saved))
         }
     }
     GhostBtn(stringResource(Res.string.profile_placement), Modifier.fillMaxWidth()) { app.startSession(SessionKind.PLACEMENT) }

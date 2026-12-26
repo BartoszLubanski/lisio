@@ -9,6 +9,7 @@ object Changes {
     const val SETTINGS = "settings"
     fun level(course: String) = "level/$course"
     fun text(unitId: String) = "text/$unitId"
+    fun isText(key: String) = key.startsWith(text(""))
     fun postponed(entry: String) = "postponed/$entry"
 
     /** Every dated value as text; a value that is not there has no entry. */

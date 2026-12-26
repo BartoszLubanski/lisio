@@ -1,6 +1,7 @@
 package pl.lisio.app.data
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -60,6 +61,13 @@ object StateStorage {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     fun encode(state: AppState): String = json.encodeToString(AppState.serializer(), state)
+
+    // the same format in parts for the server, see SyncFormat
+    fun toJson(state: AppState): JsonObject = json.encodeToJsonElement(AppState.serializer(), state).jsonObject
+    fun parse(text: String): JsonElement = json.parseToJsonElement(text)
+
+    /** Reads a state of this or an earlier version and corrects values out of range. */
+    fun fromJson(obj: JsonObject): AppState = json.decodeFromJsonElement(AppState.serializer(), StateMigrations.migrate(obj)).also(StateCheck::repair)
 
     /**
      * Loads the state. Before a migration the raw JSON is copied to [backupKey]. If the state cannot be read,

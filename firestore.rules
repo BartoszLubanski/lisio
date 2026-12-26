@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Who may read and write the progress on the server (#213). The app talks to Firestore directly, so these rules are the only guard.
+// They are published by hand: Firebase console > Firestore Database > Rules. Format of the documents: SyncFormat.kt, FirestoreSync.kt.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Everything that is not allowed below is refused, also lists and searches over the learners.
+    match /learners/{account} {
+      function own() {
+        return request.auth != null && request.auth.uid == account;
+      }
+
+      // An app with an older format must not overwrite the progress saved by a newer one.
+      function head() {
+        let next = request.resource.data;
+        return next.keys().hasOnly(['schema', 'parts', 'saved']) && next.keys().hasAll(['schema', 'parts', 'saved'])
+          && next.schema is int && next.schema >= 1 && (resource == null || next.schema >= resource.data.schema)
+          && next.parts is list && next.parts.size() >= 1 && next.parts.size() <= 60
+          && next.saved == request.time;
+      }
+
+      allow get, delete: if own();
+      allow create, update: if own() && head();
+
+      match /parts/{name} {
+        // A part is written only together with the first document, whose time of change is the revision of the whole copy.
+        function part() {
+          let next = request.resource.data;
+          return name.matches('(main|log|mem-[a-z][a-z])[.][0-9]{1,2}')
+            && next.keys().hasOnly(['json']) && next.json is string && next.json.size() <= 300000
+            && getAfter(/databases/$(database)/documents/learners/$(account)).data.saved == request.time;
+        }
+
+        allow get, delete: if own();
+        allow create, update: if own() && part();
+      }
+    }
+  }
+}

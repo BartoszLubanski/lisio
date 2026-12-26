@@ -225,6 +225,13 @@ class Store(private val platform: PlatformServices) {
         save()
     }
 
+    /** Goes on with [next], the progress joined with that of other devices. Its dates are right already and are not renewed. */
+    fun replace(next: AppState) {
+        state = next
+        saved = Changes.facts(next)
+        save()
+    }
+
     /** Removes the progress with all its copies and starts with the onboarding, which asks for the goal and the reminder again. Settings stay. */
     fun reset() {
         val keep = state

@@ -18,6 +18,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CompletableDeferred
 import pl.lisio.app.account.*
+import pl.lisio.app.sync.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import pl.lisio.app.ui.*
 import kotlin.test.*
 
@@ -34,8 +37,8 @@ class AccountScreensTest : ScreenShots() {
         override suspend fun signIn(email: String, password: String) { request("signIn $email $password"); account = Account("1", email) }
         override suspend fun resetPassword(email: String) = request("reset $email")
         override fun signOut() { account = null }
-        override suspend fun delete(password: String) { request("delete $password"); account = null }
-        override suspend fun token() = "token"
+        override suspend fun delete(password: String, before: suspend () -> kotlin.Unit) { request("delete $password"); before(); account = null }
+        override suspend fun token(fresh: Boolean) = "token"
     }
 
     /** Uses the screen by its texts, like a screen reader does. */
@@ -141,6 +144,94 @@ class AccountScreensTest : ScreenShots() {
             s.type("Hasło", "dobre"); s.click("Usuń konto")
             assertEquals("delete dobre", auth.calls.last())
             assertTrue("Konto jest dobrowolne" in s)
+        }
+    }
+
+    /** A copy on the server that holds nothing, or answers with [answer]. */
+    private class FakeCopy(var answer: () -> RemoteHead = { RemoteHead(null, System.currentTimeMillis()) }) : SyncRepository {
+        val calls = mutableListOf<String>()
+        /** Reading or writing waits here, like on a slow connection. */
+        var reading = CompletableDeferred(kotlin.Unit)
+        var writing = CompletableDeferred(kotlin.Unit)
+        override suspend fun head(): RemoteHead { calls += "head"; reading.await(); return answer() }
+        override suspend fun load(): RemoteCopy? = null
+        override suspend fun save(expected: String?, schema: Int, parts: Set<String>, changed: Map<String, String>, removed: Set<String>): String { calls += "save"; writing.await(); return "1" }
+        override suspend fun erase() { calls += "erase" }
+    }
+
+    private fun appWith(auth: FakeAuth, copy: FakeCopy, theme: String = ThemeMode.LIGHT): AppController {
+        val services = FakeServices()
+        // answers at once, so every request is finished when the next line of the test runs
+        return app(theme, services = services, auth = auth, sync = { Sync(it, services, auth, copy, CoroutineScope(Dispatchers.Unconfined)) }).also { it.tab = Tab.Profile }
+    }
+
+    @Test fun signingInSavesTheProgress() {
+        val copy = FakeCopy()
+        val a = appWith(FakeAuth(), copy)
+        a.screen = pl.lisio.app.ui.Screen.SignIn(create = false)
+        Screen(a).use { s ->
+            s.type("Adres e-mail", "ewa@example.com"); s.type("Hasło", "haslo"); s.click("Zaloguj się")
+            assertTrue("Postępy są zapisane na koncie." in s)
+            assertEquals(listOf("head", "save"), copy.calls)
+            s.click("Usuń konto"); s.type("Hasło", "haslo"); s.click("Usuń konto")
+            assertEquals("erase", copy.calls.last(), "the copy goes together with the account")
+        }
+    }
+
+    @Test fun withoutConnectionTheLearnerCanTryAgain() {
+        val copy = FakeCopy { throw AuthException(AuthProblem.NO_CONNECTION) }
+        val a = appWith(FakeAuth(signedIn = true), copy)
+        a.onResume()
+        Screen(a).use { s ->
+            assertTrue("Brak połączenia. Postępy są na tym urządzeniu" in s)
+            copy.answer = { RemoteHead(null, System.currentTimeMillis()) }
+            s.click("Spróbuj ponownie")
+            assertTrue("Postępy są zapisane na koncie." in s)
+        }
+    }
+
+    @Test fun aFinishedTaskIsSavedAndARunningLessonIsNot() {
+        val copy = FakeCopy()
+        val a = appWith(FakeAuth(signedIn = true), copy)
+        a.startLesson(0, 0)
+        a.onResume()
+        assertEquals(SyncStatus.WAITING, a.sync!!.status)
+        assertFalse("save" in copy.calls)
+        a.goHome()
+        assertEquals(SyncStatus.DONE, a.sync!!.status)
+        a.reward(10)
+        assertEquals("save", copy.calls.last())
+    }
+
+    @Test fun oneRoundIsEnoughUntilTheProgressIsSent() {
+        val copy = FakeCopy().apply { reading = CompletableDeferred(); writing = CompletableDeferred() }
+        val a = appWith(FakeAuth(signedIn = true), copy)
+        repeat(3) { a.onResume() }
+        a.reward(10)
+        copy.reading.complete(kotlin.Unit)
+        assertEquals(listOf("head", "save"), copy.calls, "the points of the reward are already in this round")
+        a.reward(10) // too late for the running one
+        copy.writing.complete(kotlin.Unit)
+        assertEquals(listOf("head", "save", "head", "save"), copy.calls)
+        assertEquals(SyncStatus.DONE, a.sync!!.status)
+    }
+
+    @Test fun startingAgainTellsThatItCountsEverywhere() {
+        val a = appWith(FakeAuth(signedIn = true), FakeCopy())
+        Screen(a).use { s ->
+            s.click("Zacznij od nowa")
+            assertTrue("także na koncie i na innych urządzeniach" in s)
+        }
+    }
+
+    @Test fun statesOfTheCopy() {
+        for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) shot("account-sync-$theme", theme, 360, 1900) {
+            Column {
+                for (status in SyncStatus.entries) {
+                    val a = appWith(FakeAuth(signedIn = true), FakeCopy(), theme)
+                    SectionCard { SavedOnAccount(status, a.sync!!) }
+                }
+            }
         }
     }
 

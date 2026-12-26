@@ -84,17 +84,18 @@ class FirebaseAuth(
         secrets.remove(LOGIN)
     }
 
-    override suspend fun delete(password: String) {
+    override suspend fun delete(password: String, before: suspend () -> kotlin.Unit) {
         val email = login?.email ?: throw AuthException(AuthProblem.SIGNED_OUT)
         signIn(email, password) // checks the password, and the server wants a fresh login for this
+        before()
         val proof = token()
         account("delete") { put("idToken", proof) }
         signOut()
     }
 
-    override suspend fun token(): String = refreshing.withLock {
+    override suspend fun token(fresh: Boolean): String = refreshing.withLock {
         val current = login ?: throw AuthException(AuthProblem.SIGNED_OUT)
-        token?.takeIf { it.validUntil.hasNotPassedNow() }?.let { return it.value }
+        token?.takeIf { !fresh && it.validUntil.hasNotPassedNow() }?.let { return it.value }
         val answer = try {
             call(firebase.tokens, FormDataContent(parametersOf("grant_type" to listOf("refresh_token"), "refresh_token" to listOf(current.refresh))))
         } catch (e: AuthException) {
@@ -103,10 +104,10 @@ class FirebaseAuth(
         }
         // meanwhile the learner may have signed out or in to another account
         if (login != current) throw AuthException(AuthProblem.SIGNED_OUT)
-        val fresh = Token(answer.text("id_token"), validFor(answer.text("expires_in")))
-        token = fresh
+        val next = Token(answer.text("id_token"), validFor(answer.text("expires_in")))
+        token = next
         keep(current.copy(refresh = answer.text("refresh_token")))
-        fresh.value
+        next.value
     }
 
     private fun keep(value: Login) {

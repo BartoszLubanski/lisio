@@ -37,6 +37,8 @@ import pl.lisio.app.resources.app_load_error
 import pl.lisio.app.resources.reminder_body
 import pl.lisio.app.resources.reminder_title
 import pl.lisio.app.resources.toast_save_failed
+import pl.lisio.app.sync.FirestoreSync
+import pl.lisio.app.sync.Sync
 import pl.lisio.app.ui.*
 
 private val courseJson = Json { ignoreUnknownKeys = true }
@@ -45,7 +47,10 @@ private val courseJson = Json { ignoreUnknownKeys = true }
 @Composable
 fun App(platform: PlatformServices) {
     val store = remember { Store(platform) }
-    val auth = remember { if (platform.debugBuild) FirebaseAuth(LISIO_FIREBASE, platform.secrets) else null } // for everyone together with the sync (#213)
+    val scope = rememberCoroutineScope()
+    // for everyone as soon as password managers work in the published web version (#214)
+    val auth = remember { if (platform.debugBuild) FirebaseAuth(LISIO_FIREBASE, platform.secrets) else null }
+    val sync = remember { auth?.let { Sync(store, platform, it, FirestoreSync(LISIO_FIREBASE, it), scope) } }
     if (store.needsUpdate) {
         LisTheme { WindowFrame { UpdateAppScreen() } }
         return
@@ -74,13 +79,14 @@ fun App(platform: PlatformServices) {
         // from WIDE_BREAKPOINT Home and the lesson use two columns (#87)
         WindowFrame {
         val c = course?.takeIf { it.language == info.id }
-        val app = c?.let { remember(it) { AppController(platform, store, info, it, auth) } }
+        val app = c?.let { remember(it) { AppController(platform, store, info, it, auth, sync) } }
         Box(Modifier.fillMaxHeight().widthIn(max = if (app == null || app.screen.isText) MAX_CONTENT_WIDTH else Dp.Infinity)) {
         if (c == null) {
             Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {
                 if (loadError != null) Text(loadError ?: "", fontSize = 16.sp, textAlign = TextAlign.Center) else HomeSkeleton()
             }
         } else if (app != null) {
+            LaunchedEffect(app) { sync?.request() } // a browser window that is open but not active is not resumed
             LifecycleResumeEffect(app) {
                 app.onResume()
                 onPauseOrDispose { app.onPause() }

@@ -10,6 +10,7 @@ class Firebase(
     val webKey: String,
     val accounts: String = "https://identitytoolkit.googleapis.com/v1/accounts",
     val tokens: String = "https://securetoken.googleapis.com/v1/token",
+    val database: String = "https://firestore.googleapis.com/v1",
 )
 
 /** The project of the app. Tests use a server of their own, never this one. */

@@ -85,7 +85,7 @@ flowchart TD
 - **DI** is manual: the platform passes `PlatformServices` to `App()`, and `AppController` creates the rest.
 - **Account** (#212): screens know only `AuthRepository`. `FirebaseAuth` implements it with the web API of Firebase Authentication and Ktor
   ([ADR-0011](adr/0011-backend-accounts-and-sync.md)). `App` creates it once, next to `Store`, because it outlives a change of the course. The address of the
-  project is in `account/Firebase.kt` and nowhere else. Without an address, and in release builds until the sync is ready (#213), the profile shows no account.
+  project is in `account/Firebase.kt` and nowhere else. Until the sync is ready (#213), release builds show no account.
 
 ### What is good and stays
 

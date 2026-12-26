@@ -12,5 +12,5 @@ class Firebase(
     val tokens: String = "https://securetoken.googleapis.com/v1/token",
 )
 
-/** The project of the app; null until its address is known. */
-val LISIO_FIREBASE: Firebase? = null
+/** The project of the app. Tests use a server of their own, never this one. */
+val LISIO_FIREBASE = Firebase(projectId = "lisio-ff974", webKey = "AIzaSyB0fz2ThmRirScBLZBAK8Effra9Rz_ZmlU")

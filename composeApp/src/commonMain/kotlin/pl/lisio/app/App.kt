@@ -45,7 +45,7 @@ private val courseJson = Json { ignoreUnknownKeys = true }
 @Composable
 fun App(platform: PlatformServices) {
     val store = remember { Store(platform) }
-    val auth = remember { LISIO_FIREBASE?.takeIf { platform.debugBuild }?.let { FirebaseAuth(it, platform.secrets) } } // for everyone together with the sync (#213)
+    val auth = remember { if (platform.debugBuild) FirebaseAuth(LISIO_FIREBASE, platform.secrets) else null } // for everyone together with the sync (#213)
     if (store.needsUpdate) {
         LisTheme { WindowFrame { UpdateAppScreen() } }
         return

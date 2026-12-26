@@ -8,7 +8,7 @@ Course content is app content, so it stays in the language the course is explain
 ## 1. Where it lives and how it gets into the app
 
 - File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
-- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam) Spanish A1 (`es-a1.json`, 22 units, Spain Spanish; AI-written and self-reviewed, no human review yet) and, hidden, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
+- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam), Spanish A1 (`es-a1.json`, 28 units, Spain Spanish; AI-written and self-reviewed, no human review yet) and, hidden, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
 - Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<course>-<level>.json`; the file has `"language": "en"`
 - Explanation language: `CourseInfo.from` (`pl`, and `en` for the Polish pilot) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md)). The file repeats it as `"from"` when it is not `pl`
 - Code of a course: the target language (`en`, `es`), and for a course not explained in Polish also the explanation language (`pl-en`), see `courseId()`. Content IDs, file names and keys of the progress start with it
@@ -195,7 +195,20 @@ Common A1 word lists hold roughly 500 words, so the size matches the level the a
 | A1.6 · Opowieści | Przyroda, Gdzie byłeś wczoraj?, Co robiłeś?, Wspomnienia |
 
 The first 22 units (IDs `u01`–`u22`) have 10 words each. The 26 units added in #110 (`u23`–`u48`) have 12 words, 3 grammar cards, 6 questions and a story of 8 lines with 3 questions.
-Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing task. Spanish A1 still has the original 22 units and no exam.
+Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing task.
+
+### Spanish A1
+
+Spanish A1 grows to the same plan of 48 units, with grammar chosen for Spanish and not copied from the English course. Today it has 28 units: 292 words, 280 sentences,
+168 grammar questions, 28 stories and no final exam. Units `u01`–`u22` have 10 words each, the units added later have the shape described above.
+
+| Part | Units | Status |
+|---|---|---|
+| Rest of the first two sections (#271) | Kraje i języki, Moi bliscy, W mieszkaniu, Na lekcji, Jaki jest?, Liczby do tysiąca (`u23`–`u28`) | ✅ |
+| Everyday life | `u29`–`u33` | ⬜ |
+| Among people (a new section) | `u34`–`u40` | ⬜ |
+| The world and stories | `u41`–`u48` | ⬜ |
+| Final exam, situations, minimal pairs | | ⬜ |
 
 ### English A2
 

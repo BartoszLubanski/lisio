@@ -219,6 +219,8 @@ Decision: [ADR-0015](adr/0015-interface-languages.md). Today's courses stay expl
 | English A2, part 1: people, food and shopping, units 1–16 (#223) | L (content) | ✅ |
 | English A2, part 2: city, travel, school, work and technology, units 17–32 (#224) | L (content) | ✅ |
 | English A2, part 3: health, nature, culture and stories, final exam; the level is visible for everybody (#225) | L (content) | ✅ |
+| Spanish A1, units 23–28: the first two sections are complete (#271) | M (content) | ✅ |
+| Spanish A1, units 29–48, then the final exam ([03](03-course-content.md#spanish-a1)) | L (content) | ⬜ |
 | Spanish A2 | L (content) | ⬜ |
 
 ## Stage 9: AI (future)

@@ -51,6 +51,10 @@ OTHER_SENSE = {
     "es.w.el-juego": r"(?i)\bjuego al?\b", "es.w.jugar": r"(?i)\b(un|este|el) juego\b",
     "es.w.tener": r"(?i)\b(hambre|sed|miedo|que)\b", "es.w.hacer": r"(?i)\bhace (\w+ )?(frío|calor|sol|viento|tiempo)\b", "es.w.dar": r"\bde comer\b", "es.w.poner": r"(?i)\b[mts]e p",
     "es.w.llamar": r"(?i)\b(me llamo|te llamas|se llaman?|nos llamamos)\b",
+    # nouns that look like a form of a verb: el trabajo / yo trabajo, el recuerdo / yo recuerdo, el río / me río; para (for) / para (stops)
+    "es.w.el-trabajo": r"(?i)\btrabaja\w*\b", "es.w.trabajar": r"(?i)\b(el|al|del|mi|tu|su|un|este|de) trabajo\b",
+    "es.w.recordar": r"(?i)\bun recuerdo\b", "es.w.reirse": r"(?i)\b(el|del) río\b", "es.w.parar": r"(?i)\bpara\b",
+    "es.w.descansar": r"(?i)\b(un|el) descanso\b", "es.w.la-parada": r"(?i)\bparado\b",
 }
 
 

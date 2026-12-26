@@ -14,7 +14,7 @@ It is a portfolio project built to commercial standards: a documented architectu
 
 ## What the app does
 
-- **Courses for Polish speakers:** English A1 and A2 (48 units each, 1108 words together, section tests and final exams) and Spanish A1 (40 units, 436 words).
+- **Courses for Polish speakers:** English A1 and A2 (48 units each, 1108 words together, section tests and final exams) and Spanish A1 (48 units, 532 words).
 - **A learning engine based on research** ([04](docs/04-learning-engine.md), [ADR-0009](docs/adr/0009-learning-engine-v2.md)): spaced repetition with
   answer grades, a separate memory for recognising, writing, hearing and saying a word ([ADR-0013](docs/adr/0013-memory-per-skill.md)),
   and a daily planner that keeps reviews manageable.

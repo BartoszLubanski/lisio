@@ -41,6 +41,15 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("store")
         }
+        // For testers: a release with the account (#241). Its own id, so it can stand next to the app from the store. Always the debug key
+        // of the maintainer's computer: Android installs an update only with the key of the version before.
+        create("beta") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta"
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -48,7 +57,7 @@ android {
     }
 }
 
-androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
+for (type in listOf("release", "beta")) androidComponents.onVariants(androidComponents.selector().withBuildType(type)) { variant ->
     variant.outputs.forEach { it.versionCode.set(commitCount) }
 }
 

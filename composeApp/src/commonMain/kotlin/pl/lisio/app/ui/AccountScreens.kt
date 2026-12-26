@@ -40,6 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.account.AuthException
 import pl.lisio.app.account.AuthProblem
 import pl.lisio.app.account.AuthRepository
+import pl.lisio.app.platform.Accounts
 import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.platform.SignInForm
 import pl.lisio.app.resources.*
@@ -59,6 +60,7 @@ private val AuthProblem.message: StringResource get() = when (this) {
     AuthProblem.TOO_MANY_ATTEMPTS -> Res.string.account_error_too_many
     AuthProblem.NO_CONNECTION -> Res.string.account_error_no_connection
     AuthProblem.SIGNED_OUT -> Res.string.account_error_signed_out
+    AuthProblem.SWITCHED_OFF -> Res.string.account_error_switched_off
     AuthProblem.UNKNOWN -> Res.string.account_error_unknown
 }
 
@@ -98,7 +100,11 @@ internal fun AccountCard(app: AppController, auth: AuthRepository) = SectionCard
     val account = auth.account
     var deleting by remember { mutableStateOf(false) }
     Text(stringResource(Res.string.account_title), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
-    if (account == null) {
+    if (account == null && app.platform.accounts == Accounts.SIGN_IN) {
+        Text(stringResource(Res.string.account_offer_sign_in), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Spacer(Modifier.height(12.dp))
+        GhostBtn(stringResource(Res.string.account_sign_in), Modifier.fillMaxWidth()) { app.screen = Screen.SignIn(create = false) }
+    } else if (account == null) {
         Text(stringResource(Res.string.account_offer), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Spacer(Modifier.height(12.dp))
         Btn3D(stringResource(Res.string.account_create), Modifier.fillMaxWidth()) { app.screen = Screen.SignIn(create = true) }
@@ -175,6 +181,7 @@ private fun DeleteAccount(app: AppController, auth: AuthRepository, onClose: () 
 @Composable
 fun SignInScreen(app: AppController, create: Boolean) {
     val auth = app.auth ?: return
+    val mayCreate = app.platform.accounts == Accounts.ALL
     var email by remember { mutableStateOf("") } // stays when the learner changes between the two versions of the screen
     var password by remember { mutableStateOf("") }
     var oldEnough by remember { mutableStateOf(false) }
@@ -213,7 +220,7 @@ fun SignInScreen(app: AppController, create: Boolean) {
             age = if (create) stringResource(Res.string.account_age, MIN_AGE) else null,
             note = if (create) stringResource(Res.string.account_what_is_sent) else null,
             submit = stringResource(if (request.busy) Res.string.account_wait else if (create) Res.string.account_create else Res.string.account_sign_in),
-            change = stringResource(if (create) Res.string.account_have_one else Res.string.account_have_none),
+            change = if (create) stringResource(Res.string.account_have_one) else if (mayCreate) stringResource(Res.string.account_have_none) else null,
             forgot = stringResource(Res.string.account_forgot),
             close = stringResource(Res.string.cd_close),
             problem = request.error?.let { stringResource(it) },
@@ -270,7 +277,7 @@ fun SignInScreen(app: AppController, create: Boolean) {
             )
             Spacer(Modifier.height(12.dp))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(::change, enabled = !request.busy) {
+                if (create || mayCreate) TextButton(::change, enabled = !request.busy) {
                     Text(stringResource(if (create) Res.string.account_have_one else Res.string.account_have_none), color = C.PrimaryText, fontWeight = FontWeight.Bold)
                 }
                 TextButton(::forgot, enabled = !request.busy) {

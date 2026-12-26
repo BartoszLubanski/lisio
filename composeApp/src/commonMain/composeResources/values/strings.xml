@@ -888,6 +888,7 @@
     <!-- Account (#212) -->
     <string name="account_title">Account</string>
     <string name="account_offer">An account is optional. With one you have the same progress on your phone and your computer.</string>
+    <string name="account_offer_sign_in">Do you have an account from the app on your phone? Sign in, and the same progress will be here too.</string>
     <string name="account_create">Create an account</string>
     <string name="account_sign_in">Sign in</string>
     <string name="account_have_one">I already have an account</string>
@@ -931,5 +932,6 @@
     <string name="account_error_too_many">Too many attempts. Try again in a few minutes.</string>
     <string name="account_error_no_connection">Could not connect. Check your internet connection and try again.</string>
     <string name="account_error_signed_out">Please sign in again.</string>
+    <string name="account_error_switched_off">This option is switched off at the moment.</string>
     <string name="account_error_unknown">Something went wrong. Try again later.</string>
 </resources>

@@ -36,8 +36,11 @@ import java.util.TimeZone
 /** Asks for a permission and delivers the answer. */
 typealias RequestPermission = (permission: String, onResult: (Boolean) -> kotlin.Unit) -> kotlin.Unit
 
-/** Android implementation of the platform services. The [activity] asks for permissions, because that needs a launcher registered before it starts. */
-class AndroidServices(activity: ComponentActivity, requestPermission: RequestPermission) : PlatformServices {
+/**
+ * Android implementation of the platform services. The [activity] asks for permissions, because that needs a launcher registered before it starts.
+ * [forTesters] = the build type `beta` of :androidApp.
+ */
+class AndroidServices(activity: ComponentActivity, requestPermission: RequestPermission, forTesters: Boolean = false) : PlatformServices {
     private val ctx: Context = activity.applicationContext
     override val name = "Android"
 
@@ -48,6 +51,7 @@ class AndroidServices(activity: ComponentActivity, requestPermission: RequestPer
     override val secrets: KeyValueStore = PrefsStore(ctx, "lisio-secrets")
     override val reminders: Reminders = AndroidReminders(activity, requestPermission)
     override val debugBuild: Boolean = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    override val accounts: Accounts = if (debugBuild || forTesters) Accounts.ALL else Accounts.NONE
 
     private val accessibility = ctx.getSystemService(AccessibilityManager::class.java)
     /** TalkBack and similar; other accessibility services do not talk. */

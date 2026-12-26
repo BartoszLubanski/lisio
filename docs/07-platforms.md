@@ -143,6 +143,7 @@ Target `wasmJs`, source set `wasmJsMain` (#198), roadmap stage 4, [ADR-0010](adr
 | Keyboard | shortcuts are shown when the device has a mouse (`hasKeyboard`) | |
 | Reminders | `available = false` | a page cannot wake itself up; the onboarding skips the question |
 | `debugBuild` | only on `localhost` with `?debug` in the address | a published page always behaves like a release |
+| `accounts` | `SIGN_IN` on the published page: it signs in and sets a new password, but offers no new account (#241) | the page is for everybody, the accounts are for testers of the app. A hidden button is not a lock: the web key is public, so creating accounts is closed only in the Firebase console |
 
 ### First visit
 
@@ -159,7 +160,7 @@ Skia 3.1 MB, the app 1.9 MB, Nunito 0.3 MB, the English course 0.1 MB. Pictures 
 
 | # | Problem | Solution |
 |---|---|---|
-| 1 | Safari deletes the progress of a site that was not visited for 7 days | an account keeps the progress ([05 §7](05-data-and-state.md#7-sync-with-the-account)), as soon as the published version shows it (#241); until then the README says so |
+| 1 | Safari deletes the progress of a site that was not visited for 7 days | an account keeps the progress ([05 §7](05-data-and-state.md#7-sync-with-the-account)), for testers of the app, who can sign in on the page (#241); until then the README says so |
 | 2 | Not tried on real devices with Safari or Firefox | before the link goes into the README, open it on an iPhone and in Firefox |
 | 3 | Letters that arrive every 20 ms can change places (Compose 1.13); every 85 ms they are right, also on a processor slowed down four times | nobody types that fast, but programs that type for people do; try again after an upgrade |
 | 4 | ~~Sign-in form: password managers do not see the fields~~ | ✅ real fields of the page (#214). The question about the password when deleting the account is still drawn by Compose, so there it has to be typed |

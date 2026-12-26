@@ -92,7 +92,8 @@ class FirebaseAuthTest : ScreenShots() {
         val expected = mapOf(
             "WEAK_PASSWORD : Password should be at least 6 characters" to AuthProblem.WEAK_PASSWORD, "INVALID_EMAIL" to AuthProblem.BAD_EMAIL,
             "TOO_MANY_ATTEMPTS_TRY_LATER : Access to this account has been temporarily disabled." to AuthProblem.TOO_MANY_ATTEMPTS,
-            "INVALID_PASSWORD" to AuthProblem.WRONG_LOGIN, "EMAIL_NOT_FOUND" to AuthProblem.WRONG_LOGIN, "OPERATION_NOT_ALLOWED" to AuthProblem.UNKNOWN,
+            "INVALID_PASSWORD" to AuthProblem.WRONG_LOGIN, "EMAIL_NOT_FOUND" to AuthProblem.WRONG_LOGIN,
+            "OPERATION_NOT_ALLOWED" to AuthProblem.SWITCHED_OFF, "ADMIN_ONLY_OPERATION" to AuthProblem.SWITCHED_OFF, "SOMETHING_NEW" to AuthProblem.UNKNOWN,
         )
         for ((code, problem) in expected) { next = error(code); assertEquals(problem, problem { auth().signIn("a@b.pl", "x") }, code) }
         next = 200 to "<html>Zaloguj się do sieci hotelu</html>"

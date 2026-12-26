@@ -126,6 +126,16 @@ Its titles carry no issue number. GitHub's security features are left for later 
 3. Tracks: *internal testing* → *closed testing* (required for new developer accounts: at least 12 testers for 14 days, check the current rules) → *production* (staged rollout 10% → 50% → 100%).
 4. Play Console forms and store texts: [prepared answers](google-play.md).
 
+### Android for testers
+
+`./gradlew :androidApp:assembleBeta` builds `androidApp/build/outputs/apk/beta/androidApp-beta.apk`: the release with the account ([02](02-architecture.md#simplified-flow), #241).
+It is called "Lisio Beta" and has the id `pl.lisio.app.beta`, so it stands next to the app from the store, with its own progress. The testers sign in on the web page with the same account.
+
+- Build it from `main`: the number of the version is the number of commits, and an update needs a higher one.
+- It is always signed with the debug key of the maintainer's computer (`~/.android/debug.keystore`). Keep a copy of that file: with another key the testers have to uninstall the app first,
+  and only the progress in an account survives that.
+- Do not give debug builds to testers: they show unfinished features (AI) and are five times bigger.
+
 ### iOS (App Store)
 
 1. Apple Developer account, bundle ID `pl.lisio.app`, certificates and profiles (automatic management in Xcode).

@@ -25,6 +25,7 @@ Wherever they differ, we name the roadmap stage that closes the gap.
 | 11 | [Guides](11-guides.md) | Step-by-step: new unit, new exercise, new screen |
 | 12 | [Roadmap and tech debt](12-roadmap-and-tech-debt.md) | Planning work |
 | 13 | [Research: effective learning and competitors](13-research.md) | Before changing the teaching method |
+| – | [Google Play](google-play.md) | Before an upload to the store: answers for the forms, store texts |
 | – | [Glossary](glossary.md) | When you are not sure what a "unit", "box" or "warm-up" is |
 | – | [Architecture decision records (ADR)](adr/README.md) | Why things are done the way they are |
 
@@ -38,16 +39,16 @@ a cap for recognition-only practice and a daily planner that sends the learner t
 AI features (role-plays, writing feedback, mnemonics) call the Claude API. They are **postponed** and will be hidden in releases. The app works fully offline.
 An optional account keeps the progress the same on every device; for now only debug builds show it ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
 
-## Project status (2026-12-25)
+## Project status (2026-12-26)
 
 - ✅ Android and desktop: build and run, covered by unit and screen tests.
 - ✅ English A1 (48 units, section tests, final exam) and Spanish A1 (22 units) ([03](03-course-content.md)). No language teacher has reviewed the texts yet.
 - ✅ Learning engine v2 ([04](04-learning-engine.md)).
 - ✅ Git repository with an agreed workflow ([CONTRIBUTING.md](../CONTRIBUTING.md)) and agent guidance ([CLAUDE.md](../CLAUDE.md)).
 - ⚠️ iOS: Kotlin code is ready, but there is no Xcode project in the repository ([07](07-platforms.md#3-ios)).
-- ⏳ Web: runs in a browser on your own computer, not published yet ([07](07-platforms.md#5-web), roadmap stage 4).
+- ✅ Web: published as a [trial version](https://bartoszlubanski.github.io/lisio/) with every change of `main` ([07](07-platforms.md#5-web)).
 - ⏸️ AI: postponed. Until then the AI features are hidden in releases ([06](06-ai.md)).
-- ⚠️ Test mode (all lessons unlocked) is on by default.
+- ⏳ Google Play: the release build is ready ([10](10-build-and-release.md#android-google-play)), the store page and the test are not ([answers and texts](google-play.md)).
 
 ## Wiki maintenance rules
 

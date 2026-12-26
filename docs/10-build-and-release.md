@@ -60,7 +60,8 @@ Desktop and web task names come from the Kotlin and Compose plugins; check them 
 - Library and plugin versions live only in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml). No versions in `build.gradle.kts`.
 - `applicationId` / `namespace` of the application: `pl.lisio.app`; the shared library uses the namespace `pl.lisio.app.shared` (the two must differ).
 - App version: `versionCode` and `versionName` in [`androidApp/build.gradle.kts`](../androidApp/build.gradle.kts).
-  Rule: `versionName = MAJOR.MINOR.PATCH`, `versionCode` increases by 1 with every store release (eventually computed in CI).
+  Rule: `versionName = MAJOR.MINOR.PATCH`, changed by hand before a release. `versionCode` of a release is the number of commits, so on `main` it grows with
+  every pull request. It needs the whole history: a shallow clone (the default in GitHub Actions) gives a wrong, low number. Debug builds always have 1.
 - Compose resources: the `Res` class in the `pl.lisio.app.resources` package, always generated (`generateResClass = always`).
 
 ### Dependency updates
@@ -109,10 +110,21 @@ Its titles carry no issue number. GitHub's security features are left for later 
 
 ### Android (Google Play)
 
-1. The upload key in a `.jks` file **outside the repository**; passwords in `~/.gradle/gradle.properties` or CI secrets. **Play App Signing** enabled.
-2. `buildTypes.release`: enable `isMinifyEnabled = true` + `isShrinkResources = true`, add ProGuard rules for kotlinx.serialization and Ktor, test the release build.
+1. **Key.** The upload key is a `.jks` file **outside the repository**, made and kept by the maintainer. **Play App Signing** enabled. The build reads four values from
+   `~/.gradle/gradle.properties` (or, in CI, from `ORG_GRADLE_PROJECT_…` variables). Without all four the release build works, but stays unsigned.
+
+   ```
+   lisio.keystore=C:/somewhere/safe/lisio.jks
+   lisio.keystore.password=…
+   lisio.key.alias=…
+   lisio.key.password=…
+   ```
+
+2. **Build.** `./gradlew :androidApp:bundleRelease` gives the bundle for the store, `:androidApp:assembleRelease` an APK for a phone. R8 makes the code smaller and removes unused resources:
+   the APK has 11 MB, a debug one 49 MB (December 2026). The libraries bring their own rules; ours are in [`proguard-rules.pro`](../androidApp/proguard-rules.pro).
+   Keep `androidApp/build/outputs/mapping/release/mapping.txt` of every version given to other people: without it the stack traces cannot be read. The native file of a library supports 16 KB memory pages.
 3. Tracks: *internal testing* → *closed testing* (required for new developer accounts: at least 12 testers for 14 days, check the current rules) → *production* (staged rollout 10% → 50% → 100%).
-4. Play Console forms: Data safety, target audience and content (Families Policy if children), content rating, privacy policy (URL).
+4. Play Console forms and store texts: [prepared answers](google-play.md).
 
 ### iOS (App Store)
 
@@ -137,13 +149,13 @@ Its titles carry no issue number. GitHub's security features are left for later 
 ## 6. Release checklist
 
 **Blockers for the first release**
-- [ ] AI features hidden in releases, API key field not visible ([06](06-ai.md), AI postponed)
-- [ ] Stable content IDs and progress key migration ([ADR-0004](adr/0004-stable-content-ids.md))
-- [ ] `unlockAll` defaults to `false` (test mode off)
+- [x] AI features hidden in releases, API key field not visible ([06](06-ai.md), AI postponed)
+- [x] Stable content IDs and progress key migration ([ADR-0004](adr/0004-stable-content-ids.md))
+- [x] Test mode (`unlockAll`) off for new learners (#236)
 - [ ] Age group decision (recommendation: 13+ / adults) and its requirements met ([01](01-vision-and-goals.md#who-it-is-for))
 - [ ] If there are accounts: account deletion in the app, data in an EU region ([ADR-0011](adr/0011-backend-accounts-and-sync.md))
 - [ ] Privacy policy published
-- [ ] R8 enabled, release build tested
+- [x] R8 enabled, release build tested on an emulator (#236)
 
 **Before every release**
 - [ ] `versionCode` increased, `versionName` matches the changelog

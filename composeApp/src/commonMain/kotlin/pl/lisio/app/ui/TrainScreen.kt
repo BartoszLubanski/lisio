@@ -46,7 +46,7 @@ internal fun TrainTab(app: AppController) {
 /** How much waits for a review. */
 @Composable
 internal fun dueText(due: Int): String =
-    if (Planner.backlog(due)) stringResource(Res.string.train_review_backlog, due) else polishPlural(Res.array.train_review_due, due, due)
+    if (Planner.backlog(due)) stringResource(Res.string.train_review_backlog, due) else counted(Res.array.train_review_due, due, due)
 
 /** What waits for a review today, or why nothing does. */
 @Composable
@@ -64,7 +64,7 @@ private fun ReviewCard(app: AppController, started: Boolean) {
         ) { app.startPlan(app.plan()) }
         else -> PictureCard(
             ScreenArt.REVIEW, stringResource(Res.string.empty_review_title),
-            if (tomorrow > 0) polishPlural(Res.array.empty_review_tomorrow, tomorrow, tomorrow) else stringResource(Res.string.empty_review_text),
+            if (tomorrow > 0) counted(Res.array.empty_review_tomorrow, tomorrow, tomorrow) else stringResource(Res.string.empty_review_text),
         )
     }
 }
@@ -78,7 +78,7 @@ private fun MemoryCard(strengths: List<Int>) {
     SectionCard {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Res.string.train_memory), fontWeight = FontWeight.Black, fontSize = 17.sp)
-            Text(polishPlural(Res.array.train_known, all, all), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(counted(Res.array.train_known, all, all), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
         MemoryBar(strengths, Modifier.padding(vertical = 12.dp))
         MemoryLegend(STRENGTH_LABELS.map { (s, label) -> s to stringResource(label, "${strengths[s]}") })

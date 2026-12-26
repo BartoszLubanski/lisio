@@ -1,0 +1,940 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Texts of the interface. English is the default (values), Polish is in values-pl (ADR-0015). Both files have the same keys
+  in the same order; StringsTest checks that.
+  Key naming: <screen>_<element>[_<variant>]. One full sentence per key, no concatenation.
+-->
+<resources>
+    <!-- A string-array read with counted() is a text with a number. Polish has three forms (1 element, 2 elementy, 5 elementów), English two. -->
+    <!-- the language of this file; the forms of counted texts follow it -->
+    <string name="app_language">pl</string>
+    <!-- app -->
+    <string name="app_load_error">Nie udało się wczytać kursu</string>
+
+    <!-- target languages (ADR-0012): name, "po …", genitive -->
+    <string name="lang_en_name">Angielski</string>
+    <string name="lang_en_adverb">po angielsku</string>
+    <string name="lang_en_genitive">angielskiego</string>
+    <string name="lang_es_name">Hiszpański</string>
+    <string name="lang_es_adverb">po hiszpańsku</string>
+    <string name="lang_es_genitive">hiszpańskiego</string>
+
+    <!-- onboarding (#81) -->
+    <string name="onb_welcome_title">Cześć, jestem Lisio</string>
+    <string name="onb_welcome_text">Krótkie lekcje, powtórki w dobrym momencie i dużo mówienia na głos.</string>
+    <string name="onb_start">Zacznij</string>
+    <string name="onb_next">Dalej</string>
+    <string name="onb_step">%1$d/%2$d</string>
+    <string name="onb_goal_title">Ile czasu dziennie chcesz się uczyć?</string>
+    <string name="onb_goal_hint">Cel zmienisz w każdej chwili w Profilu.</string>
+    <string name="onb_goal_casual">Na luzie</string>
+    <string name="onb_goal_casual_sub">ok. 5 minut dziennie</string>
+    <string name="onb_goal_regular">Regularnie</string>
+    <string name="onb_goal_regular_sub">ok. 10 minut dziennie · polecane</string>
+    <string name="onb_goal_serious">Na serio</string>
+    <string name="onb_goal_serious_sub">ok. 15 minut dziennie</string>
+    <string name="onb_goal_intense">Intensywnie</string>
+    <string name="onb_goal_intense_sub">20 minut i więcej</string>
+    <string name="onb_reminder_title">Przypomnę Ci o nauce</string>
+    <string name="onb_reminder_text">Jedno powiadomienie dziennie o wybranej porze.</string>
+    <string name="onb_time_morning">rano</string>
+    <string name="onb_time_noon">w południe</string>
+    <string name="onb_time_after_work">po pracy</string>
+    <string name="onb_time_evening">wieczorem</string>
+    <string name="onb_reminder_on">Włącz przypomnienia</string>
+    <string name="onb_not_now">Nie teraz</string>
+
+    <!-- course picker -->
+    <string name="course_pick_title">Czego chcesz się uczyć?</string>
+    <string name="course_pick_sub">Kurs zmienisz w każdej chwili w Profilu. Postęp każdego języka zostaje zapisany.</string>
+    <string name="profile_course">Kurs</string>
+    <string name="course_beta">beta</string>
+    <string name="course_levels">Poziomy: %1$s</string>
+
+    <!-- accessibility labels of icon-only buttons -->
+    <string name="voice_missing">Brak %1$s głosu</string>
+    <string name="voice_missing_text">Pobierz go, żeby słyszeć wymowę.</string>
+    <string name="voice_add">Dodaj głos</string>
+    <string name="voice_add_short">Dodaj</string>
+    <string name="voice_help_text">Bez niego to urządzenie nie przeczyta na głos słów ani zdań, a zadania ze słuchu czekają w Treningu.</string>
+    <string-array name="voice_steps_android">
+        <item>Otwórz ustawienie „Zamiana tekstu na mowę”. Samodzielnie znajdziesz je przez wyszukiwarkę w Ustawieniach.</item>
+        <item>Wybierz język, którego się uczysz, i pobierz jego głos. Gdy nie ma go na liście, zmień silnik mowy, np. na Google.</item>
+        <item>Wróć do Lisio, a lektor od razu zacznie działać.</item>
+    </string-array>
+    <string-array name="voice_steps_ios">
+        <item>Otwórz Ustawienia → Dostępność → Czytaj i mów. W starszym systemie to miejsce nazywa się Zawartość mówiona.</item>
+        <item>Wejdź w Głosy, wybierz język, którego się uczysz, i pobierz jeden z głosów.</item>
+        <item>Wróć do Lisio, a lektor od razu zacznie działać.</item>
+    </string-array>
+    <string-array name="voice_steps_windows">
+        <item>Otwórz Ustawienia → Czas i język → Mowa.</item>
+        <item>W części Zarządzaj głosami naciśnij Dodaj głosy, zaznacz język, którego się uczysz, i naciśnij Dodaj.</item>
+        <item>Po kilku minutach wróć do Lisio, a lektor zacznie działać.</item>
+    </string-array>
+    <string-array name="voice_steps_macos">
+        <item>Otwórz Ustawienia systemowe → Dostępność → Czytaj i mów. W starszym systemie to miejsce nazywa się Zawartość mówiona.</item>
+        <item>Przy pozycji Głos systemowy naciśnij przycisk informacji, wybierz język, którego się uczysz, i pobierz jeden z głosów.</item>
+        <item>Wróć do Lisio, a lektor od razu zacznie działać.</item>
+    </string-array>
+    <string-array name="voice_steps_linux">
+        <item>Zainstaluj program espeak-ng, na przykład z menedżera pakietów swojego systemu.</item>
+        <item>Wróć do Lisio, a lektor od razu zacznie działać.</item>
+    </string-array>
+    <string-array name="voice_steps_web">
+        <item>Najprościej otworzyć Lisio w przeglądarce Chrome albo Edge. Mają własne głosy, które działają po połączeniu z internetem.</item>
+        <item>Głos można też dodać w ustawieniach systemu, wśród ustawień mowy. Potem trzeba uruchomić przeglądarkę od nowa.</item>
+        <item>Postęp zostaje w tej przeglądarce, w której się uczysz, i nie przechodzi do innej.</item>
+    </string-array>
+    <string name="cd_close">Zamknij</string>
+    <string name="cd_fox">Lisek Lisio</string>
+    <string name="cd_listen">Odsłuchaj</string>
+    <string name="cd_listen_slow">Odsłuchaj wolniej</string>
+    <string name="listen_slow">0,5×</string>
+    <string name="cd_mic">Mikrofon: naciśnij i powiedz zdanie</string>
+    <string name="cd_speak">Mów do mikrofonu</string>
+    <string name="cd_send">Wyślij</string>
+    <!-- read out by screen readers (#187) -->
+    <string name="cd_right">Dobra odpowiedź</string>
+    <string name="cd_wrong">Zła odpowiedź</string>
+    <string name="cd_strength">Siła pamięci: %1$d z 4</string>
+    <string name="cd_previous">Poprzednia</string>
+    <string name="cd_next">Następna</string>
+
+    <!-- common -->
+    <string name="common_cancel">Anuluj</string>
+    <string name="common_back">Wróć</string>
+    <string name="common_next">Dalej</string>
+    <string name="common_check">Sprawdź</string>
+    <string name="common_remember">Zapamiętam</string>
+    <string name="common_understood">Rozumiem</string>
+    <string name="common_super">Super!</string>
+<string name="common_level_wip">Ten poziom jest w przygotowaniu</string>
+    <string name="common_unit_tag">Część %1$d · %2$s</string>
+
+    <!-- tabs -->
+    <string name="tab_learn">Nauka</string>
+    <string name="tab_train">Trening</string>
+    <string name="tab_grammar">Gramatyka</string>
+    <string name="tab_words">Słówka</string>
+    <string name="tab_profile">Profil</string>
+
+    <!-- lesson types -->
+    <string name="lesson_name_grammar">Gramatyka</string>
+    <string name="lesson_name_words1">Nowe słowa I</string>
+    <string name="lesson_name_words2">Nowe słowa II</string>
+    <string name="lesson_name_sentences">Zdania</string>
+    <string name="lesson_name_review">Powtórka</string>
+    <string name="lesson_name_story">Historyjka</string>
+    <string name="lesson_desc_grammar">Objaśnienie reguły, częsty błąd, ciekawostka i ćwiczenia</string>
+    <string name="lesson_desc_words1">Poznajesz pierwsze 5 słówek</string>
+    <string name="lesson_desc_words2">Poznajesz kolejne 5 słówek</string>
+    <string name="lesson_desc_sentences">Słówka w zdaniach, słuchanie i mówienie</string>
+    <string name="lesson_desc_review">Trudniejsze zadania + powtórka z wcześniejszych części</string>
+    <string name="lesson_desc_story">Dialog do posłuchania i pytania o treść</string>
+
+    <!-- levels -->
+    <string name="level_a1">Początkujący</string>
+    <string name="level_a2">Podstawowy</string>
+    <string name="level_b1">Średni</string>
+    <string name="level_b2">Śr. zaawansowany</string>
+    <string name="level_c1">Zaawansowany</string>
+    <string name="level_c2">Biegły</string>
+    <string name="level_soon">wkrótce</string>
+
+    <!-- practice sessions -->
+    <string name="exam_final_title">Egzamin %1$s</string>
+    <string name="exam_section_title">Test sekcji %1$s</string>
+    <string name="exam_final_intro">%1$d pytań bez podpowiedzi. Zaliczasz od %2$d% punktów i co najmniej %3$d% w każdej części. Nagrań możesz posłuchać trzy razy. Zajmie to około 25 minut.</string>
+    <string name="exam_section_intro">%1$d pytań bez podpowiedzi. Zaliczasz od %2$d% punktów i co najmniej %3$d% w każdej części. Błędy trafią do powtórek.</string>
+    <string name="exam_needs_voice">Egzamin sprawdza też słuchanie, a to urządzenie nie ma głosu w tym języku. Dodaj go i wróć tutaj.</string>
+    <string name="exam_start">Zaczynam</string>
+    <string name="exam_quit_text">Odpowiedzi z tego podejścia przepadną. Następnym razem zaczniesz od pierwszego pytania.</string>
+    <string name="exam_quit_continue">Odpowiadaj dalej</string>
+    <string name="exam_quit_confirm">Przerwij i wyjdź</string>
+    <string name="exam_skill_vocabulary">Słownictwo</string>
+    <string name="exam_skill_grammar">Gramatyka</string>
+    <string name="exam_skill_listening">Słuchanie</string>
+    <string name="exam_skill_reading">Czytanie</string>
+    <string name="exam_choose_meaning">Co to znaczy?</string>
+    <string name="exam_listen_sentence">Posłuchaj i wybierz znaczenie</string>
+    <string name="exam_play">Posłuchaj rozmowy (zostało: %1$d)</string>
+    <string name="exam_playing">Słuchaj uważnie…</string>
+    <string name="exam_passed">Zaliczone!</string>
+    <string name="exam_failed">Jeszcze nie tym razem</string>
+    <string name="exam_final_passed_text">Znasz materiał poziomu %1$s: słownictwo, gramatykę, słuchanie i czytanie. Mówienia i swobodnego pisania ten egzamin nie ocenia, więc ćwicz je dalej.</string>
+    <string name="exam_section_passed_text">Ta sekcja jest opanowana. Możesz iść dalej!</string>
+    <string name="exam_failed_text">Błędne słowa i pytania trafiły do powtórek. Przećwicz je i spróbuj ponownie.</string>
+    <string name="exam_mistakes">Do poprawy</string>
+    <string name="exam_again">Spróbuj ponownie</string>
+    <string name="exam_card_passed">Zaliczony, najlepszy wynik %1$d%</string>
+    <string name="exam_card_failed">Najlepszy wynik %1$d%, potrzeba %2$d%</string>
+    <string name="exam_card_section">Sprawdź, co już umiesz</string>
+    <string name="exam_card_final">Słownictwo, gramatyka, słuchanie i czytanie</string>
+    <string name="plan_exam_text">Wszystkie lekcje za tobą. Czas na egzamin!</string>
+    <string name="session_review">Powtórka dnia</string>
+    <string name="session_mistakes">Poprawa błędów</string>
+    <string name="session_listen">Trening słuchu</string>
+    <string name="session_speak">Trening mówienia</string>
+    <string name="session_grammar">Gramatyka mieszana</string>
+    <string name="session_speed">Szybka runda</string>
+    <string name="train_speed_sub">Ile znaczeń wskażesz w minutę?</string>
+    <string name="train_speed_locked">Od %1$d poznanych słówek</string>
+    <string name="toast_speed_locked">Szybka runda otworzy się, gdy poznasz %1$d słówek</string>
+    <string name="speed_intro">Masz %1$d sekund. Wskaż znaczenia tylu słów, ile zdążysz. Będą to tylko słowa, które już znasz.</string>
+    <string name="speed_rules">Nie tracisz serc. Błąd zeruje serię, a słowo wróci w powtórce.</string>
+    <string name="speed_best">Twój rekord: %1$d</string>
+    <string name="speed_right">Dobrze: %1$d</string>
+    <string name="speed_streak">Seria: %1$d</string>
+    <string name="speed_time">%1$d s</string>
+    <string name="speed_record_first">To twój pierwszy rekord. Następnym razem spróbuj go pobić!</string>
+    <string name="speed_record_new">Nowy rekord! Poprzedni: %1$d</string>
+    <string name="speed_stat_streak">najdłuższa seria</string>
+    <string name="speed_missed">Te słowa wrócą w powtórce</string>
+    <string name="speed_again">Jeszcze raz</string>
+    <string name="speed_quit_text">Wynik tej rundy przepadnie. Czas stoi, dopóki nie zdecydujesz.</string>
+    <string name="speed_quit_continue">Graj dalej</string>
+    <string name="speed_quit_confirm">Zakończ rundę</string>
+    <string name="session_pairs">Trening wymowy</string>
+    <string name="session_catch_up_listen">Nadrabianie słuchania</string>
+    <string name="session_catch_up_speak">Nadrabianie mówienia</string>
+    <string name="catch_up_title">Do nadrobienia</string>
+    <string name="catch_up_text">Odłożone zadania. Trzeba je zrobić, żeby ukończyć poziom %1$s.</string>
+    <string name="catch_up_listen">Słuchanie</string>
+    <string name="catch_up_speak">Mówienie</string>
+    <string name="catch_up_start">Nadrabiam</string>
+    <string-array name="catch_up_left">
+        <item>Do nadrobienia: %1$d zadanie ze słuchania lub mówienia</item>
+        <item>Do nadrobienia: %1$d zadania ze słuchania lub mówienia</item>
+        <item>Do nadrobienia: %1$d zadań ze słuchania lub mówienia</item>
+    </string-array>
+    <string-array name="exam_card_locked">
+        <item>Najpierw nadrób %1$d odłożone zadanie</item>
+        <item>Najpierw nadrób %1$d odłożone zadania</item>
+        <item>Najpierw nadrób %1$d odłożonych zadań</item>
+    </string-array>
+    <string name="toast_postponed">Odłożone. Zadania czekają w Treningu, zrób je przed końcem poziomu.</string>
+    <string name="toast_exam_locked">Egzamin otworzy się po nadrobieniu odłożonych zadań: %1$d</string>
+    <string name="session_frequent_mistake">Częsty błąd</string>
+    <string name="frequent_mistake_label">Ten błąd wraca</string>
+    <string name="frequent_mistake_start">Poćwicz</string>
+    <string name="ex_mistake_pick">Która wersja jest poprawna?</string>
+    <string name="mistake_article_missing">Brakujący rodzajnik</string>
+    <string name="mistake_article_missing_tip">Tu potrzebny jest rodzajnik (np. %1$s). W polskim go nie ma, więc łatwo go pominąć.</string>
+    <string name="mistake_article_extra">Zbędny rodzajnik</string>
+    <string name="mistake_article_extra_tip">Tu rodzajnik jest niepotrzebny.</string>
+    <string name="mistake_order">Kolejność słów</string>
+    <string name="mistake_order_tip">Słowa są dobre, ale stoją w innej kolejności niż powinny.</string>
+    <string name="mistake_preposition">Przyimki</string>
+    <string name="mistake_preposition_tip">Przyimków nie da się tłumaczyć słowo w słowo. Zapamiętaj je razem z całym wyrażeniem.</string>
+    <string name="mistake_third_person">Końcówka -s przy he, she, it</string>
+    <string name="mistake_third_person_tip">Przy he, she, it czasownik dostaje -s, a do i have zmieniają się w does i has.</string>
+    <string name="mistake_bare_verb">Czasownik po can, must, do</string>
+    <string name="mistake_bare_verb_tip">Po can, must, should, do, does i did stoi sam czasownik: bez to, bez -s i bez -ed.</string>
+    <string name="mistake_to_missing">Brakujące to</string>
+    <string name="mistake_to_missing_tip">Po want i would like przed czasownikiem potrzebne jest to: I want to go.</string>
+    <string name="mistake_do_missing">Brakujące do, does, did</string>
+    <string name="mistake_do_missing_tip">W pytaniach i przeczeniach zwykły czasownik potrzebuje do, does albo did.</string>
+    <string name="mistake_be_form">Odmiana to be</string>
+    <string name="mistake_be_form_tip">I am, he / she / it is, we / you / they are. W przeszłości: I / he / she / it was, we / you / they were.</string>
+    <string name="mistake_age">Wiek</string>
+    <string name="mistake_age_tip">Po angielsku wiek się „jest”, a nie „ma”: I am ten years old.</string>
+    <string name="mistake_subject_missing">Brakująca osoba</string>
+    <string name="mistake_subject_missing_tip">Poza poleceniami każde angielskie zdanie potrzebuje osoby albo rzeczy: I, he, it, there…</string>
+    <string name="mistake_plural">Liczba mnoga</string>
+    <string name="mistake_plural_tip">Mowa o więcej niż jednej rzeczy, więc potrzebna jest liczba mnoga.</string>
+    <string name="mistake_object_pronoun">Me, him, her zamiast I, he, she</string>
+    <string name="mistake_object_pronoun_tip">Po czasowniku i przyimku mówimy me, him, her, us, them.</string>
+    <string name="mistake_ser_estar">Ser czy estar</string>
+    <string name="mistake_ser_estar_tip">Ser mówi, kim lub jaki ktoś jest. Estar mówi, gdzie jest albo w jakim jest stanie.</string>
+    <string name="mistake_hay_estar">Hay czy está</string>
+    <string name="mistake_hay_estar_tip">Hay mówi, że coś gdzieś jest. Está mówi, gdzie jest konkretna rzecz.</string>
+    <string name="mistake_tener">Tener hambre, sed, miedo</string>
+    <string name="mistake_tener_tip">Głód, pragnienie i strach po hiszpańsku się „ma”: tengo hambre, tengo sed, tengo miedo.</string>
+    <string name="mistake_contraction">Al i del</string>
+    <string name="mistake_contraction_tip">A + el łączy się w al, a de + el w del.</string>
+    <string name="mistake_reflexive">Me, te, se przy czasowniku</string>
+    <string name="mistake_reflexive_tip">Ten czasownik potrzebuje me, te albo se: me levanto, te llamas, se lava.</string>
+    <string name="mistake_gender">Rodzaj męski i żeński</string>
+    <string name="mistake_gender_tip">Rodzajnik i przymiotnik muszą mieć ten sam rodzaj co rzeczownik.</string>
+    <string name="mistake_verb_number">Gusta czy gustan</string>
+    <string name="mistake_verb_number_tip">Czasownik zależy od rzeczy, o której mowa: jedna rzecz gusta, duele, cuesta, a kilka gustan, duelen, cuestan.</string>
+    <string name="session_placement">Test poziomujący</string>
+
+    <!-- toasts -->
+<string name="toast_no_mistakes">Nie masz błędów do poprawy</string>
+    <string name="toast_no_reviews">Najpierw ukończ kilka lekcji – słówka trafią do powtórek</string>
+<string name="toast_combo">%1$d poprawnych z rzędu!</string>
+<string name="toast_freeze_earned">Zdobywasz ochronę serii – jeden opuszczony dzień nie przerwie serii</string>
+<string name="toast_saved">Zapisano</string>
+<string name="toast_state_corrupted">Nie udało się wczytać postępu. Kopia danych została zachowana.</string>
+    <string name="toast_reminder_not_allowed">Przypomnienia wymagają zgody na powiadomienia. Możesz ją włączyć w ustawieniach telefonu.</string>
+    <string name="toast_save_failed">Nie udało się zapisać postępu. Sprawdź wolne miejsce na urządzeniu.</string>
+
+    <!-- reminder notification -->
+<string name="reminder_title">Czas na naukę z Lisio!</string>
+    <string name="reminder_body">Twoje słówka czekają na powtórkę – wystarczy 5 minut.</string>
+
+    <!-- path (Learn tab) -->
+    <string name="path_level_title">Poziom %1$s</string>
+    <string name="path_level_wip">Ten poziom jest w przygotowaniu. Na razie ćwicz A1!</string>
+    <string name="path_back_to_a1">Wróć do A1</string>
+    <string name="path_unit_label">Część %1$d</string>
+<string name="path_chat_chip">Rozmowa</string>
+<string name="path_unit_done">Część ukończona!</string>
+    <string name="path_lesson_locked">Najpierw ukończ wcześniejsze lekcje</string>
+    <string name="path_level_end_title">Koniec poziomu %1$s</string>
+    <string name="path_level_end_text">Następny poziom będzie później.</string>
+    <string name="path_level_end_next">Dalej czeka poziom %1$s. To, co już znasz, będzie wracać w powtórkach.</string>
+    <string name="path_section">Sekcja %1$s</string>
+    <string name="path_section_plain">Sekcja</string>
+    <string name="path_cd_open">Do zrobienia</string>
+    <string name="level_title">Poziom</string>
+    <string name="cd_change_level">Zmień kurs lub poziom</string>
+    <string name="cd_streak">Dni z rzędu</string>
+    <string name="cd_xp">Punkty XP</string>
+    <string name="count_short">%1$d/%2$d</string>
+    <string name="goal_cd">Cel dnia: %1$d z %2$d XP</string>
+    <string name="path_placement_title">Znasz już trochę %1$s?</string>
+    <string name="path_placement_sub">Zrób 3-minutowy test i zacznij od odpowiedniej części</string>
+    <string name="path_progress">Postęp %1$s</string>
+
+    <!-- lesson sheet -->
+    <string name="sheet_xp_replay">Powtórka: +5 XP</string>
+    <string name="sheet_xp_new">+10 XP (+5 za brak błędów)</string>
+    <string-array name="sheet_new_limit">
+        <item>Dziś poznałeś już %1$d nowy element (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+        <item>Dziś poznałeś już %1$d nowe elementy (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+        <item>Dziś poznałeś już %1$d nowych elementów (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+    </string-array>
+    <string name="sheet_repeat">Powtórz</string>
+<string name="sheet_grammar">Gramatyka</string>
+
+    <!-- daily planner -->
+    <string name="next_step_label">Twój następny krok</string>
+    <string name="next_step_learn">Ucz się</string>
+    <string name="next_step_practice">Trening</string>
+    <string name="next_step_review">Powtórka</string>
+    <string name="next_review_title">Najpierw powtórka</string>
+    <string name="next_lesson_title">%1$s: %2$s</string>
+    <!-- after a long break (#183) -->
+    <string name="plan_review_backlog">Zacznij od najsłabszych. Resztę nadrobisz po trochu</string>
+    <string name="train_review_backlog">Zaległe powtórki: %1$d. Wystarczy trochę dziennie, najsłabsze pójdą pierwsze.</string>
+    <string name="done_due_backlog">Najsłabsze z tych, które czekały, już za Tobą. Resztę nadrobisz po trochu.</string>
+    <string name="done_next_review_backlog">Dalej: kolejna powtórka</string>
+    <string-array name="plan_review_sub">
+        <item>%1$d element czeka – utrwal, zanim zapomnisz</item>
+        <item>%1$d elementy czekają – utrwal, zanim zapomnisz</item>
+        <item>%1$d elementów czeka – utrwal, zanim zapomnisz</item>
+    </string-array>
+    <string-array name="plan_lesson_warm_up">
+        <item>Na rozgrzewkę %1$d powtórka, potem nowa lekcja</item>
+        <item>Na rozgrzewkę %1$d powtórki, potem nowa lekcja</item>
+        <item>Na rozgrzewkę %1$d powtórek, potem nowa lekcja</item>
+    </string-array>
+    <string name="plan_rest_title">Na dziś wystarczy nowego materiału</string>
+    <string-array name="plan_rest_text">
+        <item>Poznałeś dziś %1$d nowy element. Mózg utrwala go w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
+        <item>Poznałeś dziś %1$d nowe elementy. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
+        <item>Poznałeś dziś %1$d nowych elementów. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
+    </string-array>
+    <string name="plan_level_done_title">Poziom ukończony</string>
+    <string name="plan_level_done_text">Powtarzaj, żeby nie zapomnieć – system podpowie, kiedy.</string>
+    <string-array name="plan_daily_review">
+        <item>Powtórka dnia: %1$d element</item>
+        <item>Powtórka dnia: %1$d elementy</item>
+        <item>Powtórka dnia: %1$d elementów</item>
+    </string-array>
+
+    <!-- Practice tab -->
+    <string name="train_title">Trening</string>
+    <string name="train_memory">Twoja pamięć słówek</string>
+    <string-array name="train_known">
+        <item>%1$d poznane</item>
+        <item>%1$d poznane</item>
+        <item>%1$d poznanych</item>
+    </string-array>
+    <string name="flash_title">Jak to powiesz %1$s?</string>
+    <string name="flash_show">Pokaż odpowiedź</string>
+    <string name="flash_rate_title">Udało się przypomnieć?</string>
+    <string name="flash_also">albo: %1$s</string>
+    <string name="flash_again">Nie</string>
+    <string name="flash_hard">Trudno</string>
+    <string name="flash_good">Dobrze</string>
+    <string name="flash_easy">Łatwo</string>
+    <string name="flash_soon">za chwilę</string>
+    <string name="flash_tomorrow">jutro</string>
+    <string name="flash_days">za %1$d dni</string>
+    <string name="flash_week">za tydzień</string>
+    <string name="flash_month">za miesiąc</string>
+    <string name="flash_two_months">za 2 miesiące</string>
+    <string name="earlier_today">Twoja dzisiejsza odpowiedź:</string>
+    <string name="earlier_yesterday">Twoja wczorajsza odpowiedź:</string>
+    <string name="earlier_days">Twoja odpowiedź sprzed %1$d dni:</string>
+    <string name="earlier_type">Rodzaj błędu: %1$s</string>
+    <string name="memory_before">Przed powtórką</string>
+    <string name="memory_now">Teraz</string>
+    <string name="memory_strong">Mocne %1$s</string>
+    <string name="memory_good">Dobre %1$s</string>
+    <string name="memory_fading">Słabną %1$s</string>
+    <string name="memory_due">Do powtórki %1$s</string>
+    <string-array name="train_review_due">
+        <item>%1$d element czeka na powtórkę, zanim zacznie się zacierać.</item>
+        <item>%1$d elementy czekają na powtórkę, zanim zaczną się zacierać.</item>
+        <item>%1$d elementów czeka na powtórkę, zanim zaczną się zacierać.</item>
+    </string-array>
+    <string name="train_review_start">Powtórz teraz</string>
+    <string name="train_mistakes_title">Popraw błędy</string>
+    <string name="train_mistakes_count">%1$d do poprawienia</string>
+    <string name="train_mistakes_none">Brak błędów do poprawy</string>
+    <string name="train_pairs_sub">Pary słów trudne dla Polaków: %1$s…</string>
+    <string name="train_listen_sub">Rozumienie ze słuchu i dyktando</string>
+    <string name="train_speak_mic">Mów do mikrofonu – aplikacja sprawdzi wymowę</string>
+    <string name="train_speak_self">Mów na głos całe zdania – to wzmacnia pamięć</string>
+    <string name="train_grammar_sub">Pytania z różnych tematów naraz – uczysz się je rozróżniać</string>
+    <string name="train_ai_header">Z AI</string>
+    <string name="train_chat_title">Rozmowa w scence</string>
+    <string name="train_chat_sub">Porozmawiaj z AI: %1$s</string>
+    <string name="train_write_title">Napisz o sobie</string>
+    <string name="train_write_default">Krótkie wypracowanie</string>
+    <string name="train_ai_key_needed">Rozmowy i poprawianie tekstów wymagają klucza API – dodasz go w Profilu.</string>
+
+    <!-- "Why it works" -->
+    <string name="why_title">Dlaczego to działa?</string>
+    <string name="why_spacing_title">Rozłożone powtórki</string>
+    <string name="why_spacing_text">Aplikacja śledzi każde słowo i podsuwa je tuż przed zapomnieniem – za każdym razem z dłuższą przerwą (1, 2, 4, 7, 15, 30 dni…).</string>
+    <string name="why_retrieval_title">Przypominanie zamiast czytania</string>
+    <string name="why_retrieval_text">Samodzielne wydobycie słowa z pamięci utrwala je mocniej. Im lepiej znasz słowo, tym trudniejsze zadanie: od obrazka, przez wpisywanie, po dyktando.</string>
+    <string name="why_production_title">Mówienie na głos</string>
+    <string name="why_production_text">Słowa wypowiedziane na głos zapamiętujemy lepiej niż przeczytane po cichu (efekt produkcji).</string>
+    <string name="why_interleaving_title">Mieszanie tematów</string>
+    <string name="why_interleaving_text">Przeplatanie zagadnień w kolejnych sesjach uczy je rozróżniać i daje trwalsze efekty.</string>
+    <string name="why_context_title">Zwroty w kontekście</string>
+    <string name="why_context_text">Historyjki i rozmowy uczą całych zwrotów, nie tylko pojedynczych słów.</string>
+
+    <!-- Grammar and Words tabs -->
+    <string name="grammar_title">Gramatyka %1$s</string>
+    <string name="grammar_intro">Wszystkie tematy: objaśnienia, przykłady z wymową, częste błędy i ciekawostki.</string>
+    <string name="grammar_unit_label">Część %1$d · %2$s</string>
+    <string name="words_title">Słówka %1$s</string>
+    <string name="words_intro">Paski pokazują, jak mocno pamiętasz słowo. Słabnące słówka trafiają do Powtórki dnia.</string>
+    <string name="words_new">nowe</string>
+    <string name="words_filter_all">Wszystkie</string>
+    <string name="words_filter_fading">Słabnące</string>
+    <string name="words_filter_new">Nowe</string>
+    <string name="grammar_search">Szukaj tematu</string>
+
+    <!-- Profile tab -->
+    <string name="profile_title">Twój profil</string>
+    <string-array name="profile_stat_streak">
+        <item>dzień z rzędu</item>
+        <item>dni z rzędu</item>
+        <item>dni z rzędu</item>
+    </string-array>
+    <string-array name="profile_stat_xp">
+        <item>punkt XP</item>
+        <item>punkty XP</item>
+        <item>punktów XP</item>
+    </string-array>
+    <string-array name="profile_stat_lessons">
+        <item>lekcja</item>
+        <item>lekcje</item>
+        <item>lekcji</item>
+    </string-array>
+    <string-array name="profile_stat_sessions">
+        <item>trening</item>
+        <item>treningi</item>
+        <item>treningów</item>
+    </string-array>
+    <string-array name="profile_stat_words">
+        <item>słówko</item>
+        <item>słówka</item>
+        <item>słówek</item>
+    </string-array>
+    <string-array name="profile_stat_grammar">
+        <item>temat gramatyki</item>
+        <item>tematy gramatyki</item>
+        <item>tematów gramatyki</item>
+    </string-array>
+    <string name="profile_goal">Cel dnia (XP)</string>
+    <string name="profile_new_per_day">Nowe elementy dziennie</string>
+    <string name="profile_new_per_day_sub">Ile nowych słów, zdań i pytań planer proponuje na dzień</string>
+    <string name="profile_hearts">Serca w lekcjach</string>
+    <string name="profile_hearts_sub">Wyłącz, jeśli błędy mają nie przerywać lekcji</string>
+    <string name="profile_sounds">Dźwięki</string>
+    <string name="profile_audio">Ćwiczenia ze słuchu</string>
+    <string name="profile_audio_unavailable">Lektor niedostępny</string>
+    <string name="profile_speak">Ćwiczenia mówienia</string>
+    <string name="profile_speak_sub">Po wyłączeniu zadania czekają w Treningu</string>
+    <string name="profile_audio_sub">Po wyłączeniu zadania czekają w Treningu</string>
+    <string name="profile_mic">Sprawdzaj wymowę mikrofonem</string>
+    <string name="profile_mic_sub">Rozpoznawanie mowy w ćwiczeniach mówienia</string>
+    <string name="profile_mic_unavailable">Niedostępne na tym urządzeniu</string>
+    <string name="profile_reminder">Codzienne przypomnienie</string>
+    <string name="profile_reminder_at">Codziennie o %1$d:00</string>
+    <string name="profile_reminder_unavailable">Niedostępne</string>
+    <string name="profile_test_mode">Tryb testowy</string>
+    <string name="profile_test_mode_sub">Wszystkie lekcje odblokowane</string>
+    <string name="profile_api_key_title">Klucz API Claude (rozmowy z AI)</string>
+    <string name="profile_api_key_info">Klucz zostaje tylko na tym urządzeniu. Do publikacji w sklepie potrzebny będzie własny serwer.</string>
+    <string name="profile_api_key_save">Zapisz klucz</string>
+    <string name="profile_api_key_update">Zaktualizuj klucz</string>
+    <string name="profile_placement">Zrób test poziomujący</string>
+    <string name="profile_reset">Zacznij od nowa</string>
+    <string name="profile_reset_title">Zacząć od nowa?</string>
+    <string name="profile_reset_text">Cały postęp, XP, seria i pamięć słówek zostaną usunięte.</string>
+    <string name="profile_reset_text_account">Cały postęp, XP, seria i pamięć słówek zostaną usunięte, także na koncie i na innych urządzeniach z tym kontem.</string>
+    <string name="profile_reset_confirm">Usuń postęp</string>
+
+    <!-- learning statistics -->
+    <string name="stats_title">Skuteczność nauki</string>
+    <string name="stats_not_enough">Trafność w powtórkach pojawi się po kilku dniach nauki (potrzeba co najmniej 10 powtórek z ostatnich 7 dni).</string>
+    <string name="stats_accuracy">Trafność w powtórkach (7 dni)</string>
+    <string name="stats_too_hard">Powtórki są dla Ciebie trudne. Spróbuj mniejszego limitu nowych elementów – lepiej mniej, a trwale.</string>
+    <string name="stats_too_easy">Świetnie pamiętasz! Jeśli chcesz szybciej, zwiększ limit nowych elementów.</string>
+    <string name="stats_ideal">Idealny poziom trudności (cel %1$d–%2$d%): uczysz się najszybciej, gdy czasem się mylisz.</string>
+    <string name="stats_new_today">Nowe dziś: %1$d/%2$d</string>
+    <string name="stats_freezes">Ochrona serii: %1$d/%2$d</string>
+    <string name="stats_freeze_info">Ochronę serii dostajesz co %1$d dni nauki z rzędu – ratuje serię, gdy opuścisz dzień.</string>
+
+    <!-- lesson screen -->
+    <string name="lesson_quit_title">Na pewno przerwać?</string>
+    <string name="lesson_quit_text">Postęp tej lekcji przepadnie, ale zapamiętane słówka zostają w powtórkach.</string>
+    <string name="lesson_quit_continue">Ucz się dalej</string>
+    <string name="lesson_quit_confirm">Zakończ lekcję</string>
+    <string name="lesson_no_hearts_title">Skończyły się serca</string>
+    <string name="lesson_no_hearts_text">To nic złego, błędy to część nauki. Trudne słówka trafiły do „Popraw błędy”. Wybierz, jak chcesz kontynuować.</string>
+    <string name="lesson_retry">Spróbuj jeszcze raz</string>
+
+    <!-- answer feedback -->
+    <string name="feedback_praise_1">Świetnie!</string>
+    <string name="feedback_praise_2">Doskonale!</string>
+    <string name="feedback_praise_3">Brawo!</string>
+    <string name="feedback_praise_4">Super!</string>
+    <string name="feedback_praise_5">Tak jest!</string>
+    <string name="feedback_praise_6">Znakomicie!</string>
+    <string name="feedback_praise_7">Pięknie!</string>
+    <string name="feedback_soft">Poprawnie:</string>
+    <string name="feedback_new">Nowe! Zapamiętaj:</string>
+    <string name="feedback_wrong">Poprawna odpowiedź:</string>
+    <string name="feedback_yours">Twoja odpowiedź: %1$s</string>
+<string name="feedback_mnemonic_loading">Wymyślam skojarzenie…</string>
+<string name="feedback_mnemonic_ask">Pomóż mi zapamiętać „%1$s”</string>
+    <string name="feedback_second_try">Dobrze – za drugim razem.</string>
+    <string name="feedback_accent">Dobrze! Pamiętaj o akcentach: %1$s</string>
+    <string name="feedback_typo">Mała literówka – poprawnie: %1$s</string>
+    <string name="feedback_other_version">Też dobrze! W kursie: %1$s</string>
+    <string name="feedback_article">Prawie idealnie. Zwróć uwagę na rodzajnik: %1$s</string>
+    <string name="feedback_heard">Usłyszałem: „%1$s”</string>
+    <string name="feedback_say_again">Powtórz zdanie jeszcze raz na głos – wróci w powtórce.</string>
+
+    <!-- exercise tags (labels above a task) -->
+    <string name="tag_new_word">Nowe słowo</string>
+    <string name="tag_warm_up">Rozgrzewka</string>
+    <string name="tag_grammar_from_unit">Gramatyka z części „%1$s”</string>
+    <string name="tag_from_unit">Z części „%1$s”</string>
+    <string name="tag_grammar_topic">%1$s</string>
+    <string name="tag_story_sentence">Zdanie z historyjki</string>
+    <string name="tag_test">Test · część %1$d</string>
+    <string name="tag_word">Słówko</string>
+    <string name="tag_listening">Słuchanie</string>
+    <string name="tag_match">Pary</string>
+    <string name="tag_common_mistake">Częsty błąd</string>
+    <string name="tag_fun_fact">Ciekawostka</string>
+    <string name="tag_speak">Mówienie</string>
+    <string name="tag_check_yourself">Sprawdź się</string>
+    <string name="tag_story">Historyjka · %1$s</string>
+    <string name="tag_story_question">Pytanie do historyjki</string>
+    <string name="tag_pronunciation">Wymowa · %1$s</string>
+
+    <!-- exercises -->
+    <string name="ex_pick_title">Co to jest?</string>
+    <string name="ex_mc_title">Co znaczy to słowo?</string>
+    <string name="ex_mcs_title">Co znaczy to zdanie?</string>
+    <string name="ex_mistake_title">Uważaj na to!</string>
+    <string name="ex_fun_title">Czy wiesz, że…?</string>
+    <string name="ex_dictation_title">Napisz, co słyszysz</string>
+    <string name="situation_card">Z życia: %1$s</string>
+    <string name="situation_card_new">Rozmowa krok po kroku, własnymi słowami</string>
+    <string name="situation_card_done">Rozmowa za tobą, możesz ją powtórzyć</string>
+    <string name="situation_goal">Twoja kolej</string>
+    <string name="situation_hint">Podpowiedź</string>
+    <string name="situation_model">Można powiedzieć na przykład:</string>
+    <string name="situation_good">Bardzo dobrze!</string>
+    <string name="situation_almost_typo">Dobrze, sprawdź tylko pisownię.</string>
+    <string name="situation_almost_article">Dobrze, zwróć uwagę na a / an / the.</string>
+    <string name="situation_understood">Najważniejsze słowa są. Reszty nie umiem sprawdzić, więc porównaj swoją odpowiedź z przykładem.</string>
+    <string name="situation_unknown">Tej odpowiedzi nie rozpoznaję. To nie znaczy, że jest zła. Porównaj ją z przykładem.</string>
+    <string name="situation_again">Popraw odpowiedź</string>
+    <string name="situation_done">Rozmowa skończona!</string>
+    <string name="situation_done_text">Cała rozmowa po angielsku, a twoje kwestie bez gotowych klocków.</string>
+    <string name="situation_quit_text">Ta rozmowa przepadnie. Następnym razem zaczniesz ją od początku.</string>
+    <string name="situation_quit_continue">Wróć do rozmowy</string>
+    <string name="situation_quit_confirm">Zakończ rozmowę</string>
+    <string name="situation_finish">Gotowe (+%1$d XP)</string>
+    <string name="ex_context_title">Uzupełnij nowe zdanie</string>
+    <string name="ex_context_word">Brakuje słowa: %1$s</string>
+    <string name="ex_type_title">Napisz %1$s</string>
+    <string name="ex_type_placeholder">Wpisz %1$s…</string>
+    <string name="ex_type_hint">Prawie! Spróbuj jeszcze raz. Podpowiedź: %1$s</string>
+    <string name="ex_fill_title">Uzupełnij lukę</string>
+    <string name="ex_build_listen_title">Posłuchaj i ułóż zdanie</string>
+    <string name="ex_build_translate_title">Przetłumacz to zdanie</string>
+    <string name="ex_write_title">Napisz całe zdanie %1$s</string>
+    <string name="ex_grammar_gap">Wpisz brakującą formę</string>
+    <string name="ex_grammar_fix">Popraw błąd i napisz całe zdanie</string>
+    <string name="ex_grammar_ask">Zamień zdanie na pytanie</string>
+    <string name="ex_grammar_neg">Zamień zdanie na przeczące</string>
+    <string name="ex_grammar_hint">Jeszcze nie. Spróbuj drugi raz.</string>
+    <string name="ex_write_hint_missing">Prawie! Brakuje jednego słowa.</string>
+    <string name="ex_write_hint_extra">Prawie! Jedno słowo jest niepotrzebne.</string>
+    <string name="ex_write_hint_word">Prawie! Sprawdź słowo „%1$s”.</string>
+    <string name="ex_write_hint_one">Prawie! Jedno słowo się nie zgadza.</string>
+    <string name="ex_build_hint">Dobre słowa, ale kolejność nie ta. Spróbuj jeszcze raz!</string>
+    <string name="ex_speak_title">Powiedz to zdanie %1$s</string>
+    <string name="ex_shadow_title">Posłuchaj i od razu powtórz</string>
+    <string name="ex_shadow_show_text">Pokaż tekst</string>
+    <string name="ex_shadow_missed">Podkreślone słowa nie zostały rozpoznane.</string>
+    <string name="ex_shadow_self_text">Powtórz zdanie na głos, nawet cicho. Potem posłuchaj go jeszcze raz i porównaj.</string>
+    <string name="ex_shadow_compare">Porównaj</string>
+    <string name="ex_speak_listening">Słucham… mów teraz</string>
+    <string name="ex_speak_press_mic">Naciśnij mikrofon i powiedz całe zdanie.</string>
+    <string name="ex_speak_heard_retry">Usłyszałem: „%1$s”. Spróbuj jeszcze raz.</string>
+    <string name="ex_speak_nothing_title">Nie usłyszałem</string>
+    <string name="ex_speak_nothing_text">Powiedz całe zdanie wyraźnie, blisko mikrofonu. Jeśli to się powtarza, sprawdź w ustawieniach, czy Lisio ma dostęp do mikrofonu, albo oceń się samodzielnie.</string>
+    <string name="ex_speak_retry">Spróbuj jeszcze raz</string>
+    <string name="ex_cant_listen">Nie mogę teraz słuchać</string>
+    <string name="ex_cant_speak">Nie mogę teraz mówić</string>
+    <string name="ex_answer_placeholder">Twoja odpowiedź</string>
+    <string name="ex_speak_listen_model">Posłuchaj wzoru</string>
+    <string name="ex_speak_self_assess">Oceń sam</string>
+    <string name="ex_speak_self_text">Powiedz całe zdanie na głos – nawet cicho. Potem sprawdź i oceń się uczciwie.</string>
+    <string name="ex_speak_show_answer">Pokaż odpowiedź</string>
+    <string name="ex_speak_wrong">Pomyliłem się</string>
+    <string name="ex_speak_right">Powiedziałem dobrze</string>
+    <string name="ex_match_title">Połącz w pary</string>
+    <string name="ex_match_progress">%1$d z %2$d połączonych</string>
+    <string name="ex_match_hint">Dotknij słowa, potem jego tłumaczenia · dotknij, by odsłuchać</string>
+    <string name="ex_match_wrong">%1$s to %2$s, a %3$s to %4$s.</string>
+    <string name="ex_story_hidden">Posłuchaj</string>
+    <string name="ex_story_listen_hint">Najpierw słuchamy. Tekst pojawi się po pytaniu.</string>
+    <string name="ex_story_play">Odtwórz ponownie</string>
+    <string name="ex_story_show_text">Nie mogę teraz słuchać, pokaż tekst</string>
+    <string name="ex_story_tap_hint">Dotknij dymka, aby zobaczyć tłumaczenie lub odsłuchać ponownie.</string>
+    <string name="ex_pair_title">Które słowo słyszysz?</string>
+
+    <!-- placement test (#82) -->
+    <string name="placement_dont_know">Nie wiem</string>
+    <string name="placement_result_label">Twój wynik</string>
+    <string name="placement_point_passed">Wcześniejsze części są zaliczone</string>
+    <string name="placement_point_reviews">Słówka z nich trafiły do powtórek</string>
+    <string name="placement_point_back">Do pominiętych części wrócisz w każdej chwili</string>
+    <string name="placement_start_at">Zacznij od części %1$d</string>
+    <string name="placement_from_beginning">Wolę od początku</string>
+
+    <!-- lesson result -->
+    <string name="done_session_title">%1$s – gotowe!</string>
+    <string name="done_due_left">Do powtórki zostało jeszcze: %1$d</string>
+<string name="done_all_reviewed">Wszystko powtórzone na dziś</string>
+    <string name="done_placement_title">Wynik testu</string>
+<string name="done_placement_from_start">Zaczynasz od początku – to najlepsza droga!</string>
+<string name="done_placement_all_known">Znasz cały poziom %1$s! Słówka trafiły do powtórek – sprawdzimy, czy na pewno.</string>
+    <string name="done_placement_from_unit">Zaczynasz od części %1$d: %2$s. Słówka z wcześniejszych części trafiły do powtórek – w najbliższych dniach sprawdzimy, czy je znasz.</string>
+    <string name="done_perfect">Bezbłędnie!</string>
+    <string name="done_lesson">Lekcja ukończona!</string>
+    <string name="done_next_unit">Następna część: %1$s</string>
+    <string-array name="done_due_waiting">
+        <item>%1$d element czeka na powtórkę</item>
+        <item>%1$d elementy czekają na powtórkę</item>
+        <item>%1$d elementów czeka na powtórkę</item>
+    </string-array>
+<string name="done_goal_hit">Cel dnia osiągnięty!</string>
+    <string-array name="done_streak">
+        <item>Seria: %1$d dzień</item>
+        <item>Seria: %1$d dni</item>
+        <item>Seria: %1$d dni</item>
+    </string-array>
+    <string name="done_stat_xp">punkty</string>
+    <string name="done_new_words">Nowe słowa</string>
+    <string name="done_stat_accuracy">trafność</string>
+    <string name="done_stat_time">czas</string>
+    <string name="check_title">Sprawdzian: %1$s</string>
+    <string name="check_text">8 krótkich zadań z pamięci. Zobacz, co zostało po kilku dniach.</string>
+    <string name="check_start">Zrób sprawdzian</string>
+    <string name="check_passed_title">Materiał opanowany</string>
+    <string name="check_passed_text">%1$d z %2$d zadań dobrze, i to z pamięci.</string>
+    <string name="check_failed_title">Jeszcze nie wszystko zostało w pamięci</string>
+    <string name="check_failed_text">%1$d z %2$d zadań dobrze. Te z błędem trafiły do powtórek, a sprawdzian wróci za %3$d dni.</string>
+    <string name="check_confirmed">Potwierdzone sprawdzianem.</string>
+    <string name="check_waiting">Potwierdzi to krótki sprawdzian kilka dni po ostatniej lekcji.</string>
+    <string name="done_cando_later">Za kilka dni sprawdzimy, czy potrafisz:</string>
+    <string name="done_cando">Teraz potrafisz:</string>
+    <string name="done_next_review_count">Dalej: powtórka (%1$d)</string>
+    <string name="done_next_review">Dalej: powtórka</string>
+    <string name="done_next_lesson">Dalej: %1$s · %2$s</string>
+    <string name="done_next_lesson_fallback">lekcja</string>
+    <string name="done_back_to_path">Wróć do ścieżki</string>
+<string name="done_rest">Na dziś wystarczy nowego materiału – mózg utrwala go w czasie odpoczynku. Wróć jutro albo poćwicz słuchanie.</string>
+
+    <!-- grammar reader -->
+    <string name="reader_mistake">Częsty błąd</string>
+    <string name="reader_fun_fact">Ciekawostka</string>
+    <string name="reader_cando">Po tej części potrafisz</string>
+    <string name="reader_practice">Ćwicz ten temat</string>
+
+    <!-- AI conversation -->
+    <string name="chat_key_title">Rozmowy z AI wymagają klucza API Claude.</string>
+    <string name="chat_key_text">Dodaj go w zakładce Profil → Klucz API. Klucz zostaje tylko na Twoim urządzeniu.</string>
+    <string name="chat_go_to_profile">Przejdź do Profilu</string>
+    <string name="chat_scenario">Scenka:</string>
+    <string name="chat_summary">Podsumowanie</string>
+    <string name="chat_thinking">Myślę…</string>
+<string name="chat_counter">Wiadomości: %1$d/%2$d · Pisz %3$s – AI poprawi błędy</string>
+    <string name="chat_placeholder">Napisz %1$s…</string>
+    <string name="chat_finish_and_rate">Zakończ i zobacz ocenę</string>
+    <string name="chat_finish">Zakończ rozmowę</string>
+    <string name="chat_done">Gotowe (+15 XP)</string>
+
+    <!-- Write about yourself -->
+    <string name="write_title">Napisz o sobie</string>
+    <string name="write_default_prompt">Napisz kilka zdań na temat: %1$s</string>
+    <string name="write_intro">O sobie zapamiętujemy najlepiej – pisz prawdę o swoim życiu! Użyj słówek z tej części.</string>
+    <string name="write_placeholder">Write here…</string>
+    <string name="write_checking">Sprawdzam…</string>
+    <string name="write_check_ai">Sprawdź z AI</string>
+    <string name="write_compare">Porównaj z przykładem</string>
+    <string name="write_ai_hint">Z kluczem API (Profil) AI poprawi Twój tekst i wyjaśni błędy.</string>
+    <string name="write_example">Przykładowa odpowiedź</string>
+    <string name="write_self_check">Sprawdź sam: czy masz podobną budowę zdań? Czy przed zawodem jest a/an, a po he/she – końcówka -s?</string>
+    <!-- Moments, review result, empty states (#84) -->
+    <string name="days_short">Pn Wt Śr Cz Pt So Nd</string>
+    <string name="moment_goal_done">Cel dnia zrobiony: %1$d/%2$d XP</string>
+    <string name="moment_keep_learning">Ucz się dalej</string>
+    <string name="moment_enough_today">Na dziś wystarczy</string>
+    <string name="moment_freezes_have">Masz %1$d z %2$d ochron serii. Ochrona ratuje serię, gdy opuścisz dzień.</string>
+    <!-- desktop: a second window (#172) -->
+    <string name="already_open_title">Lisio jest już otwarte</string>
+    <string name="already_open_text">Ucz się dalej w tamtym oknie. Dwa naraz mogłyby nadpisać Twoje postępy.</string>
+    <string name="already_open_tab_text">Ucz się dalej w tamtej karcie albo przenieś naukę tutaj. Dwie karty naraz mogłyby nadpisać Twoje postępy.</string>
+    <string name="already_open_here">Ucz się tutaj</string>
+    <string name="already_open_close">Zamknij to okno</string>
+    <string name="update_title">Zaktualizuj Lisio</string>
+    <string name="update_text">Twoje postępy zapisała nowsza wersja aplikacji. Nic nie zginęło: po aktualizacji wszystko będzie na swoim miejscu.</string>
+    <string name="moment_streak_saved_title">Seria uratowana</string>
+    <string name="moment_do_today">Zrób dzisiejszą lekcję</string>
+    <string name="moment_course_tag">%1$s %2$s ukończony</string>
+    <string name="moment_course_title">Brawo!</string>
+    <string name="moment_course_text">Wszystkie części (%1$d) za Tobą. Teraz powtórki pomogą Ci tego nie zapomnieć.</string>
+    <string name="moment_course_next">Zacznij %1$s</string>
+    <string name="moment_course_review">Powtarzaj %1$s, żeby nie zapomnieć</string>
+    <string name="hearts_next_lesson">W następnej lekcji znów masz 5 serc.</string>
+    <string name="hearts_retry_sub">Zacznij tę lekcję od początku</string>
+    <string name="hearts_turn_off">Wyłącz serca i kontynuuj</string>
+    <string name="hearts_turn_off_sub">Błędy nie będą przerywać lekcji. Zmienisz to w profilu.</string>
+    <string name="session_header_review">Powtórka dnia</string>
+    <string name="session_header_mistakes">Popraw błędy</string>
+    <string name="session_header_count">%1$d z %2$d</string>
+    <string name="review_done_title">Powtórka zrobiona</string>
+    <string name="review_done_mistakes">Błędy poprawione</string>
+    <string name="review_done_tomorrow_none">Na jutro nic nie czeka. Możesz poznać nowe słowa.</string>
+    <string name="review_done_button">Gotowe</string>
+    <string name="empty_review_title">Wszystko powtórzone</string>
+    <string name="empty_review_text">Słówka są teraz mocne. Kolejne powtórki pojawią się, gdy zaczną słabnąć.</string>
+    <string name="empty_review_new_title">Jeszcze nic do powtórki</string>
+    <string name="empty_review_new_text">Po pierwszej lekcji pojawią się tu słowa do powtórki, dokładnie wtedy, gdy zaczną słabnąć.</string>
+    <string name="empty_start_first">Zacznij pierwszą lekcję</string>
+    <string name="empty_words_title">Jeszcze pusto</string>
+    <string name="empty_words_text">Po pierwszej lekcji znajdziesz tu swoje słowa. Paski pokażą, jak dobrze je pamiętasz.</string>
+    <string name="empty_profile_week">Pierwszy tydzień</string>
+    <string name="empty_profile_text">Zrób dziś jedną lekcję, a zacznie się Twoja seria.</string>
+    <string name="loading_progress">Wczytuję postęp…</string>
+    <string-array name="moment_streak_days">
+        <item>%1$d dzień z rzędu</item>
+        <item>%1$d dni z rzędu</item>
+        <item>%1$d dni z rzędu</item>
+    </string-array>
+    <string-array name="moment_streak_saved_text">
+        <item>Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dzień z rzędu.</item>
+        <item>Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dni z rzędu.</item>
+        <item>Ostatnio nie było lekcji, ale zadziałała ochrona serii. Nadal masz %1$d dni z rzędu.</item>
+    </string-array>
+    <string-array name="moment_freezes_left">
+        <item>Masz %1$d z %2$d ochron serii. Kolejną zdobędziesz za %3$d dzień nauki.</item>
+        <item>Masz %1$d z %2$d ochron serii. Kolejną zdobędziesz za %3$d dni nauki z rzędu.</item>
+        <item>Masz %1$d z %2$d ochron serii. Kolejną zdobędziesz za %3$d dni nauki z rzędu.</item>
+    </string-array>
+    <string-array name="moment_stat_words">
+        <item>poznane słowo</item>
+        <item>poznane słowa</item>
+        <item>poznanych słów</item>
+    </string-array>
+    <string-array name="speed_done_title">
+        <item>%1$d dobra odpowiedź</item>
+        <item>%1$d dobre odpowiedzi</item>
+        <item>%1$d dobrych odpowiedzi</item>
+    </string-array>
+    <string-array name="lesson_quit_left">
+        <item>Zostało tylko %1$d zadanie, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
+        <item>Zostały tylko %1$d zadania, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
+        <item>Zostało tylko %1$d zadań, około %2$d min. Jeśli wyjdziesz, postęp tej lekcji przepadnie.</item>
+    </string-array>
+    <string-array name="review_done_sub">
+        <item>%1$d zadanie · %2$d dobrze od razu</item>
+        <item>%1$d zadania · %2$d dobrze od razu</item>
+        <item>%1$d zadań · %2$d dobrze od razu</item>
+    </string-array>
+    <string-array name="review_done_tomorrow">
+        <item>Następna powtórka jutro: %1$d słowo</item>
+        <item>Następna powtórka jutro: %1$d słowa</item>
+        <item>Następna powtórka jutro: %1$d słów</item>
+    </string-array>
+    <string-array name="empty_review_tomorrow">
+        <item>Słówka są teraz mocne. Jutro do powtórki wróci %1$d słówko.</item>
+        <item>Słówka są teraz mocne. Jutro do powtórki wrócą %1$d słówka.</item>
+        <item>Słówka są teraz mocne. Jutro do powtórki wróci %1$d słówek.</item>
+    </string-array>
+    <!-- Word detail and course map (#88) -->
+    <string name="word_listen">Posłuchaj</string>
+    <string name="word_memory">Pamięć</string>
+    <string name="word_skill_recognise">Rozpoznawanie</string>
+    <string name="word_skill_write">Pisanie</string>
+    <string name="word_skill_hear">Rozumienie ze słuchu</string>
+    <string name="word_skill_none">jeszcze bez ćwiczeń</string>
+    <string name="word_memory_new">Tego słowa jeszcze nie ćwiczyłeś. Poznasz je w lekcji tej części.</string>
+    <string name="word_memory_line">Następna powtórka %1$s · dobrze %2$d z %3$d</string>
+    <string name="word_next_today">dziś</string>
+    <string name="word_next_tomorrow">jutro</string>
+    <string name="word_examples">Przykłady</string>
+    <string name="word_same_unit">Słowa z tej części</string>
+    <string name="strength_new">Nowe</string>
+    <string name="strength_review">Do powtórki</string>
+    <string name="strength_fading">Słabnie</string>
+    <string name="strength_good">Dobre</string>
+    <string name="strength_strong">Mocne</string>
+    <string name="map_title">Mapa kursu</string>
+    <string name="map_open">Mapa</string>
+    <string name="map_unit_done">%1$d lekcji · ukończone</string>
+    <string name="map_unit_now">Lekcja %1$d z %2$d · teraz</string>
+    <string name="map_unit_lessons">%1$d lekcji</string>
+    <string name="map_cd_done">Ukończone</string>
+    <string name="map_cd_locked">Zablokowane</string>
+    <string-array name="word_next_days">
+        <item>za %1$d dzień</item>
+        <item>za %1$d dni</item>
+        <item>za %1$d dni</item>
+    </string-array>
+    <string-array name="map_sub">
+        <item>%1$s %2$s · %3$d część</item>
+        <item>%1$s %2$s · %3$d części</item>
+        <item>%1$s %2$s · %3$d części</item>
+    </string-array>
+    <!-- Statistics and achievements (#85) -->
+    <string name="stats_screen_title">Statystyki</string>
+    <string name="stats_week">Tydzień</string>
+    <string name="stats_month">Miesiąc</string>
+    <string name="stats_xp_week">XP w tym tygodniu</string>
+    <string name="stats_xp_month">XP w ostatnich 30 dniach</string>
+    <string name="stats_vs_previous">%1$s vs poprzedni</string>
+    <string name="stats_goal_line">cel %1$d</string>
+    <string name="stats_time">czas nauki</string>
+    <string name="stats_by_exercise">Trafność według ćwiczeń</string>
+    <string name="stats_cat_choice">Wybór</string>
+    <string name="stats_cat_listening">Słuchanie</string>
+    <string name="stats_cat_typing">Wpisywanie</string>
+    <string name="stats_cat_speaking">Mówienie</string>
+    <string name="stats_weakest">%1$s idzie najsłabiej. 5 minut dziennie robi różnicę.</string>
+    <string name="stats_practice">Ćwicz</string>
+    <string name="stats_calendar">Kalendarz serii</string>
+    <string name="stats_link_sub">%1$d XP w tym tygodniu · trafność, czas, kalendarz</string>
+    <string name="ach_title">Osiągnięcia</string>
+    <string name="ach_count">%1$d z %2$d zdobytych</string>
+    <string name="ach_latest">Ostatnio zdobyte</string>
+    <string name="ach_new">Nowa odznaka</string>
+    <string name="ach_next">Następna: %1$s.</string>
+    <string name="ach_great">Super</string>
+    <string name="ach_first_lesson">Pierwszy krok</string>
+    <string name="ach_first_lesson_desc">Ukończ pierwszą lekcję.</string>
+    <string name="ach_words_25">Kolekcjoner</string>
+    <string name="ach_words_25_desc">Poznaj 25 słów.</string>
+    <string name="ach_streak_7">Tydzień z rzędu</string>
+    <string name="ach_streak_7_desc">Ucz się 7 dni z rzędu.</string>
+    <string name="ach_perfect">Bez błędu</string>
+    <string name="ach_perfect_desc">Ukończ lekcję bez pomyłki.</string>
+    <string name="ach_first_unit">Pierwsza część</string>
+    <string name="ach_first_unit_desc">Ukończ wszystkie lekcje jednej części.</string>
+    <string name="ach_words_100">Setka słów</string>
+    <string name="ach_words_100_desc">Poznaj 100 słów.</string>
+    <string name="ach_xp_1000">Tysiąc XP</string>
+    <string name="ach_xp_1000_desc">Zdobądź 1000 XP.</string>
+    <string name="ach_streak_30">Płomień 30</string>
+    <string name="ach_streak_30_desc">Ucz się 30 dni z rzędu.</string>
+    <string name="ach_second_course">Poliglota</string>
+    <string name="ach_second_course_desc">Zacznij drugi język.</string>
+    <string name="ach_level_done">Cały poziom</string>
+    <string name="ach_level_done_desc">Ukończ wszystkie części poziomu.</string>
+    <!-- Theme (#86) -->
+    <string name="profile_theme">Motyw</string>
+    <string name="profile_theme_system">Jak w systemie</string>
+    <string name="profile_theme_light">Jasny</string>
+    <string name="profile_theme_dark">Ciemny</string>
+    <!-- Interface language (#228); the names of languages are the same in every file -->
+    <string name="profile_language">Język aplikacji</string>
+    <string name="profile_language_system">Jak w systemie</string>
+    <string name="language_pl">Polski</string>
+    <string name="language_en">English</string>
+    <!-- Wide layout (#87) -->
+    <string name="wide_shortcuts">Klawiatura</string>
+    <string name="wide_key_options">wybierz odpowiedź</string>
+    <string name="wide_key_enter">sprawdź / dalej</string>
+    <string name="wide_this_lesson">Ta lekcja</string>
+    <string name="wide_task">Zadanie</string>
+    <string name="wide_hearts">Serca</string>
+
+    <!-- Account (#212) -->
+    <string name="account_title">Konto</string>
+    <string name="account_offer">Konto jest dobrowolne. Dzięki niemu te same postępy są na telefonie i komputerze.</string>
+    <string name="account_create">Załóż konto</string>
+    <string name="account_sign_in">Zaloguj się</string>
+    <string name="account_have_one">Mam już konto</string>
+    <string name="account_have_none">Nie mam jeszcze konta</string>
+    <string name="account_email">Adres e-mail</string>
+    <string name="account_password">Hasło</string>
+    <string name="account_password_new">Hasło (co najmniej %1$d znaków)</string>
+    <string name="account_password_show">Pokaż hasło</string>
+    <string name="account_password_hide">Ukryj hasło</string>
+    <string name="account_forgot">Nie pamiętam hasła</string>
+    <string name="account_what_is_sent">Logowanie obsługuje Google Firebase, więc adres e-mail i hasło trafią do centrum danych w USA. Postępy w nauce też zapisują się w Firebase. Własne teksty i treść błędnych odpowiedzi zostają na tym urządzeniu. Hasła nie zapisujemy na tym urządzeniu. Bez konta aplikacja niczego tam nie wysyła.</string>
+    <string name="account_age">Mam co najmniej %1$d lat</string>
+    <string name="account_wait">Chwileczkę…</string>
+    <string name="account_signed_in_as">Zalogowano jako</string>
+    <string name="account_sign_out">Wyloguj się</string>
+    <string name="account_signed_out">Wylogowano. Postępy zostają na tym urządzeniu.</string>
+    <string name="account_created">Konto gotowe</string>
+    <string name="account_welcome">Zalogowano</string>
+    <string name="account_reset_sent">Jeśli ten adres ma konto, za chwilę przyjdzie na niego link do ustawienia nowego hasła. Sprawdź też folder ze spamem.</string>
+    <string name="account_delete">Usuń konto</string>
+    <string name="account_delete_title">Usunąć konto?</string>
+    <string name="account_delete_text">Konta nie da się odzyskać. Zapisane na nim postępy znikną, a te na tym urządzeniu zostają. Wpisz hasło, żeby potwierdzić.</string>
+    <string name="account_deleted">Konto usunięte</string>
+    <string name="sync_waiting">Postępy czekają na zapisanie na koncie.</string>
+    <string name="sync_working">Zapisuję postępy na koncie…</string>
+    <string name="sync_done">Postępy są zapisane na koncie.</string>
+    <string name="sync_offline">Brak połączenia. Postępy są na tym urządzeniu i trafią na konto, gdy wróci internet.</string>
+    <string name="sync_failed">Nie udało się zapisać postępów na koncie. Są na tym urządzeniu, a aplikacja spróbuje ponownie.</string>
+    <string name="sync_update_app">Na koncie są postępy z nowszej wersji aplikacji. Zaktualizuj Lisio, żeby zobaczyć je tutaj.</string>
+    <string name="sync_other_account">Postępy na tym urządzeniu należą do innego konta. Możesz dodać je do tego konta albo usunąć z urządzenia. Na tamtym koncie zostaje to, co już jest na nim zapisane.</string>
+    <string name="sync_other_join">Dodaj do tego konta</string>
+    <string name="sync_other_remove">Usuń z urządzenia</string>
+    <string name="sync_again">Spróbuj ponownie</string>
+    <string name="account_error_email_taken">Ten adres ma już konto. Zaloguj się albo ustaw nowe hasło.</string>
+    <string name="account_error_wrong_login">Adres e-mail lub hasło się nie zgadza.</string>
+    <string name="account_error_wrong_password">To hasło się nie zgadza.</string>
+    <string name="account_error_bad_email">Sprawdź adres e-mail.</string>
+    <string name="account_error_weak_password">To hasło jest za krótkie lub zbyt łatwe. Wpisz inne, co najmniej 8 znaków.</string>
+    <string name="account_error_no_password">Wpisz hasło.</string>
+    <string name="account_error_age">Zaznacz pole z wiekiem. Konto można założyć od 16 lat.</string>
+    <string name="account_error_too_many">Za dużo prób. Spróbuj ponownie za kilka minut.</string>
+    <string name="account_error_no_connection">Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.</string>
+    <string name="account_error_signed_out">Zaloguj się ponownie.</string>
+    <string name="account_error_unknown">Coś poszło nie tak. Spróbuj ponownie później.</string>
+</resources>

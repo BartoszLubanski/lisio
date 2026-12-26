@@ -67,7 +67,7 @@ internal fun ColumnScope.TopicCard(app: AppController, ui: Int, chosen: Int?, on
         Text(
             when {
                 !open -> stringResource(Res.string.path_lesson_locked)
-                newLimit -> polishPlural(Res.array.sheet_new_limit, app.newToday(), app.newToday(), app.st.newPerDay)
+                newLimit -> counted(Res.array.sheet_new_limit, app.newToday(), app.newToday(), app.st.newPerDay)
                 else -> stringResource(if (done) Res.string.sheet_xp_replay else Res.string.sheet_xp_new)
             },
             color = if (newLimit) C.GoldDeep else C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp),

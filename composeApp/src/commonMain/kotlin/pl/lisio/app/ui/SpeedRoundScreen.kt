@@ -222,7 +222,7 @@ fun SpeedRoundDone(app: AppController, r: LessonResult, speed: SpeedResult) {
             GhostBtn(stringResource(Res.string.review_done_button), Modifier.fillMaxWidth()) { app.goHome(); app.tab = Tab.Train }
         },
     ) {
-        PageHeading(polishPlural(Res.array.speed_done_title, speed.right, speed.right), record)
+        PageHeading(counted(Res.array.speed_done_title, speed.right, speed.right), record)
         StatGrid(listOf(
             Stat("+${r.xp}", stringResource(Res.string.done_stat_xp), C.PrimaryText),
             Stat("${r.accuracy}%", stringResource(Res.string.done_stat_accuracy), C.OkText),

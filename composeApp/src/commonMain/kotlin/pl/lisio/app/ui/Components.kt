@@ -43,6 +43,7 @@ import pl.lisio.app.resources.Res
 import pl.lisio.app.resources.cd_listen
 import pl.lisio.app.resources.cd_strength
 import pl.lisio.app.resources.cd_listen_slow
+import pl.lisio.app.resources.listen_slow
 import pl.lisio.app.logic.RichBlock
 import pl.lisio.app.logic.Span
 import pl.lisio.app.logic.parseRich
@@ -207,7 +208,7 @@ fun SlowButton(onClick: () -> kotlin.Unit) {
     Box(
         Modifier.size(62.dp).clip(CircleShape).background(C.OkLight).clickable(onClickLabel = description, role = Role.Button, onClick = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
-    ) { Text("0,5×", color = C.OkDeep, fontWeight = FontWeight.Black, fontSize = fixedSp(17f), maxLines = 1) }
+    ) { Text(stringResource(Res.string.listen_slow), color = C.OkDeep, fontWeight = FontWeight.Black, fontSize = fixedSp(17f), maxLines = 1) }
 }
 
 /** Icon-only button with an accessible label (close, previous / next). */

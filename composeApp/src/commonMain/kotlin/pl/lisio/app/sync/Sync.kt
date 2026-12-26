@@ -157,7 +157,7 @@ class Sync(
         fun withoutProgress(st: AppState) = AppState(
             course = st.course, onboarded = st.onboarded, courseChosen = st.courseChosen,
             goal = st.goal, newPerDay = st.newPerDay, hearts = st.hearts, unlockAll = st.unlockAll,
-            audio = st.audio, sound = st.sound, speak = st.speak, useMic = st.useMic, theme = st.theme,
+            audio = st.audio, sound = st.sound, speak = st.speak, useMic = st.useMic, theme = st.theme, language = st.language,
             reminder = st.reminder, reminderHour = st.reminderHour, device = st.device,
         )
     }

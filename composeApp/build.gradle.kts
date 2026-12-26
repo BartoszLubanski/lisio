@@ -91,4 +91,8 @@ compose.resources {
 }
 
 // test classes run side by side; drawing the screens takes most of the time
-tasks.withType<Test>().configureEach { maxParallelForks = 2 }
+tasks.withType<Test>().configureEach {
+    maxParallelForks = 2
+    // Screens are tested with the Polish texts. -PuiLanguage=en draws them in English, to look at the pictures in build/screens.
+    systemProperty("user.language", providers.gradleProperty("uiLanguage").getOrElse("pl"))
+}

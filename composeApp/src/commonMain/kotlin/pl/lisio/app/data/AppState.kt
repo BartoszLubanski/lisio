@@ -125,6 +125,7 @@ data class AppState(
     val met: MutableSet<String> = mutableSetOf(),            // extra sentences already met in reviews (#117)
     val voiceBannerClosed: MutableSet<String> = mutableSetOf(), // courses whose "missing voice" message was closed (#109)
     var theme: String = "system",                            // "system" | "light" | "dark" (#86)
+    var language: String = "system",                         // interface: "system" | "pl" | "en" (#228), see AppLanguage
     // ---- merging with other devices (#210), see StateMerge ----
     var device: String = "",                                 // the installation that adds to the counters above
     val others: MutableMap<String, Share> = mutableMapOf(),  // device id -> its part of the counters; the rest is from this device
@@ -238,7 +239,7 @@ class Store(private val platform: PlatformServices) {
         state = AppState(
             course = keep.course, unlockAll = keep.unlockAll, goal = keep.goal,
             newPerDay = keep.newPerDay, hearts = keep.hearts,
-            audio = keep.audio, sound = keep.sound, speak = keep.speak, useMic = keep.useMic, theme = keep.theme,
+            audio = keep.audio, sound = keep.sound, speak = keep.speak, useMic = keep.useMic, theme = keep.theme, language = keep.language,
             device = keep.device, resets = keep.resets + 1,
             changed = keep.changed.filterKeys { it == Changes.SETTINGS }.toMutableMap(),
         )

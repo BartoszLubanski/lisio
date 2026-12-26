@@ -30,7 +30,7 @@ object SyncFormat {
     fun shared(st: AppState): AppState {
         val plain = AppState()
         return st.copy(
-            audio = plain.audio, sound = plain.sound, speak = plain.speak, useMic = plain.useMic, theme = plain.theme,
+            audio = plain.audio, sound = plain.sound, speak = plain.speak, useMic = plain.useMic, theme = plain.theme, language = plain.language,
             reminder = plain.reminder, reminderHour = plain.reminderHour, freezeUsed = plain.freezeUsed,
             dayXp = plain.dayXp, dayIdx = plain.dayIdx, voiceBannerClosed = mutableSetOf(),
             device = "", others = Shares.all(st).toMutableMap(),

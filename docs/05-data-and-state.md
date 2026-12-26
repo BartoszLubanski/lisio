@@ -157,6 +157,7 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
 | 2 → 3 ✅ (#38) | `level` and `placementDone` move into `courses["en"]`, `course = "en"` |
 | 3 → 4 ✅ (#81) | `onboarded = true` for existing saved states (new installs see the onboarding) |
 | 4 → 5 ✅ (#118) | `mem[…].s` (box per skill) filled from the item box and the answer log; item boxes and dates unchanged |
+| 5 → 6 ✅ (#228) | `language` = `pl`: whoever learned with the Polish interface keeps it; new learners get the language of their system |
 | 5 → 6 | move from KV to SQLDelight (`item_memory`, `lesson_completion`, `writing`, log `log` → `review_log`, `days` → `daily_stats`); settings stay in KV |
 
 ## 5. Local data privacy
@@ -176,7 +177,7 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
   and stays in memory. Signing out removes the login; so does an answer of the server that the login is no longer valid, but not a missing connection.
   Whoever has the refresh token has the account, so on iOS it needs the Keychain before the account is shown in releases.
 - Deleting the account (password asked again) first removes the progress from the server, then the account at Firebase. The progress stays on the device.
-- "Reset progress" (`AppController.startAgain`, `Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, the API key, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone and theme. The onboarding then asks for the goal and the reminder again.
+- "Reset progress" (`AppController.startAgain`, `Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, the API key, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone, theme and interface language. The onboarding then asks for the goal and the reminder again.
   Signed in, it also counts on the server and on every other device of the account, and the question says so. Signed out, the account keeps its progress.
 - Before adding analytics: the age group decision ([01](01-vision-and-goals.md#who-it-is-for)), a privacy policy and the Google Play "Data safety" form.
 
@@ -197,7 +198,7 @@ and `StateMergeTest` checks them on random histories of three devices:
 | Answer log | answers of both sides in the order of time, the last 1,000 |
 | Learning settings (goal, new items a day, hearts, test mode), course level, own texts, postponed tasks | the later change wins (`Changes`) |
 | Streak | counted again from the days learned on either device; a frozen day is a bridge |
-| Sound, reading aloud, microphone, reminder, theme, selected course | not merged, they belong to the device; only a new device takes over the course |
+| Sound, reading aloud, microphone, reminder, theme, interface language, selected course | not merged, they belong to the device; only a new device takes over the course |
 
 **Counters.** The state keeps the totals, because the app shows them and counts them up. `others` says which part came from other devices; the rest
 is the part of `device`. The part of one device only grows, so of two values the larger one is the newer one, and nothing is counted twice.

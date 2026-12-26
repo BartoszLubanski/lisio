@@ -109,7 +109,7 @@ flowchart TD
 | A6 | **No state versioning or migrations** | Changing the shape of `AppState` can silently reset progress (`catch → AppState()`) | `Store.load()` |
 | A7 | **API key in the app** | Not acceptable in a store ([06](06-ai.md)); AI is postponed, so releases hide it behind a feature flag | `ai/Claude.kt` |
 | A11 | **Synchronous data access** | SQLDelight in the browser is asynchronous only, so the current `Store` blocks web | `data/AppState.kt` |
-| A8 | ~~**UI strings hardcoded**~~ fixed in #6 and #15: all UI strings in `strings.xml` | — | — |
+| A8 | ~~**UI strings hardcoded**~~ fixed in #6 and #15: all UI strings in `strings.xml`, English and Polish since #228 | — | — |
 | A9 | **Exercise types as strings** (`"pick"`, `"mc"`, `"dict"`) | A typo compiles without an error | `ExerciseFactory.plans` |
 | A10 | **State lost when the process is killed** | Android may kill the app in the background and an ongoing lesson is lost | `App.kt` (`remember`) |
 

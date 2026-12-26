@@ -15,7 +15,7 @@ import pl.lisio.app.logic.Journal
  * | item memory | the later answer wins, for the item and for each of its skills |
  * | settings about learning, own texts, postponed tasks | the later change wins, see [Changes] |
  * | streak | counted again from the days of both sides |
- * | sound, microphone, reminder, theme, selected course | not merged: they belong to the device |
+ * | sound, microphone, reminder, theme, interface language, selected course | not merged: they belong to the device |
  */
 object StateMerge {
     /**
@@ -38,7 +38,7 @@ object StateMerge {
             onboarded = a.onboarded || b.onboarded,
             courseChosen = a.courseChosen || b.courseChosen,
             goal = learning.goal, newPerDay = learning.newPerDay, hearts = learning.hearts, unlockAll = learning.unlockAll,
-            audio = mine.audio, sound = mine.sound, speak = mine.speak, useMic = mine.useMic, theme = mine.theme,
+            audio = mine.audio, sound = mine.sound, speak = mine.speak, useMic = mine.useMic, theme = mine.theme, language = mine.language,
             reminder = mine.reminder, reminderHour = mine.reminderHour, freezeUsed = mine.freezeUsed,
             levelsDone = maxOf(a.levelsDone, b.levelsDone),
             device = mine.device, resets = generation,

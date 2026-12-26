@@ -251,8 +251,8 @@ private object ReminderAlarm {
         alarms(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextReminder(System.currentTimeMillis(), hour, ZoneId.systemDefault()), pending(ctx))
     }
 
-    fun title(ctx: Context): String = prefs(ctx).getString(TITLE, null) ?: "Czas na naukę z Lisio!"
-    fun body(ctx: Context): String = prefs(ctx).getString(BODY, null) ?: "Twoje słówka czekają na powtórkę."
+    fun title(ctx: Context): String = prefs(ctx).getString(TITLE, null) ?: "Lisio"
+    fun body(ctx: Context): String = prefs(ctx).getString(BODY, null).orEmpty()
 
     private fun pending(ctx: Context) = PendingIntent.getBroadcast(
         ctx, 1, Intent(ctx, ReminderReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

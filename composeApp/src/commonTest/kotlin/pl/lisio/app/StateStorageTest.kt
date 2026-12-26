@@ -194,6 +194,18 @@ class StateStorageTest {
     }
 
     @Test
+    fun migrationV5ToV6KeepsThePolishInterface() {
+        val v5 = """{"schemaVersion":5,"xp":7,"theme":"dark"}"""
+        val storage = MapStorage(StateStorage.KEY to v5)
+        val r = StateStorage.load(storage)
+        assertNull(r.problem)
+        assertEquals(v5, storage.map[StateStorage.backupKey(5)])
+        assertEquals(listOf("pl", "dark", 7), listOf(r.state.language, r.state.theme, r.state.xp))
+        assertEquals("pl", StateStorage.load(MapStorage(StateStorage.KEY to v1)).state.language)
+        assertEquals("system", StateStorage.load(MapStorage()).state.language) // a new install follows the device
+    }
+
+    @Test
     fun migrationV3ToV4MarksExistingUsersAsOnboarded() {
         val v3 = """{"schemaVersion":3,"course":"en","courses":{"en":{"level":"A1"}},"xp":5}"""
         val r = StateStorage.load(MapStorage(StateStorage.KEY to v3))

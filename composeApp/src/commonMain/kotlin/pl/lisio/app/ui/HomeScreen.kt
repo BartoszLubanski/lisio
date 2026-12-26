@@ -188,7 +188,7 @@ internal fun PlanCards(app: AppController) {
         Btn3D(step.button, Modifier.fillMaxWidth().padding(top = 14.dp)) { app.startPlan(plan) }
     }
     if (due in 1 until Planner.REVIEW_FIRST) SectionCard(onClick = { app.startSession(SessionKind.REVIEW) }) {
-        Text(polishPlural(Res.array.plan_daily_review, due, due), fontWeight = FontWeight.Black, fontSize = 15.sp)
+        Text(counted(Res.array.plan_daily_review, due, due), fontWeight = FontWeight.Black, fontSize = 15.sp)
     }
 }
 
@@ -375,12 +375,12 @@ private fun ProfileTab(app: AppController) {
     val words = st.mem.keys.count { Memory.kindOf(it) == 'w' }
     val grammar = st.done.count { it.endsWith("#0") }
     StatGrid(listOf(
-        Stat("${st.streak}", polishPlural(Res.array.profile_stat_streak, st.streak), C.PrimaryText),
-        Stat("${st.xp}", polishPlural(Res.array.profile_stat_xp, st.xp), C.BlueText),
-        Stat("$words", polishPlural(Res.array.profile_stat_words, words), C.OkText),
-        Stat("${st.lessons}", polishPlural(Res.array.profile_stat_lessons, st.lessons), C.Text),
-        Stat("${st.sessions}", polishPlural(Res.array.profile_stat_sessions, st.sessions), C.Text),
-        Stat("$grammar", polishPlural(Res.array.profile_stat_grammar, grammar), C.Text),
+        Stat("${st.streak}", counted(Res.array.profile_stat_streak, st.streak), C.PrimaryText),
+        Stat("${st.xp}", counted(Res.array.profile_stat_xp, st.xp), C.BlueText),
+        Stat("$words", counted(Res.array.profile_stat_words, words), C.OkText),
+        Stat("${st.lessons}", counted(Res.array.profile_stat_lessons, st.lessons), C.Text),
+        Stat("${st.sessions}", counted(Res.array.profile_stat_sessions, st.sessions), C.Text),
+        Stat("$grammar", counted(Res.array.profile_stat_grammar, grammar), C.Text),
     ))
     Spacer(Modifier.height(12.dp))
     if (st.lessons == 0 && st.streak == 0) {
@@ -404,6 +404,7 @@ private fun ProfileTab(app: AppController) {
         }
         SettingRow(stringResource(Res.string.profile_hearts), stringResource(Res.string.profile_hearts_sub), st.hearts) { v -> app.store.update { hearts = v } }
         ThemeRow(st.theme) { t -> app.store.update { theme = t } }
+        LanguageRow(st.language) { l -> app.store.update { language = l } }
         SettingRow(stringResource(Res.string.profile_sounds), null, st.sound) { v -> app.store.update { sound = v } }
         SettingRow(stringResource(Res.string.profile_audio), if (app.platform.tts.available) stringResource(Res.string.profile_audio_sub) else stringResource(Res.string.profile_audio_unavailable), st.audio && app.platform.tts.available) { v -> app.store.update { audio = v } }
         VoiceRow(app)
@@ -497,6 +498,18 @@ private fun ThemeRow(value: String, onPick: (String) -> kotlin.Unit) {
         FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(ThemeMode.SYSTEM to Res.string.profile_theme_system, ThemeMode.LIGHT to Res.string.profile_theme_light, ThemeMode.DARK to Res.string.profile_theme_dark)
                 .forEach { (mode, label) -> ChoiceChip(stringResource(label), value == mode) { onPick(mode) } }
+        }
+    }
+}
+
+/** Language of the interface (#228). The course keeps its own language. */
+@Composable
+private fun LanguageRow(value: String, onPick: (String) -> kotlin.Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(stringResource(Res.string.profile_language), fontWeight = FontWeight.ExtraBold)
+        FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(AppLanguage.SYSTEM to Res.string.profile_language_system, AppLanguage.POLISH to Res.string.language_pl, AppLanguage.ENGLISH to Res.string.language_en)
+                .forEach { (language, label) -> ChoiceChip(stringResource(label), value == language) { onPick(language) } }
         }
     }
 }

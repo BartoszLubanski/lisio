@@ -80,7 +80,7 @@ class DeviceScreensTest : ScreenShots() {
                 assertNotNull(a.lesson).also { lc ->
                     while (lc.current !is Ex.Pick) answer(lc, true)
                     val w = (lc.current as Ex.Pick).w
-                    lc.submit(false, answer = "${w.en} – ${w.pl}", mnemonicWord = w)
+                    lc.submit(false, answer = "${w.text} – ${w.translation}", mnemonicWord = w)
                 }
             }
             LessonScreen(a, lc)
@@ -118,7 +118,7 @@ class DeviceScreensTest : ScreenShots() {
         s.tick(400)
         shot("speed-wrong", width = Device.S24.w, height = Device.S24.h, midway = { a.answerSpeedRound(s, (s.question.right + 1) % 4) }) { SpeedRoundScreen(a, s) }
         // the longest meanings of the course
-        val long = SpeedSession(course, listOf("best friend", "colleague").map { en -> course.units.flatMap { it.words }.first { it.en == en }.id }).also { it.started = true }
+        val long = SpeedSession(course, listOf("best friend", "colleague").map { en -> course.units.flatMap { it.words }.first { it.text == en }.id }).also { it.started = true }
         for (d in listOf(Device.SMALL, Device.S24)) device("speed-long", d, ThemeMode.LIGHT) { SpeedRoundScreen(a, long) }
         while (!s.finished) s.tick(1000)
         a.finishSpeedRound(s)
@@ -181,7 +181,7 @@ class DeviceScreensTest : ScreenShots() {
             val s = course.units[8].sent[0]
             a.store.update { st -> st.copy(mem = st.mem + (s.id to Mem(b = 1, last = a.now(), lastOk = false))) }
             val outcome = AnswerOutcome(wasNew = false, wasReview = false, boxBefore = 2, boxAfter = 1)
-            a.store.update { Journal.record(it, s.id, pl.lisio.app.logic.ExerciseKind.WRITE, Grade.AGAIN, outcome, a.now() - Memory.DAY, 0, MistakeType.ARTICLE_MISSING, s.en.replace(" the ", " ").replace(" a ", " ") + " yes") }
+            a.store.update { Journal.record(it, s.id, pl.lisio.app.logic.ExerciseKind.WRITE, Grade.AGAIN, outcome, a.now() - Memory.DAY, 0, MistakeType.ARTICLE_MISSING, s.text.replace(" the ", " ").replace(" a ", " ") + " yes") }
             a.startSession(SessionKind.MISTAKES)
             return assertNotNull(a.lesson)
         }

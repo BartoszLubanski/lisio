@@ -42,25 +42,25 @@ internal fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, foote
     if (ex.dictation) {
         Tag(stringResource(Res.string.tag_listening), C.BlueText)
         Title(stringResource(Res.string.ex_dictation_title))
-        ListenButtons(app, ex.w.en)
+        ListenButtons(app, ex.w.text)
     } else if (ex.context != null) {
         Title(stringResource(Res.string.ex_context_title))
-        FoxBubble(ex.context.pl)
-        val sentence = gapped(ex.context.en, ex.w.en)
+        FoxBubble(ex.context.translation)
+        val sentence = gapped(ex.context.text, ex.w.text)
         Text(sentence, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 30.sp, color = C.Text, modifier = Modifier.padding(top = 8.dp).says(spokenGap(sentence, foreign = true)))
-        Text(stringResource(Res.string.ex_context_word, ex.w.pl), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp, bottom = 18.dp))
+        Text(stringResource(Res.string.ex_context_word, ex.w.translation), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp, bottom = 18.dp))
     } else {
-        Title(stringResource(Res.string.ex_type_title, LanguageNames.adverb(app.courseInfo.id)))
+        Title(stringResource(Res.string.ex_type_title, LanguageNames.adverb(app.courseInfo.language)))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 22.dp)) {
             if (ex.w.img.isNotEmpty()) { WordPicture(ex.w.img, Modifier.size(96.dp), debug = app.platform.debugBuild); Spacer(Modifier.width(14.dp)) }
-            Text(ex.w.pl, autoSize = WholeWords(26.sp), fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text)
+            Text(ex.w.translation, autoSize = WholeWords(26.sp), fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text)
         }
     }
     val check: () -> kotlin.Unit = {
         val v = normAnswer(text, app.lang)
-        val goods = (listOf(ex.w.en) + ex.w.alts).map { normAnswer(it, app.lang) }
-        val ans = ex.context?.en ?: (ex.w.en + " – " + ex.w.pl)
-        val aloud = ex.context?.en ?: ex.w.en
+        val goods = (listOf(ex.w.text) + ex.w.alts).map { normAnswer(it, app.lang) }
+        val ans = ex.context?.text ?: (ex.w.text + " – " + ex.w.translation)
+        val aloud = ex.context?.text ?: ex.w.text
         val retry = hint != null
         when {
             v in goods -> lc.submit(
@@ -68,11 +68,11 @@ internal fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, foote
                 grade = if (retry) Grade.HARD else Grade.GOOD, note = if (retry) text(Res.string.feedback_second_try) else null,
             )
             matchesWithoutAccents(v, goods, app.lang) ->
-                lc.submit(true, note = text(Res.string.feedback_accent, ex.w.en), speakOnOk = aloud, grade = Grade.HARD)
+                lc.submit(true, note = text(Res.string.feedback_accent, ex.w.text), speakOnOk = aloud, grade = Grade.HARD)
             isTypo(v, goods, app.known, app.lang) ->
-                lc.submit(true, note = text(Res.string.feedback_typo, ex.w.en), speakOnOk = aloud, grade = Grade.HARD)
+                lc.submit(true, note = text(Res.string.feedback_typo, ex.w.text), speakOnOk = aloud, grade = Grade.HARD)
             !retry && v.isNotEmpty() && goods.any { it.length >= 3 && levenshtein(v, it) <= 2 } ->
-                hint = text(Res.string.ex_type_hint, maskHint(ex.w.en))
+                hint = text(Res.string.ex_type_hint, maskHint(ex.w.text))
             else -> lc.submit(false, answer = ans, yours = text.trim(), mnemonicWord = ex.w)
         }
     }
@@ -80,7 +80,7 @@ internal fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, foote
     AnswerField(
         app, input, { input = it }, locked, onDone = check,
         placeholder = if (ex.dictation) stringResource(Res.string.ex_answer_placeholder)
-        else stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id)),
+        else stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.language)),
     )
     if (ex.dictation) CantListen(lc, locked)
     footer.ready = text.isNotBlank()
@@ -92,8 +92,8 @@ private fun gapped(sentence: String, form: String): String =
     WordInfo.findWord(sentence, form.lowercase())?.let { sentence.replaceRange(it, "_____") } ?: sentence
 
 /** Hint: the first letter of each word, the rest as underscores ("t____ y__"). */
-private fun maskHint(en: String): String =
-    en.split(" ").joinToString("  ") { w -> w.mapIndexed { i, c -> if (i == 0 || !c.isLetter()) c else '_' }.joinToString(" ") }
+private fun maskHint(text: String): String =
+    text.split(" ").joinToString("  ") { w -> w.mapIndexed { i, c -> if (i == 0 || !c.isLetter()) c else '_' }.joinToString(" ") }
 
 /**
  * Type the whole sentence. Other correct translations count as correct, and a mistake costs no heart:
@@ -105,26 +105,26 @@ internal fun WriteEx(app: AppController, lc: LessonController, ex: Ex.Write, foo
     var hint by remember { mutableStateOf<UiText?>(null) }
     var type by remember { mutableStateOf<MistakeType?>(null) } // recognised in the first wrong try
     val checker = remember(app.known) { SentenceChecker(app.known) }
-    Title(stringResource(Res.string.ex_write_title, LanguageNames.adverb(app.courseInfo.id)))
-    FoxBubble(ex.s.pl)
+    Title(stringResource(Res.string.ex_write_title, LanguageNames.adverb(app.courseInfo.language)))
+    FoxBubble(ex.s.translation)
     val check: () -> kotlin.Unit = {
         val retry = hint != null
         val found = checker.diagnose(input.text, ex.s) ?: type
         when (val r = checker.check(input.text, ex.s)) {
             is SentenceResult.Correct -> lc.submit(
-                true, speakOnOk = ex.s.en, grade = if (retry) Grade.HARD else Grade.GOOD, mistake = type,
-                note = when { !r.same -> text(Res.string.feedback_other_version, ex.s.en); retry -> text(Res.string.feedback_second_try); else -> null },
+                true, speakOnOk = ex.s.text, grade = if (retry) Grade.HARD else Grade.GOOD, mistake = type,
+                note = when { !r.same -> text(Res.string.feedback_other_version, ex.s.text); retry -> text(Res.string.feedback_second_try); else -> null },
             )
-            is SentenceResult.Almost -> lc.submit(true, speakOnOk = ex.s.en, grade = Grade.HARD, note = almostNote(r, ex.s.en))
+            is SentenceResult.Almost -> lc.submit(true, speakOnOk = ex.s.text, grade = Grade.HARD, note = almostNote(r, ex.s.text))
             is SentenceResult.Close if !retry -> { type = found; hint = closeHint(r) }
-            else -> lc.submit(false, answer = ex.s.en, yours = input.text.trim(), soft = true, mistake = found, why = found?.let { mistakeTip(it, app.lang) })
+            else -> lc.submit(false, answer = ex.s.text, yours = input.text.trim(), soft = true, mistake = found, why = found?.let { mistakeTip(it, app.lang) })
         }
     }
     hint?.let { HintLine(it.resolve(), Modifier.padding(bottom = 10.dp)) }
     Spacer(Modifier.height(10.dp))
     AnswerField(
         app, input, { input = it }, locked, onDone = check,
-        placeholder = stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id)), singleLine = false,
+        placeholder = stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.language)), singleLine = false,
     )
     footer.ready = input.text.isNotBlank()
     footer.onCheck = { check() }
@@ -164,7 +164,7 @@ internal fun GwEx(app: AppController, lc: LessonController, ex: Ex.Gw, footer: F
     Title(stringResource(grammarTitle(ex.g.kind)))
     SectionCard {
         Text(ex.g.q, if ("__" in ex.g.q) Modifier.says(spokenGap(ex.g.q, isSpeakableQuestion(ex.g.q, app.lang))) else Modifier, fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.Black)
-        if (ex.g.pl.isNotEmpty()) Text(ex.g.pl, color = C.Muted, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+        if (ex.g.translation.isNotEmpty()) Text(ex.g.translation, color = C.Muted, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
     }
     val speak = ex.g.full.takeIf { isSpeakableQuestion("___$it", app.lang) }
     val check: () -> kotlin.Unit = {
@@ -185,7 +185,7 @@ internal fun GwEx(app: AppController, lc: LessonController, ex: Ex.Gw, footer: F
     Spacer(Modifier.height(10.dp))
     AnswerField(
         app, input, { input = it }, locked, onDone = check,
-        placeholder = stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id)), singleLine = gap,
+        placeholder = stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.language)), singleLine = gap,
     )
     footer.ready = input.text.isNotBlank()
     footer.onCheck = { check() }
@@ -196,8 +196,8 @@ internal fun GwEx(app: AppController, lc: LessonController, ex: Ex.Gw, footer: F
 internal fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, footer: FooterState, locked: Boolean) {
     var sel by remember { mutableStateOf(-1) }
     Title(stringResource(Res.string.ex_fill_title))
-    FoxBubble(ex.s.pl)
-    val punct = ex.s.en.lastOrNull()?.takeIf { it in ".!?" }?.toString() ?: ""
+    FoxBubble(ex.s.translation)
+    val punct = ex.s.text.lastOrNull()?.takeIf { it in ".!?" }?.toString() ?: ""
     val sentence = ex.toks.mapIndexed { i, t -> if (i != ex.blank) t else if (sel >= 0) ex.opts[sel] else "___" }.joinToString(" ") + punct
     FlowRow(
         Modifier.padding(vertical = 8.dp).says(spokenGap(sentence, foreign = true)), // the words one by one would not tell where the gap is
@@ -229,7 +229,7 @@ internal fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, foote
     footer.onCheck = {
         // an extra sentence trains a word, so only the word is remembered
         val given = if (ex.extraSentence != null) ex.opts[sel] else ex.toks.mapIndexed { i, t -> if (i == ex.blank) ex.opts[sel] else t }.joinToString(" ")
-        lc.submit(ex.opts[sel].equals(ex.ans, ignoreCase = true), answer = ex.s.en, speakOnOk = ex.s.en, given = given)
+        lc.submit(ex.opts[sel].equals(ex.ans, ignoreCase = true), answer = ex.s.text, speakOnOk = ex.s.text, given = given)
     }
 }
 
@@ -242,10 +242,10 @@ internal fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foo
     if (ex.listen) {
         Tag(stringResource(Res.string.tag_listening), C.BlueText)
         Title(stringResource(Res.string.ex_build_listen_title))
-        ListenButtons(app, ex.s.en)
+        ListenButtons(app, ex.s.text)
     } else {
         Title(stringResource(Res.string.ex_build_translate_title))
-        FoxBubble(ex.s.pl)
+        FoxBubble(ex.s.translation)
     }
     hint?.let { HintLine(it.resolve(), Modifier.padding(top = 4.dp)) }
     // tiles that move are not enough for a screen reader: it says the whole sentence after every change
@@ -287,14 +287,14 @@ internal fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foo
         val sameWords = chosen.map { ex.tiles[it].lowercase() }.sorted() == ex.toks.map { it.lowercase() }.sorted()
         when {
             ok -> lc.submit(
-                true, speakOnOk = ex.s.en,
+                true, speakOnOk = ex.s.text,
                 grade = if (retry) Grade.HARD else Grade.GOOD, mistake = if (retry) MistakeType.ORDER else null, note = if (retry) text(Res.string.feedback_second_try) else null,
             )
             !retry && sameWords -> hint = text(Res.string.ex_build_hint)
             else -> {
                 // what was misheard says nothing about grammar
                 val found = if (ex.listen) null else checker.diagnose(mine, ex.s)
-                lc.submit(false, answer = ex.s.en + if (ex.listen) " – " + ex.s.pl else "", yours = mine, speakOnOk = ex.s.en, mistake = found, why = found?.let { mistakeTip(it, app.lang) })
+                lc.submit(false, answer = ex.s.text + if (ex.listen) " – " + ex.s.translation else "", yours = mine, speakOnOk = ex.s.text, mistake = found, why = found?.let { mistakeTip(it, app.lang) })
             }
         }
     }

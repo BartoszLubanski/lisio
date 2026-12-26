@@ -5,7 +5,7 @@ package pl.lisio.app.logic
  * punctuation and the speech locale. Screens and the exercise factory use the profile of the current course.
  */
 interface LanguageProfile {
-    /** Language code, the same as the course id and the content ID prefix. */
+    /** Language code, the same as `Course.language`. */
     val code: String
     /** BCP 47 tag for text-to-speech and speech recognition. */
     val speechLocale: String

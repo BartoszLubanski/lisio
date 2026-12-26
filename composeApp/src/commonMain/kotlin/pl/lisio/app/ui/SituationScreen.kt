@@ -145,7 +145,7 @@ fun SituationScreen(app: AppController, session: SituationSession) {
                     key(session.turn) {
                         AnswerField(
                             app, input, { input = it }, false, onDone = send, singleLine = false,
-                            placeholder = stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.id)),
+                            placeholder = stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.language)),
                         )
                     }
                     Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {

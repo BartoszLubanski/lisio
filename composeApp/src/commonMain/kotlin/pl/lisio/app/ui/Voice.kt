@@ -30,7 +30,7 @@ import pl.lisio.app.resources.*
 
 /** "Brak angielskiego głosu" */
 @Composable
-private fun missingVoice(app: AppController) = stringResource(Res.string.voice_missing, LanguageNames.genitive(app.courseInfo.id))
+private fun missingVoice(app: AppController) = stringResource(Res.string.voice_missing, LanguageNames.genitive(app.courseInfo.language))
 
 /** Message on Home; closing it is remembered for the course. */
 @Composable

@@ -22,7 +22,7 @@ class ProgressKeysTest {
 
         val ref = Memory.parse(key, edited)!!
         assertEquals(1, ref.unit)
-        assertEquals("word03", edited.units[ref.unit].words[ref.index].en)
+        assertEquals("word03", edited.units[ref.unit].words[ref.index].text)
         assertEquals(listOf(key), Memory.levelKeys(st, edited))
         assertTrue(Memory.lessonKey(edited, 0, 2) in st.done) // the old unit 1 is now first
     }

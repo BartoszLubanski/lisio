@@ -70,7 +70,7 @@ class MistakesTest {
     @Test fun competingExplanationsAreDropped() = assertNull(en("I like the cat.", "I like cat", "I like cats."))
 
     @Test fun repeatedMistakeIsPractised() {
-        val fix = TypedGrammar("fix", "She is doctor.", "She is a doctor.", pl = "Ona jest lekarką.")
+        val fix = TypedGrammar("fix", "She is doctor.", "She is a doctor.", translation = "Ona jest lekarką.")
         val course = base.copy(units = base.units.map { u -> u.copy(gram = u.gram.copy(quiz = u.gram.quiz.map { it.copy(typed = fix) })) })
         var st = AppState()
         val sent = course.units[0].sent[0].id

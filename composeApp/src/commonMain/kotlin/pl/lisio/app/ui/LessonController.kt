@@ -144,7 +144,7 @@ class LessonController(
     fun turnCard() {
         val ex = current as? Ex.Flash ?: return
         turned = true
-        if (app.speaksAlone) app.platform.tts.speak(ex.w.en)
+        if (app.speaksAlone) app.platform.tts.speak(ex.w.text)
     }
 
     /**

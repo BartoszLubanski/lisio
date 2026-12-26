@@ -209,7 +209,7 @@ fun WordStrip(app: AppController, words: List<Word>, onClick: (Word) -> kotlin.U
         words.forEach { w ->
             Column(Modifier.width(84.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { onClick(w) }, horizontalAlignment = Alignment.CenterHorizontally) {
                 WordPicture(w.img, Modifier.size(84.dp), corner = 16.dp, debug = app.platform.debugBuild)
-                Text(foreign(w.en), Modifier.padding(top = 5.dp, bottom = 4.dp), fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(14.sp), fontSize = 14.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
+                Text(foreign(w.text), Modifier.padding(top = 5.dp, bottom = 4.dp), fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(14.sp), fontSize = 14.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
             }
         }
     }

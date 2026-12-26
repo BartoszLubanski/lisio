@@ -52,22 +52,22 @@ class CourseContentTest {
     }
 
     /** Levels of one course share the memory (#222): only a word taught twice may have the same ID, never a unit, a sentence or a question. */
-    @Test fun levelsDoNotShareIds() = courses.groupBy { it.language }.values.forEach { levels ->
+    @Test fun levelsDoNotShareIds() = courses.groupBy { it.id }.values.forEach { levels ->
         val ids = levels.flatMap { c -> c.units.flatMap { u -> listOf(u.id) + (u.sent + u.more).map { it.id } + u.gram.quiz.map { it.id } + u.story.q.map { it.id } } + c.tasks.map { it.id } }
         assertEquals(emptySet(), ids.groupBy { it }.filter { it.value.size > 1 }.keys)
-        val words = levels.map { c -> c.units.flatMap { it.words }.associate { it.id to it.en } }
+        val words = levels.map { c -> c.units.flatMap { it.words }.associate { it.id to it.text } }
         words.flatMap { it.keys }.toSet().forEach { id -> assertEquals(1, words.mapNotNull { it[id] }.toSet().size, "two different words with the ID $id") }
     }
 
     /** Speed round (#90): four different meanings, one of them right, and no other word that means the same. */
     @Test fun speedRoundQuestionsHaveOneRightAnswer() {
-        fun parts(pl: String) = pl.lowercase().split(',').map { it.substringBefore('(').trim() }.toSet()
+        fun parts(translation: String) = translation.lowercase().split(',').map { it.substringBefore('(').trim() }.toSet()
         courses.forEach { course ->
             course.units.flatMap { it.words }.forEach { w ->
                 val q = SpeedRound.question(course, w.id, Random(7))
-                assertEquals(4, q.options.toSet().size, "${course.name} ${w.en}: ${q.options}")
-                assertEquals(w.pl, q.options[q.right])
-                assertEquals(1, q.options.count { parts(it).intersect(parts(w.pl)).isNotEmpty() }, "${course.name} ${w.en}: ${q.options}")
+                assertEquals(4, q.options.toSet().size, "${course.name} ${w.text}: ${q.options}")
+                assertEquals(w.translation, q.options[q.right])
+                assertEquals(1, q.options.count { parts(it).intersect(parts(w.translation)).isNotEmpty() }, "${course.name} ${w.text}: ${q.options}")
             }
         }
     }
@@ -84,16 +84,16 @@ class CourseContentTest {
     /** Extra sentences are linked to words taught by then, and every link points at a real form in the sentence. */
     @Test
     fun extraSentencesUseTaughtWords() = courses.forEach { course ->
-        val taught = courses.takeWhile { it !== course }.filter { it.language == course.language }.flatMap { c -> c.units.flatMap { u -> u.words.map { it.id } } }.toMutableSet() // the levels below
-        val lessons = course.units.flatMap { u -> u.sent.map { it.en } + u.story.lines.map { it.en } }.toSet()
+        val taught = courses.takeWhile { it !== course }.filter { it.id == course.id }.flatMap { c -> c.units.flatMap { u -> u.words.map { it.id } } }.toMutableSet() // the levels below
+        val lessons = course.units.flatMap { u -> u.sent.map { it.text } + u.story.lines.map { it.text } }.toSet()
         course.units.forEach { u ->
             taught += u.words.map { it.id }
             u.more.forEach { s ->
-                assertTrue(s.words.isNotEmpty(), s.en)
-                assertTrue(s.en !in lessons, "already in a lesson: ${s.en}")
+                assertTrue(s.words.isNotEmpty(), s.text)
+                assertTrue(s.text !in lessons, "already in a lesson: ${s.text}")
                 s.words.forEach { (id, form) ->
-                    assertTrue(id in taught, "$id in ${s.en}")
-                    assertNotNull(WordInfo.findWord(s.en, form), "$form in ${s.en}")
+                    assertTrue(id in taught, "$id in ${s.text}")
+                    assertNotNull(WordInfo.findWord(s.text, form), "$form in ${s.text}")
                 }
             }
         }
@@ -104,9 +104,9 @@ class CourseContentTest {
         val checker = SentenceChecker(course)
         val all = course.units.flatMap { it.sent }
         all.forEach { s ->
-            assertEquals(SentenceResult.Correct(true), checker.check(s.en, s), s.en)
-            s.alts.flatMap(::expandChoices).forEach { assertTrue(checker.check(it, s) is SentenceResult.Correct, "$it for ${s.en}") }
-            all.filter { it.pl != s.pl && checker.check(it.en, s) is SentenceResult.Correct }.forEach { println("same translation (${course.name}): ${s.pl} | ${it.pl}: ${it.en}") }
+            assertEquals(SentenceResult.Correct(true), checker.check(s.text, s), s.text)
+            s.alts.flatMap(::expandChoices).forEach { assertTrue(checker.check(it, s) is SentenceResult.Correct, "$it for ${s.text}") }
+            all.filter { it.translation != s.translation && checker.check(it.text, s) is SentenceResult.Correct }.forEach { println("same translation (${course.name}): ${s.translation} | ${it.translation}: ${it.text}") }
         }
     }
 
@@ -137,7 +137,7 @@ class CourseContentTest {
             val shown = (f.lesson(ui, 1) + f.lesson(ui, 2)).flatMap { ex ->
                 when (ex) { is Ex.Pick -> listOf(ex.w); is Ex.Mc -> listOf(ex.w); is Ex.Type -> listOf(ex.w); is Ex.Match -> ex.pairs; else -> emptyList() }
             }.map { it.id }.toSet()
-            val missing = course.units[ui].words.filter { it.id !in shown }.map { it.en }
+            val missing = course.units[ui].words.filter { it.id !in shown }.map { it.text }
             assertTrue(missing.isEmpty(), "${course.name} unit $ui never shows $missing")
         }
     }

@@ -10,7 +10,7 @@ import kotlin.test.*
 /** The rules of a lesson without the app (#245). */
 class LessonStateTest {
     private val words = List(8) { Word("word$it", "słowo$it") }
-    private val tasks: List<Ex> = words.map { Ex.Type(0, it, dictation = false, key = it.en) }
+    private val tasks: List<Ex> = words.map { Ex.Type(0, it, dictation = false, key = it.text) }
     private val lesson = LessonState(tasks.take(3))
 
     @Test
@@ -103,7 +103,7 @@ class LessonStateTest {
 
     @Test
     fun skippingEverythingLeavesNothingOfTheLesson() {
-        val s = LessonState(words.take(2).map { Ex.Type(0, it, dictation = true, key = it.en) }).skip { it.needsListening() }
+        val s = LessonState(words.take(2).map { Ex.Type(0, it, dictation = true, key = it.text) }).skip { it.needsListening() }
         assertEquals(0, s.total)
     }
 
@@ -120,7 +120,7 @@ class LessonStateTest {
     fun everyLessonComesToAnEnd() {
         repeat(300) { seed ->
             val rnd = Random(seed)
-            val mixed = words.mapIndexed { i, w -> Ex.Type(0, w, dictation = i % 3 == 0, key = w.en) }
+            val mixed = words.mapIndexed { i, w -> Ex.Type(0, w, dictation = i % 3 == 0, key = w.text) }
             var s = LessonState(mixed.shuffled(rnd), repeats = rnd.nextBoolean())
             var steps = 0
             while (!s.finished && s.total > 0) {

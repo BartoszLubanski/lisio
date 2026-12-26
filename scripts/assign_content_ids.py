@@ -4,14 +4,15 @@
 Adds an "id" to every unit, word, sentence, grammar question and story question that has none.
 Existing IDs are never changed, so the script is safe to run again after adding new content.
 
-    python scripts/assign_content_ids.py [path/to/<lang>-<level>.json ...]
+    python scripts/assign_content_ids.py [path/to/<course>-<level>.json ...]
 
-Without arguments every content file (files/<lang>-<level>.json) is processed.
-The prefix is the course language ("language" field, default "en"), e.g. es.w.madre for Spanish.
+Without arguments every content file (files/<course>-<level>.json) is processed.
+The prefix is the code of the course: the "language" field, and for courses not explained in Polish also "from",
+e.g. es.w.madre for Spanish and pl-en.w.matka for Polish explained in English (ADR-0015).
 
 Formats (shown for English):
     unit             en.u04.<unit-title-slug>
-    word             en.w.<english-slug>        (shared by the same word in several units)
+    word             en.w.<word-slug>           (shared by the same word in several units)
     sentence         en.s.u04.01
     grammar question en.g.u04.01
     story question   en.q.u04.01
@@ -58,26 +59,32 @@ def number_items(items: list, prefix: str) -> list:
     return out
 
 
+def course_id(course: dict) -> str:
+    """The same rule as courseId() in Course.kt."""
+    language, explained = course.get("language", "en"), course.get("from", "pl")
+    return language if explained == "pl" else f"{language}-{explained}"
+
+
 def assign(course: dict) -> dict:
-    lang = course.get("language", "en")
+    prefix = course_id(course)
     units = []
     # the unit number in IDs is permanent and says nothing about the position: a new unit gets the next free one.
     # Levels share the prefix, so every level has its own hundred: A1 from 1, A2 from 101.
     base = max(LEVELS.index(course.get("level", "A1")), 0) * 100
-    number = re.compile(rf"^{lang}\.u(\d+)\.")
+    number = re.compile(rf"^{prefix}\.u(\d+)\.")
     used = [int(m[1]) for m in (number.match(unit.get("id", "")) for unit in course["units"]) if m]
     free = max(used, default=base) + 1
     for unit in course["units"]:
         m = number.match(unit.get("id", ""))
         u = f"u{int(m[1]) if m else free:02d}"
         free += 0 if m else 1
-        unit = with_id(unit, f"{lang}.{u}.{slug(unit['title'])}")
-        unit["words"] = [with_id(w, f"{lang}.w.{slug(w['en'])}") for w in unit["words"]]
-        unit["sent"] = number_items(unit["sent"], f"{lang}.s.{u}.")
-        unit["gram"]["quiz"] = number_items(unit["gram"]["quiz"], f"{lang}.g.{u}.")
-        unit["story"]["q"] = number_items(unit["story"]["q"], f"{lang}.q.{u}.")
+        unit = with_id(unit, f"{prefix}.{u}.{slug(unit['title'])}")
+        unit["words"] = [with_id(w, f"{prefix}.w.{slug(w['text'])}") for w in unit["words"]]
+        unit["sent"] = number_items(unit["sent"], f"{prefix}.s.{u}.")
+        unit["gram"]["quiz"] = number_items(unit["gram"]["quiz"], f"{prefix}.g.{u}.")
+        unit["story"]["q"] = number_items(unit["story"]["q"], f"{prefix}.q.{u}.")
         if unit.get("more"):
-            unit["more"] = number_items(unit["more"], f"{lang}.x.{u}.")
+            unit["more"] = number_items(unit["more"], f"{prefix}.x.{u}.")
         units.append(unit)
     course["units"] = units
     return course

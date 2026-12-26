@@ -62,8 +62,8 @@ object SyncFormat {
         return StateStorage.fromJson(JsonObject(main + (LOG to (json(LOG) ?: JsonArray(emptyList()))) + (MEM to JsonObject(memory))))
     }
 
-    /** Item keys start with the language (ADR-0004). */
-    private fun languageOf(key: String): String = key.substringBefore('.').takeIf { it.length == 2 && it.all { c -> c in 'a'..'z' } } ?: "xx"
+    /** Item keys start with the code of the course (ADR-0004). Only the language counts here: `firestore.rules` accept two letters. */
+    private fun languageOf(key: String): String = key.substringBefore('.').substringBefore('-').takeIf { it.length == 2 && it.all { c -> c in 'a'..'z' } } ?: "xx"
 
     private fun MutableMap<String, String>.cut(name: String, content: JsonElement) =
         sorted(content).toString().chunked(PART_MAX).forEachIndexed { i, piece -> put("$name.$i", piece) }

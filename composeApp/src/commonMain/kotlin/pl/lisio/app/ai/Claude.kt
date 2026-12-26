@@ -85,7 +85,7 @@ object Prompts {
 
     fun roleplay(unit: CourseUnit, level: String): String {
         val role = unit.role
-        val words = unit.words.joinToString(", ") { it.en }
+        val words = unit.words.joinToString(", ") { it.text }
         return """
             You are a conversation partner in an English-learning app for Polish speakers at CEFR level $level.
             Role-play scenario: ${role?.ai ?: "Have a friendly simple conversation about: ${unit.title}."}
@@ -118,8 +118,8 @@ object Prompts {
         4) Jedna pochwała.
     """.trimIndent()
 
-    fun mnemonic(en: String, pl: String): String = """
-        Wymyśl po polsku krótkie, zabawne skojarzenie (maks. 2 zdania), które pomoże dziecku zapamiętać angielskie słowo "$en" (znaczy: "$pl").
+    fun mnemonic(word: String, translation: String): String = """
+        Wymyśl po polsku krótkie, zabawne skojarzenie (maks. 2 zdania), które pomoże dziecku zapamiętać angielskie słowo "$word" (znaczy: "$translation").
         Podaj też przybliżoną wymowę zapisaną polskimi literami w nawiasie. Bez markdown.
     """.trimIndent()
 }

@@ -217,7 +217,7 @@ private fun PracticeTileView(t: PracticeTile, modifier: Modifier, wide: Boolean)
 private fun AiCards(app: AppController, course: Course) {
     val unit = app.firstOpen()?.first ?: 0
     Text(stringResource(Res.string.train_ai_header), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
-    AiCard(LisIcons.Chat, stringResource(Res.string.train_chat_title), stringResource(Res.string.train_chat_sub, course.units[unit].role?.pl ?: course.units[unit].title)) { app.screen = Screen.Chat(unit) }
+    AiCard(LisIcons.Chat, stringResource(Res.string.train_chat_title), stringResource(Res.string.train_chat_sub, course.units[unit].role?.title ?: course.units[unit].title)) { app.screen = Screen.Chat(unit) }
     AiCard(LisIcons.Pencil, stringResource(Res.string.train_write_title), course.units[unit].write?.p ?: stringResource(Res.string.train_write_default)) { app.screen = Screen.Write(unit) }
     if (!app.ai.configured) Text(stringResource(Res.string.train_ai_key_needed), color = C.Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 12.dp))
 }

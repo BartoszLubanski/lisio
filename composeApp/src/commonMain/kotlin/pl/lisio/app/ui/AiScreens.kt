@@ -60,7 +60,7 @@ fun ReaderScreen(app: AppController, ui: Int) {
                 }
                 RichText(c.body)
                 Spacer(Modifier.height(12.dp))
-                ExampleList(app, c.ex.map { it.en to it.pl })
+                ExampleList(app, c.ex.map { it.text to it.translation })
                 Spacer(Modifier.height(26.dp))
             }
             // common mistake box: red header, wrong form struck through, correct form in green
@@ -153,7 +153,7 @@ fun ChatScreen(app: AppController, ui: Int) {
     }
 
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().imePadding()) {
-        ScreenHeader(u.role?.pl ?: u.title) { app.platform.tts.stop(); app.platform.stt.cancel(); app.screen = Screen.Home }
+        ScreenHeader(u.role?.title ?: u.title) { app.platform.tts.stop(); app.platform.stt.cancel(); app.screen = Screen.Home }
         if (!app.ai.configured) {
             Column(Modifier.padding(24.dp)) {
                 Fox(72.dp)
@@ -177,9 +177,9 @@ fun ChatScreen(app: AppController, ui: Int) {
         error?.let { Text(it, color = C.BadDeep, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp)) }
         if (busy) Text(stringResource(Res.string.chat_thinking), color = C.Muted, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         if (summary == null) {
-            Text(stringResource(Res.string.chat_counter, turns, maxTurns, LanguageNames.adverb(app.courseInfo.id)), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
+            Text(stringResource(Res.string.chat_counter, turns, maxTurns, LanguageNames.adverb(app.courseInfo.language)), color = C.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(input, { input = it }, Modifier.weight(1f), placeholder = { Text(stringResource(Res.string.chat_placeholder, LanguageNames.adverb(app.courseInfo.id))) }, enabled = !busy && turns < maxTurns, maxLines = 3)
+                OutlinedTextField(input, { input = it }, Modifier.weight(1f), placeholder = { Text(stringResource(Res.string.chat_placeholder, LanguageNames.adverb(app.courseInfo.language))) }, enabled = !busy && turns < maxTurns, maxLines = 3)
                 if (app.micOn) {
                     Spacer(Modifier.width(8.dp))
                     SpeakerButton(52.dp, if (listening) LisIcons.Stop else LisIcons.Mic, stringResource(Res.string.cd_speak)) {

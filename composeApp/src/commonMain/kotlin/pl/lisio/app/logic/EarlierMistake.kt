@@ -39,7 +39,7 @@ data class EarlierMistake(val answer: String?, val type: MistakeType?, val time:
         private fun acceptedNow(answer: String, ex: Ex, course: Course): Boolean {
             val lang = LanguageProfiles.of(course.language)
             return when (ex) {
-                is Ex.Type -> normAnswer(answer, lang) in (ex.w.alts + ex.w.en).map { normAnswer(it, lang) }
+                is Ex.Type -> normAnswer(answer, lang) in (ex.w.alts + ex.w.text).map { normAnswer(it, lang) }
                 is Ex.Build -> SentenceChecker(course).check(answer, ex.s) is SentenceResult.Correct
                 is Ex.Gw -> SentenceChecker(course).check(answer, ex.g) is SentenceResult.Correct
                 else -> false

@@ -9,8 +9,10 @@ Course content is app content, so it stays in Polish (translations, explanations
 
 - File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
 - Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam) and Spanish A1 (`es-a1.json`, 22 units, Spain Spanish; AI-written and self-reviewed, no human review yet)
-- Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<lang>-<level>.json`; the file has `"language": "en"`
-- Explanation language: `CourseInfo.from` (today always `pl`) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md))
+- Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<course>-<level>.json`; the file has `"language": "en"`
+- Explanation language: `CourseInfo.from` (today always `pl`) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md)). The file repeats it as `"from"` when it is not `pl`
+- Code of a course: the target language (`en`, `es`), and for a course not explained in Polish also the explanation language (`pl-en`), see `courseId()`. Content IDs, file names and keys of the progress start with it
+- Names of the fields say nothing about the language (#230): `text` is in the target language, `translation` in the explanation language
 - Loading: `App.kt` reads the chosen level and the levels below it (`CourseInfo.ready`) → `Json { ignoreUnknownKeys = true }` → `Course`
 - Models: [`model/Course.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/model/Course.kt)
 - Levels: `CourseInfo.levels`. A level with `visible = false` is still being written and opens only in debug builds. How to add one: [11](11-guides.md#new-level-eg-a2)
@@ -27,10 +29,10 @@ Course
 │  ├─ title, desc, cover (key from `ArtKeys.COVERS`, e.g. "greetings")
 │  ├─ scene?                           key from `ArtKeys.SCENES`, only in the first unit of a section
 │  ├─ words: [Word]                    10 or 12 (two lessons take half each)
-│  │  └─ en, pl, img, alts?, ex?       alts = accepted answer variants (hi ↔ hello); ex = {en, pl} example for words that need context (because)
+│  │  └─ text, translation, img, alts?, ex?   alts = accepted answer variants (hi ↔ hello); ex = {text, translation} example for words that need context (because)
 │  ├─ sent: [Sentence]                 10 sentences (lessons take ranges 0–3, 3–6, 5–9); alts? = other correct translations
-│  │  └─ en, pl
-│  ├─ more?: [Sentence]                extra sentences for reviews (#117): en, pl, w = {word id: form in the sentence}
+│  │  └─ text, translation
+│  ├─ more?: [Sentence]                extra sentences for reviews (#117): text, translation, w = {word id: form in the sentence}
 │  ├─ gram: Grammar
 │  │  ├─ topic
 │  │  ├─ cards: [GramCard]             3–4 cards: h (heading), body (HTML), ex: [Sentence]
@@ -39,17 +41,17 @@ Course
 │  │  └─ quiz: [Quiz]                  6–7 questions: q, o[0] = CORRECT, o[1..] = distractors, why (plain text), typed? (the rule to be written, see §2)
 │  ├─ story: Story
 │  │  ├─ title, who: [{id, name, avatar, pitch}]  avatar = key from `ArtKeys.AVATARS`; pitch = text-to-speech voice pitch
-│  │  ├─ lines: [{who, en, pl}]        6–8 lines
+│  │  ├─ lines: [{who, text, translation}]   6–8 lines
 │  │  └─ q: [{at, q, o}]               at = line number (from 1) after which the question appears; o[0] correct
 │  ├─ cando: [String]                  2 "I can…" statements, shown after completing the unit
-│  ├─ role?: { pl, ai, start }         AI role-play: description in Polish, instruction for the AI in English, first AI line
+│  ├─ role?: { title, ai, start }      AI role-play: title in the explanation language, instruction for the AI in English, first AI line
 │  └─ write?: { p, ex }                "Write about yourself" task: prompt in Polish + example
 ├─ pairs: [PairGroup]                  minimal pairs (pronunciation practice)
-│  └─ sound, tip (HTML), pairs: [{a, b, aPl, bPl}]
+│  └─ sound, tip (HTML), pairs: [{a, b, aTranslation, bTranslation}]
 ├─ tasks?: [Situation]                 real-life situations, one per section (#121): id, title, scene, name, avatar, turns, end
 │                                       turn = line, goal (Polish), model, hint, ok ("(a|b)" choices, "*" = own words), key (groups of phrases)
 └─ exam?: { tasks: [ExamTask] }        texts for the final exam, never shown in lessons
-   └─ id, skill ("listen" | "read"), title, who (listen only), lines: [{who, en}], q: [Quiz]
+   └─ id, skill ("listen" | "read"), title, who (listen only), lines: [{who, text}], q: [Quiz]
 ```
 
 ### Conventions the code relies on
@@ -61,13 +63,13 @@ Course
 | The unit number in IDs is not its position | New units can be inserted anywhere; `assign_content_ids.py` gives them the next free number | Reused IDs would mix up saved progress |
 | Unit `cover` and `scene` and speaker `avatar` are keys from `model/ArtKeys.kt` ([08 §4](08-ui-and-design-system.md#4-pictures-of-the-app)); the avatar fits the person (a waiter looks like a waiter) | The validator reports unknown keys, `ArtTest` missing pictures | — |
 | ≥ 4 words with a picture and no `ex` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
-| `sent.alts` lists every other natural translation of `pl`; `(a\|b)` = choice, `(a \|)` = may be left out | Typed sentences ([04](04-learning-engine.md#typed-sentences)) accept them | A correct answer is called wrong |
+| `sent.alts` lists every other natural version of `text`; `(a\|b)` = choice, `(a \|)` = may be left out | Typed sentences ([04](04-learning-engine.md#typed-sentences)) accept them | A correct answer is called wrong |
 | `more` uses only words and grammar taught in this or an earlier unit; every word appears in at least 3 different sentences | `python scripts/word_coverage.py` reports both, `--write` fills `w` after an edit | A review asks for something never taught |
 | `sent` has ≥ 7 items | Lesson II takes `subList(3, 7)` | Fewer sentences in the lesson |
-| `quiz[].typed`: `kind` is `gap`, `fix`, `ask` or `neg`; `a` + `alts` list **every** correct answer; `fix` has the Polish meaning in `pl`; at least 3 per unit | Written grammar (`Ex.Gw`); the validator checks that the answers pass and the prompt itself does not | A correct answer is called wrong |
+| `quiz[].typed`: `kind` is `gap`, `fix`, `ask` or `neg`; `a` + `alts` list **every** correct answer; `fix` has the meaning in `translation`; at least 3 per unit | Written grammar (`Ex.Gw`); the validator checks that the answers pass and the prompt itself does not | A correct answer is called wrong |
 | `story.q[].at` is within `1..lines.size` | The question appears after line `at` | The question never shows |
 | `story.lines[].who` exists in `who[].id` | Speech bubble and voice | No speaker |
-| Words in `words[].en` have no punctuation | Compared via `normAnswer` | The answer is not accepted |
+| Words in `words[].text` have no punctuation | Compared via `normAnswer` | The answer is not accepted |
 | Leading articles are ignored in answers (English `a/an/the/to`, Spanish `el/la/los/las/un/una/unos/unas`) | `LanguageProfile.normalize` removes them | — (intended) |
 | Sentences start with a capital letter and use only `.` `,` `!` `?` (Spanish also `¿` `¡`) | `LanguageProfile.tokens` removes only these characters | Tiles with odd punctuation |
 
@@ -83,12 +85,12 @@ The `body`, `mist.why`, `fun` and `tip` fields are rendered by `parseRich` ([`lo
 | `<table><tr><td>` | simple table (attributes such as `class="gt"` are ignored) |
 | `&amp; &lt; &gt; &nbsp; &quot;` | entities |
 
-Other tags are **silently skipped**. `quiz[].why`, `cando` and all `pl`/`en` fields are plain text without HTML.
+Other tags are **silently skipped**. `quiz[].why`, `cando` and all `text`/`translation` fields are plain text without HTML.
 
 ## 3. Editorial rules
 
-1. **Natural Polish, not word-for-word translation.** `"pl": "Miło cię poznać."`, not a literal rendering of "Nice to meet you".
-2. **British or American English?** Text-to-speech uses `en-US`. Where vocabulary differs, the American variant is the main one and the British one goes to `alts` (e.g. `"en": "fall", "alts": ["autumn"]`). *Decision to confirm.*
+1. **Natural Polish, not word-for-word translation.** `"translation": "Miło cię poznać."`, not a literal rendering of "Nice to meet you".
+2. **British or American English?** Text-to-speech uses `en-US`. Where vocabulary differs, the American variant is the main one and the British one goes to `alts` (e.g. `"text": "fall", "alts": ["autumn"]`). *Decision to confirm.*
 3. **Distractors must be plausible**: same part of speech and similar length, but clearly wrong.
 4. **Every mistake has a "why"**: short (one sentence), in Polish, explaining the rule rather than repeating the correct answer.
 5. **Sentences use words from this and earlier units.** A new word in a sentence without introduction is a content bug.
@@ -101,13 +103,12 @@ Other tags are **silently skipped**. `quiz[].why`, `cando` and all `pl`/`en` fie
 ### 4.1 Stable identifiers ([ADR-0004](adr/0004-stable-content-ids.md))
 
 Every unit, word, sentence, grammar question and story question has a permanent `id` (assigned by
-`scripts/assign_content_ids.py`, validated by `ContentIds` in `CourseContentTest`, #17), prefixed with the target language
-so that future courses can share it. Story questions use `en.q.u04.01`. Progress is keyed by these IDs (#18):
+`scripts/assign_content_ids.py`, validated by `ContentIds` in `CourseContentTest`, #17), prefixed with the code of the course. Story questions use `en.q.u04.01`. Progress is keyed by these IDs (#18):
 
 ```json
 { "id": "en.u04.family", "title": "Rodzina", ...,
-  "words": [ { "id": "en.w.mother", "en": "mother", "pl": "mama", "img": "mother" } ],
-  "sent":  [ { "id": "en.s.u04.01", "en": "This is my mother.", "pl": "To jest moja mama." } ],
+  "words": [ { "id": "en.w.mother", "text": "mother", "translation": "mama", "img": "mother" } ],
+  "sent":  [ { "id": "en.s.u04.01", "text": "This is my mother.", "translation": "To jest moja mama." } ],
   "gram": { "quiz": [ { "id": "en.g.u04.01", "q": "...", "o": ["..."] } ] } }
 ```
 
@@ -122,7 +123,7 @@ Migration (done, #18): a one-time mapping `w|A1|<unit>|<idx>` → `id` based on 
 ### 4.2 Package metadata
 
 ```json
-{ "schemaVersion": 2, "contentVersion": "2026.12.1", "language": "en", "uiLanguage": "pl",
+{ "schemaVersion": 2, "contentVersion": "2026.12.1", "language": "en", "from": "pl",
   "level": "A1", "units": [...], "pairs": [...] }
 ```
 
@@ -134,14 +135,14 @@ Migration (done, #18): a one-time mapping `w|A1|<unit>|<idx>` → `id` based on 
 A single 112 KB file is hard to review in diffs. Target layout:
 
 ```
-content/en-pl/a1/
+content/en/a1/
 ├─ course.yaml            metadata, unit order, sections
 ├─ u01-greetings.yaml     one unit = one file
 ├─ ...
 └─ pairs.yaml
 ```
 
-A `:tools:content` tool (or a simple script to start with) **validates and merges** the sources into `composeResources/files/en-pl-a1.json`. It runs in CI.
+A `:tools:content` tool (or a simple script to start with) **validates and merges** the sources into `composeResources/files/en-a1.json`. It runs in CI.
 
 ### 4.4 Validation
 

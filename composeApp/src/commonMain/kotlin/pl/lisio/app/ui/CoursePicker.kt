@@ -57,12 +57,12 @@ fun CourseChoices(app: AppController) {
             val current = info.id == app.courseInfo.id
             OptionCard(Modifier.fillMaxWidth(), selected = current && app.st.courseChosen, onClick = { app.switchCourse(info.id) }) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(48.dp).clip(CircleShape).background(badgeColor(info.id)), contentAlignment = Alignment.Center) {
-                        Text(info.id.uppercase(), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                    Box(Modifier.size(48.dp).clip(CircleShape).background(badgeColor(info.language)), contentAlignment = Alignment.Center) {
+                        Text(info.language.uppercase(), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(LanguageNames.name(info.id), fontWeight = FontWeight.Black, fontSize = 18.sp)
+                        Text(LanguageNames.name(info.language), fontWeight = FontWeight.Black, fontSize = 18.sp)
                         Text(stringResource(Res.string.course_levels, info.ready(app.platform.debugBuild).joinToString(", ") { it.level }), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         ExplainedIn(info)
                     }

@@ -55,7 +55,7 @@ class TypedGrammarTest {
         fun problems(t: TypedGrammar) = ContentValidator.validate(course(t)).filter { "typed grammar" in it }
         assertTrue(problems(gap("She ___ here. (be)", "is")).isEmpty())
         assertTrue(problems(gap("She here.", "is")).any { "gaps" in it })
-        assertTrue(problems(TypedGrammar("fix", "I am here.", "I'm here.", pl = "Jestem tutaj.")).any { "prompt itself" in it })
+        assertTrue(problems(TypedGrammar("fix", "I am here.", "I'm here.", translation = "Jestem tutaj.")).any { "prompt itself" in it })
         assertTrue(problems(TypedGrammar("turn", "I am here.", "Am I here?")).any { "unknown kind" in it })
     }
 }

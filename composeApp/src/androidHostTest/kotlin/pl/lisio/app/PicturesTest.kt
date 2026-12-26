@@ -48,7 +48,7 @@ class PicturesTest {
                 repeat(5) {
                     (1..2).flatMap { factory.lesson(ui, it) }.filterIsInstance<Ex.Pick>().forEach { pick ->
                         seen++
-                        pick.opts.filter { it != pick.w }.forEach { assertFalse(SimilarPictures.similar(it.img, pick.w.img), "${pick.w.en} / ${it.en}") }
+                        pick.opts.filter { it != pick.w }.forEach { assertFalse(SimilarPictures.similar(it.img, pick.w.img), "${pick.w.text} / ${it.text}") }
                     }
                 }
             }

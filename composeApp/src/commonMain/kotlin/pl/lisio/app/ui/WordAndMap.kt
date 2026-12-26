@@ -53,16 +53,16 @@ private fun Label(text: String) {
 /** Picture next to the word; under each other when the word would not fit in one piece. */
 @Composable
 private fun WordHeading(w: Word, debug: Boolean) = BoxWithConstraints(Modifier.fillMaxWidth()) {
-    val longest = w.en.split(' ').maxOf { it.length }
+    val longest = w.text.split(' ').maxOf { it.length }
     val letter = with(LocalDensity.current) { 30.sp.toDp() } * .62f
     val beside = maxWidth - 160.dp >= letter * longest
     val size = 30.sp * minOf(1f, maxWidth / (letter * longest))
     val align = if (beside) TextAlign.Start else TextAlign.Center
     val texts: @Composable (Modifier) -> kotlin.Unit = { modifier ->
         Column(modifier) {
-            Text(foreign(w.en), Modifier.asHeading().fillMaxWidth(), fontWeight = FontWeight.Black, fontSize = size, lineHeight = size * 1.13f, textAlign = align)
+            Text(foreign(w.text), Modifier.asHeading().fillMaxWidth(), fontWeight = FontWeight.Black, fontSize = size, lineHeight = size * 1.13f, textAlign = align)
             if (w.alts.isNotEmpty()) Text(foreign(w.alts.joinToString(" · ")), Modifier.fillMaxWidth(), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = align)
-            Text(w.pl, Modifier.fillMaxWidth().padding(top = 4.dp), color = C.PrimaryDeep, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = align)
+            Text(w.translation, Modifier.fillMaxWidth().padding(top = 4.dp), color = C.PrimaryDeep, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = align)
         }
     }
     if (beside) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -100,7 +100,7 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
     val now = app.now()
     val mem = app.st.mem[key]
     val strength = Memory.strength(app.st, key, now)
-    val examples = remember(ui, wi) { WordInfo.examples(course, ui, w.en) }
+    val examples = remember(ui, wi) { WordInfo.examples(course, ui, w.text) }
     val tts = app.platform.tts.available
     val back = { app.screen = Screen.Home }
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
@@ -108,9 +108,9 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             WordHeading(w, app.platform.debugBuild)
             if (tts) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Btn3D(stringResource(Res.string.word_listen), Modifier.weight(1f), color = C.Ok, shadow = C.OkDark) { app.platform.tts.speak(w.en) }
+                Btn3D(stringResource(Res.string.word_listen), Modifier.weight(1f), color = C.Ok, shadow = C.OkDark) { app.platform.tts.speak(w.text) }
                 Btn3D(stringResource(Res.string.listen_slow), Modifier.width(96.dp), color = C.OkLight, shadow = C.Line, textColor = C.OkDeep) {
-                    app.platform.tts.speak(w.en, slow = true)
+                    app.platform.tts.speak(w.text, slow = true)
                 }
             }
             SectionCard {
@@ -144,11 +144,11 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                 Label(stringResource(Res.string.word_examples))
                 examples.forEachIndexed { i, s ->
                     if (i > 0) Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(C.Line))
-                    Row(Modifier.fillMaxWidth().padding(top = if (i == 0) 8.dp else 0.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, enabled = tts) { app.platform.tts.speak(s.en) },
+                    Row(Modifier.fillMaxWidth().padding(top = if (i == 0) 8.dp else 0.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, enabled = tts) { app.platform.tts.speak(s.text) },
                         verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(highlight(s.en, w.en), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                            Text(s.pl, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(highlight(s.text, w.text), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                            Text(s.translation, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                         if (tts) LisIcon(LisIcons.Speaker, C.OkText, 20.dp, stringResource(Res.string.cd_listen))
                     }
@@ -192,7 +192,7 @@ fun CourseMapScreen(app: AppController) {
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         BackHeader(
             stringResource(Res.string.map_title),
-            counted(Res.array.map_sub, n, LanguageNames.name(app.courseInfo.id), app.st.level, n),
+            counted(Res.array.map_sub, n, LanguageNames.name(app.courseInfo.language), app.st.level, n),
         ) { app.screen = Screen.Home }
         Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             ProgressBar(unitsDone.toFloat() / maxOf(1, n), Modifier.weight(1f), height = 10.dp)

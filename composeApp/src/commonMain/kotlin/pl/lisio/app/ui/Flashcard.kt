@@ -31,25 +31,25 @@ import pl.lisio.app.resources.*
 @Composable
 internal fun FlashEx(app: AppController, lc: LessonController, ex: Ex.Flash, footer: FooterState) {
     val turned = lc.turned
-    val example = remember(ex) { WordInfo.examples(app.known, ex.ui, ex.w.en, max = 1).firstOrNull() }
-    Title(stringResource(if (turned) Res.string.flash_rate_title else Res.string.flash_title, LanguageNames.adverb(app.courseInfo.id)))
+    val example = remember(ex) { WordInfo.examples(app.known, ex.ui, ex.w.text, max = 1).firstOrNull() }
+    Title(stringResource(if (turned) Res.string.flash_rate_title else Res.string.flash_title, LanguageNames.adverb(app.courseInfo.language)))
     OptionCard(Modifier.fillMaxWidth(), radius = 24.dp, onClick = if (turned) null else lc::turnCard) {
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             // the answer matters more than the picture when they do not fit together above the ratings
             val cramped = turned && LocalExerciseHeight.current / LocalDensity.current.fontScale < 380.dp
             if (ex.w.img.isNotEmpty() && !cramped) WordPicture(ex.w.img, Modifier.size(if (turned) 120.dp else 180.dp), corner = 18.dp, debug = app.platform.debugBuild)
-            Text(ex.w.pl, Modifier.padding(top = if (cramped) 0.dp else 12.dp), color = if (turned) C.Muted else C.Text, fontSize = if (turned) 18.sp else 26.sp, lineHeight = if (turned) 23.sp else 32.sp,
+            Text(ex.w.translation, Modifier.padding(top = if (cramped) 0.dp else 12.dp), color = if (turned) C.Muted else C.Text, fontSize = if (turned) 18.sp else 26.sp, lineHeight = if (turned) 23.sp else 32.sp,
                 fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
             if (turned) {
                 Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    SayButton(app, ex.w.en)
-                    Text(foreign(ex.w.en), Modifier.padding(start = 12.dp), autoSize = WholeWords(28.sp), fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Black)
+                    SayButton(app, ex.w.text)
+                    Text(foreign(ex.w.text), Modifier.padding(start = 12.dp), autoSize = WholeWords(28.sp), fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Black)
                 }
                 if (ex.w.alts.isNotEmpty()) Text(stringResource(Res.string.flash_also, ex.w.alts.joinToString(", ")), Modifier.padding(top = 4.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center)
                 if (example != null) {
                     Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(1.dp).background(C.Line))
-                    Text(foreign(example.en), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
-                    Text(example.pl, Modifier.padding(top = 2.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
+                    Text(foreign(example.text), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
+                    Text(example.translation, Modifier.padding(top = 2.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
                 }
             }
         }

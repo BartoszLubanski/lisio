@@ -119,8 +119,8 @@ class ExerciseFactory(
         val seen = mutableSetOf<String>()
         val out = mutableListOf<String>()
         fun add(w: String) { val k = w.lowercase(); if (w.isEmpty() || k in ex || k in seen) return; seen += k; out += w }
-        unit.words.forEach { if (' ' !in it.en) add(it.en) }
-        unit.sent.forEach { s -> tokens(s.en, lang).forEachIndexed { i, t -> add(if (i == 0 && !lang.keepsCapital(t)) t.lowercase() else t) } }
+        unit.words.forEach { if (' ' !in it.text) add(it.text) }
+        unit.sent.forEach { s -> tokens(s.text, lang).forEachIndexed { i, t -> add(if (i == 0 && !lang.keepsCapital(t)) t.lowercase() else t) } }
         return out
     }
 
@@ -156,7 +156,7 @@ class ExerciseFactory(
             // repeated after the speaker until it has been said well once
             SPEAK -> Ex.Speak(ui, s, key, tag, shadow = audioOn && (st.mem[key]?.s?.get(Skill.SAY.code)?.b ?: 0) < 1)
             else -> {
-                val tk = tokens(s.en, lang)
+                val tk = tokens(s.text, lang)
                 val extra = poolFor(unit, tk).sample(if (tk.size <= 3) 2 else 3)
                 Ex.Build(ui, s, tk, (tk + extra).shuffled(rnd), t == LISTEN, key, tag)
             }
@@ -166,14 +166,14 @@ class ExerciseFactory(
     /** [blank] = index of the missing word; by default a word of the unit. */
     private fun fill(ui: Int, s: Sentence, key: String?, tag: ExTag?, blank: Int? = null): Ex.Fill {
         val unit = u(ui)
-        val tk = tokens(s.en, lang)
-        val uw = unit.words.flatMap { listOf(it.en) + it.alts }.map { it.lowercase() }.toSet()
+        val tk = tokens(s.text, lang)
+        val uw = unit.words.flatMap { listOf(it.text) + it.alts }.map { it.lowercase() }.toSet()
         var cand = tk.indices.filter { tk[it].lowercase() in uw }
         if (cand.isEmpty()) cand = tk.indices.filter { tk[it].length >= 4 }
         if (cand.isEmpty()) cand = tk.indices.toList()
         val bi = blank ?: cand.pick()
         val ans = tk[bi]
-        val unitWords = unit.words.map { it.en }.filter { ' ' !in it && !it.equals(ans, ignoreCase = true) }
+        val unitWords = unit.words.map { it.text }.filter { ' ' !in it && !it.equals(ans, ignoreCase = true) }
         var dis = if (ans.lowercase() in uw) unitWords.sample(2) else emptyList()
         if (dis.size < 2) dis = dis + poolFor(unit, tk).filter { it !in dis }.sample(2 - dis.size)
         val opts = (listOf(ans) + dis).shuffled(rnd).map { if (bi == 0) it.replaceFirstChar { c -> c.uppercaseChar() } else it }
@@ -217,8 +217,8 @@ class ExerciseFactory(
     private fun wordInContext(key: String, ui: Int, w: Word, write: Boolean, tag: ExTag?): Ex? {
         val (_, s) = newSentence(key) ?: return null
         val form = s.words.getValue(key)
-        if (write) return Ex.Type(ui, w.copy(en = form, alts = if (normAnswer(form, lang) == normAnswer(w.en, lang)) w.alts else emptyList()), false, key, tag, s)
-        val at = tokens(s.en, lang).indexOfFirst { it.equals(form, ignoreCase = true) }
+        if (write) return Ex.Type(ui, w.copy(text = form, alts = if (normAnswer(form, lang) == normAnswer(w.text, lang)) w.alts else emptyList()), false, key, tag, s)
+        val at = tokens(s.text, lang).indexOfFirst { it.equals(form, ignoreCase = true) }
         return if (at < 0) null else fill(ui, s, key, tag, at)
     }
 
@@ -367,12 +367,12 @@ class ExerciseFactory(
             steps += Ex.SLine(ui, i + 1, if (audioOn && s.q.any { it.at > i }) heardBefore(s, i + 1) else i + 1)
             s.q.filter { it.at == i + 1 }.forEach { steps += storyQuestion(ui, it) }
         }
-        val cand = s.lines.filter { tokens(it.en, lang).size in 3..8 }
+        val cand = s.lines.filter { tokens(it.text, lang).size in 3..8 }
         if (cand.isNotEmpty()) {
             val ln = cand.pick()
-            val tk = tokens(ln.en, lang)
+            val tk = tokens(ln.text, lang)
             val extra = poolFor(unit, tk).sample(3)
-            steps += Ex.Build(ui, Sentence(ln.en, ln.pl), tk, (tk + extra).shuffled(rnd), false, null, ExTag.StorySentence)
+            steps += Ex.Build(ui, Sentence(ln.text, ln.translation), tk, (tk + extra).shuffled(rnd), false, null, ExTag.StorySentence)
         }
         return steps
     }

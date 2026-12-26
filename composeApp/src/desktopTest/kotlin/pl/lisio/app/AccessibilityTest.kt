@@ -111,12 +111,12 @@ class AccessibilityTest : ScreenShots() {
     /** Which words are asked is a matter of chance, so the longest meanings of the course are checked one by one (#249). */
     @Test fun aFontTwiceAsLargeBreaksNoLongAnswerOfASpeedRound() {
         val a = busy(ThemeMode.LIGHT)
-        val longest = levels().flatMap { c -> c.units.flatMap { it.words }.sortedByDescending { longestWord(it.pl) }.take(8).map { c to it } }
+        val longest = levels().flatMap { c -> c.units.flatMap { it.words }.sortedByDescending { longestWord(it.translation) }.take(8).map { c to it } }
         val faults = longest.flatMap { (c, w) ->
             val round = SpeedSession(c, listOf(w.id), Random(1)).apply { started = true }
             TestScene(360, 780, Density(1f, 2f)) { LisTheme { WindowFrame { SpeedRoundScreen(a, round) } } }.use { scene ->
                 repeat(20) { Thread.sleep(5); scene.render((it + 1) * 1_000_000L) }
-                assertTrue(scene.spoken().any { w.pl in it.words }, "${w.pl} is on the screen")
+                assertTrue(scene.spoken().any { w.translation in it.words }, "${w.translation} is on the screen")
                 brokenWords(scene)
             }
         }
@@ -126,7 +126,7 @@ class AccessibilityTest : ScreenShots() {
     @Test fun aFontTwiceAsLargeBreaksNoLongWordOfALesson() {
         val a = busy(ThemeMode.LIGHT)
         val tasks = levels().flatMap { c ->
-            c.units.flatMap { it.sent }.sortedByDescending { longestWord(it.pl) }.take(4).map { Ex.Write(0, it, it.id) } +
+            c.units.flatMap { it.sent }.sortedByDescending { longestWord(it.translation) }.take(4).map { Ex.Write(0, it, it.id) } +
                 c.units.map { it.gram.funFact }.sortedByDescending(::longestWord).take(4).map { Ex.GFun(it) }
         }
         val faults = tasks.flatMap { ex ->
@@ -213,7 +213,7 @@ class AccessibilityTest : ScreenShots() {
             assertTrue(lc.stepId != step, "and goes on to the next task")
         }
         while (lc.current !is Ex.Pick) answer(lc, true)
-        val options = (lc.current as Ex.Pick).opts.map { it.pl }
+        val options = (lc.current as Ex.Pick).opts.map { it.translation }
         walk({ LessonScreen(a, lc) }) {
             var n = 0
             while (focused()?.words !in options) { press(Key.Tab); assertTrue(n++ < 10, "Tab gets to the answers") }

@@ -180,7 +180,7 @@ private fun PlacementCard(app: AppController) {
         LisIcon(LisIcons.Star, C.Gold, 26.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(Res.string.path_placement_title, LanguageNames.genitive(app.courseInfo.id)), fontWeight = FontWeight.Black, fontSize = 16.sp, lineHeight = 20.sp)
+            Text(stringResource(Res.string.path_placement_title, LanguageNames.genitive(app.courseInfo.language)), fontWeight = FontWeight.Black, fontSize = 16.sp, lineHeight = 20.sp)
             Text(stringResource(Res.string.path_placement_sub), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp)
         }
         LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp)

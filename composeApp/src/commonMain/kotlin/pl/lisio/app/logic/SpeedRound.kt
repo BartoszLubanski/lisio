@@ -9,7 +9,7 @@ import kotlin.random.Random
 
 /** A known word and four meanings, one of them right. */
 data class SpeedQuestion(val word: Word, val options: List<String>) {
-    val right: Int get() = options.indexOf(word.pl)
+    val right: Int get() = options.indexOf(word.translation)
 }
 
 /** Speed round (#90): as many meanings of known words as possible in a minute. It trains fluency, not new material. */
@@ -27,7 +27,7 @@ object SpeedRound {
         val at = requireNotNull(Memory.parse(key, course)) { "$key is not in the course" }
         val words = course.units[at.unit].words
         val w = words[at.index]
-        return SpeedQuestion(w, (otherMeanings(w, words).shuffled(rnd).take(3) + w.pl).shuffled(rnd))
+        return SpeedQuestion(w, (otherMeanings(w, words).shuffled(rnd).take(3) + w.translation).shuffled(rnd))
     }
 
     /** Saves an answer to the item's memory (see [Memory.recogniseQuickly]) and the answer log. */
@@ -41,6 +41,6 @@ object SpeedRound {
 
 /** Polish meanings of [words] that would be wrong for [w]: words that share a meaning with it are left out. */
 internal fun otherMeanings(w: Word, words: List<Word>): List<String> =
-    words.filter { it != w && meanings(it).intersect(meanings(w)).isEmpty() }.map { it.pl }.distinct()
+    words.filter { it != w && meanings(it).intersect(meanings(w)).isEmpty() }.map { it.translation }.distinct()
 
-private fun meanings(w: Word) = w.pl.lowercase().split(',').map { it.substringBefore('(').trim() }.toSet()
+private fun meanings(w: Word) = w.translation.lowercase().split(',').map { it.substringBefore('(').trim() }.toSet()

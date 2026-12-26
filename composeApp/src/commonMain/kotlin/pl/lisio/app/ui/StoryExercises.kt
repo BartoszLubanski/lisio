@@ -35,17 +35,17 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean, shown
                 Column(
                     Modifier.widthIn(max = 270.dp).clip(RoundedCornerShape(16.dp)).background(if (right) C.PrimaryLight else C.Surface)
                         .border(1.dp, C.Line, RoundedCornerShape(16.dp))
-                        .clickable(role = Role.Button, onClickLabel = stringResource(if (i < shown) Res.string.a11y_story_line else Res.string.cd_listen)) { if (i < shown) tr = !tr; app.platform.tts.speak(ln.en, pitch = sp.pitch) }
+                        .clickable(role = Role.Button, onClickLabel = stringResource(if (i < shown) Res.string.a11y_story_line else Res.string.cd_listen)) { if (i < shown) tr = !tr; app.platform.tts.speak(ln.text, pitch = sp.pitch) }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Text(sp.name, fontSize = 11.sp, color = C.Muted, fontWeight = FontWeight.Black)
-                    if (i < shown) Text(foreign(ln.en), fontSize = 16.5.sp, fontWeight = FontWeight.ExtraBold, color = if (dim) C.Muted else C.Text)
+                    if (i < shown) Text(foreign(ln.text), fontSize = 16.5.sp, fontWeight = FontWeight.ExtraBold, color = if (dim) C.Muted else C.Text)
                     else Row(verticalAlignment = Alignment.CenterVertically) {
                         LisIcon(LisIcons.Speaker, C.OkText, 20.dp)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(Res.string.ex_story_hidden), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = C.Muted)
                     }
-                    if (tr && i < shown) Text(ln.pl, fontSize = 13.5.sp, color = C.Muted, fontWeight = FontWeight.Bold)
+                    if (tr && i < shown) Text(ln.translation, fontSize = 13.5.sp, color = C.Muted, fontWeight = FontWeight.Bold)
                 }
                 if (right) { Spacer(Modifier.width(8.dp)); Avatar(sp.avatar, 38.dp) }
             }
@@ -68,7 +68,7 @@ internal fun StoryLineEx(app: AppController, lc: LessonController, ex: Ex.SLine,
         delay(250)
         val ln = story.lines[ex.n - 1]
         val pitch = story.who.firstOrNull { it.id == ln.who }?.pitch ?: 1f
-        if (app.speaksAlone) app.platform.tts.speak(ln.en, pitch = pitch)
+        if (app.speaksAlone) app.platform.tts.speak(ln.text, pitch = pitch)
     }
 }
 
@@ -83,7 +83,7 @@ internal fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq
         val story = app.known.units[ex.ui].story
         // on its own (catching up) the question has not been preceded by the lines, so they play at once
         var plays by remember(ex) { mutableStateOf(if (lc.mode is LessonMode.Session) 1 else 0) }
-        LaunchedEffect(ex, plays) { if (plays > 0) playLines(app.platform.tts, story.lines.subList(ex.shown, ex.n).map { it.who to it.en }, story.who) }
+        LaunchedEffect(ex, plays) { if (plays > 0) playLines(app.platform.tts, story.lines.subList(ex.shown, ex.n).map { it.who to it.text }, story.who) }
         Spacer(Modifier.height(12.dp))
         GhostBtn(stringResource(Res.string.ex_story_play), Modifier.fillMaxWidth()) { plays++ }
         if (lc.mode is LessonMode.Session) CantListen(lc, locked) else if (!locked) SkipLink(Res.string.ex_story_show_text) { lc.showStoryText() }

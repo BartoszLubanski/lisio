@@ -142,8 +142,8 @@ private fun LazyListScope.row(key: String, content: @Composable ColumnScope.() -
 private fun TopBar(app: AppController, onLevels: () -> kotlin.Unit) {
     val st = app.st
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val full = LanguageNames.name(app.courseInfo.id)
-        val name = if (maxWidth < 350.dp || LocalDensity.current.fontScale > 1.05f) app.courseInfo.id.uppercase() else full
+        val full = LanguageNames.name(app.courseInfo.language)
+        val name = if (maxWidth < 350.dp || LocalDensity.current.fontScale > 1.05f) app.courseInfo.language.uppercase() else full
         val change = stringResource(Res.string.cd_change_level)
         Row(Modifier.fillMaxWidth().height(TOP_BAR).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) {
@@ -365,11 +365,11 @@ private fun WordRow(app: AppController, w: Word, strength: Int, onClick: () -> k
         WordPicture(w.img, Modifier.size(60.dp), corner = 14.dp, debug = app.platform.debugBuild)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(foreign(w.en), fontWeight = FontWeight.Black, autoSize = WholeWords(17.sp), fontSize = 17.sp)
-            Text(w.pl, color = C.Muted, fontSize = 14.sp)
+            Text(foreign(w.text), fontWeight = FontWeight.Black, autoSize = WholeWords(17.sp), fontSize = 17.sp)
+            Text(w.translation, color = C.Muted, fontSize = 14.sp)
         }
         if (strength > 0) StrengthBars(strength) else Pill(stringResource(Res.string.words_new), C.PrimaryLight, C.PrimaryDeep)
-        if (app.platform.tts.available) { Spacer(Modifier.width(10.dp)); SpeakerButton(44.dp) { app.platform.tts.speak(w.en) } }
+        if (app.platform.tts.available) { Spacer(Modifier.width(10.dp)); SpeakerButton(44.dp) { app.platform.tts.speak(w.text) } }
     }
 }
 

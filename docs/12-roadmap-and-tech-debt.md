@@ -114,7 +114,8 @@ Decision: [ADR-0015](adr/0015-interface-languages.md). Today's courses stay expl
 | Courses know the language they are explained in (#229) | S | ✅ |
 | Neutral names of content fields, course codes like `pl-en` (#230) | M | ✅ |
 | Polish as a target language: answer checking and content tools (#231) | M | ✅ |
-| Polish A1 for English speakers, pilot of three units (#232) | L | ⬜ to decide |
+| Polish A1 for English speakers, plan and pilot of three units, hidden (#232) | L | ✅ to be read by the maintainer |
+| Polish A1 for English speakers, units 4–48 ([plan](03-course-content.md#polish-a1-for-english-speakers)) | L | ⬜ after the pilot is read |
 
 ## Stage 2: Desktop
 

@@ -206,6 +206,10 @@ object SimilarPictures {
         "thief: steal escape arrest",
         "escape prison",
         "banknote cash-machine",
+        // Polish A1
+        "work busy",
+        "new car",
+        "house: flat building evening",
     ).flatMap(::group)
 
     /** "a b c": each looks like the others. "a: b c": only `a` looks like them. */

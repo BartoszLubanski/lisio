@@ -24,7 +24,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** Exercises of a course that teaches Polish (#231); no such course exists yet, so the sentences are written here. */
+/** Exercises of a course that teaches Polish (#231); the sentences are written here, so that changes to the course do not break them. */
 class PolishScreensTest : ScreenShots() {
     private val home = Sentence("Mama jest w domu.", "Mum is at home.", "pl-en.s.u01.01", alts = listOf("Mama / jest / w domu"))
 

@@ -110,6 +110,22 @@ class CourseContentTest {
         }
     }
 
+    /** Polish shows the meaning in endings (#232): the wrong form is never accepted, and the other gender of the speaker always is. */
+    @Test fun polishFormsAreToldApart() {
+        val polish = courses.first { it.id == "pl-en" }
+        val checker = SentenceChecker(polish)
+        fun check(model: String, answer: String) = checker.check(answer, polish.units.flatMap { it.sent + it.more }.first { it.text == model })
+        listOf(
+            "Jestem zmęczony." to "Jestem zmęczona.", "Nie jestem chory." to "Nie jestem chora.", "Skąd jesteś?" to "Skąd pani jest?", "Czy jesteś w domu?" to "Jesteś w domu?",
+            "On jest w pracy." to "Jest w pracy.", "To jest nowy telefon." to "To nowy telefon.", "Miło mi." to "Miło mi panią poznać.",
+        ).forEach { (model, answer) -> assertTrue(check(model, answer) is SentenceResult.Correct, "$model ← $answer") }
+        listOf(
+            "Ona jest głodna." to "Ona jest głodny.", "Ona jest głodna." to "On jest głodny.", "On jest w pracy." to "Ona jest w pracy.", "On jest w pracy." to "On jest w praca.",
+            "Jestem z Polski." to "Jestem z Polska.", "Jestem z Polski." to "Jesteś z Polski.", "Dziecko jest głodne." to "Dziecko jest głodny.", "To jest nowy telefon." to "To jest nowa telefon.",
+            "Kto to jest?" to "Co to jest?", "To jest pani Nowak." to "To jest pan Nowak.", "Czy pani jest zajęta?" to "Czy pani jest zajęty?", "Tak, proszę." to "Tak, prosię.",
+        ).forEach { (model, answer) -> check(model, answer).let { assertTrue(it !is SentenceResult.Correct && it !is SentenceResult.Almost, "$model ← $answer: $it") } }
+    }
+
     @Test fun everyLessonGeneratesValidSteps() {
         for (course in courses) for (seed in 0 until 5) for (ui in course.units.indices) for (l in 0 until 6) {
             val steps = ExerciseFactory(course, AppState(), audioOn = true, now = 0, rnd = Random(seed)).lesson(ui, l)

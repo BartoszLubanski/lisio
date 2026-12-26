@@ -27,7 +27,7 @@ object StateCheck {
             fix(m.bad, COUNT) { m.bad = it }
             m.s.values.forEach { s -> fix(s.b, BOXES) { s.b = it } }
         }
-        st.days.values.forEach { d ->
+        (st.days.values + st.others.values.flatMap { it.days.values }).forEach { d ->
             fix(d.answers, COUNT) { d.answers = it }
             fix(d.good, COUNT) { d.good = it }
             fix(d.reviews, COUNT) { d.reviews = it }
@@ -36,6 +36,13 @@ object StateCheck {
             fix(d.xp, COUNT) { d.xp = it }
             fix(d.seconds, COUNT) { d.seconds = it }
         }
+        st.others.values.forEach { o ->
+            fix(o.xp, COUNT) { o.xp = it }
+            fix(o.lessons, COUNT) { o.lessons = it }
+            fix(o.sessions, COUNT) { o.sessions = it }
+            fix(o.perfectLessons, COUNT) { o.perfectLessons = it }
+        }
+        fix(st.resets, COUNT) { st.resets = it }
         st.courses.values.forEach { c ->
             fix(c.speedBest, COUNT) { c.speedBest = it }
             c.exams.values.forEach { e ->

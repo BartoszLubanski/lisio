@@ -28,7 +28,15 @@ object Journal {
         if (ok) d.good++
         if (outcome.wasReview) { d.reviews++; if (ok) d.reviewsOk++ }
         if (outcome.wasNew) d.newItems++
+        trimDays(st)
+    }
+
+    /** Keeps the newest [DAYS_MAX] days. */
+    fun trimDays(st: AppState) {
         if (st.days.size > DAYS_MAX) st.days.keys.sorted().take(st.days.size - DAYS_MAX).forEach { st.days.remove(it) }
+        val first = st.days.keys.minOrNull() ?: return
+        if (st.days.size == DAYS_MAX) st.frozen.removeAll { it < first }
+        st.others.values.forEach { it.days.keys.retainAll(st.days.keys) }
     }
 
     fun newToday(st: AppState, day: Long): Int = st.days[day]?.newItems ?: 0

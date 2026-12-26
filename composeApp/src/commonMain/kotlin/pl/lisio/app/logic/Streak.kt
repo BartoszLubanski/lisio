@@ -25,6 +25,7 @@ object Streak {
             if (st.streak > 0 && missed <= st.freezes) {
                 st.freezes -= missed
                 st.freezeUsed += missed
+                for (day in st.lastDay + 1 until today) st.frozen += day
                 st.lastDay = today - 1
             } else {
                 st.streak = 0

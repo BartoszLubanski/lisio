@@ -2,7 +2,11 @@ package pl.lisio.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.unit.Density
@@ -37,6 +41,11 @@ class TestScene(width: Int, height: Int, density: Density = Density(1f), content
     fun click(at: Offset) {
         scene.sendPointerEvent(PointerEventType.Press, at)
         scene.sendPointerEvent(PointerEventType.Release, at)
+    }
+
+    @OptIn(InternalComposeUiApi::class)
+    fun press(key: Key) {
+        for (type in listOf(KeyEventType.KeyDown, KeyEventType.KeyUp)) scene.sendKeyEvent(KeyEvent(key, type))
     }
 
     /** Turns the mouse wheel; a positive [by] goes down the page. */

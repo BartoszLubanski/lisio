@@ -94,7 +94,7 @@ internal fun ColumnScope.VoiceCard(app: AppController, onClose: () -> kotlin.Uni
     var canOpen by remember { mutableStateOf(tts.opensVoiceSettings) }
     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(56.dp).clip(CircleShape).background(C.BlueLight), contentAlignment = Alignment.Center) { LisIcon(LisIcons.SpeakerOff, C.BlueText, 30.dp) }
-        Text(missingVoice(app), fontWeight = FontWeight.Black, fontSize = 24.sp, lineHeight = 29.sp)
+        Text(missingVoice(app), Modifier.asHeading(), fontWeight = FontWeight.Black, fontSize = 24.sp, lineHeight = 29.sp)
         Text(stringResource(Res.string.voice_help_text), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp)
         stringArrayResource(tts.guide.steps).forEachIndexed { i, step ->
             Row {

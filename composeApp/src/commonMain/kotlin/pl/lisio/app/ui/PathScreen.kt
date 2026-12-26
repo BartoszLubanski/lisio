@@ -146,7 +146,7 @@ private fun SectionStart(app: AppController, course: Course, section: Int, width
         ) {
             Column(Modifier.weight(1f)) {
                 Text(if (number.isEmpty()) stringResource(Res.string.path_section_plain) else stringResource(Res.string.path_section, number), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-                Text(name, fontWeight = FontWeight.Black, fontSize = 21.sp, lineHeight = 25.sp)
+                Text(name, Modifier.asHeading(), fontWeight = FontWeight.Black, autoSize = WholeWords(21.sp), fontSize = 21.sp, lineHeight = 25.sp)
                 Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     ProgressBar(done.toFloat() / total, Modifier.weight(1f), height = 7.dp)
                     Text(stringResource(Res.string.session_header_count, done, total), Modifier.padding(start = 8.dp), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
@@ -228,13 +228,13 @@ private fun TopicStretch(app: AppController, course: Course, ui: Int, width: Dp)
 private fun TopicSign(app: AppController, course: Course, ui: Int) {
     val u = course.units[ui]
     val done = (0 until LESSONS_PER_UNIT).count { app.isDone(ui, it) }
-    BoxWithConstraints(Modifier.padding(horizontal = 16.dp).widthIn(max = SIGN_WIDTH).fillMaxWidth().signCard().clickable(role = Role.Button) { app.topic = ui to null }) {
+    BoxWithConstraints(Modifier.padding(horizontal = 16.dp).widthIn(max = SIGN_WIDTH).fillMaxWidth().signCard().clickable(role = Role.Button) { app.topic = ui to null }.asHeading()) {
         val cover = if (maxWidth < 320.dp) 88.dp else 112.dp
         Row(Modifier.padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            TopicCover(u.cover, Modifier.size(cover, 70.dp))
+            if (LocalDensity.current.fontScale < LARGE_FONT) TopicCover(u.cover, Modifier.size(cover, 70.dp))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(stringResource(Res.string.path_unit_label, ui + 1), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 17.sp)
-                Text(u.title, fontWeight = FontWeight.Black, fontSize = 18.sp, lineHeight = 22.sp)
+                Text(u.title, fontWeight = FontWeight.Black, autoSize = WholeWords(18.sp), fontSize = 18.sp, lineHeight = 22.sp)
                 Text(u.desc, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (done == LESSONS_PER_UNIT) DoneMark()
@@ -318,16 +318,17 @@ internal fun NextStepBar(app: AppController) {
     val course = app.course ?: return
     val plan = app.plan()
     val step = nextStep(app, course, plan)
-    Row(
-        Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        GoalRing(app.st.dayXp, app.st.goal)
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(stringResource(Res.string.next_step_label), color = C.PrimaryText, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(step.title, fontWeight = FontWeight.Black, fontSize = 15.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    val large = LocalDensity.current.fontScale >= LARGE_FONT
+    Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GoalRing(app.st.dayXp, app.st.goal)
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(stringResource(Res.string.next_step_label), color = C.PrimaryText, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(step.title, fontWeight = FontWeight.Black, autoSize = WholeWords(15.sp), fontSize = 15.sp, lineHeight = 18.sp, maxLines = if (large) 3 else 2, overflow = TextOverflow.Ellipsis)
+            }
+            if (!large) Btn3D(step.button, Modifier.width(IntrinsicSize.Max), compact = true) { app.startPlan(plan) }
         }
-        Btn3D(step.button, Modifier.width(IntrinsicSize.Max), compact = true) { app.startPlan(plan) }
+        if (large) Btn3D(step.button, Modifier.fillMaxWidth().padding(top = 6.dp), compact = true) { app.startPlan(plan) }
     }
 }
 

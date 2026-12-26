@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.luminance
 import pl.lisio.app.ui.DarkColors
 import pl.lisio.app.ui.LightColors
 import pl.lisio.app.ui.LisColors
+import pl.lisio.app.ui.strengthColor
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -31,6 +32,16 @@ class ThemeContrastTest {
 
     @Test
     fun darkThemeTextContrast() = check(DarkColors)
+
+    /** Marks that mean something need 3:1 (WCAG 1.4.11): how well a word is remembered, the borders of fields and switches, progress. */
+    @Test
+    fun marksCanBeSeen() {
+        for (c in listOf(LightColors, DarkColors)) {
+            val marks = (1..4).map { "strength $it" to strengthColor(it, c) } + listOf("border" to c.muted, "progress" to c.okText)
+            val failing = marks.flatMap { (name, color) -> listOf("$name/surface" to ratio(color, c.surface), "$name/ground" to ratio(color, c.ground)) }.filter { it.second < 3.0 }
+            assertTrue(failing.isEmpty(), "below 3:1 (dark=${c.dark}): $failing")
+        }
+    }
 
     private fun check(c: LisColors) {
         val failing = pairs(c).map { (name, p) -> name to ratio(p.first, p.second) }.filter { it.second < 4.5 }

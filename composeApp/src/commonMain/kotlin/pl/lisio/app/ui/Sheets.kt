@@ -36,8 +36,8 @@ internal fun Sheet(onClose: () -> kotlin.Unit, content: @Composable ColumnScope.
     ModalBottomSheet(
         onDismissRequest = onClose, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), containerColor = C.Surface, contentColor = C.Text, dragHandle = null,
-        sheetMaxWidth = 560.dp, content = content,
-    )
+        sheetMaxWidth = 560.dp,
+    ) { Column(Modifier.watchKeyboard(), content = content) }
 }
 
 /** A topic: cover, lessons and a button that starts the chosen one. [chosen] = a lesson tapped on the path. */
@@ -51,16 +51,19 @@ internal fun ColumnScope.TopicCard(app: AppController, ui: Int, chosen: Int?, on
     var picked by remember(ui, chosen) { mutableStateOf(chosen ?: next) }
     val open = app.available(ui, picked)
     val done = app.isDone(ui, picked)
+    val large = LocalDensity.current.fontScale >= LARGE_FONT
+    val grammar = @Composable { m: Modifier -> GhostBtn(stringResource(Res.string.sheet_grammar), m) { onClose(); app.screen = Screen.Reader(ui) } }
     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-        BoxWithConstraints { TopicCover(u.cover, Modifier.fillMaxWidth().height(minOf(maxWidth / COVER_RATIO, 230.dp)), corner = 0.dp) }
+        BoxWithConstraints { TopicCover(u.cover, Modifier.fillMaxWidth().height(minOf(maxWidth / COVER_RATIO, if (large) 120.dp else 230.dp)), corner = 0.dp) }
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp)) {
             Text(stringResource(Res.string.path_unit_label, ui + 1), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
-            Text(u.title, fontWeight = FontWeight.Black, fontSize = 24.sp, lineHeight = 29.sp)
+            Text(u.title, Modifier.asHeading(), fontWeight = FontWeight.Black, autoSize = WholeWords(24.sp), fontSize = 24.sp, lineHeight = 29.sp)
             Text(u.desc, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             for (l in 0 until LESSONS_PER_UNIT) LessonRow(app, ui, l, next, picked == l) { picked = l }
         }
+        if (large) grammar(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp))
     }
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
         val newLimit = !done && picked in 1..2 && app.overNewLimit() // warn, but do not block
@@ -72,9 +75,8 @@ internal fun ColumnScope.TopicCard(app: AppController, ui: Int, chosen: Int?, on
             },
             color = if (newLimit) C.GoldDeep else C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp),
         )
-        val grammar = @Composable { m: Modifier -> GhostBtn(stringResource(Res.string.sheet_grammar), m) { onClose(); app.screen = Screen.Reader(ui) } }
         val learn = @Composable { m: Modifier -> Btn3D(stringResource(if (done) Res.string.sheet_repeat else Res.string.next_step_learn), m, enabled = open) { onClose(); app.startLesson(ui, picked) } }
-        if (LocalDensity.current.fontScale > 1.3f) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { learn(Modifier.fillMaxWidth()); grammar(Modifier.fillMaxWidth()) }
+        if (large) learn(Modifier.fillMaxWidth())
         else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { grammar(Modifier.weight(1f)); learn(Modifier.weight(1f)) }
         if (app.aiEnabled && u.role != null) GhostBtn(stringResource(Res.string.path_chat_chip), Modifier.fillMaxWidth().padding(top = 8.dp)) { onClose(); app.screen = Screen.Chat(ui) }
     }
@@ -109,11 +111,11 @@ fun LevelSheet(app: AppController, onClose: () -> kotlin.Unit) = Sheet(onClose) 
 internal fun ColumnScope.LevelCard(app: AppController, onClose: () -> kotlin.Unit) {
     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(20.dp)) {
         if (app.availableCourses.size > 1) {
-            Text(stringResource(Res.string.profile_course), fontWeight = FontWeight.Black, fontSize = 20.sp, modifier = Modifier.padding(bottom = 10.dp))
+            Text(stringResource(Res.string.profile_course), fontWeight = FontWeight.Black, fontSize = 20.sp, modifier = Modifier.asHeading().padding(bottom = 10.dp))
             CourseChoices(app)
             Spacer(Modifier.height(18.dp))
         }
-        Text(stringResource(Res.string.level_title), fontWeight = FontWeight.Black, fontSize = 20.sp, modifier = Modifier.padding(bottom = 6.dp))
+        Text(stringResource(Res.string.level_title), fontWeight = FontWeight.Black, fontSize = 20.sp, modifier = Modifier.asHeading().padding(bottom = 6.dp))
         LEVELS.forEach { level ->
             val on = level.id == app.st.level
             val ready = level.id in app.levels

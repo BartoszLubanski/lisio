@@ -1,6 +1,12 @@
 package pl.lisio.app.ui
 
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material.ripple.RippleAlpha
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -9,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -157,6 +164,7 @@ object ThemeMode {
     const val DARK = "dark"
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LisTheme(mode: String = ThemeMode.SYSTEM, content: @Composable () -> kotlin.Unit) {
     val dark = when (mode) { ThemeMode.DARK -> true; ThemeMode.LIGHT -> false; else -> isSystemInDarkTheme() }
@@ -177,6 +185,11 @@ fun LisTheme(mode: String = ThemeMode.SYSTEM, content: @Composable () -> kotlin.
     pl.lisio.app.platform.PlatformSystemBars(dark)
     // LocalContentColor: Text and Icon without an explicit colour follow the theme (#104)
     CompositionLocalProvider(LocalLisColors provides colors, androidx.compose.material3.LocalContentColor provides colors.text) {
-        MaterialTheme(typography = lisTypography(), colorScheme = scheme, content = content)
+        MaterialTheme(typography = lisTypography(), colorScheme = scheme) {
+            val press = LocalIndication.current as? IndicationNodeFactory
+            // buttons of Material (dialogs) have no ring, so their focus is at least clearly darker (#238)
+            val focus = RippleConfiguration(rippleAlpha = RippleAlpha(pressedAlpha = .1f, focusedAlpha = .3f, draggedAlpha = .16f, hoveredAlpha = .08f))
+            CompositionLocalProvider(LocalIndication provides remember(press) { TapIndication(press) }, LocalRippleConfiguration provides focus, content = content)
+        }
     }
 }

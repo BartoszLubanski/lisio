@@ -27,6 +27,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import pl.lisio.app.platform.*
 import pl.lisio.app.shared.R
+import android.view.accessibility.AccessibilityManager
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -47,6 +48,10 @@ class AndroidServices(activity: ComponentActivity, requestPermission: RequestPer
     override val secrets: KeyValueStore = PrefsStore(ctx, "lisio-secrets")
     override val reminders: Reminders = AndroidReminders(activity, requestPermission)
     override val debugBuild: Boolean = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    private val accessibility = ctx.getSystemService(AccessibilityManager::class.java)
+    /** TalkBack and similar; other accessibility services do not talk. */
+    override val screenReader: Boolean get() = accessibility?.isTouchExplorationEnabled == true
 
     private val tones = try { ToneGenerator(AudioManager.STREAM_MUSIC, 40) } catch (_: Exception) { null }
 

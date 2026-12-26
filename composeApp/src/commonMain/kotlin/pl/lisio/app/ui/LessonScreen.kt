@@ -2,11 +2,6 @@ package pl.lisio.app.ui
 
 import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 import pl.lisio.app.model.Word
 import androidx.compose.foundation.background
@@ -32,9 +27,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -42,9 +37,13 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -105,20 +104,30 @@ fun LessonScreen(app: AppController, lc: LessonController) {
     val session = (lc.mode as? LessonMode.Session)?.kind?.takeIf { it == SessionKind.REVIEW || it == SessionKind.MISTAKES }
     Box(Modifier.fillMaxSize()) {
     val footer = remember(lc.stepId) { FooterState() }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(lc.stepId) { runCatching { focus.requestFocus() } }
+    // The focus starts at the title of each task. When what had it goes away (an answer that can no longer be changed), it goes back there, or the keys would stop working.
+    // Not while a screen reader reads the result: moving the focus would interrupt it.
+    val start = remember(lc.stepId) { TaskStart() }
+    val byKeyboard = LocalKeyboardUse.current
+    var inside by remember { mutableStateOf(false) }
+    LaunchedEffect(lc.stepId) {
+        // a screen reader first goes through the new screen and would move its own focus to the first element, which is the progress bar
+        if (app.platform.screenReader) delay(READER_LOOKS_AROUND)
+        runCatching { start.focus.requestFocus() }
+    }
+    LaunchedEffect(lc.stepId, lc.feedback) { withFrameNanos { }; if (!inside && !app.platform.screenReader) runCatching { start.focus.requestFocus() } }
+    CompositionLocalProvider(LocalTaskStart provides start) {
     Column(
         Modifier.fillMaxSize().background(C.Ground).belowSystemBar()
-            .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && app.leaveQuestion == null && handleLessonKey(e.key, lc, footer) }
-            .focusRequester(focus).focusable(),
+            .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && app.leaveQuestion == null && handleLessonKey(e.key, lc, footer, enter = start.waiting || !byKeyboard.value) }
+            .onFocusChanged { inside = it.hasFocus },
     ) {
         if (session != null) SessionHeader(session, lc) { app.back() }
         else Row(Modifier.inTheMiddle(LESSON_WIDTH).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { app.back() }
             Spacer(Modifier.width(12.dp))
-            ProgressBar(lc.progress, Modifier.weight(1f))
+            ProgressBar(lc.progress, Modifier.weight(1f), name = stringResource(Res.string.a11y_progress))
             Spacer(Modifier.width(12.dp))
-            if (lc.heartsOn) { LisIcon(LisIcons.Heart, C.BadText, 22.dp); Spacer(Modifier.width(4.dp)); Text("${lc.hearts}", fontWeight = FontWeight.Black, color = C.BadText, fontSize = 17.sp) }
+            if (lc.heartsOn) Hearts(lc.hearts)
         }
         val wide = LocalWide.current
         Row(Modifier.weight(1f).inTheMiddle(LESSON_WIDTH)) {
@@ -138,14 +147,28 @@ fun LessonScreen(app: AppController, lc: LessonController) {
         Footer(app, lc, footer)
     }
     }
+    }
+}
+
+/** Time a screen reader needs to find its way on a new screen, measured with TalkBack 16. */
+private const val READER_LOOKS_AROUND = 900L
+
+/** How many hearts are left. */
+@Composable
+internal fun Hearts(count: Int) = Row(Modifier.says(stringResource(Res.string.a11y_hearts, count)), verticalAlignment = Alignment.CenterVertically) {
+    LisIcon(LisIcons.Heart, C.BadText, 22.dp)
+    Spacer(Modifier.width(4.dp))
+    Text("$count", fontWeight = FontWeight.Black, color = C.BadText, fontSize = 17.sp)
 }
 
 /**
  * Keyboard shortcuts (hardware keyboard, desktop): Enter = the footer button (check / continue / next),
  * 1–4 = pick an option in choice exercises. Returns true when the key was used.
+ * [enter] = false when Enter belongs to a button or an answer that has the focus.
  */
-private fun handleLessonKey(key: Key, lc: LessonController, footer: FooterState): Boolean {
+private fun handleLessonKey(key: Key, lc: LessonController, footer: FooterState, enter: Boolean): Boolean {
     if (key == Key.Enter || key == Key.NumPadEnter) {
+        if (!enter) return false
         when {
             lc.feedback != null -> lc.next()
             footer.cardLabel != null -> lc.cardNext()
@@ -209,7 +232,7 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
                 Spacer(Modifier.width(12.dp))
                 // without an example the text would only repeat the answer line above
                 if (w.ex != null || fb.answer == null) Column(Modifier.weight(1f)) {
-                    Text(w.ex?.en ?: w.en, fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
+                    Text(foreign(w.ex?.en ?: w.en), fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
                     Text(w.ex?.pl ?: w.pl, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = C.Text)
                 }
             }
@@ -279,12 +302,11 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             footer.ready = sel >= 0
             footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
             footer.onCheck = { (ex.opts[sel] == ex.m.good).let { ok -> lc.submit(ok, answer = ex.m.good, soft = true) } }
+            Title(stringResource(if (locked) Res.string.ex_mistake_title else Res.string.ex_mistake_pick))
             if (!locked) {
-                Title(stringResource(Res.string.ex_mistake_pick))
                 OptionList(ex.opts, sel, locked, app.showKeyHints) { sel = it }
                 return
             }
-            Title(stringResource(Res.string.ex_mistake_title))
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.BadLight).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 LisIcon(LisIcons.Close, C.BadDeep, 20.dp); Spacer(Modifier.width(8.dp))
                 Text(ex.m.bad, color = C.BadDeep, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, textDecoration = TextDecoration.LineThrough)
@@ -310,7 +332,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
     // autoplay for tasks with target-language text
     LaunchedEffect(lc.stepId) {
         delay(300)
-        if (!app.audioOn) return@LaunchedEffect
+        if (!app.speaksAlone) return@LaunchedEffect
         when (ex) {
             is Ex.Pick -> tts.speak(ex.w.en)
             is Ex.Mc -> tts.speak(ex.w.en)
@@ -345,7 +367,7 @@ fun ExampleList(app: AppController, items: List<Pair<String, String>>) {
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text(en, fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
+                        Text(foreign(en), fontWeight = FontWeight.Black, fontSize = 16.sp, color = C.Text)
                         Text(pl, color = C.Muted, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -366,7 +388,7 @@ private fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 18.dp)) {
         SayButton(app, ex.w.en)
         Spacer(Modifier.width(14.dp))
-        Text(ex.w.en, fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.Text)
+        Text(foreign(ex.w.en), autoSize = WholeWords(28.sp), fontSize = 28.sp, fontWeight = FontWeight.Black, color = C.Text)
     }
     // the size stays when the feedback sheet comes up and takes some of the room
     val room = LocalExerciseHeight.current
@@ -406,7 +428,7 @@ private fun ChoiceEx(
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 22.dp)) {
         SayButton(app, en)
         Spacer(Modifier.width(14.dp))
-        Text(en, fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Text)
+        Text(foreign(en), autoSize = WholeWords(24.sp), fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Text)
     }
     OptionList(opts, sel, locked, app.showKeyHints, right) { sel = it }
     footer.ready = sel >= 0
@@ -432,9 +454,9 @@ internal fun OptionMark(state: OptState, modifier: Modifier = Modifier) {
     }
 }
 
-/** Options below each other. [right] = index of the correct one, marked once the answer is [locked]; -1 = never marked. */
+/** Options below each other. [right] = index of the correct one, marked once the answer is [locked]; -1 = never marked. [foreign] = they are in the language of the course. */
 @Composable
-fun OptionList(opts: List<String>, sel: Int, locked: Boolean, keyHints: Boolean = false, right: Int = -1, onSelect: (Int) -> kotlin.Unit) {
+fun OptionList(opts: List<String>, sel: Int, locked: Boolean, keyHints: Boolean = false, right: Int = -1, foreign: Boolean = false, onSelect: (Int) -> kotlin.Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         opts.forEachIndexed { i, o ->
             val state = if (right >= 0) optionState(locked, i == right, sel == i) else OptState.Normal
@@ -442,7 +464,7 @@ fun OptionList(opts: List<String>, sel: Int, locked: Boolean, keyHints: Boolean 
                 Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (keyHints && i < 4) { KeyHint(i, sel == i); Spacer(Modifier.width(12.dp)) }
                     Text(
-                        o, Modifier.weight(1f), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
+                        if (foreign) foreign(o) else AnnotatedString(o), Modifier.weight(1f), fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(17.sp), fontSize = 17.sp,
                         color = when { state == OptState.Right -> C.OkDeep; state == OptState.Wrong -> C.BadDeep; sel == i -> C.PrimaryDeep; else -> C.Text },
                     )
                     if (state == OptState.Right || state == OptState.Wrong) OptionMark(state)
@@ -458,7 +480,7 @@ internal fun KeyHint(index: Int, selected: Boolean, modifier: Modifier = Modifie
     Box(
         modifier.size(24.dp).clip(RoundedCornerShape(7.dp)).border(1.dp, if (selected) C.Primary else C.Line, RoundedCornerShape(7.dp)),
         contentAlignment = Alignment.Center,
-    ) { Text("${index + 1}", fontSize = 12.sp, fontWeight = FontWeight.Black, color = if (selected) C.PrimaryDeep else C.Muted) }
+    ) { Text("${index + 1}", Modifier.clearAndSetSemantics { }, fontSize = 12.sp, fontWeight = FontWeight.Black, color = if (selected) C.PrimaryDeep else C.Muted) }
 }
 
 @Composable
@@ -473,13 +495,14 @@ private fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, footer
     } else if (ex.context != null) {
         Title(stringResource(Res.string.ex_context_title))
         FoxBubble(ex.context.pl)
-        Text(gapped(ex.context.en, ex.w.en), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 30.sp, color = C.Text, modifier = Modifier.padding(top = 8.dp))
+        val sentence = gapped(ex.context.en, ex.w.en)
+        Text(sentence, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 30.sp, color = C.Text, modifier = Modifier.padding(top = 8.dp).says(spokenGap(sentence, foreign = true)))
         Text(stringResource(Res.string.ex_context_word, ex.w.pl), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp, bottom = 18.dp))
     } else {
         Title(stringResource(Res.string.ex_type_title, LanguageNames.adverb(app.courseInfo.id)))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 22.dp)) {
             if (ex.w.img.isNotEmpty()) { WordPicture(ex.w.img, Modifier.size(96.dp), debug = app.platform.debugBuild); Spacer(Modifier.width(14.dp)) }
-            Text(ex.w.pl, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text)
+            Text(ex.w.pl, autoSize = WholeWords(26.sp), fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text)
         }
     }
     val check: () -> kotlin.Unit = {
@@ -524,15 +547,17 @@ internal fun AnswerField(
     placeholder: String, singleLine: Boolean = true,
 ) {
     val field = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(100); runCatching { field.requestFocus() } } // type right away (after the lesson root took focus)
+    // type right away (after the title took the focus); with a screen reader the task is read first
+    LaunchedEffect(Unit) { if (!app.platform.screenReader) { delay(100); runCatching { field.requestFocus() } } }
+    val start = LocalTaskStart.current
     OutlinedTextField(
         value = input, onValueChange = { if (!locked) onChange(it.copy(text = it.text.replace("\n", ""))) },
-        modifier = Modifier.fillMaxWidth().focusRequester(field),
-        placeholder = { Text(placeholder) },
+        modifier = Modifier.fillMaxWidth().focusRequester(field).onFocusChanged { start?.inField = it.isFocused },
+        label = { Text(stringResource(Res.string.a11y_answer)) }, placeholder = { Text(placeholder) },
         singleLine = singleLine, minLines = if (singleLine) 1 else 2, maxLines = if (singleLine) 1 else 4,
         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold),
         shape = RoundedCornerShape(16.dp),
-        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Line),
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Muted, focusedLabelColor = C.PrimaryText),
         keyboardOptions = KeyboardOptions(
             capitalization = if (singleLine) KeyboardCapitalization.None else KeyboardCapitalization.Sentences,
             autoCorrectEnabled = false, imeAction = ImeAction.Done,
@@ -621,7 +646,7 @@ private fun GwEx(app: AppController, lc: LessonController, ex: Ex.Gw, footer: Fo
     val gap = ex.g.kind == TypedGrammar.GAP
     Title(stringResource(grammarTitle(ex.g.kind)))
     SectionCard {
-        Text(ex.g.q, fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.Black)
+        Text(ex.g.q, if ("__" in ex.g.q) Modifier.says(spokenGap(ex.g.q, isSpeakableQuestion(ex.g.q, app.lang))) else Modifier, fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.Black)
         if (ex.g.pl.isNotEmpty()) Text(ex.g.pl, color = C.Muted, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
     }
     val speak = ex.g.full.takeIf { isSpeakableQuestion("___$it", app.lang) }
@@ -700,7 +725,11 @@ private fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, footer
     Title(stringResource(Res.string.ex_fill_title))
     FoxBubble(ex.s.pl)
     val punct = ex.s.en.lastOrNull()?.takeIf { it in ".!?" }?.toString() ?: ""
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+    val sentence = ex.toks.mapIndexed { i, t -> if (i != ex.blank) t else if (sel >= 0) ex.opts[sel] else "___" }.joinToString(" ") + punct
+    FlowRow(
+        Modifier.padding(vertical = 8.dp).says(spokenGap(sentence, foreign = true)), // the words one by one would not tell where the gap is
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         ex.toks.forEachIndexed { i, t ->
             val last = i == ex.toks.lastIndex
             if (i == ex.blank) {
@@ -717,8 +746,8 @@ private fun FillEx(app: AppController, lc: LessonController, ex: Ex.Fill, footer
     Spacer(Modifier.height(16.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         ex.opts.forEachIndexed { i, o ->
-            OptionCard(selected = sel == i, radius = 14.dp, onClick = if (locked) null else ({ sel = i; app.platform.tts.speak(o) })) {
-                Text(o, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            OptionCard(selected = sel == i, radius = 14.dp, onClick = if (locked) null else ({ sel = i; app.sayTapped(o) })) {
+                Text(foreign(o), Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             }
         }
     }
@@ -746,6 +775,12 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
         FoxBubble(ex.s.pl)
     }
     hint?.let { HintLine(it.resolve(), Modifier.padding(top = 4.dp)) }
+    // tiles that move are not enough for a screen reader: it says the whole sentence after every change
+    val mineSoFar = buildAnnotatedString {
+        if (chosen.isEmpty()) append(stringResource(Res.string.a11y_empty_sentence))
+        else { append(stringResource(Res.string.a11y_your_sentence)); append(" "); append(foreign(chosen.joinToString(" ") { ex.tiles[it] })) }
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).semantics { liveRegion = LiveRegionMode.Polite; this.text = mineSoFar })
     // answer area: two rows, so the tiles stay in place; one next to an earlier mistake on a small phone, or they would not fit
     val rows = if (lc.earlierMistake != null && LocalExerciseHeight.current < 460.dp) 60.dp else 112.dp
     FlowRow(
@@ -753,8 +788,8 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         chosen.forEachIndexed { k, i ->
-            OptionCard(radius = 14.dp, onClick = if (locked) null else ({ chosen.removeAt(k); kotlin.Unit })) {
-                Text(ex.tiles[i], Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            OptionCard(radius = 14.dp, action = stringResource(Res.string.a11y_remove_word), onClick = if (locked) null else ({ chosen.removeAt(k); kotlin.Unit })) {
+                Text(foreign(ex.tiles[i]), Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             }
         }
     }
@@ -763,9 +798,9 @@ private fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foot
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ex.tiles.forEachIndexed { i, w ->
             val used = i in chosen
-            OptionCard(radius = 14.dp, state = if (used) OptState.Gone else OptState.Normal,
-                onClick = if (locked || used) null else ({ chosen.add(i); app.platform.tts.speak(w) })) {
-                Text(w, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
+            OptionCard(radius = 14.dp, state = if (used) OptState.Gone else OptState.Normal, action = stringResource(Res.string.a11y_add_word),
+                onClick = if (locked || used) null else ({ chosen.add(i); app.sayTapped(w) })) {
+                Text(foreign(w), Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
                     color = if (used) Color.Transparent else C.Text)
             }
         }
@@ -869,7 +904,7 @@ private fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foot
             if (!ex.shadow) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.OkLight).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 SayButton(app, ex.s.en)
                 Spacer(Modifier.width(12.dp))
-                Text(ex.s.en, fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text)
+                Text(foreign(ex.s.en), fontSize = 18.sp, fontWeight = FontWeight.Black, color = C.Text)
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -903,7 +938,7 @@ private fun ShadowText(app: AppController, s: Sentence, heard: String?, open: Bo
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         val words = if (heard == null) s.en.split(" ").map { it to true } else recognisedWords(s.en, heard, app.lang)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+        FlowRow(Modifier.says(foreign(s.en)), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
             words.forEach { (w, ok) ->
                 Text(w, fontSize = 21.sp, fontWeight = FontWeight.Black, color = if (ok) C.Text else C.BadText,
                     textDecoration = if (ok) null else TextDecoration.Underline)
@@ -931,7 +966,7 @@ private fun MicButton(listening: Boolean, onClick: () -> kotlin.Unit) {
 
 @Composable
 private fun PulseRing() {
-    val scale by rememberInfiniteTransition().animateFloat(1f, 1.35f, infiniteRepeatable(tween(800), RepeatMode.Reverse))
+    val scale by pulse(1f, 1.35f)
     Box(Modifier.size(112.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape).background(C.Bad.copy(alpha = 0.18f)))
 }
 
@@ -968,7 +1003,7 @@ private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foot
     Row(verticalAlignment = Alignment.CenterVertically) {
         Tag(stringResource(Res.string.tag_match), C.OkText)
         Spacer(Modifier.weight(1f))
-        Text(stringResource(Res.string.ex_match_progress, round.matchedCount, ex.pairs.size), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+        Text(stringResource(Res.string.ex_match_progress, round.matchedCount, ex.pairs.size), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
     }
     Title(stringResource(Res.string.ex_match_title))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -976,12 +1011,12 @@ private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foot
             left.forEach { w ->
                 val st = when { round.isMatched(w.en) -> OptState.Gone; wrong?.first == w.en -> OptState.Wrong; else -> OptState.Normal }
                 OptionCard(Modifier.fillMaxWidth().heightIn(min = 56.dp), selected = round.left == w.en, state = st, onClick = {
-                    app.platform.tts.speak(w.en)
+                    app.sayTapped(w.en)
                     val r = round.right
                     val before = round.wasMissed(w.en)
                     after(w.en, r, before, round.pickLeft(w.en))
                 }) {
-                    Text(w.en, Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp,
+                    Text(foreign(w.en), Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(16.sp), fontSize = 16.sp,
                         color = if (st == OptState.Gone) C.Muted.copy(alpha = 0.6f) else C.Text)
                 }
             }
@@ -994,7 +1029,7 @@ private fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foot
                     val before = l != null && round.wasMissed(l)
                     after(l, w.en, before, round.pickRight(w.en))
                 }) {
-                    Text(w.pl, Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp,
+                    Text(w.pl, Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(16.sp), fontSize = 16.sp,
                         color = if (st == OptState.Gone) C.Muted.copy(alpha = 0.6f) else C.Text)
                 }
             }
@@ -1014,13 +1049,13 @@ private fun GqEx(app: AppController, lc: LessonController, ex: Ex.Gq, footer: Fo
     var sel by remember { mutableStateOf(-1) }
     if (ex.tag == null) Tag(stringResource(Res.string.tag_check_yourself))
     val shown = if (sel >= 0 && "___" in ex.q) ex.q.replace("___", "[ ${ex.opts[sel]} ]") else ex.q
-    Title(shown)
-    OptionList(ex.opts, sel, locked, app.showKeyHints, ex.opts.indexOf(ex.ans)) { sel = it }
+    val english = isSpeakableQuestion(ex.q, app.lang)
+    Title(shown, spoken = if ("___" in ex.q) spokenGap(if (sel >= 0) ex.q.replace("___", ex.opts[sel]) else ex.q, english) else null)
+    OptionList(ex.opts, sel, locked, app.showKeyHints, ex.opts.indexOf(ex.ans), foreign = "___" in ex.q) { sel = it }
     footer.ready = sel >= 0
     val full = if ("___" in ex.q) ex.q.replace("___", ex.ans) else ex.ans
-    val speakable = isSpeakableQuestion(ex.q, app.lang)
     footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
-    footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = full, why = raw(ex.why), speakOnOk = if (speakable) full else null, given = ex.opts[sel]) }
+    footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = full, why = raw(ex.why), speakOnOk = if (english) full else null, given = ex.opts[sel]) }
 }
 
 /** The first [n] lines of the story; lines after [shown] can only be heard. */
@@ -1038,11 +1073,11 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean, shown
                 Column(
                     Modifier.widthIn(max = 270.dp).clip(RoundedCornerShape(16.dp)).background(if (right) C.PrimaryLight else C.Surface)
                         .border(1.dp, C.Line, RoundedCornerShape(16.dp))
-                        .clickable(role = Role.Button) { if (i < shown) tr = !tr; app.platform.tts.speak(ln.en, pitch = sp.pitch) }
+                        .clickable(role = Role.Button, onClickLabel = stringResource(if (i < shown) Res.string.a11y_story_line else Res.string.cd_listen)) { if (i < shown) tr = !tr; app.platform.tts.speak(ln.en, pitch = sp.pitch) }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Text(sp.name, fontSize = 11.sp, color = C.Muted, fontWeight = FontWeight.Black)
-                    if (i < shown) Text(ln.en, fontSize = 16.5.sp, fontWeight = FontWeight.ExtraBold, color = if (dim) C.Muted else C.Text)
+                    if (i < shown) Text(foreign(ln.en), fontSize = 16.5.sp, fontWeight = FontWeight.ExtraBold, color = if (dim) C.Muted else C.Text)
                     else Row(verticalAlignment = Alignment.CenterVertically) {
                         LisIcon(LisIcons.Speaker, C.OkText, 20.dp)
                         Spacer(Modifier.width(8.dp))
@@ -1060,7 +1095,7 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean, shown
 private fun StoryLineEx(app: AppController, lc: LessonController, ex: Ex.SLine, footer: FooterState) {
     val story = app.known.units[ex.ui].story
     footer.cardLabel = Res.string.common_next
-    Tag(stringResource(Res.string.tag_story, story.title), C.OkText)
+    Tag(stringResource(Res.string.tag_story, story.title), C.OkText, Modifier.taskStart().asHeading())
     Spacer(Modifier.height(10.dp))
     val shown = if (lc.storyText) ex.n else ex.shown
     ChatBubbles(app, ex.ui, ex.n, dim = false, shown = shown)
@@ -1071,14 +1106,14 @@ private fun StoryLineEx(app: AppController, lc: LessonController, ex: Ex.SLine, 
         delay(250)
         val ln = story.lines[ex.n - 1]
         val pitch = story.who.firstOrNull { it.id == ln.who }?.pitch ?: 1f
-        if (app.audioOn) app.platform.tts.speak(ln.en, pitch = pitch)
+        if (app.speaksAlone) app.platform.tts.speak(ln.en, pitch = pitch)
     }
 }
 
 @Composable
 private fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq, footer: FooterState, locked: Boolean) {
     var sel by remember { mutableStateOf(-1) }
-    Tag(stringResource(Res.string.tag_story_question), C.OkText)
+    Tag(stringResource(Res.string.tag_story_question), C.OkText, Modifier.taskStart())
     Spacer(Modifier.height(10.dp))
     val shown = if (lc.storyText || (locked && ex.reveal)) ex.n else ex.shown
     ChatBubbles(app, ex.ui, ex.n, dim = true, shown = shown)
@@ -1092,7 +1127,7 @@ private fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq,
         if (lc.mode is LessonMode.Session) CantListen(lc, locked) else if (!locked) SkipLink(Res.string.ex_story_show_text) { lc.showStoryText() }
     }
     Spacer(Modifier.height(18.dp))
-    Title(ex.q)
+    Title(ex.q, start = false) // the story comes before the question
     OptionList(ex.opts, sel, locked, app.showKeyHints, ex.opts.indexOf(ex.ans)) { sel = it }
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
@@ -1109,7 +1144,7 @@ private fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx, 
         listOf(ex.pair.a to ex.pair.aPl, ex.pair.b to ex.pair.bPl).forEachIndexed { i, (en, pl) ->
             OptionCard(Modifier.weight(1f), selected = sel == i, onClick = if (locked) null else ({ sel = i })) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(en, fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Text)
+                    Text(foreign(en), autoSize = WholeWords(24.sp), fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Text)
                     Text(pl, fontSize = 14.sp, color = C.Muted, fontWeight = FontWeight.Bold)
                 }
             }

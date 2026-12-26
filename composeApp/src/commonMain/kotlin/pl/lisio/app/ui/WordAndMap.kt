@@ -39,7 +39,7 @@ private fun BackHeader(title: String, sub: String? = null, onBack: () -> kotlin.
         IconAction(LisIcons.ChevronLeft, stringResource(Res.string.common_back), onClick = onBack)
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.Black, fontSize = if (sub == null) 16.sp else 22.sp, color = if (sub == null) C.Muted else C.Text)
+            Text(title, Modifier.asHeading(), fontWeight = FontWeight.Black, fontSize = if (sub == null) 16.sp else 22.sp, color = if (sub == null) C.Muted else C.Text)
             if (sub != null) Text(sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
     }
@@ -47,7 +47,7 @@ private fun BackHeader(title: String, sub: String? = null, onBack: () -> kotlin.
 
 @Composable
 private fun Label(text: String) {
-    Text(text, fontWeight = FontWeight.Black, fontSize = 17.sp)
+    Text(text, Modifier.asHeading(), fontWeight = FontWeight.Black, fontSize = 17.sp)
 }
 
 /** Picture next to the word; under each other when the word would not fit in one piece. */
@@ -60,8 +60,8 @@ private fun WordHeading(w: Word, debug: Boolean) = BoxWithConstraints(Modifier.f
     val align = if (beside) TextAlign.Start else TextAlign.Center
     val texts: @Composable (Modifier) -> kotlin.Unit = { modifier ->
         Column(modifier) {
-            Text(w.en, Modifier.fillMaxWidth(), fontWeight = FontWeight.Black, fontSize = size, lineHeight = size * 1.13f, textAlign = align)
-            if (w.alts.isNotEmpty()) Text(w.alts.joinToString(" · "), Modifier.fillMaxWidth(), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = align)
+            Text(foreign(w.en), Modifier.asHeading().fillMaxWidth(), fontWeight = FontWeight.Black, fontSize = size, lineHeight = size * 1.13f, textAlign = align)
+            if (w.alts.isNotEmpty()) Text(foreign(w.alts.joinToString(" · ")), Modifier.fillMaxWidth(), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = align)
             Text(w.pl, Modifier.fillMaxWidth().padding(top = 4.dp), color = C.PrimaryDeep, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = align)
         }
     }
@@ -173,12 +173,12 @@ private fun strengthText(s: Int) = when (s) { 1 -> C.PrimaryText; 2 -> C.GoldDee
 @Composable
 private fun highlight(sentence: String, word: String): androidx.compose.ui.text.AnnotatedString {
     val deep = C.PrimaryDeep
+    val whole = foreign(sentence)
     return buildAnnotatedString {
     val r = WordInfo.findWord(sentence, word.trim().lowercase())
-    if (r == null) { append(sentence); return@buildAnnotatedString }
-    append(sentence.substring(0, r.first))
-    withStyle(SpanStyle(color = deep, fontWeight = FontWeight.Black)) { append(sentence.substring(r)) }
-    append(sentence.substring(r.last + 1))
+    if (r == null) { append(whole); return@buildAnnotatedString }
+    append(whole)
+    addStyle(SpanStyle(color = deep, fontWeight = FontWeight.Black), r.first, r.last + 1)
     }
 }
 
@@ -222,7 +222,7 @@ fun CourseMapScreen(app: AppController) {
                     TopicCover(u.cover, Modifier.size(84.dp, 58.dp).alpha(if (locked) 0.6f else 1f), corner = 13.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("${ui + 1} · ${u.title}", fontWeight = FontWeight.Black, fontSize = 16.sp)
+                        Text("${ui + 1} · ${u.title}", fontWeight = FontWeight.Black, autoSize = WholeWords(16.sp), fontSize = 16.sp)
                         Text(
                             when {
                                 done -> stringResource(Res.string.map_unit_done, LESSONS_PER_UNIT)

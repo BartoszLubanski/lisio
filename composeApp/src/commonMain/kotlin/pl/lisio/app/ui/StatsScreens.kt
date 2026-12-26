@@ -39,7 +39,7 @@ private fun Header(title: String, sub: String? = null, onBack: () -> kotlin.Unit
         IconAction(LisIcons.ChevronLeft, stringResource(Res.string.common_back), onClick = onBack)
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.Black, fontSize = 22.sp)
+            Text(title, Modifier.asHeading(), fontWeight = FontWeight.Black, fontSize = 22.sp)
             if (sub != null) Text(sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
         trailing()
@@ -71,7 +71,7 @@ fun StatsScreen(app: AppController) {
             }
             SectionCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(if (month) Res.string.stats_xp_month else Res.string.stats_xp_week), fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                    Text(stringResource(if (month) Res.string.stats_xp_month else Res.string.stats_xp_week), fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.weight(1f).asHeading())
                     if (change != null) Text(stringResource(Res.string.stats_vs_previous, (if (change > 0) "+" else "") + change + "%"),
                         color = if (change >= 0) C.OkDeep else C.BadDeep, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                 }
@@ -85,10 +85,10 @@ fun StatsScreen(app: AppController) {
                 Stat(acc?.let { "$it%" } ?: "–", stringResource(Res.string.done_stat_accuracy), C.PrimaryText),
             ))
             if (rates.isNotEmpty()) SectionCard {
-                Text(stringResource(Res.string.stats_by_exercise), fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.padding(bottom = 8.dp))
+                Text(stringResource(Res.string.stats_by_exercise), fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.asHeading().padding(bottom = 8.dp))
                 rates.forEach { (cat, rate) ->
                     val pct = rate.percent ?: 0
-                    val color = when { pct >= 85 -> C.Ok; pct >= 70 -> C.Teal; else -> C.Gold }
+                    val color = when { pct >= 85 -> C.OkText; pct >= 70 -> C.BlueText; else -> C.GoldDeep }
                     Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(CATEGORY_NAMES.getValue(cat)), Modifier.width(96.dp), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                         ProgressBar(pct / 100f, Modifier.weight(1f), color = color, height = 10.dp)
@@ -108,7 +108,7 @@ fun StatsScreen(app: AppController) {
                 }
             }
             SectionCard {
-                Text(stringResource(Res.string.stats_calendar), fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.padding(bottom = 4.dp))
+                Text(stringResource(Res.string.stats_calendar), fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.asHeading().padding(bottom = 4.dp))
                 Text(counted(Res.array.moment_streak_days, st.streak, st.streak), color = C.PrimaryText, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
                     modifier = Modifier.padding(bottom = 10.dp))
                 StreakCalendar(Stats.activeDays(st, today, 35), today)
@@ -134,7 +134,10 @@ private fun XpChart(series: List<Int>, goal: Int, today: Long, showLabels: Boole
     val max = maxOf(series.maxOrNull() ?: 0, goal, 1)
     val height = 120.dp
     val names = stringResource(Res.string.days_short).split(" ")
-    Box(Modifier.fillMaxWidth().height(height + if (showLabels) 20.dp else 0.dp)) {
+    val days = stringResource(Res.string.a11y_days_long).split(" ")
+    val spoken = if (showLabels) stringResource(Res.string.a11y_xp_days, series.mapIndexed { i, v -> "${days.getOrElse(Streak.weekday(today - series.lastIndex + i)) { "" }} $v" }.joinToString(", "), goal)
+    else stringResource(Res.string.a11y_xp_goal_days, series.count { it >= goal }, series.size)
+    Box(Modifier.fillMaxWidth().height(height + if (showLabels) 20.dp else 0.dp).says(spoken)) {
         // goal line
         Box(Modifier.fillMaxWidth().padding(top = height * (1f - goal.toFloat() / max)).height(2.dp).background(C.Line))
         Text(stringResource(Res.string.stats_goal_line, goal), Modifier.align(Alignment.TopEnd).padding(top = (height * (1f - goal.toFloat() / max) - 16.dp).coerceAtLeast(0.dp)),
@@ -148,7 +151,7 @@ private fun XpChart(series: List<Int>, goal: Int, today: Long, showLabels: Boole
                         .background(if (isToday) C.Primary else C.PrimarySoft))
                     if (showLabels) {
                         val day = today - series.lastIndex + i
-                        Text(names.getOrElse(Streak.weekday(day)) { "" }, fontSize = 11.sp, fontWeight = FontWeight.Black,
+                        Text(names.getOrElse(Streak.weekday(day)) { "" }, fontSize = fixedSp(11f, max = 1.3f), maxLines = 1, softWrap = false, fontWeight = FontWeight.Black,
                             color = if (isToday) C.PrimaryText else C.Muted, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
@@ -163,7 +166,7 @@ private fun StreakCalendar(active: List<Boolean>, today: Long) {
     val first = today - active.size + 1
     val start = first - Streak.weekday(first) // Monday of the first week
     val names = stringResource(Res.string.days_short).split(" ")
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.says(stringResource(Res.string.a11y_calendar, active.count { it }, active.size)), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row { names.forEach { Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, color = C.Muted, fontWeight = FontWeight.Black, fontSize = 11.sp) } }
         var weekStart = start
         while (weekStart <= today) {

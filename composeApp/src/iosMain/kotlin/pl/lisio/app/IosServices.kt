@@ -15,6 +15,8 @@ import platform.Foundation.NSUserDefaults
 import platform.Foundation.localTimeZone
 import platform.Foundation.secondsFromGMT
 import platform.Foundation.timeIntervalSince1970
+import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
+import platform.UIKit.UIAccessibilityIsVoiceOverRunning
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNCalendarNotificationTrigger
@@ -54,6 +56,9 @@ class IosServices : PlatformServices {
 
     @OptIn(kotlin.experimental.ExperimentalNativeApi::class)
     override val debugBuild: Boolean = kotlin.native.Platform.isDebugBinary
+
+    override val screenReader: Boolean get() = UIAccessibilityIsVoiceOverRunning()
+    override val reducedMotion: Boolean get() = UIAccessibilityIsReduceMotionEnabled()
 
     override fun beep(ok: Boolean) { AudioServicesPlaySystemSound(if (ok) 1057u else 1053u) }
     override fun nowMillis(): Long = (NSDate().timeIntervalSince1970 * 1000.0).toLong()

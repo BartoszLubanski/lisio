@@ -30,6 +30,8 @@ class WebServices : PlatformServices {
     /** With a mouse and hover there is a keyboard as well; a phone or tablet has neither. */
     override val hasKeyboard: Boolean = jsHasMouse()
 
+    override val reducedMotion: Boolean get() = jsReducedMotion()
+
     override fun beep(ok: Boolean) = jsBeep(ok)
     override fun nowMillis(): Long = jsNow().toLong()
     override fun tzOffsetMillis(): Long = jsTimeZoneOffsetMinutes() * -60_000L
@@ -44,6 +46,8 @@ class LocalStorage(private val prefix: String) : KeyValueStore {
 
     override fun remove(key: String) { if (OneTab.maySave()) jsRemoveItem(prefix + key) }
 }
+
+private fun jsReducedMotion(): Boolean = js("matchMedia('(prefers-reduced-motion: reduce)').matches")
 
 private fun jsHasMouse(): Boolean = js("matchMedia('(hover: hover) and (pointer: fine)').matches")
 

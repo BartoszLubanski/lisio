@@ -58,7 +58,7 @@ fun OnboardingScreen(app: AppController) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 16.dp)) {
             IconAction(LisIcons.ChevronLeft, stringResource(Res.string.cd_previous)) { step = steps.getOrNull(index - 1) ?: 0 }
             Spacer(Modifier.width(8.dp))
-            ProgressBar((index + 1f) / steps.size, Modifier.weight(1f), height = 10.dp)
+            ProgressBar((index + 1f) / steps.size, Modifier.weight(1f), height = 10.dp, name = stringResource(Res.string.a11y_progress))
             Spacer(Modifier.width(10.dp))
             Text(stringResource(Res.string.onb_step, index + 1, steps.size), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
         }

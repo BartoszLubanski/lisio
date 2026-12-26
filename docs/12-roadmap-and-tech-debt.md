@@ -177,7 +177,7 @@ Decision: [ADR-0015](adr/0015-interface-languages.md). Today's courses stay expl
 | Reminders after a phone restart ([07 §2](07-platforms.md#known-android-gaps)) | S | ✅ #173 |
 | R8 + release build test | S | ⬜ |
 | Icon, screenshots, store listing, privacy policy, Data safety form | M | ⬜ |
-| Accessibility: screen reader, contrast ([08 §7](08-ui-and-design-system.md#7-accessibility)) | M | ✅ #187 |
+| Accessibility: screen reader, contrast, large font, keyboard ([08 §7](08-ui-and-design-system.md#7-accessibility)) | M | ✅ #187, #238 |
 | Automated releases from CI (signed AAB → a Google Play testing track) | M | ⬜ |
 | Closed testing on Google Play → production | — | ⬜ |
 

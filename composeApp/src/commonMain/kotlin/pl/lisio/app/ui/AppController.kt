@@ -176,6 +176,12 @@ class AppController(
     val audioOn get() = platform.tts.available && st.audio
     val micOn get() = platform.stt.available && st.useMic
 
+    /** Words are read out without being asked for. Never while a screen reader talks: it reads the same text itself. */
+    val speaksAlone get() = audioOn && !platform.screenReader
+
+    /** Says a word that was tapped; a screen reader has just said it. */
+    fun sayTapped(text: String) { if (!platform.screenReader) platform.tts.speak(text) }
+
     /** Keyboard hints (1–4, Enter) are shown where a hardware keyboard is the norm. */
     val showKeyHints: Boolean get() = platform.hasKeyboard
 

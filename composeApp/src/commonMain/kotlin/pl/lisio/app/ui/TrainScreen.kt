@@ -77,7 +77,7 @@ private fun MemoryCard(strengths: List<Int>) {
     val all = strengths.sum()
     SectionCard {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.train_memory), fontWeight = FontWeight.Black, fontSize = 17.sp)
+            Text(stringResource(Res.string.train_memory), Modifier.asHeading(), fontWeight = FontWeight.Black, fontSize = 17.sp)
             Text(counted(Res.array.train_known, all, all), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
         MemoryBar(strengths, Modifier.padding(vertical = 12.dp))
@@ -89,7 +89,7 @@ private fun MemoryCard(strengths: List<Int>) {
 @Composable
 internal fun MemoryChange(before: List<Int>, after: List<Int>) {
     SectionCard {
-        Text(stringResource(Res.string.train_memory), fontWeight = FontWeight.Black, fontSize = 17.sp)
+        Text(stringResource(Res.string.train_memory), Modifier.asHeading(), fontWeight = FontWeight.Black, fontSize = 17.sp)
         listOf(Res.string.memory_before to before, Res.string.memory_now to after).forEach { (label, strengths) ->
             Text(stringResource(label), Modifier.padding(top = 10.dp, bottom = 4.dp), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
             MemoryBar(strengths)
@@ -126,7 +126,7 @@ private fun FrequentMistakeCard(app: AppController) {
     val type = app.frequentMistake() ?: return
     SectionCard {
         Tag(stringResource(Res.string.frequent_mistake_label), C.BadText)
-        Text(stringResource(type.title), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(top = 2.dp))
+        Text(stringResource(type.title), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.asHeading().padding(top = 2.dp))
         Text(mistakeTip(type, app.lang).resolve(), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
         GhostBtn(stringResource(Res.string.frequent_mistake_start), Modifier.fillMaxWidth()) { app.startSession(SessionKind.FREQUENT_MISTAKE) }
     }
@@ -139,7 +139,7 @@ private fun CatchUpCard(app: AppController) {
     val speak = app.postponed(QuietSkill.SPEAK)
     if (listen + speak == 0) return
     SectionCard {
-        Text(stringResource(Res.string.catch_up_title), fontWeight = FontWeight.Black, fontSize = 17.sp)
+        Text(stringResource(Res.string.catch_up_title), Modifier.asHeading(), fontWeight = FontWeight.Black, fontSize = 17.sp)
         Text(stringResource(Res.string.catch_up_text, app.st.level), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp))
         if (listen > 0) CatchUpRow(ScreenArt.LISTEN, stringResource(Res.string.catch_up_listen), listen) { app.startSession(SessionKind.CATCH_UP_LISTEN) }
         if (speak > 0) CatchUpRow(ScreenArt.SPEAK, stringResource(Res.string.catch_up_speak), speak) { app.startSession(SessionKind.CATCH_UP_SPEAK) }
@@ -150,7 +150,7 @@ private fun CatchUpCard(app: AppController) {
 private fun CatchUpRow(art: String, label: String, count: Int, onClick: () -> kotlin.Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClick).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         TopicCover(art, Modifier.size(72.dp, 48.dp), corner = 12.dp)
-        Text(label, Modifier.weight(1f).padding(horizontal = 12.dp), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+        Text(label, Modifier.weight(1f).padding(horizontal = 12.dp), fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(16.sp), fontSize = 16.sp)
         Pill("$count", C.PrimaryLight, C.PrimaryDeep)
         Spacer(Modifier.width(8.dp))
         LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp)
@@ -199,7 +199,7 @@ private fun PracticeTileView(t: PracticeTile, modifier: Modifier, wide: Boolean)
     val frame = modifier.clip(shape).background(C.Surface).border(1.dp, C.Line, shape).clickable(role = Role.Button, onClick = t.onClick)
     val texts: @Composable (Modifier) -> kotlin.Unit = { m ->
         Column(m.padding(horizontal = 13.dp, vertical = 11.dp)) {
-            Text(t.title, fontWeight = FontWeight.Black, fontSize = 16.sp, lineHeight = 20.sp)
+            Text(t.title, fontWeight = FontWeight.Black, autoSize = WholeWords(16.sp), fontSize = 16.sp, lineHeight = 20.sp)
             Text(t.sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 3.dp))
         }
     }

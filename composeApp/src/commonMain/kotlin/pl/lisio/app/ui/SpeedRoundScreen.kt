@@ -115,12 +115,13 @@ fun SpeedRoundScreen(app: AppController, s: SpeedSession) {
         }
         app.finishSpeedRound(s)
     }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(s) { focus.requestFocus() }
+    val start = remember { TaskStart() }
+    val byKeyboard = LocalKeyboardUse.current
+    LaunchedEffect(s.question) { start.focus.requestFocus() } // also when the tapped option goes away with its focus
+    CompositionLocalProvider(LocalTaskStart provides start) {
     Column(
         Modifier.fillMaxSize().background(C.Ground).belowSystemBar()
-            .onPreviewKeyEvent { e -> running && e.type == KeyEventType.KeyDown && optionOf(e.key)?.let { app.answerSpeedRound(s, it) } != null }
-            .focusRequester(focus).focusable(),
+            .onPreviewKeyEvent { e -> running && e.type == KeyEventType.KeyDown && optionOf(e.key)?.let { app.answerSpeedRound(s, it) } != null },
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { app.back() }
@@ -133,7 +134,7 @@ fun SpeedRoundScreen(app: AppController, s: SpeedSession) {
                 Text(stringResource(Res.string.speed_time, (s.tenths + 9) / 10), Modifier.padding(start = 6.dp), color = C.GoldDeep, fontWeight = FontWeight.Black, fontSize = 17.sp)
             }
         }
-        ProgressBar(s.tenths / (SpeedRound.SECONDS * 10f), Modifier.fillMaxWidth().padding(horizontal = 20.dp), color = C.Gold, height = 10.dp)
+        ProgressBar(s.tenths / (SpeedRound.SECONDS * 10f), Modifier.fillMaxWidth().padding(horizontal = 20.dp), color = C.GoldDeep, height = 10.dp)
         // nobody has time to scroll: with a large font only the question and the options stay
         val roomy = LocalDensity.current.fontScale <= 1.3f
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -142,7 +143,7 @@ fun SpeedRoundScreen(app: AppController, s: SpeedSession) {
                 Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).pageWidth().padding(horizontal = 18.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
-                Text(s.question.word.en, Modifier.padding(bottom = if (tall) 28.dp else 12.dp), fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                Text(foreign(s.question.word.en), Modifier.taskStart().asHeading().padding(bottom = if (tall) 28.dp else 12.dp), autoSize = WholeWords(34.sp), fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                 SpeedOptions(app, s, if (tall) 116.dp else 92.dp)
                 if (roomy) StreakFlames(s.streak)
             }
@@ -152,6 +153,7 @@ fun SpeedRoundScreen(app: AppController, s: SpeedSession) {
             Modifier.fillMaxWidth().background(C.Surface).aboveSystemBar().padding(horizontal = 18.dp, vertical = 14.dp),
             color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center,
         )
+    }
     }
 }
 
@@ -229,11 +231,11 @@ fun SpeedRoundDone(app: AppController, r: LessonResult, speed: SpeedResult) {
             Stat("${speed.streak}", stringResource(Res.string.speed_stat_streak), C.BlueText),
         ))
         if (speed.missed.isNotEmpty()) SectionCard {
-            Text(stringResource(Res.string.speed_missed), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
+            Text(stringResource(Res.string.speed_missed), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.asHeading().padding(bottom = 6.dp))
             speed.missed.forEach { w ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.platform.tts.speak(w.en) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     LisIcon(LisIcons.Speaker, C.BlueText, 20.dp)
-                    Text(w.en, Modifier.weight(1f).padding(start = 10.dp), fontWeight = FontWeight.Black, fontSize = 16.sp)
+                    Text(foreign(w.en), Modifier.weight(1f).padding(start = 10.dp), fontWeight = FontWeight.Black, fontSize = 16.sp)
                     Text(w.pl, Modifier.weight(1f), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.End)
                 }
             }

@@ -96,7 +96,7 @@ fun PictureCard(art: String, title: String, text: String, action: String? = null
     BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(shape).background(C.Surface).border(1.dp, C.Line, shape)) {
         val texts: @Composable (Modifier) -> kotlin.Unit = { modifier ->
             Column(modifier.padding(16.dp)) {
-                Text(title, fontWeight = FontWeight.Black, fontSize = 22.sp, lineHeight = 27.sp)
+                Text(title, Modifier.asHeading(), fontWeight = FontWeight.Black, autoSize = WholeWords(22.sp), fontSize = 22.sp, lineHeight = 27.sp)
                 Text(text, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp))
                 if (action != null) Btn3D(action, Modifier.fillMaxWidth().padding(top = 14.dp), onClick = onAction)
             }
@@ -197,7 +197,7 @@ fun Modifier.aboveSystemBar(): Modifier = composed { windowInsetsPadding(WindowI
 @Composable
 fun PageHeading(title: String, text: String?, color: Color = C.Text) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, Modifier.semantics { heading() }, fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Black, color = color, textAlign = TextAlign.Center)
+        Text(title, Modifier.asHeading(), autoSize = WholeWords(27.sp), fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Black, color = color, textAlign = TextAlign.Center)
         if (text != null) Text(text, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
     }
 }
@@ -209,7 +209,7 @@ fun WordStrip(app: AppController, words: List<Word>, onClick: (Word) -> kotlin.U
         words.forEach { w ->
             Column(Modifier.width(84.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { onClick(w) }, horizontalAlignment = Alignment.CenterHorizontally) {
                 WordPicture(w.img, Modifier.size(84.dp), corner = 16.dp, debug = app.platform.debugBuild)
-                Text(w.en, Modifier.padding(top = 5.dp, bottom = 4.dp), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
+                Text(foreign(w.en), Modifier.padding(top = 5.dp, bottom = 4.dp), fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(14.sp), fontSize = 14.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
             }
         }
     }

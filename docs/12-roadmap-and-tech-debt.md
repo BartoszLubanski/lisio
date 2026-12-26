@@ -13,6 +13,7 @@ account and sync ([ADR-0011](adr/0011-backend-accounts-and-sync.md)), a real rel
 | 0.5 | Learning engine v2 ✅ | — |
 | 1 | Library upgrades and data safety | prerequisite for desktop and web; stable IDs before any release and sync |
 | 1.5 | More target languages (Spanish first) | maintainer priority; builds on stable IDs and migrations from stage 1 |
+| 1.8 | Interface languages (English and Polish) | a visitor from outside Poland can use the app |
 | 2 | Desktop | cheap, speeds up development, enforces clean platform code |
 | 3 | Architecture and local database | the strongest portfolio point; asynchronous repositories needed for web |
 | 4 | Web | a "try it in the browser" demo in the README |
@@ -101,6 +102,19 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | Lesson screens with the Spanish typing bar (#72) | ✅ |
 | Course picker, grammar reader, story and AI screens (#73) | ✅ |
 | App icon with the new fox (#89) | ✅ |
+
+## Stage 1.8: Interface languages
+
+Decision: [ADR-0015](adr/0015-interface-languages.md). Today's courses stay explained in Polish.
+
+| Task | Size | Status |
+|---|---|---|
+| ADR-0015 and the plan (#226) | S | ✅ |
+| English interface with a switch (#228) | M | ⬜ |
+| Courses know the language they are explained in (#229) | S | ⬜ |
+| Neutral names of content fields (#230) | M | ⬜ to decide |
+| Polish as a target language: answer checking and content tools (#231) | M | ⬜ to decide |
+| Polish A1 for English speakers, pilot of three units (#232) | L | ⬜ to decide |
 
 ## Stage 2: Desktop
 
@@ -201,7 +215,6 @@ Mockups: the "Lisio – redesign ekranów" canvas. Milestone "Stage 1.6: Visual 
 | The same situations for Spanish A1; a local AI model as the partner | M | ⬜ |
 | Longer reading texts built from known words (input) | L (content) | ⬜ |
 | Content sources per unit (YAML) + merge tool | M | ⬜ |
-| Language-neutral content model (`text`/`translation`) and `LanguageRules` for future course languages | M | ⬜ |
 | Level A2 | L (content) | ⬜ |
 
 ## Stage 9: AI (future)

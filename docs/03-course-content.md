@@ -8,7 +8,7 @@ Course content is app content, so it stays in Polish (translations, explanations
 ## 1. Where it lives and how it gets into the app
 
 - File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
-- Courses: English A1 (`en-a1.json`, 48 units and a final exam) and Spanish A1 (`es-a1.json`, 22 units, Spain Spanish; AI-written and self-reviewed, no human review yet)
+- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, being written, hidden in releases) and Spanish A1 (`es-a1.json`, 22 units, Spain Spanish; AI-written and self-reviewed, no human review yet)
 - Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<lang>-<level>.json`; the file has `"language": "en"`
 - Explanation language: `CourseInfo.from` (today always `pl`) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md))
 - Loading: `App.kt` reads the chosen level and the levels below it (`CourseInfo.ready`) → `Json { ignoreUnknownKeys = true }` → `Course`
@@ -162,7 +162,7 @@ Errors fail the test; warnings are printed. It checks:
 
 - A1 stays **bundled in the app** (works from the first launch, offline).
 - A2+ can be bundled (simpler) or **downloaded as packages** (smaller app, content updates without a release). A downloaded package has a SHA-256 checksum and is cached locally.
-- The decision is made with A2. Up to about 1 MB of content per level, bundling is perfectly acceptable.
+- A2 is bundled (#223): its texts take about 0.6 MB and its pictures about 5 MB. A third level with pictures of its own should be a package.
 
 ### 4.6 Word pictures
 
@@ -194,6 +194,18 @@ Common A1 word lists hold roughly 500 words, so the size matches the level the a
 
 The first 22 units (IDs `u01`–`u22`) have 10 words each. The 26 units added in #110 (`u23`–`u48`) have 12 words, 3 grammar cards, 6 questions and a story of 8 lines with 3 questions.
 Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing task. Spanish A1 still has the original 22 units and no exam.
+
+### English A2
+
+A2 follows the plan of A1: 48 units in 6 sections. Every unit has 12 words with pictures, 10 sentences, extra sentences for reviews, grammar with 6 questions
+(5 of them have a typed version), a story of 8 lines, 2 can-do statements, a role-play and a writing task. Unit numbers start at `u101`. Every word appears in at least 3 sentences.
+
+| Section | Units |
+|---|---|
+| A2.1 · Ludzie wokół mnie | Co słychać?, Jak on wygląda?, Charakter, Dzieciństwo, Historia rodziny, Dom marzeń, Przeprowadzka, Sąsiedzi |
+| A2.2 · Smaki i zakupy | W kuchni, Posiłki i smaki, Owoce i warzywa, Na targu, Ubrania, Zakupy w internecie, W restauracji, Przyjęcie |
+
+The other sections come in #224 and #225. Until then the level is hidden in releases (`visible = false`).
 
 ### Reviewing texts
 

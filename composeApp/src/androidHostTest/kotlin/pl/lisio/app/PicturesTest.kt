@@ -36,7 +36,7 @@ class PicturesTest {
             assertTrue(f.length() < 60_000, "${f.name}: ${f.length()} B")
         }
         val total = files.sumOf { it.length() }
-        assertTrue(total < 10_000_000, "pictures take $total B")
+        assertTrue(total < 12_000_000, "pictures take $total B")
     }
 
     @Test fun similarPicturesAreNeverOptionsTogether() {

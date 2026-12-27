@@ -176,6 +176,7 @@ Errors fail the test; warnings are printed. It checks:
 - all rules from the "Conventions" table above,
 - `id` uniqueness across the level,
 - `o` has ≥ 2 items, no duplicates, and `o[0]` is not empty,
+- a unit never asks the same grammar question twice,
 - HTML uses only allowed tags, with closed `<b>` and `<s>`,
 - no double spaces and no spaces before punctuation,
 - sentences have tokens that can form a "build the sentence" exercise (≥ 2 words),
@@ -313,7 +314,7 @@ Rules for the texts, on top of the list below:
 No human reviewer checks the texts, so every change goes through this list:
 
 - the English is natural and correct, and the Polish translation says the same thing (`I go to school` = "Chodzę", not "Idę"),
-- **no wrong option is acceptable in that sentence**, not even with another meaning or person ("pay with a card", "I love hers", `Me llevo la bufanda`, `¿Qué lleva hoy?` to a stranger); a hint in brackets can settle it: `(tú)`,
+- **no wrong option is acceptable in that sentence**, not even with another meaning, tense or person ("Where do they go?" next to "Where did they go?", "pay with a card", "I love hers", `Me llevo la bufanda`, `¿Qué lleva hoy?` to a stranger); a hint in brackets can settle it: `(tú)`,
 - a rule stated in a card has no common exception that goes unmentioned,
 - a fun fact is well documented; legends are called legends,
 - `alts` hold only real synonyms ("jeans" is not "trousers").

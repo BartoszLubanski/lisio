@@ -79,6 +79,7 @@ object ContentValidator {
             }
 
             u.gram.quiz.forEach { q -> options(p, "$at, grammar question '${q.q}'", q.o); gap(p, "$at, grammar question '${q.q}'", q.q) }
+            u.gram.quiz.groupBy { it.q to it.o.firstOrNull() }.filterValues { it.size > 1 }.keys.forEach { (q, _) -> p += "$at, grammar question '$q': asked twice" }
             u.gram.quiz.forEach { q -> q.typed?.let { typed(p, "$at, typed grammar '${it.q}'", it, checker) } }
             u.gram.cards.forEachIndexed { i, c -> html(p, "$at, grammar card ${i + 1}", c.body) }
             html(p, "$at, common mistake", u.gram.mist.why)

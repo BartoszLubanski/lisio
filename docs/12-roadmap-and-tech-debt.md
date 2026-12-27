@@ -232,7 +232,7 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | Spanish A1, units 41–48: the world and stories (#278) | M (content) | ✅ |
 | Spanish A1: final exam, situations and minimal pairs (#281, [03](03-course-content.md#spanish-a1)) | M (content) | ✅ |
 | Spanish A1 offered as beta: nobody who knows Spanish has checked the texts yet (#289) | S | ✅ |
-| English A1 and A2 in depth: reading, own writing, more grammar, a test after every topic (#288) | L (content) | 🟨 the maintainer accepted the pilot on 2026-12-27; 50 of 96 units done, texts get longer and harder with the level, up to whole articles at B2 |
+| English A1 and A2 in depth: reading, own writing, more grammar, a test after every topic (#288) | L (content) | 🟨 the maintainer accepted the pilot on 2026-12-27; 65 of 96 units done, texts get longer and harder with the level, up to whole articles at B2 |
 | Pilot: three English units in their complete form (#290, [03](03-course-content.md#units-in-their-complete-form)) | M | ✅ |
 | Spanish A2, new languages, English B1 | L (content) | ⬜ after English A1 and A2 in depth |
 

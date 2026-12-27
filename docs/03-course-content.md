@@ -230,7 +230,7 @@ The pilot (#290) had three units; the maintainer accepted the form on 2026-12-27
 | Level | Units in their complete form |
 |---|---|
 | A1 | all 48 units (#299, #301, #303) |
-| A2 | *Dzieciństwo* (`u104`), *Wakacje* (`u120`) |
+| A2 | sections 1 and 2 (#305), *Wakacje* (`u120`) |
 
 **The texts grow with the level**, from a short message to whole articles at B2. The scale is our own, the numbers are words in one text; `CourseContentTest.textsGrowWithTheLevel` guards it:
 

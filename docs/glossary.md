@@ -28,7 +28,7 @@ The project's shared vocabulary. Code uses the names from the "In code" column; 
 | **No-hearts mode** | `AppState.hearts = false` | Serca w lekcjach (off) | Mistakes cost no hearts and do not end the lesson |
 | **Due date** | `Mem.due` | — | The moment from which an item is due for review |
 | **Strength** | `Memory.strength` | Siła (paski) | 0–4, derived from the recall probability; bars in the word list |
-| **Warm-up** | `ExerciseFactory.warmUp` | 🔥 Rozgrzewka | Up to 3 due items from other units at the start of a vocabulary lesson |
+| **Warm-up** | `ExerciseFactory.warmUp` | 🔥 Rozgrzewka | Up to 3 due items from other units at the start of a vocabulary lesson suggested by the planner |
 | **Adaptive exercise** | `ExerciseFactory.adaptive` | — | Exercise type matched to the item's box (recognition → recall) |
 | **Hearts** | `LessonState.hearts` | Serca | 5 per lesson; a hard mistake takes a heart |
 | **Soft mistake** | `submit(soft = true)` | — | A mistake that costs no heart and the task does not come back (speech, story) |
@@ -42,7 +42,7 @@ The project's shared vocabulary. Code uses the names from the "In code" column; 
 | **Write about yourself** | `CourseUnit.write`, `WriteScreen` | Napisz o sobie | A short writing task, optionally corrected by AI |
 | **Mnemonic** | `Prompts.mnemonic` | Skojarzenie | An AI-generated way to remember a word |
 | **Minimal pairs** | `Course.pairs` | Pary minimalne | Word pairs that differ in one sound (ship/sheep), for pronunciation practice |
-| **Test mode** | `AppState.unlockAll` | Tryb testowy | All lessons unlocked (for the author and testing) |
+| **Test mode** | `AppState.unlockAll` | Tryb testowy | All lessons unlocked, no reviews in between (for the author and testing) |
 | **Platform services** | `PlatformServices` | — | Text-to-speech, speech recognition, storage, reminders, sound, time, provided by each platform |
 | **Content package** | `Course` (JSON file) | — | The content of one level |
 | **Stable ID** | (target) `id` | — | A permanent content item identifier, independent of its position ([ADR-0004](adr/0004-stable-content-ids.md)) |

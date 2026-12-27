@@ -48,17 +48,19 @@ Level (A1) → Section (A1.1…A1.6) → Unit (48) → Lesson (6 per unit, 10 st
 | # | Lesson | Content | Step plan |
 |---|---|---|---|
 | 0 | 📘 Grammar | rule cards, 2 questions after every 2 cards; common mistake; fun fact; remaining questions | `grammarLesson` |
-| 1 | 🌱 New words I | words 1–5, sentences 1–4 | `plans[0]`: 10 steps |
-| 2 | 🌿 New words II | words 6–10, sentences 4–7 | `plans[1]`: 10 steps |
+| 1 | 🌱 New words I | the first half of the words, sentences 1–4 | `plans[0]`: 10 steps |
+| 2 | 🌿 New words II | the other half of the words, sentences 4–7 | `plans[1]`: 10 steps |
 | 3 | 💬 Sentences | all words, sentences 6–10, quiz, listening, speaking | `plans[2]`: 11 steps |
-| 4 | 🔁 Review | harder tasks + words (`prev`) and **grammar (`pgq`) from earlier units** | `plans[3]`: 15 steps |
+| 4 | 🔁 Review | harder tasks + words (`prev`) and **grammar (`pgq`) from earlier units** the learner has started; without such units the tasks come from this one (#293) | `plans[3]`: 15 steps |
 | 5 | 📖 Story | dialogue line by line **by ear**, comprehension question, then the text (#116), finally "build a sentence from the story" | `storyLesson` |
 
-Lessons 1–4 start with a **warm-up**: up to 3 due items from *other* units (weakest first).
+Lessons 1–4 started with the planner's button begin with a **warm-up**: up to 3 due items from *other* units (weakest first). The button says so, and the
+label of each task names its unit. A lesson chosen on the path has no warm-up: it is just that lesson (#293).
 
 **New words in a lesson** (`wordLesson`): the first exercise for a word the learner has not met yet (not in memory and not earlier in the lesson)
 is labeled **"✨ NEW WORD"** and is always **recognition**. If the plan asks for typing or dictation, it becomes a picture exercise
-(when the word has its own picture) or a meaning choice. The matching exercise also counts its words as met.
+(when the word has its own picture) or a meaning choice. The matching exercise also counts its words as met. A lesson of new words that is done for the
+first time introduces its words also when the learner has met them in a later lesson.
 
 ### Complete units: four more steps (`UnitSteps`, #290)
 
@@ -78,6 +80,8 @@ is labeled **"✨ NEW WORD"** and is always **recognition**. If the plan asks fo
 
 Unlocking: lessons unlock in order (`AppController.available`), unless **test mode** is on (`unlockAll`, a switch in the profile). It is on from the start only in debug builds (#236).
 A state saved without the field means "on", so nobody who learned before loses access to a lesson.
+In test mode the next step goes on from the lesson chosen last (`AppController.firstOpen`), and the planner leads only through lessons: reviews do not come in between,
+they wait in the side panel of wide windows and in Practice (#293).
 
 ## 3. Step types (`Ex`)
 
@@ -287,7 +291,7 @@ The profile suggests: below 80% lower the new item limit, above 90% it can be ra
 
 ## 7. Daily planner (`Planner`)
 
-The home screen has a single **"Learn"** card and the result screen a **"Next"** button. Both use `Planner.recommend`:
+The home screen has a single **"Learn"** card and the result screen a **"Next"** button. Both use `Planner.recommend` (in test mode the next lesson always comes first, see [above](#complete-units-four-more-steps-unitsteps-290)):
 
 | Condition (in order) | Suggestion |
 |---|---|

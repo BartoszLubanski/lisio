@@ -226,12 +226,12 @@ Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing
 
 Six lessons teach a topic, but there was little to read, nothing longer to write and only six questions about the grammar. In its complete form a unit also has
 grammar in practice (12 questions, most of them typed), a text to read with questions and a culture corner, a text in the learner's own words and a topic test (#288).
-The pilot (#290) had three units; the maintainer accepted the form on 2026-12-27 and the others follow two sections at a time (#288).
+The pilot (#290) had three units; the maintainer accepted the form on 2026-12-27 and the others followed two sections at a time.
 
 | Level | Units in their complete form |
 |---|---|
 | A1 | all 48 units (#299, #301, #303) |
-| A2 | sections 1 to 4 (#305, #307), with *Wakacje* (`u120`) from the pilot |
+| A2 | all 48 units (#305, #307, #313) |
 
 **The texts grow with the level**, from a short message to whole articles at B2. The scale is our own, the numbers are words in one text; `CourseContentTest.textsGrowWithTheLevel` guards it:
 

@@ -407,6 +407,6 @@ mastery checks (#119), words in new sentences (#117), exercise kinds as an enum 
 
 Next, in order of value ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)):
 
-1. **Every English unit in its complete form** (#288), with texts that get longer and harder.
+1. **Words that come back**: a test that counts in how many later units a word appears (#288).
 2. **FSRS** instead of boxes, once the answer log has data ([ADR-0005](adr/0005-spaced-repetition-box-system.md)).
 3. **Lesson plans as data** instead of lists in code.

@@ -44,7 +44,7 @@ An optional account keeps the progress the same on every device; for now it is f
 
 - ✅ Android and desktop: build and run, covered by unit and screen tests.
 - ✅ English A1 and A2: 96 units, section tests, final exams ([03](03-course-content.md)). No language teacher has reviewed the texts yet.
-- 🟨 English in depth: reading, own writing and topic tests in every unit; 3 of 96 units are done ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)).
+- ✅ English in depth: reading, own writing and topic tests in all 96 units ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)).
 - ⏸️ Beta courses, paused until English is deep enough: Spanish A1 (48 units) and Polish A1 for English speakers (3 units).
 - ✅ Learning engine v2 ([04](04-learning-engine.md)).
 - ✅ Git repository with an agreed workflow ([CONTRIBUTING.md](../CONTRIBUTING.md)) and agent guidance ([CLAUDE.md](../CLAUDE.md)).

@@ -67,18 +67,19 @@ class ChosenLessonTest : ScreenShots() {
     @Test fun theNextStepGoesOnFromTheChosenLesson() {
         val services = FakeServices()
         val a = open(services)
+        val next = a.steps(airport).let { it[it.indexOf(3) + 1] }
         assertEquals(0 to 0, a.firstOpen())
         a.startLesson(airport, 3)
         a.goHome()
         assertEquals(airport to 3, a.firstOpen(), "left, so it still waits")
         a.startLesson(airport, 3)
         a.finish()
-        assertEquals(airport to 4, a.firstOpen())
+        assertEquals(airport to next, a.firstOpen())
         a.startPlan()
-        assertEquals(LessonMode.Lesson(airport, 4, replay = false), a.lesson!!.mode)
+        assertEquals(LessonMode.Lesson(airport, next, replay = false), a.lesson!!.mode)
         a.goHome()
-        assertEquals(airport to 4, open(services).firstOpen(), "the app was closed in between")
-        a.startLesson(a2.units.lastIndex, 5)
+        assertEquals(airport to next, open(services).firstOpen(), "the app was closed in between")
+        a.startLesson(a2.units.lastIndex, a.steps(a2.units.lastIndex).last())
         a.finish()
         assertEquals(0 to 0, a.firstOpen(), "after the end of the level comes what was left out")
     }

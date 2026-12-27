@@ -206,7 +206,7 @@ There are no voice recordings: text-to-speech reads everything. Later levels may
 
 ### English A1
 
-48 units in 6 sections: 532 words, 480 sentences, 300 grammar questions, 48 stories, 6 groups of minimal pairs and an exam pool of 12 unseen texts.
+48 units in 6 sections: 532 words, 480 sentences, 406 grammar questions, 48 stories, 6 groups of minimal pairs and an exam pool of 12 unseen texts.
 Common A1 word lists hold roughly 500 words, so the size matches the level the app declares.
 
 | Section | Units |
@@ -225,8 +225,24 @@ Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing
 
 Six lessons teach a topic, but there was little to read, nothing longer to write and only six questions about the grammar. In its complete form a unit also has
 grammar in practice (12 questions, most of them typed), a text to read with questions and a culture corner, a text in the learner's own words and a topic test (#288).
-The pilot (#290): A1 *Mój dzień* (`u15`), A2 *Dzieciństwo* (`u104`) and *Wakacje* (`u120`). The maintainer accepted the form on 2026-12-27; the other units follow (#288).
-The texts of the pilot have 69 words at A1 (questions in Polish), 92 and 114 at A2 (questions in English). **They have to grow with the level**: longer and harder from unit to unit, up to whole articles at B2.
+The pilot (#290) had three units; the maintainer accepted the form on 2026-12-27 and the others follow two sections at a time (#288).
+
+| Level | Units in their complete form |
+|---|---|
+| A1 | sections A1.1 and A1.2 (18 units, #299), *Mój dzień* (`u15`) |
+| A2 | *Dzieciństwo* (`u104`), *Wakacje* (`u120`) |
+
+**The texts grow with the level**, from a short message to whole articles at B2. The scale is our own, the numbers are words in one text; `CourseContentTest.textsGrowWithTheLevel` guards it:
+
+| Section | 1 | 2 | 3 | 4 | 5 | 6 | Longest sentence | Questions |
+|---|---|---|---|---|---|---|---|---|
+| A1 | 30–60 | 40–70 | 55–85 | 65–95 | 75–105 | 85–115 | 15 words | in Polish, the last one in English |
+| A2 | 90–125 | 105–140 | 120–155 | 135–170 | 150–190 | 170–220 | 22 words | in English |
+
+B1 (300 words and more) and B2 (articles of 600 and more) are plans; no such texts exist yet. The learner's own text grows too: from 12 words in the first unit to 25 and more at the end of A1 and 40 at A2.
+
+Every complete unit needs at least a few extra sentences (`more`): the topic test takes its gaps from them. A fast way to check a new text is `CourseContentTest`: it names every word that has not been taught.
+Names at the start of a sentence are listed in `CourseContentTest.PEOPLE`.
 
 ### Spanish A1
 

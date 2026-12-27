@@ -30,7 +30,7 @@ import kotlin.test.assertTrue
  */
 class ReadmePicturesTest : ScreenShots() {
     /** The unit in its complete form, "Mój dzień". */
-    private val unit = course.units.indexOfFirst { it.read != null }
+    private val unit = course.units.indexOfFirst { it.id == "en.u15.moj-dzien" }
 
     private inner class Page(private val theme: String, d: Device, content: @Composable () -> kotlin.Unit) : AutoCloseable {
         private val scene = TestScene(d.w * 2, d.h * 2, Density(2f)) { LisTheme(theme) { WindowFrame { content() } } }

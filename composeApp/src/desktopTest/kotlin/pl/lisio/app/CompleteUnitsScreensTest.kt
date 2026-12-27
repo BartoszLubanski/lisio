@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 
 /** Units in their complete form (#290): what opens what, and how the new steps look. */
 class CompleteUnitsScreensTest : ScreenShots() {
-    private val unit = course.units.indexOfFirst { it.read != null }
+    private val unit = course.units.indexOfFirst { it.id == "en.u15.moj-dzien" }
 
     private fun AppController.finish(ui: Int, steps: Iterable<Int> = 0 until LESSONS_PER_UNIT) = store.update { st -> st.copy(done = st.done + steps.map { Memory.lessonKey(course!!, ui, it) }) }
     private fun before(theme: String = ThemeMode.LIGHT) = app(theme).also { a -> (0 until unit).forEach { a.finish(it) } }
@@ -83,18 +83,18 @@ class CompleteUnitsScreensTest : ScreenShots() {
         }
     }
 
-    /** At A2 the texts are longer and the questions are in English: the question has to be in view when it comes. */
-    @Test fun longerTextsOfTheNextLevel() {
-        val a2 = course("A2")
-        for ((ui, u) in a2.units.withIndex()) {
-            if (u.read == null) continue
+    /** The longest text of each level, with questions in English at A2: the question has to be in view when it comes. */
+    @Test fun theLongestTexts() {
+        for (level in listOf("A1", "A2")) {
+            val c = course(level)
+            val ui = c.units.indices.filter { c.units[it].read != null }.maxBy { i -> c.units[i].read!!.lines.sumOf { it.text.length } }
             val services = FakeServices()
-            val a = AppController(services, Store(services).apply { update { it.copy(onboarded = true).withLevel("A2") } }, CourseCatalog.default, a2)
+            val a = AppController(services, Store(services).apply { update { it.copy(onboarded = true).withLevel(level) } }, CourseCatalog.default, c)
             a.startLesson(ui, UnitSteps.READING)
             val lc = assertNotNull(a.lesson)
             while (a.screen == Screen.Lesson) {
                 val ex = lc.current
-                shot("complete-a2-$ui-${(ex as? Ex.TextQuestion)?.q?.kind ?: ex::class.simpleName}", width = 360, height = 780) { LessonScreen(a, lc) }
+                shot("complete-longest-$level-${(ex as? Ex.TextQuestion)?.q?.kind ?: ex::class.simpleName}", width = 360, height = 780) { LessonScreen(a, lc) }
                 answer(lc, true)
             }
         }

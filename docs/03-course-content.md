@@ -8,7 +8,7 @@ Course content is app content, so it stays in the language the course is explain
 ## 1. Where it lives and how it gets into the app
 
 - File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
-- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam), Spanish A1 (`es-a1.json`, 48 units and a final exam, Spain Spanish; AI-written and self-reviewed, no human review yet) and, in beta, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
+- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam), Spanish A1 (`es-a1.json`, 48 units and a final exam, Spain Spanish; AI-written and self-reviewed, no human review yet, so it is offered as beta, #289) and, also in beta, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
 - Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<course>-<level>.json`; the file has `"language": "en"`
 - Explanation language: `CourseInfo.from` (`pl`, and `en` for the Polish pilot) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md)). The whole app is shown in it while the course is chosen, and the course is offered only to people who learn in it ([ADR-0016](adr/0016-language-to-learn-in.md)). The file repeats it as `"from"` when it is not `pl`
 - Code of a course: the target language (`en`, `es`), and for a course not explained in Polish also the explanation language (`pl-en`), see `courseId()`. Content IDs, file names and keys of the progress start with it
@@ -232,7 +232,7 @@ The final exam draws its listening and reading tasks from 12, and every section 
 ### Polish A1 for English speakers
 
 The first course explained in English ([ADR-0015](adr/0015-interface-languages.md), #232). File `pl-en-a1.json`, course code `pl-en`. A pilot of three units is written;
-the course is offered as beta (`betaUnits = 3`, change it together with the number of units; `null` when the level is complete). The maintainer, a native speaker of Polish, reads the pilot before the rest is written.
+the course is offered as beta with three units (`beta = true`, `unitsSoFar = 3`: change the number together with the units, `null` when the level is complete). The maintainer, a native speaker of Polish, reads the pilot before the rest is written.
 
 An English speaker needs other things first than a Polish learner of English. The order of the course:
 

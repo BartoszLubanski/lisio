@@ -42,7 +42,7 @@ An optional account keeps the progress the same on every device; for now it is f
 ## Project status (2026-12-26)
 
 - ✅ Android and desktop: build and run, covered by unit and screen tests.
-- ✅ English A1 (48 units, section tests, final exam) and Spanish A1 (the same) ([03](03-course-content.md)). No language teacher has reviewed the texts yet.
+- ✅ English A1 (48 units, section tests, final exam) and, as beta, Spanish A1 (the same) ([03](03-course-content.md)). No language teacher has reviewed the texts yet.
 - ✅ Learning engine v2 ([04](04-learning-engine.md)).
 - ✅ Git repository with an agreed workflow ([CONTRIBUTING.md](../CONTRIBUTING.md)) and agent guidance ([CLAUDE.md](../CLAUDE.md)).
 - ⚠️ iOS: Kotlin code is ready, but there is no Xcode project in the repository ([07](07-platforms.md#3-ios)).

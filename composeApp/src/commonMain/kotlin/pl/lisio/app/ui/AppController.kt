@@ -276,7 +276,7 @@ class AppController(
     /** The exam is passed, or (without an exam) every lesson is done and nothing is put off. Never in a course whose level is still being written. */
     fun levelFinished(st: AppState = this.st): Boolean {
         val c = course ?: return false
-        if (courseInfo.beta) return false
+        if (!courseInfo.complete) return false
         return if (c.exam != null) !examPending(st) else c.units.indices.all { unitDone(it, st) } && postponedCount(st) == 0
     }
 

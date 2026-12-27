@@ -80,10 +80,11 @@ fun CourseCard(app: AppController, info: CourseInfo, selected: Boolean, onClick:
                 }
                 Text(stringResource(Res.string.course_taught, LanguageNames.adverb(info.from)), color = C.Text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text(
-                    info.betaUnits?.let { counted(Res.array.course_beta_units, it, it) }
+                    info.unitsSoFar?.let { counted(Res.array.course_beta_units, it, it) }
                         ?: stringResource(Res.string.course_levels, info.ready(app.platform.debugBuild).joinToString(", ") { it.level }),
                     color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                 )
+                if (info.beta) Text(stringResource(Res.string.course_beta_why), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp)
             }
             Spacer(Modifier.width(8.dp))
             if (selected) Box(Modifier.size(28.dp).clip(CircleShape).background(C.Primary), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Check, Color.White, 16.dp) }

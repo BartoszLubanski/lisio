@@ -63,6 +63,7 @@
     <string name="course_pick_sub">Kurs zmienisz w każdej chwili w Profilu. Postęp każdego języka zostaje zapisany.</string>
     <string name="profile_course">Kurs</string>
     <string name="course_beta">beta</string>
+    <string name="course_beta_why">Tekstów nie sprawdził jeszcze nikt, kto dobrze zna ten język.</string>
     <string name="course_levels">Poziomy: %1$s</string>
 
     <!-- accessibility labels of icon-only buttons -->

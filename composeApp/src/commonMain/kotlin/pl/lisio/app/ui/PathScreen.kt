@@ -80,7 +80,7 @@ fun PathTab(app: AppController, listState: LazyListState = rememberLazyListState
         }
         return
     }
-    val placement = !app.courseInfo.beta && !app.st.placementDone && app.st.done.none { it.startsWith("${app.courseInfo.id}.") }
+    val placement = app.courseInfo.complete && !app.st.placementDone && app.st.done.none { it.startsWith("${app.courseInfo.id}.") }
     val items = remember(course, placement) { pathItems(course, placement) }
     val colors = landscape
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.hills[0])) {
@@ -112,7 +112,7 @@ fun PathTab(app: AppController, listState: LazyListState = rememberLazyListState
                     PathItem.LevelEnd -> RoadCards(last = true) {
                         if (course.exam != null) ExamCard(app, null)
                         val next = app.nextLevel
-                        if (app.courseInfo.beta) SoonBox(LisIcons.Star, stringResource(Res.string.path_beta_end_title), stringResource(Res.string.path_beta_end_text)) {}
+                        if (!app.courseInfo.complete) SoonBox(LisIcons.Star, stringResource(Res.string.path_beta_end_title), stringResource(Res.string.path_beta_end_text)) {}
                         else SoonBox(
                             LisIcons.Star, stringResource(Res.string.path_level_end_title, course.level),
                             if (next != null) stringResource(Res.string.path_level_end_next, next) else stringResource(Res.string.path_level_end_text),
@@ -308,7 +308,7 @@ internal fun nextStep(app: AppController, course: Course, plan: Plan): NextStep 
         is Plan.Check -> Triple(stringResource(Res.string.check_title, app.known.units[plan.unit].title), stringResource(Res.string.check_text), Res.string.check_start)
         is Plan.CatchUp -> Triple(stringResource(Res.string.catch_up_title), counted(Res.array.catch_up_left, plan.tasks, plan.tasks), Res.string.catch_up_start)
         Plan.Exam -> Triple(stringResource(Res.string.exam_final_title, app.st.level), stringResource(Res.string.plan_exam_text), Res.string.exam_start)
-        Plan.LevelDone -> if (app.courseInfo.beta) Triple(stringResource(Res.string.path_beta_end_title), stringResource(Res.string.plan_level_done_text), Res.string.next_step_review)
+        Plan.LevelDone -> if (!app.courseInfo.complete) Triple(stringResource(Res.string.path_beta_end_title), stringResource(Res.string.plan_level_done_text), Res.string.next_step_review)
         else Triple(stringResource(Res.string.plan_level_done_title), stringResource(Res.string.plan_level_done_text), Res.string.next_step_review)
     }
     return NextStep(title, sub, stringResource(button))

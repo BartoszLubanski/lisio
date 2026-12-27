@@ -11,7 +11,7 @@ data class LevelFile(val level: String, val file: String, val visible: Boolean =
  * [betaUnits] = the course is offered before its first level is complete: how many units it has so far. Finishing them is not finishing a level.
  */
 data class CourseInfo(
-    val language: String, val flag: String, val levels: List<LevelFile>, val visible: Boolean = true, val from: String = "pl", val betaUnits: Int? = null,
+    val language: String, val levels: List<LevelFile>, val visible: Boolean = true, val from: String = "pl", val betaUnits: Int? = null,
 ) {
     val beta: Boolean get() = betaUnits != null
 
@@ -25,9 +25,9 @@ data class CourseInfo(
 /** All courses bundled with the app. Content files: `files/<course>-<level>.json`. */
 object CourseCatalog {
     val all: List<CourseInfo> = listOf(
-        CourseInfo("en", "GB", listOf(LevelFile("A1", "files/en-a1.json"), LevelFile("A2", "files/en-a2.json"))),
-        CourseInfo("es", "ES", listOf(LevelFile("A1", "files/es-a1.json"))),
-        CourseInfo("pl", "PL", listOf(LevelFile("A1", "files/pl-en-a1.json")), from = "en", betaUnits = 3), // a pilot (#232)
+        CourseInfo("en", listOf(LevelFile("A1", "files/en-a1.json"), LevelFile("A2", "files/en-a2.json"))),
+        CourseInfo("es", listOf(LevelFile("A1", "files/es-a1.json"))),
+        CourseInfo("pl", listOf(LevelFile("A1", "files/pl-en-a1.json")), from = "en", betaUnits = 3), // a pilot (#232)
     )
 
     val default: CourseInfo get() = all.first()

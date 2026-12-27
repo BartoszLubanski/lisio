@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -25,68 +26,68 @@ import pl.lisio.app.resources.*
 fun CoursePickerScreen(app: AppController) {
     PicturePage("countries", buttons = {}) {
         PageHeading(stringResource(Res.string.course_pick_title), stringResource(Res.string.course_pick_sub))
-        LearningLanguageChoice(app)
+        SpokenLanguageChoice(app) { app.learnIn(it) }
         CourseChoices(app)
     }
 }
 
-/** The language to learn in. It changes the texts of the whole app and the courses below it (ADR-0016). */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * "Mówię po polsku" or "I speak English". It changes the texts of the whole app and the courses below it (ADR-0016).
+ * It does not ask for a "language to learn in": people read that as the language they want to learn (#286).
+ */
 @Composable
-fun LearningLanguageChoice(app: AppController) {
+fun SpokenLanguageChoice(app: AppController, onPick: (String) -> kotlin.Unit) {
     val shown = stringResource(Res.string.app_language)
-    Column(Modifier.fillMaxWidth()) {
-        Text(stringResource(Res.string.learning_language), fontWeight = FontWeight.Black)
-        Text(stringResource(Res.string.learning_language_sub), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            app.learningLanguages.forEach { language -> ChoiceChip(LanguageNames.own(language), shown == language) { app.learnIn(language) } }
+    val option = @Composable { language: String, modifier: Modifier ->
+        OptionCard(modifier, selected = shown == language, radius = 14.dp, onClick = { onPick(language) }) {
+            Row(Modifier.fillMaxHeight().heightIn(min = 48.dp).padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                LanguageFlag(language, 24.dp)
+                Spacer(Modifier.width(7.dp))
+                Text(LanguageNames.iSpeak(language), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 17.sp)
+            }
         }
     }
-}
-
-/** Badge colour per language (white text passes contrast). */
-@Composable
-private fun badgeColor(id: String) = when (id) {
-    "en" -> C.Blue
-    "es" -> C.Primary
-    else -> C.Ink
+    if (LocalDensity.current.fontScale >= LARGE_FONT) Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        app.learningLanguages.forEach { option(it, Modifier.fillMaxWidth().height(IntrinsicSize.Min)) }
+    } else Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(8.dp)) {
+        app.learningLanguages.forEach { option(it, Modifier.weight(1f).fillMaxHeight()) }
+    }
 }
 
 /** The courses in the language of the app; empty while the texts are still loading. */
 @Composable
 fun coursesToChoose(app: AppController): List<CourseInfo> = app.availableCourses.explainedIn(stringResource(Res.string.app_language))
 
-/** What a course has: its levels, or the number of units while the first level is being written. */
-@Composable
-fun CourseSize(app: AppController, info: CourseInfo) {
-    Text(
-        info.betaUnits?.let { counted(Res.array.course_beta_units, it, it) }
-            ?: stringResource(Res.string.course_levels, info.ready(app.platform.debugBuild).joinToString(", ") { it.level }),
-        color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-    )
-}
-
-/** One card per available course; the current one is marked. Used by the first-run picker and Profile. */
+/** One card per available course; the current one is marked. Used by the picker, Profile and the sheet of the top bar. */
 @Composable
 fun CourseChoices(app: AppController) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        coursesToChoose(app).forEach { info ->
-            val current = info.id == app.courseInfo.id
-            OptionCard(Modifier.fillMaxWidth(), selected = current && app.st.courseChosen, onClick = { app.switchCourse(info.id) }) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(48.dp).clip(CircleShape).background(badgeColor(info.language)), contentAlignment = Alignment.Center) {
-                        Text(info.language.uppercase(), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(LanguageNames.name(info.language), fontWeight = FontWeight.Black, fontSize = 18.sp)
-                        CourseSize(app, info)
-                    }
-                    if (info.beta || !info.visible) { Pill(stringResource(Res.string.course_beta), C.PrimaryLight, C.PrimaryDeep); Spacer(Modifier.width(8.dp)) }
-                    if (current && app.st.courseChosen) Box(Modifier.size(28.dp).clip(CircleShape).background(C.Primary), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Check, Color.White, 16.dp) }
-                    else Box(Modifier.size(28.dp).clip(CircleShape).border(2.dp, C.Line, CircleShape))
+        coursesToChoose(app).forEach { info -> CourseCard(app, info, selected = info.id == app.courseInfo.id && app.st.courseChosen) { app.switchCourse(info.id) } }
+    }
+}
+
+/** A course: the flags of both its languages, what it teaches, in which language, and how much of it there is. */
+@Composable
+fun CourseCard(app: AppController, info: CourseInfo, selected: Boolean, onClick: () -> kotlin.Unit) {
+    OptionCard(Modifier.fillMaxWidth(), selected = selected, onClick = onClick) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            CourseFlag(info, 54.dp, if (selected) C.PrimaryLight else C.Surface)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    Text(LanguageNames.name(info.language), fontWeight = FontWeight.Black, autoSize = WholeWords(18.sp), fontSize = 18.sp)
+                    if (info.beta || !info.visible) Pill(stringResource(Res.string.course_beta), C.PrimaryLight, C.PrimaryDeep)
                 }
+                Text(stringResource(Res.string.course_taught, LanguageNames.adverb(info.from)), color = C.Text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(
+                    info.betaUnits?.let { counted(Res.array.course_beta_units, it, it) }
+                        ?: stringResource(Res.string.course_levels, info.ready(app.platform.debugBuild).joinToString(", ") { it.level }),
+                    color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                )
             }
+            Spacer(Modifier.width(8.dp))
+            if (selected) Box(Modifier.size(28.dp).clip(CircleShape).background(C.Primary), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Check, Color.White, 16.dp) }
+            else Box(Modifier.size(28.dp).clip(CircleShape).border(2.dp, C.Line, CircleShape))
         }
     }
 }

@@ -6,6 +6,7 @@ import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.model.CourseInfo
 import pl.lisio.app.model.explainedIn
 import pl.lisio.app.ui.AppLanguage
+import pl.lisio.app.ui.Flags
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,13 +23,14 @@ class CourseCatalogTest {
         CourseCatalog.all.forEach { info ->
             assertTrue(info.language in pl.lisio.app.ui.LanguageNames.codes, "${info.id}: add lang_${info.language}_* strings to LanguageNames")
             assertTrue(info.from in pl.lisio.app.ui.LanguageNames.codes, "${info.id}: add lang_${info.from}_* strings to LanguageNames")
+            assertTrue(setOf(info.language, info.from).all { it in Flags.codes }, "${info.id}: draw the flags of both languages in Flags")
             assertEquals(info.language, pl.lisio.app.logic.LanguageProfiles.of(info.language).code, "${info.id}: add a LanguageProfile")
         }
     }
 
-    /** ADR-0016: the learner sees the courses explained in the language they learn in, and every such language has one. */
+    /** ADR-0016: the learner sees the courses explained in the language they speak, and every such language has one. */
     @Test fun everyLanguageOfTheAppHasACourse() {
-        val list = listOf(CourseInfo("en", "GB", emptyList()), CourseInfo("es", "ES", emptyList()), CourseInfo("pl", "PL", emptyList(), from = "en"))
+        val list = listOf(CourseInfo("en", emptyList()), CourseInfo("es", emptyList()), CourseInfo("pl", emptyList(), from = "en"))
         assertEquals(listOf("en", "es"), list.explainedIn("pl").map { it.id })
         assertEquals(listOf("pl-en"), list.explainedIn("en").map { it.id })
         assertEquals(setOf(AppLanguage.POLISH, AppLanguage.ENGLISH), CourseCatalog.visible.map { it.from }.toSet())

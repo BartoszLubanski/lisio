@@ -18,8 +18,8 @@ object LanguageNames {
         "pl" to Forms(Res.string.lang_pl_name, Res.string.lang_pl_adverb, Res.string.lang_pl_genitive),
     )
 
-    /** The name in that language itself, for somebody who cannot read the present one. */
-    @Composable fun own(code: String) = stringResource(if (code == AppLanguage.POLISH) Res.string.language_pl else Res.string.language_en)
+    /** "Mówię po polsku", "I speak English": in that language itself, so everybody finds their own. */
+    @Composable fun iSpeak(code: String) = stringResource(if (code == AppLanguage.POLISH) Res.string.speak_pl else Res.string.speak_en)
 
     /** Languages with names in resources; both languages of every catalog course must be here. */
     val codes: Set<String> get() = forms.keys

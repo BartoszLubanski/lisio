@@ -48,11 +48,12 @@
     <string name="onb_not_now">Not now</string>
 
     <!-- course picker -->
-    <string name="onb_language_title">Which language do you want to learn in?</string>
-    <string name="onb_language_text">Buttons, translations and explanations will be in this language. It also decides which courses you can take.</string>
-    <string name="onb_language_courses">Courses: %1$s</string>
-    <string name="learning_language">Language you learn in</string>
-    <string name="learning_language_sub">For buttons, translations and explanations. It also decides which courses you see.</string>
+    <!-- the same in every file: everybody has to find their own language -->
+    <string name="speak_pl">Mówię po polsku</string>
+    <string name="speak_en">I speak English</string>
+    <string name="course_taught">Course taught %1$s</string>
+    <string name="profile_course_language">Course and language</string>
+    <string name="profile_course_language_sub">The whole app is in the language your course is taught in.</string>
     <string-array name="course_beta_units">
         <item>A1, %1$d unit so far</item>
         <item>A1, %1$d units so far</item>
@@ -895,9 +896,6 @@
     <string name="profile_theme_system">Same as system</string>
     <string name="profile_theme_light">Light</string>
     <string name="profile_theme_dark">Dark</string>
-    <!-- Interface language (#228); the names of languages are the same in every file -->
-    <string name="language_pl">Polski</string>
-    <string name="language_en">English</string>
     <!-- Wide layout (#87) -->
     <string name="wide_shortcuts">Keyboard</string>
     <string name="wide_key_options">choose an answer</string>

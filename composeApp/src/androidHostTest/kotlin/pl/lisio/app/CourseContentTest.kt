@@ -168,9 +168,9 @@ class CourseContentTest {
     @Test fun textsUseKnownWords() {
         val word = Regex("[a-z]+(?:'[a-z]+)?")
         fun words(s: String) = word.findAll(s.lowercase()).map { it.value }.toList()
-        /** The word and what it can be a regular form of. */
-        fun forms(w: String) = setOf(w) + listOf("s" to "", "es" to "", "ies" to "y", "ed" to "", "ed" to "e", "ied" to "y", "ing" to "", "ing" to "e", "'s" to "", "'ll" to "", "n't" to "", "'m" to "", "'re" to "")
-            .filter { (end, _) -> w.endsWith(end) }.map { (end, base) -> w.removeSuffix(end) + base } + (w + "s")
+        /** The word and what it can be a regular form of; who knows "makes" can read "making". */
+        fun forms(w: String) = (setOf(w) + listOf("s" to "", "es" to "", "ies" to "y", "ed" to "", "ed" to "e", "ied" to "y", "ing" to "", "ing" to "e", "'s" to "", "'ll" to "", "n't" to "", "'m" to "", "'re" to "")
+            .filter { (end, _) -> w.endsWith(end) }.map { (end, base) -> w.removeSuffix(end) + base }).flatMap { listOf(it, it + "s") }
         val met = PEOPLE.toMutableSet()
         var texts = 0
         for (course in courses.filter { it.language == "en" && it.id == english.id }.sortedBy { it.level }) for (u in course.units) {

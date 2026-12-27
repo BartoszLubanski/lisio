@@ -52,7 +52,7 @@ Consequences:
 
 ### Done
 - English A1 and A2 (48 units in 6 sections each, section tests, a final exam per level). A unit has 6 lessons: grammar, new words I and II, sentences, review, story.
-- Three English units in their complete form (#290): also grammar in practice, a text to read with a culture corner, a text in the learner's own words and a test. The rest of A1 and A2 follows (#288).
+- A growing part of English A1 and A2 in the complete form (#288, [03](03-course-content.md#units-in-their-complete-form)): also grammar in practice, a text to read with a culture corner, a text in the learner's own words and a test. The rest of A1 and A2 follows (#288).
 - In beta: Spanish A1 (48 units) and the first three units of Polish A1 for English speakers. The interface is in Polish or English, by the language of the learner.
 - Exercise types: picture, choice, typing words and whole sentences, dictation, sentence choice, gap fill, sentence building (also by ear), speaking and shadowing, matching,
   grammar chosen and written, flashcards, story and text questions, minimal pairs.

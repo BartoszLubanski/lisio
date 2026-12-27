@@ -38,12 +38,12 @@ Each unit starts with a rule and new words, goes on to sentences and ends with a
     <td width="25%"><img src="docs/images/pick.webp" alt="Which picture shows a horse? Four illustrations to choose from"></td>
     <td width="25%"><img src="docs/images/done.webp" alt="The result of a lesson: points, accuracy, time and the new words"></td>
   </tr>
-  <tr align="center"><td>The path</td><td>A topic</td><td>A new word</td><td>The result</td></tr>
+  <tr align="center"><td><sub>The path</sub></td><td><sub>A topic</sub></td><td><sub>A new word</sub></td><td><sub>The result</sub></td></tr>
 </table>
 
 ### Using the language, not only recognising it
 
-Choosing an answer lifts a word only to a low level of memory. To go higher, the learner has to write it, hear it or say it.
+Choosing an answer lifts a word only to a low level of memory. To go higher, the learner has to write it, hear it or say it. Mistakes typical for Polish speakers come with an explanation.
 
 <table>
   <tr>
@@ -52,7 +52,7 @@ Choosing an answer lifts a word only to a low level of memory. To go higher, the
     <td width="25%"><img src="docs/images/speak.webp" alt="Repeating a sentence aloud, two words that were not recognised are underlined"></td>
     <td width="25%"><img src="docs/images/word.webp" alt="The card of the word 'wake up' with a separate strength for recognising, writing and hearing"></td>
   </tr>
-  <tr align="center"><td>A mistake typical for Poles, explained</td><td>A conversation in own words</td><td>Speaking, word by word</td><td>A memory for each skill</td></tr>
+  <tr align="center"><td><sub>A typical mistake</sub></td><td><sub>In a café</sub></td><td><sub>Saying it aloud</sub></td><td><sub>Memory per skill</sub></td></tr>
 </table>
 
 ### Reading, writing and a test of the topic
@@ -66,7 +66,7 @@ This is the complete form of a unit. Three of the 96 English units have it so fa
     <td width="25%"><img src="docs/images/own-text.webp" alt="The learner's own text next to a model, with a list of things to check and one mistake found"></td>
     <td width="25%"><img src="docs/images/test.webp" alt="A topic test passed with 91%, split into vocabulary, grammar, listening and reading"></td>
   </tr>
-  <tr align="center"><td>Tap a sentence to hear it</td><td>The answer is shown in the text</td><td>Own text, checked offline</td><td>The topic test</td></tr>
+  <tr align="center"><td><sub>Tap a line to hear it</sub></td><td><sub>The answer in the text</sub></td><td><sub>Own text, with checks</sub></td><td><sub>Topic test</sub></td></tr>
 </table>
 
 ### Progress and choices
@@ -78,7 +78,7 @@ This is the complete form of a unit. Three of the 96 English units have it so fa
     <td width="25%"><img src="docs/images/path-dark.webp" alt="The learning path at night, in the dark theme"></td>
     <td width="25%"><img src="docs/images/english-path.webp" alt="The app in English with the Polish course"></td>
   </tr>
-  <tr align="center"><td>Statistics</td><td>The choice of a course</td><td>Dark theme</td><td>The whole app in English</td></tr>
+  <tr align="center"><td><sub>Statistics</sub></td><td><sub>Courses</sub></td><td><sub>Dark theme</sub></td><td><sub>In English</sub></td></tr>
 </table>
 
 ### On a big screen

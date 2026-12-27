@@ -46,7 +46,13 @@ Course
 │  │  └─ q: [{at, q, o}]               at = line number (from 1) after which the question appears; o[0] correct
 │  ├─ cando: [String]                  2 "I can…" statements, shown after completing the unit
 │  ├─ role?: { title, ai, start }      AI role-play: title in the explanation language, instruction for the AI in English, first AI line
-│  └─ write?: { p, ex }                "Write about yourself" task: prompt in Polish + example
+│  ├─ write?: { p, ex, ask, min, check }  "Write about yourself" task: prompt in Polish + example; in a complete unit also questions to start with,
+│  │                                   the smallest number of words and the list to check the text against: check = { t, find, n, bad }
+│  │                                 -- only in units in their complete form (#290), always all of them together --
+│  ├─ read?: { id, title, intro, foreignQuestions, lines: [{text, translation, p}], words: [{text, translation}], q }
+│  │                                   text to read; p = starts a paragraph; words = the few new ones; q = { id, kind, q, o, at, why, ok, key }
+│  ├─ culture?: { kind, title, local, by, year, body(HTML), src }  film, series, book or song that fits the topic; src = where the facts were checked
+│  └─ test?: ExamTask                  short text with 2 questions for the topic test, never shown in lessons
 ├─ pairs: [PairGroup]                  minimal pairs (pronunciation practice)
 │  └─ sound, tip (HTML), pairs: [{a, b, aTranslation, bTranslation}]
 ├─ tasks?: [Situation]                 real-life situations, one per section (#121): id, title, scene, name, avatar, turns, end
@@ -69,6 +75,11 @@ Course
 | Polish: `words[].forms` lists the other forms of a word that the course uses (*kawa*: `["kawę", "kawy", "kawą"]`) | `word_coverage.py` finds the word in a sentence, and a wrong form is not taken for a typo | A wrong ending counts as a slip |
 | `sent` has ≥ 7 items | Lesson II takes `subList(3, 7)` | Fewer sentences in the lesson |
 | `quiz[].typed`: `kind` is `gap`, `fix`, `ask` or `neg`; `a` + `alts` list **every** correct answer; `fix` has the meaning in `translation`; at least 3 per unit | Written grammar (`Ex.Gw`); the validator checks that the answers pass and the prompt itself does not | A correct answer is called wrong |
+| `quiz` has more than 8 questions only in complete units: the first 6 belong to the grammar lesson, all of them to "Grammar in practice" | `UnitSteps` | The first lesson grows too long |
+| `read`: every word was met in this or an earlier unit or is explained in `words` (names aside); `at` = number of the sentence with the answer | `CourseContentTest.textsUseKnownWords` | A text nobody can read |
+| `read.q[].kind`: `pick` (`o[0]` correct), `tf` (`o` = `yes` or `no`), `find` (the answer is sentence `at`), `write` (`o[0]` = model, `ok` and `key` as in situations) | `TextQuestionEx` | The validator reports it |
+| `write.check[]`: `find` + `n` = phrases that have to be there, `bad` = phrases that are wrong **in every sentence** (`^` = at its start), neither = the learner ticks it | `OwnText` matches whole words and does not understand the text | A correct text is called wrong |
+| `culture`: own words only; no lyrics, quotes, pictures or recordings; every fact in two sources; suitable for all ages | copyright and truth | — |
 | `story.q[].at` is within `1..lines.size` | The question appears after line `at` | The question never shows |
 | `story.lines[].who` exists in `who[].id` | Speech bubble and voice | No speaker |
 | Words in `words[].text` have no punctuation | Compared via `normAnswer` | The answer is not accepted |
@@ -104,7 +115,7 @@ Other tags are **silently skipped**. `quiz[].why`, `cando` and all `text`/`trans
 
 ### 4.1 Stable identifiers ([ADR-0004](adr/0004-stable-content-ids.md))
 
-Every unit, word, sentence, grammar question and story question has a permanent `id` (assigned by
+Every unit, word, sentence, grammar question, story question, text to read (`en.r.u04`, `en.r.u04.01`) and topic test (`en.k.u04`, `en.k.u04.01`) has a permanent `id` (assigned by
 `scripts/assign_content_ids.py`, validated by `ContentIds` in `CourseContentTest`, #17), prefixed with the code of the course. Story questions use `en.q.u04.01`. Progress is keyed by these IDs (#18):
 
 ```json
@@ -197,6 +208,13 @@ Common A1 word lists hold roughly 500 words, so the size matches the level the a
 
 The first 22 units (IDs `u01`–`u22`) have 10 words each. The 26 units added in #110 (`u23`–`u48`) have 12 words, 3 grammar cards, 6 questions and a story of 8 lines with 3 questions.
 Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing task.
+
+### Units in their complete form
+
+Six lessons teach a topic, but there was little to read, nothing longer to write and only six questions about the grammar. In its complete form a unit also has
+grammar in practice (12 questions, most of them typed), a text to read with questions and a culture corner, a text in the learner's own words and a topic test (#288).
+The pilot (#290): A1 *Mój dzień* (`u15`), A2 *Dzieciństwo* (`u104`) and *Wakacje* (`u120`). The other units follow after the maintainer has judged these three.
+Texts have about 40–80 words at A1 (questions in Polish) and 90–150 at A2 (questions in English).
 
 ### Spanish A1
 

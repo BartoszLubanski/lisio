@@ -14,6 +14,7 @@ import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.SpeedRound
+import pl.lisio.app.logic.UnitSteps
 import pl.lisio.app.ui.*
 import kotlin.math.abs
 import kotlin.random.Random
@@ -54,12 +55,14 @@ class AccessibilityTest : ScreenShots() {
         round.started = true
         look("speed round", 780) { SpeedRoundScreen(fast, round) }
         val seen = mutableSetOf<String>()
-        for (lesson in 0 until LESSONS_PER_UNIT) for (unit in listOf(3, 20)) {
+        val complete = course.units.indexOfFirst { it.read != null }
+        val steps = (0 until LESSONS_PER_UNIT).flatMap { listOf(3 to it, 20 to it) } + listOf(UnitSteps.READING, UnitSteps.WRITING).map { complete to it }
+        for ((unit, lesson) in steps) {
             val x = busy(ThemeMode.LIGHT).also { it.startLesson(unit, lesson) }
             val lc = x.lesson ?: continue
             var n = 0
             while (x.screen is Screen.Lesson && n++ < 60) {
-                val kind = lc.current::class.simpleName!!
+                val kind = lc.current::class.simpleName!! + ((lc.current as? Ex.TextQuestion)?.q?.kind ?: "")
                 if (seen.add(kind)) look("task $kind", 780) { LessonScreen(x, lc) }
                 if (lc.current is Ex.Flash) { lc.turnCard(); lc.rate(Grade.GOOD) } else answer(lc, true)
             }

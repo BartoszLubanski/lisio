@@ -7,6 +7,7 @@ import pl.lisio.app.data.Mem
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.QuietSkill
+import pl.lisio.app.logic.UnitSteps
 import pl.lisio.app.logic.quietSkill
 import pl.lisio.app.platform.*
 import pl.lisio.app.ui.*
@@ -60,6 +61,13 @@ class ScreensTest : ScreenShots() {
             val (ui, l) = a.firstOpen() ?: break
             assertTrue(a.available(ui, l), "lesson $ui/$l is locked")
             a.startLesson(ui, l)
+            assertTrue(guard++ < 1000)
+            if (l == UnitSteps.TEST) {
+                val test = assertNotNull(a.exam)
+                while (test.score == null) test.answer(test.questions[test.idx].answer)
+                assertTrue(a.isDone(ui, l), "test $ui is not saved as done")
+                continue
+            }
             val lc = assertNotNull(a.lesson)
             var steps = 0
             while (a.screen == Screen.Lesson) {
@@ -68,7 +76,6 @@ class ScreensTest : ScreenShots() {
                 if (lc.outOfHearts) lc.continueWithoutHearts()
             }
             assertTrue(a.isDone(ui, l), "lesson $ui/$l is not saved as done")
-            assertTrue(guard++ < 1000)
         }
         assertTrue(a.examPending() && a.st.levelsDone == 0)
         course.units.forEach { u -> u.words.forEach { assertTrue(it.id in a.st.mem, "${it.text} was never practised") } }

@@ -26,10 +26,15 @@ interface SituationPartner {
 
 /** Works offline: fixed lines, accepted answers from the course file. */
 class ScriptedPartner(course: Course, private val situation: Situation) : SituationPartner {
-    private val checker = SentenceChecker(course)
+    private val judge = FreeAnswer(course)
 
     override suspend fun line(turn: Int) = situation.turns[turn].line
-    override suspend fun answer(turn: Int, text: String) = assess(situation.turns[turn], text)
+    override suspend fun answer(turn: Int, text: String) = judge.assess(situation.turns[turn], text)
+}
+
+/** Judges an answer in the learner's own words: in a conversation and under a text to read. */
+class FreeAnswer(course: Course) {
+    private val checker = SentenceChecker(course)
 
     fun assess(turn: Turn, text: String): Assessment {
         val (own, fixed) = turn.ok.partition { '*' in it }

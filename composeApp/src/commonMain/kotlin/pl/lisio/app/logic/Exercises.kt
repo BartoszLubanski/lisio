@@ -38,6 +38,13 @@ sealed class Ex {
     data class Sq(val ui: Int, val n: Int, val q: String, val ans: String, val opts: List<String>, val id: String = "", val shown: Int = n, val reveal: Boolean = true) : Ex() {
         val byEar get() = shown < n
     }
+    /** The whole text of a unit, to be read before the questions (#290). */
+    data class Text(val ui: Int) : Ex()
+    /** Question [q] about the text of a unit; the text stays above it. [opts] = the answers to pick from. */
+    data class TextQuestion(val ui: Int, val q: ReadQuestion, val opts: List<String>) : Ex()
+    /** A text in the learner's own words, compared with a model and a list (#290). Nobody grades it. */
+    data class OwnWords(val ui: Int, val task: WriteTask) : Ex()
+    data class Tip(val culture: Culture) : Ex()
     data class PairEx(val group: PairGroup, val pair: MinimalPair, val targetIsA: Boolean) : Ex() {
         val target get() = if (targetIsA) pair.a else pair.b
     }
@@ -50,7 +57,7 @@ sealed class Ex {
     }
 
     /** Is this step read-only (nothing to check)? */
-    val isCard get() = this is GCard || this is GFun || this is SLine
+    val isCard get() = this is GCard || this is GFun || this is SLine || this is Text || this is OwnWords || this is Tip
 
     val kind: ExerciseKind get() = when (this) {
         is Pick -> PICK
@@ -68,7 +75,8 @@ sealed class Ex {
         is Sq -> STORY
         is PairEx -> PAIR
         is GMist -> COMMON_MISTAKE
-        is GCard, is GFun, is SLine -> CARD
+        is TextQuestion -> READING
+        is GCard, is GFun, is SLine, is Text, is OwnWords, is Tip -> CARD
     }
 
     /** Picking from options (recognition) or producing the answer (recall). */
@@ -265,8 +273,23 @@ class ExerciseFactory(
 
     fun lesson(ui: Int, lesson: Int): List<Ex> = when (lesson) {
         0 -> grammarLesson(ui)
-        5 -> storyLesson(ui)
+        UnitSteps.STORY -> storyLesson(ui)
+        UnitSteps.PRACTICE -> grammarPractice(ui)
+        UnitSteps.READING -> readingLesson(ui)
+        UnitSteps.WRITING -> listOfNotNull(u(ui).write?.let { Ex.OwnWords(ui, it) })
         else -> wordLesson(ui, lesson - 1)
+    }
+
+    /** Every question of the unit, written wherever it can be: the rule has been explained and chosen in the grammar lesson. */
+    private fun grammarPractice(ui: Int): List<Ex> = u(ui).gram.quiz.mapIndexed { i, q ->
+        q.typed?.let { Ex.Gw(ui, it, it.why.ifEmpty { q.why }, q.id) } ?: gram(ui, i, null)
+    }.shuffled(rnd)
+
+    /** The text first, then questions about it, in the order of the content: from the whole text to details. */
+    private fun readingLesson(ui: Int): List<Ex> {
+        val text = u(ui).read ?: return emptyList()
+        val questions = text.q.map { q -> Ex.TextQuestion(ui, q, if (q.kind == ReadQuestion.PICK) q.o.shuffled(rnd) else emptyList()) }
+        return listOf(Ex.Text(ui)) + questions + listOfNotNull(u(ui).culture?.let { Ex.Tip(it) })
     }
 
     /** Warm-up: up to 3 due items from other units (incidental review). */
@@ -292,7 +315,7 @@ class ExerciseFactory(
         val nw = Cycler(sub, rnd)
         val ns = Cycler(sents.ifEmpty { unit.sent }, rnd)
         val nsAll = Cycler(unit.sent, rnd)
-        val ngq = Cycler(unit.gram.quiz.indices.toList(), rnd)
+        val ngq = Cycler((0 until UnitSteps.lessonQuestions(unit.gram)).toList(), rnd)
         // words already encountered (in memory or earlier in this lesson)
         val seen = w.indices.filter { Memory.keyWord(course, ui, it) in st.mem }.map { w[it] }.toMutableSet()
 
@@ -334,7 +357,7 @@ class ExerciseFactory(
 
     private fun grammarLesson(ui: Int): List<Ex> {
         val g = u(ui).gram
-        val qs = g.quiz.indices.shuffled(rnd).map { grammar(ui, it) }
+        val qs = (0 until UnitSteps.lessonQuestions(g)).shuffled(rnd).map { grammar(ui, it) }
         val steps = mutableListOf<Ex>()
         var qi = 0
         g.cards.forEachIndexed { i, c ->
@@ -379,7 +402,7 @@ class ExerciseFactory(
 
     // ---------- practice sessions ----------
     private fun practiceUnits(): List<Int> {
-        val r = course.units.indices.filter { ui -> (0 until 6).any { Memory.lessonKey(course, ui, it) in st.done } }
+        val r = course.units.indices.filter { ui -> (0 until UnitSteps.LESSONS).any { Memory.lessonKey(course, ui, it) in st.done } }
         return r.ifEmpty { listOf(0) }
     }
 

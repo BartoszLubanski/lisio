@@ -2,6 +2,7 @@ package pl.lisio.app
 
 import kotlinx.coroutines.runBlocking
 import pl.lisio.app.logic.Assessment
+import pl.lisio.app.logic.FreeAnswer
 import pl.lisio.app.logic.ScriptedPartner
 import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.model.Situation
@@ -16,28 +17,29 @@ class SituationTest {
     private val order = Turn("What would you like?", "Zamów kawę.", "I'd like a coffee, please.", "I'd like…", listOf("(Can I have|) (a|) coffee (please|)"), listOf(listOf("coffee", "tea")))
     private val situation = Situation("en.t.s01", "Test", "Scena", "Emma", "woman", turns = listOf(name, yes, order), end = "Goodbye!")
     private val partner = ScriptedPartner(EngineV2Test.testCourse(1), situation)
+    private val judge = FreeAnswer(EngineV2Test.testCourse(1))
 
     @Test fun ownNameFitsTheGap() {
-        listOf("My name is Bartosz", "hello! I'm Łukasz", "My name's Anna Maria Nowak.").forEach { assertEquals(Assessment.Good, partner.assess(name, it), it) }
-        assertEquals(Assessment.Understood, partner.assess(name, "My name is one two three four five"))
-        assertEquals(Assessment.Unknown, partner.assess(name, "Bartosz am"))
+        listOf("My name is Bartosz", "hello! I'm Łukasz", "My name's Anna Maria Nowak.").forEach { assertEquals(Assessment.Good, judge.assess(name, it), it) }
+        assertEquals(Assessment.Understood, judge.assess(name, "My name is one two three four five"))
+        assertEquals(Assessment.Unknown, judge.assess(name, "Bartosz am"))
     }
 
     @Test fun acceptedAnswers() {
-        listOf("Yes", "yes, i am", "Yes, I'm a student.").forEach { assertEquals(Assessment.Good, partner.assess(yes, it), it) }
-        listOf("Coffee, please", "Can I have a coffee?", "I would like a coffee please").forEach { assertEquals(Assessment.Good, partner.assess(order, it), it) }
-        assertEquals(Assessment.Almost(SentenceResult.Detail.ARTICLE), partner.assess(order, "I'd like the coffee, please"))
+        listOf("Yes", "yes, i am", "Yes, I'm a student.").forEach { assertEquals(Assessment.Good, judge.assess(yes, it), it) }
+        listOf("Coffee, please", "Can I have a coffee?", "I would like a coffee please").forEach { assertEquals(Assessment.Good, judge.assess(order, it), it) }
+        assertEquals(Assessment.Almost(SentenceResult.Detail.ARTICLE), judge.assess(order, "I'd like the coffee, please"))
     }
 
     @Test fun shortFormCannotEndTheSentence() {
-        assertNotEquals<Assessment>(Assessment.Good, partner.assess(yes, "Yes, I'm."))
-        assertNotEquals<Assessment>(Assessment.Good, partner.assess(yes, "Yes, I’m"))
+        assertNotEquals<Assessment>(Assessment.Good, judge.assess(yes, "Yes, I'm."))
+        assertNotEquals<Assessment>(Assessment.Good, judge.assess(yes, "Yes, I’m"))
     }
 
     @Test fun otherAnswersAreComparedNotCalledWrong() {
-        assertEquals(Assessment.Understood, partner.assess(order, "One big coffee for me"))
-        assertEquals(Assessment.Unknown, partner.assess(order, "I don't want coffee"), "a negation changes the meaning")
-        assertEquals(Assessment.Unknown, partner.assess(order, "Good morning"))
+        assertEquals(Assessment.Understood, judge.assess(order, "One big coffee for me"))
+        assertEquals(Assessment.Unknown, judge.assess(order, "I don't want coffee"), "a negation changes the meaning")
+        assertEquals(Assessment.Unknown, judge.assess(order, "Good morning"))
     }
 
     @Test fun conversationRunsToTheEnd() = runBlocking {

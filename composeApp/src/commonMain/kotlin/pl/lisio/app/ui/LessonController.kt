@@ -307,7 +307,7 @@ class LessonController(
 
     private fun finish() {
         val m = mode
-        val perfect = mistakes == 0
+        val perfect = mistakes == 0 && queue.any { !it.isCard } // a text in own words has no mistakes to avoid
         val secs = time.seconds(app.now())
         val xp = when {
             isPlacement -> 10
@@ -338,7 +338,7 @@ class LessonController(
 
     private fun placementDone(st: AppState, m: LessonMode.Placement): AppState {
         val c = app.course ?: return st
-        val known = (0 until m.test.result).flatMap { ui -> (0 until LESSONS_PER_UNIT).map { Memory.lessonKey(c, ui, it) } }
+        val known = (0 until m.test.result).flatMap { ui -> app.steps(ui).map { Memory.lessonKey(c, ui, it) } }
         return PlacementTest.seedKnown(st, c, m.test.result, app.now())
             .copy(done = st.done + known)
             .withProgress { copy(placementDone = true) }
@@ -350,7 +350,7 @@ class LessonController(
             done = st.done + Memory.lessonKey(c, m.unit, m.lesson), lessons = st.lessons + 1, perfectLessons = st.perfectLessons + if (perfect) 1 else 0,
         )
         val waiting = if (postpones) replaced.fold(next) { s, (skill, key) -> Postponed.add(s, skill, key) } else next
-        return if (app.unitDone(m.unit, next) && !app.unitDone(m.unit, st)) Mastery.schedule(waiting, c.units[m.unit].id, app.now()) else waiting
+        return if (app.lessonsDone(m.unit, next) && !app.lessonsDone(m.unit, st)) Mastery.schedule(waiting, c.units[m.unit].id, app.now()) else waiting
     }
 
     /** What the learner sees at the end; everything is saved already. */

@@ -122,8 +122,8 @@ fun LearnSidePanel(app: AppController) {
             }
         }
         app.course?.let { c ->
-            val total = c.units.size * LESSONS_PER_UNIT
-            val done = c.units.indices.sumOf { ui -> (0 until LESSONS_PER_UNIT).count { app.isDone(ui, it) } }
+            val total = c.units.indices.sumOf { app.steps(it).size }
+            val done = c.units.indices.sumOf { app.stepsDone(it) }
             SectionCard(onClick = { app.screen = Screen.CourseMap }) {
                 Row {
                     Text(stringResource(Res.string.path_progress, app.st.level), fontWeight = FontWeight.Black, fontSize = 14.sp, modifier = Modifier.weight(1f))

@@ -139,8 +139,8 @@ private fun SectionStart(app: AppController, course: Course, section: Int, width
     val top = if (opening) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
     Box(Modifier.fillMaxWidth().hills(landscape), contentAlignment = Alignment.BottomCenter) {
         SectionScene(first.scene ?: "town", Modifier.align(Alignment.TopCenter).fillMaxWidth().height(scene).clip(top), if (broad) HOUSES else Alignment.BottomCenter)
-        val done = units.sumOf { ui -> (0 until LESSONS_PER_UNIT).count { app.isDone(ui, it) } }
-        val total = units.count() * LESSONS_PER_UNIT
+        val done = units.sumOf { app.stepsDone(it) }
+        val total = units.sumOf { app.steps(it).size }
         Row(
             Modifier.padding(start = 16.dp, end = 16.dp, top = scene - 34.dp, bottom = 12.dp).widthIn(max = SIGN_WIDTH).fillMaxWidth().signCard().padding(start = 16.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -188,7 +188,7 @@ private fun PlacementCard(app: AppController) {
     }
 }
 
-/** One topic: its sign and six lessons along the road. */
+/** One topic: its sign and its steps along the road. */
 @Composable
 private fun TopicStretch(app: AppController, course: Course, ui: Int, width: Dp) {
     val colors = landscape
@@ -197,15 +197,17 @@ private fun TopicStretch(app: AppController, course: Course, ui: Int, width: Dp)
     val startsSection = course.sections[sectionIndex].first == ui
     val scene = course.units[course.sections[sectionIndex].first].scene ?: "town"
     val now = app.firstOpen()
+    val steps = app.steps(ui)
+    val road = Road.height(steps.size)
     Column(
         Modifier.fillMaxWidth().hills(colors).drawBehind {
             val bottom = size.height
-            val lessonsTop = bottom - Road.HEIGHT.toPx()
+            val lessonsTop = bottom - road.toPx()
             val middle = size.width / 2
             val points = buildList {
                 add(Offset(middle, if (startsSection) lessonsTop / 2 else 0f))
                 add(Offset(middle, lessonsTop))
-                for (l in 0 until LESSONS_PER_UNIT) add(Offset(middle + Road.x(l, side, width).toPx(), lessonsTop + Road.y(l).toPx()))
+                for (i in steps.indices) add(Offset(middle + Road.x(i, side, width).toPx(), lessonsTop + Road.y(i).toPx()))
                 add(Offset(middle, bottom))
             }
             road(points, colors)
@@ -213,11 +215,11 @@ private fun TopicStretch(app: AppController, course: Course, ui: Int, width: Dp)
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         TopicSign(app, course, ui)
-        Box(Modifier.fillMaxWidth().height(Road.HEIGHT)) {
-            decorations(ui, scene, side, width).forEach { PathDecor(it.key, it.size, Modifier.offset(it.x, it.y)) }
-            for (l in 0 until LESSONS_PER_UNIT) {
+        Box(Modifier.fillMaxWidth().height(road)) {
+            decorations(ui, scene, side, width, steps.size).forEach { PathDecor(it.key, it.size, Modifier.offset(it.x, it.y)) }
+            steps.forEachIndexed { i, l ->
                 val size = if (now == ui to l) NODE_NOW else NODE
-                Box(Modifier.align(Alignment.TopCenter).offset(Road.x(l, side, width), Road.y(l) - size / 2)) {
+                Box(Modifier.align(Alignment.TopCenter).offset(Road.x(i, side, width), Road.y(i) - size / 2)) {
                     LessonNode(app, ui, l, current = now == ui to l, size)
                 }
             }
@@ -228,7 +230,8 @@ private fun TopicStretch(app: AppController, course: Course, ui: Int, width: Dp)
 @Composable
 private fun TopicSign(app: AppController, course: Course, ui: Int) {
     val u = course.units[ui]
-    val done = (0 until LESSONS_PER_UNIT).count { app.isDone(ui, it) }
+    val done = app.stepsDone(ui)
+    val steps = app.steps(ui).size
     BoxWithConstraints(Modifier.padding(horizontal = 16.dp).widthIn(max = SIGN_WIDTH).fillMaxWidth().signCard().clickable(role = Role.Button) { app.topic = ui to null }.asHeading()) {
         val cover = if (maxWidth < 320.dp) 88.dp else 112.dp
         Row(Modifier.padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -238,8 +241,8 @@ private fun TopicSign(app: AppController, course: Course, ui: Int) {
                 Text(u.title, fontWeight = FontWeight.Black, autoSize = WholeWords(18.sp), fontSize = 18.sp, lineHeight = 22.sp)
                 Text(u.desc, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            if (done == LESSONS_PER_UNIT) DoneMark()
-            else Text(stringResource(Res.string.count_short, done, LESSONS_PER_UNIT), fontWeight = FontWeight.Black, fontSize = 15.sp, color = if (done > 0) C.Text else C.Muted)
+            if (done == steps) DoneMark()
+            else Text(stringResource(Res.string.count_short, done, steps), fontWeight = FontWeight.Black, fontSize = 15.sp, color = if (done > 0) C.Text else C.Muted)
         }
     }
 }

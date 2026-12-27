@@ -38,6 +38,7 @@ import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.Skill
+import pl.lisio.app.logic.UnitSteps
 import pl.lisio.app.model.ExamTask
 import pl.lisio.app.model.Speaker
 import pl.lisio.app.platform.Tts
@@ -47,10 +48,12 @@ import pl.lisio.app.resources.*
 data class ExamAnswer(val question: ExamQuestion, val given: String, val ok: Boolean)
 
 /**
- * One attempt at a section test ([section] = index) or at the final exam ([section] = null).
+ * One attempt at a section test ([section] = index), at the test of one topic ([topic] = index of the unit) or at the final exam (both null).
  * Unlike a lesson there is no feedback, no hints and no second try until the end.
  */
-class ExamSession(private val app: AppController, val section: Int?, val questions: List<ExamQuestion>) {
+class ExamSession(private val app: AppController, val section: Int?, val questions: List<ExamQuestion>, val topic: Int? = null) {
+    val final: Boolean get() = section == null && topic == null
+
     var started by mutableStateOf(false)
     var idx by mutableIntStateOf(0)
         private set
@@ -74,7 +77,7 @@ class ExamSession(private val app: AppController, val section: Int?, val questio
 
     private fun finish() {
         val course = app.course ?: return
-        val result = Exam.score(answers.map { it.question to it.ok })
+        val result = Exam.score(answers.map { it.question to it.ok }, topic = topic != null)
         val now = app.now()
         rewards = app.reward(result.ok) { before ->
             // mistakes go straight to the reviews; words the learner has not met in a lesson yet stay out of them
@@ -86,9 +89,13 @@ class ExamSession(private val app: AppController, val section: Int?, val questio
                 val (next, outcome) = Memory.answer(st, key, grade, if (typed) Effort.RECALL else Effort.RECOGNITION, now, skill)
                 Journal.record(next, key, ExerciseKind.EXAM, grade, outcome, now, app.store.today())
             }
-            val (next, first) = Exam.record(learned, Exam.key(course, section), result)
+            val (next, first) = Exam.record(learned, if (topic != null) course.units[topic].id else Exam.key(course, section), result)
             firstPass = first
-            if (first && section == null) next.copy(levelsDone = next.levelsDone + 1) else next
+            when {
+                topic != null -> next.copy(done = next.done + Memory.lessonKey(course, topic, UnitSteps.TEST))
+                first && final -> next.copy(levelsDone = next.levelsDone + 1)
+                else -> next
+            }
         }
         if (app.st.sound) app.platform.beep(result.passed)
         score = result
@@ -112,25 +119,30 @@ fun examTitle(app: AppController, section: Int?): String {
 
 @Composable
 fun ExamScreen(app: AppController, s: ExamSession) {
+    val title = if (s.topic != null) stringResource(Res.string.topic_test_title, app.course?.units?.get(s.topic)?.title.orEmpty()) else examTitle(app, s.section)
     val score = s.score
     when {
         score != null -> key(s) {
-            Celebrate(app, levelDone = s.section == null && s.firstPass, s.rewards) { ExamResult(app, s, score) }
+            Celebrate(app, levelDone = s.final && s.firstPass, s.rewards) { ExamResult(app, s, score) }
         }
-        !s.started -> ExamIntro(app, s)
+        !s.started -> ExamIntro(app, s, title)
         else -> ExamQuestionView(app, s) { app.back() }
     }
 }
 
 @Composable
-private fun ExamIntro(app: AppController, s: ExamSession) {
-    val final = s.section == null
+private fun ExamIntro(app: AppController, s: ExamSession, title: String) {
+    val final = s.final
     val blocked = final && !app.platform.tts.available
     PicturePage(
         ScreenArt.EXAM, onClose = { app.goHome() },
         buttons = { Btn3D(stringResource(Res.string.exam_start), Modifier.fillMaxWidth(), enabled = !blocked) { s.started = true } },
     ) {
-        PageHeading(examTitle(app, s.section), stringResource(if (final) Res.string.exam_final_intro else Res.string.exam_section_intro, s.questions.size, Exam.PASS_TOTAL, Exam.PASS_SKILL))
+        PageHeading(
+            title,
+            if (s.topic != null) stringResource(Res.string.topic_test_intro, s.questions.size, Exam.PASS_TOPIC)
+            else stringResource(if (final) Res.string.exam_final_intro else Res.string.exam_section_intro, s.questions.size, Exam.PASS_TOTAL, Exam.PASS_SKILL),
+        )
         SectionCard {
             s.questions.groupBy { it.skill }.forEach { (skill, qs) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
@@ -167,7 +179,7 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
             q.task?.let { t -> if (t.skill == Exam.LISTEN) DialoguePlayer(app, s, t) else ReadingText(t); Spacer(Modifier.height(18.dp)) }
             when {
                 q.grammar != null -> {
-                    Title(stringResource(grammarTitle(q.grammar.kind)))
+                    Title(stringResource(if (q.skill == ExamSkill.VOCABULARY) Res.string.exam_missing_word else grammarTitle(q.grammar.kind)))
                     BigPrompt(q.prompt, isSpeakableQuestion(q.prompt, app.lang))
                     if (q.grammar.translation.isNotEmpty()) Text(q.grammar.translation, Modifier.padding(bottom = 16.dp), color = C.Muted, fontWeight = FontWeight.Bold)
                 }
@@ -268,11 +280,12 @@ private fun DialoguePlayer(app: AppController, s: ExamSession, t: ExamTask) {
 
 @Composable
 private fun ExamResult(app: AppController, s: ExamSession, score: ExamScore) {
-    val final = s.section == null
+    val final = s.final
+    val topic = s.topic
     PicturePage(
         if (score.passed) ScreenArt.PASSED else ScreenArt.EXAM,
         buttons = {
-            if (!score.passed) Btn3D(stringResource(Res.string.exam_again), Modifier.fillMaxWidth()) { app.startExam(s.section) }
+            if (!score.passed) Btn3D(stringResource(Res.string.exam_again), Modifier.fillMaxWidth()) { if (topic != null) app.startLesson(topic, UnitSteps.TEST) else app.startExam(s.section) }
             GhostBtn(stringResource(Res.string.done_back_to_path), Modifier.fillMaxWidth()) { app.goHome() }
         },
     ) {
@@ -280,7 +293,12 @@ private fun ExamResult(app: AppController, s: ExamSession, score: ExamScore) {
         PageHeading(
             stringResource(if (score.passed) Res.string.exam_passed else Res.string.exam_failed),
             stringResource(
-                when { score.passed && final -> Res.string.exam_final_passed_text; score.passed -> Res.string.exam_section_passed_text; else -> Res.string.exam_failed_text },
+                when {
+                    topic != null -> if (score.passed) Res.string.topic_test_passed_text else Res.string.topic_test_failed_text
+                    score.passed && final -> Res.string.exam_final_passed_text
+                    score.passed -> Res.string.exam_section_passed_text
+                    else -> Res.string.exam_failed_text
+                },
                 app.st.level,
             ),
         )

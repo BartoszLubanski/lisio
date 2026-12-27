@@ -24,6 +24,7 @@ import pl.lisio.app.logic.SpeedRound
 import pl.lisio.app.logic.Streak
 import pl.lisio.app.logic.Mastery
 import pl.lisio.app.logic.MistakeType
+import pl.lisio.app.logic.UnitSteps
 import pl.lisio.app.account.AuthRepository
 import pl.lisio.app.logic.Mistakes
 import pl.lisio.app.logic.Postponed
@@ -64,15 +65,20 @@ enum class Tab(val icon: ImageVector, val label: StringResource) {
     Words(LisIcons.Words, Res.string.tab_words), Profile(LisIcons.Profile, Res.string.tab_profile)
 }
 
+/** Names and descriptions of the steps of a unit, by the numbers of [UnitSteps]. */
 val LESSON_NAMES = listOf(
     Res.string.lesson_name_grammar, Res.string.lesson_name_words1, Res.string.lesson_name_words2,
     Res.string.lesson_name_sentences, Res.string.lesson_name_review, Res.string.lesson_name_story,
+    Res.string.lesson_name_practice, Res.string.lesson_name_reading, Res.string.lesson_name_writing, Res.string.lesson_name_test,
 )
 val LESSON_DESC = listOf(
     Res.string.lesson_desc_grammar, Res.string.lesson_desc_words1, Res.string.lesson_desc_words2,
     Res.string.lesson_desc_sentences, Res.string.lesson_desc_review, Res.string.lesson_desc_story,
+    Res.string.lesson_desc_practice, Res.string.lesson_desc_reading, Res.string.lesson_desc_writing, Res.string.lesson_desc_test,
 )
-const val LESSONS_PER_UNIT = 6
+
+/** The lessons every unit has; a unit in its complete form has more steps, see [UnitSteps]. */
+const val LESSONS_PER_UNIT = UnitSteps.LESSONS
 
 /** What a finished task brought. [achievements] = ids of the new ones. */
 data class Rewards(val xp: Int, val goalHit: Boolean = false, val achievements: List<String> = emptyList()) {
@@ -238,16 +244,34 @@ class AppController(
     // ---------- progress ----------
     // [st] is the state in the middle of a change, see [reward]
     fun isDone(ui: Int, l: Int, st: AppState = this.st) = course?.let { Memory.lessonKey(it, ui, l) in st.done } == true
-    fun unitDone(ui: Int, st: AppState = this.st) = (0 until LESSONS_PER_UNIT).all { isDone(ui, it, st) }
+
+    /** Numbers of the steps of a unit, in the order of the path. */
+    fun steps(ui: Int): List<Int> = course?.units?.getOrNull(ui)?.let(UnitSteps::of).orEmpty()
+    fun stepsDone(ui: Int): Int = steps(ui).count { isDone(ui, it) }
+
+    /** Everything the unit has is done. */
+    fun unitDone(ui: Int, st: AppState = this.st) = steps(ui).all { isDone(ui, it, st) }
+
+    /** The six lessons are done: the next unit opens, and the mastery check of this one is planned. */
+    fun lessonsDone(ui: Int, st: AppState = this.st) = (0 until LESSONS_PER_UNIT).all { isDone(ui, it, st) }
+
+    /** A lesson waits for the lesson before it. The other steps wait for what stands before them, or for all the lessons. */
     fun available(ui: Int, l: Int): Boolean {
         if (st.unlockAll || isDone(ui, l)) return true
+        if (l >= LESSONS_PER_UNIT) return lessonsDone(ui) || steps(ui).takeWhile { it != l }.all { isDone(ui, it) }
         val g = ui * LESSONS_PER_UNIT + l
         if (g == 0) return true
         return isDone((g - 1) / LESSONS_PER_UNIT, (g - 1) % LESSONS_PER_UNIT)
     }
+
+    /**
+     * The next thing on the path. Units left behind are asked only for their lessons: what they got later (a text, a test) waits there
+     * and does not call anybody back.
+     */
     fun firstOpen(): Pair<Int, Int>? {
         val c = course ?: return null
-        for (ui in c.units.indices) for (l in 0 until LESSONS_PER_UNIT) if (!isDone(ui, l)) return ui to l
+        val reached = c.units.indices.lastOrNull { ui -> (0 until LESSONS_PER_UNIT).any { isDone(ui, it) } } ?: 0
+        for (ui in c.units.indices) for (l in steps(ui)) if (!isDone(ui, l) && (l < LESSONS_PER_UNIT || ui >= reached)) return ui to l
         return null
     }
     fun dueCount(): Int = Memory.dueKeys(st, known, now()).size
@@ -277,7 +301,7 @@ class AppController(
     fun levelFinished(st: AppState = this.st): Boolean {
         val c = course ?: return false
         if (!courseInfo.complete) return false
-        return if (c.exam != null) !examPending(st) else c.units.indices.all { unitDone(it, st) } && postponedCount(st) == 0
+        return if (c.exam != null) !examPending(st) else c.units.indices.all { lessonsDone(it, st) } && postponedCount(st) == 0
     }
 
     /** The final exam opens only when nothing is put off; an exam passed before stays open for another try. */
@@ -308,6 +332,7 @@ class AppController(
     // ---------- starting lessons / sessions ----------
     fun startLesson(ui: Int, l: Int) {
         val c = course ?: return
+        if (l == UnitSteps.TEST) return startTopicTest(ui)
         val f = factory()
         var steps = f.lesson(ui, l)
         val replaced = f.replaced.toList() // before the warm-up adds its own
@@ -330,6 +355,13 @@ class AppController(
         if (section == null && finalExamLocked()) { showToast(text(Res.string.toast_exam_locked, postponedCount())); return }
         val questions = if (section == null) Exam.final(c) else Exam.section(c, section, audioOn)
         exam = ExamSession(this, section, questions)
+        screen = Screen.Exam
+    }
+
+    /** The test after a topic (#290). It counts as done whatever the result is: nothing waits for it. */
+    private fun startTopicTest(ui: Int) {
+        val c = course ?: return
+        exam = ExamSession(this, null, Exam.topic(c, ui, audioOn), topic = ui)
         screen = Screen.Exam
     }
 

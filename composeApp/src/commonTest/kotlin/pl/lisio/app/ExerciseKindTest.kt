@@ -12,7 +12,7 @@ class ExerciseKindTest {
         assertEquals(
             listOf(
                 "pick", "mc", "type", "dict", "mcs", "fill", "build", "listen", "write", "speak", "shadow", "gq", "gw", "mist",
-                "match", "flash", "sq", "pair", "speed", "exam", "card",
+                "match", "flash", "sq", "read", "pair", "speed", "exam", "card",
             ),
             ExerciseKind.entries.map { it.code },
         )

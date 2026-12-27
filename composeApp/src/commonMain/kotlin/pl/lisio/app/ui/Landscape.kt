@@ -43,12 +43,12 @@ private val NightLandscape = LandscapeColors(
 
 internal val landscape: LandscapeColors @Composable @ReadOnlyComposable get() = if (C.IsDark) NightLandscape else DayLandscape
 
-/** Sizes of one stretch of road with the lessons of a topic, measured from the top of the stretch. */
+/** Sizes of one stretch of road with the steps of a topic, measured from the top of the stretch. */
 internal object Road {
     val STEP = 84.dp
     /** Centre of the first lesson, below the sign of the topic. */
     val FIRST = 70.dp
-    val HEIGHT = FIRST + STEP * (LESSONS_PER_UNIT - 1) + 62.dp
+    fun height(steps: Int): Dp = FIRST + STEP * (steps - 1) + 62.dp
 
     fun y(lesson: Int): Dp = FIRST + STEP * lesson
 
@@ -103,8 +103,8 @@ private val DECOR: Map<String, Pair<List<String>, List<String>>> = mapOf(
 /** Keys of the cut-outs by the road: `files/art/decor-<key>.webp`. */
 internal val DECOR_KEYS: Set<String> get() = DECOR.values.flatMap { it.first + it.second }.toSet()
 
-/** Decorations of one topic: two large ones inside the bends, small ones at the edges and more of them on wide screens. */
-internal fun decorations(unit: Int, scene: String, side: Int, width: Dp): List<Decor> {
+/** Decorations of one topic with its number of [steps]: large ones inside the bends, small ones at the edges and more of them on wide screens. */
+internal fun decorations(unit: Int, scene: String, side: Int, width: Dp, steps: Int): List<Decor> {
     val (large, small) = DECOR[scene] ?: DECOR.getValue("town")
     val middle = width / 2
     val swing = Road.swing(width)
@@ -114,15 +114,17 @@ internal fun decorations(unit: Int, scene: String, side: Int, width: Dp): List<D
     }
     val big = (middle * .74f).coerceIn(104.dp, 148.dp)
     return buildList {
-        add(beside(large[unit % large.size], -side, 14.dp, Road.y(1) + Road.STEP * .5f, big))
-        add(beside(large[(unit + 1) % large.size], side, 14.dp, Road.y(4) + Road.STEP * .5f, big))
-        add(beside(small[unit % small.size], side, swing + 22.dp, Road.y(0) - 14.dp, 54.dp))
-        add(beside(small[(unit + 1) % small.size], -side, swing + 14.dp, Road.y(3) - 14.dp, 58.dp))
+        // the road turns every three steps
+        for (bend in 0 until steps / 3) {
+            val out = if (bend % 2 == 0) side else -side
+            add(beside(large[(unit + bend) % large.size], -out, 14.dp, Road.y(1 + 3 * bend) + Road.STEP * .5f, big))
+            add(beside(small[(unit + bend) % small.size], out, swing + (if (bend % 2 == 0) 22.dp else 14.dp), Road.y(3 * bend) - 14.dp, if (bend % 2 == 0) 54.dp else 58.dp))
+        }
         // tablets and desktop: a loose row of trees and houses further from the road, every second one shifted
         var gap = swing + 86.dp
         var column = 0
         while (gap + 90.dp < middle) {
-            for (dir in listOf(-1, 1)) for (row in 0..2) {
+            for (dir in listOf(-1, 1)) for (row in 0..(steps - 1) / 2) {
                 val other = if (dir > 0) 1 else 0 // not the same thing on both sides, nor the one inside the bend next to it
                 val key = if ((row + column) % 2 == 0) large[(unit + row / 2 + column + 1 + other) % large.size] else small[(unit + row + other) % small.size]
                 val size = if ((row + column) % 2 == 0) 118.dp else 66.dp

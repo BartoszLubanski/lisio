@@ -131,8 +131,10 @@ internal fun WriteEx(app: AppController, lc: LessonController, ex: Ex.Write, foo
     footer.onCheck = { check() }
 }
 
-private fun almostNote(r: SentenceResult.Almost, model: String): UiText = text(
-    when (r.detail) {
+private fun almostNote(r: SentenceResult.Almost, model: String): UiText = almostNote(r.detail, model)
+
+internal fun almostNote(detail: SentenceResult.Detail, model: String): UiText = text(
+    when (detail) {
         SentenceResult.Detail.TYPO -> Res.string.feedback_typo
         SentenceResult.Detail.ACCENT -> Res.string.feedback_accent
         SentenceResult.Detail.ARTICLE -> Res.string.feedback_article

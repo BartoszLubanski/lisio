@@ -211,7 +211,8 @@ fun CourseMapScreen(app: AppController) {
                 val done = app.unitDone(ui)
                 val current = fo?.first == ui
                 val locked = !app.available(ui, 0)
-                val lessonsDone = (0 until LESSONS_PER_UNIT).count { app.isDone(ui, it) }
+                val steps = app.steps(ui)
+                val stepsDone = app.stepsDone(ui)
                 val shape = RoundedCornerShape(20.dp)
                 Row(
                     Modifier.fillMaxWidth().clip(shape).background(C.Surface).border(if (current) 2.dp else 1.dp, if (current) C.Primary else C.Line, shape)
@@ -225,9 +226,9 @@ fun CourseMapScreen(app: AppController) {
                         Text("${ui + 1} · ${u.title}", fontWeight = FontWeight.Black, autoSize = WholeWords(16.sp), fontSize = 16.sp)
                         Text(
                             when {
-                                done -> stringResource(Res.string.map_unit_done, LESSONS_PER_UNIT)
-                                current -> stringResource(Res.string.map_unit_now, (fo?.second ?: 0) + 1, LESSONS_PER_UNIT)
-                                else -> stringResource(Res.string.map_unit_lessons, LESSONS_PER_UNIT)
+                                done -> stringResource(Res.string.map_unit_done, steps.size)
+                                current -> stringResource(Res.string.map_unit_now, steps.indexOf(fo?.second) + 1, steps.size)
+                                else -> stringResource(Res.string.map_unit_lessons, steps.size)
                             },
                             color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp,
                         )
@@ -235,7 +236,7 @@ fun CourseMapScreen(app: AppController) {
                     when {
                         done -> DoneMark(28.dp)
                         locked -> LisIcon(LisIcons.Lock, C.Muted, 20.dp, stringResource(Res.string.map_cd_locked))
-                        current || lessonsDone > 0 -> Pill("${lessonsDone * 100 / LESSONS_PER_UNIT}%", C.PrimaryLight, C.PrimaryDeep)
+                        current || stepsDone > 0 -> Pill("${stepsDone * 100 / steps.size}%", C.PrimaryLight, C.PrimaryDeep)
                     }
                 }
             }

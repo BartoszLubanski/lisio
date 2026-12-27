@@ -83,7 +83,63 @@ data class CourseUnit(
     val cando: List<String> = emptyList(),
     val role: Role? = null,
     val write: WriteTask? = null,
+    /** A longer text with questions (#290). This and the next two are missing in units that do not have their complete form yet. */
+    val read: Reading? = null,
+    /** Something to watch, read or listen to that fits the topic; shown after the text. */
+    val culture: Culture? = null,
+    /** A short text for the test of the topic. It never appears in lessons; null = the topic has no test. */
+    val test: ExamTask? = null,
 )
+
+/**
+ * A text to read. [intro] says in the learner's language who writes or what it is; [words] = the few words nobody has met yet.
+ * [foreignQuestions] = the questions are in the language of the course: from A2 on, at A1 they are in the learner's language.
+ */
+@Serializable
+data class Reading(
+    val id: String, val title: String, val intro: String, val lines: List<ReadLine>, val words: List<NewWord> = emptyList(), val q: List<ReadQuestion>,
+    val foreignQuestions: Boolean = false,
+)
+
+/** One sentence of the text; [p] = it starts a new paragraph. */
+@Serializable
+data class ReadLine(val text: String, val translation: String, val p: Boolean = false)
+
+@Serializable
+data class NewWord(val text: String, val translation: String)
+
+/**
+ * A question about a text. [kind]: "pick" (o[0] is the correct answer), "tf" (true or false: o[0] is "yes" or "no"), "find" (touch the
+ * sentence that says it) or "write" (o[0] is a model answer, [ok] and [key] as in [Turn]).
+ * [at] = number of the sentence with the answer, from 1; 0 = the answer comes from the whole text.
+ */
+@Serializable
+data class ReadQuestion(
+    val id: String, val kind: String, val q: String, val o: List<String> = emptyList(), val at: Int = 0, val why: String = "",
+    val ok: List<String> = emptyList(), val key: List<List<String>> = emptyList(),
+) {
+    /** A "write" question is judged like a line of a conversation. */
+    val turn: Turn get() = Turn(line = q, goal = "", model = o[0], hint = "", ok = ok, key = key)
+
+    companion object {
+        const val PICK = "pick"
+        const val TRUE_FALSE = "tf"
+        const val FIND = "find"
+        const val WRITE = "write"
+        val KINDS = setOf(PICK, TRUE_FALSE, FIND, WRITE)
+    }
+}
+
+/**
+ * A work that fits the topic, told in our own words; never a quotation, a picture or a recording.
+ * [kind]: a key of [KINDS]; [local] = the title in the learner's language, [src] = where the facts were checked (not shown).
+ */
+@Serializable
+data class Culture(
+    val kind: String, val title: String, val local: String = "", val by: String, val year: Int, val body: String, val src: List<String>,
+) {
+    companion object { val KINDS = setOf("film", "series", "book", "song") }
+}
 
 @Serializable
 data class Word(
@@ -172,8 +228,19 @@ data class StoryQuestion(val at: Int, val q: String, val o: List<String>, val id
 @Serializable
 data class Role(val title: String, val ai: String, val start: String)
 
+/**
+ * A text in the learner's own words. [p] = the task, [ex] = a model text. Units in their complete form (#290) have a step for it:
+ * [ask] = questions that help to start, [min] = the fewest words, [check] = what the learner looks at afterwards.
+ */
 @Serializable
-data class WriteTask(val p: String, val ex: String)
+data class WriteTask(val p: String, val ex: String, val ask: List<String> = emptyList(), val min: Int = 0, val check: List<WriteCheck> = emptyList())
+
+/**
+ * One thing to check in the learner's own text. With [find] the app looks itself: at least [n] of these phrases.
+ * [bad] = phrases that are always a mistake ("^" at the start = only at the beginning of a sentence). Without [find] the learner decides.
+ */
+@Serializable
+data class WriteCheck(val t: String, val find: List<String> = emptyList(), val n: Int = 1, val bad: List<String> = emptyList())
 
 @Serializable
 data class PairGroup(val sound: String, val tip: String, val pairs: List<MinimalPair>)

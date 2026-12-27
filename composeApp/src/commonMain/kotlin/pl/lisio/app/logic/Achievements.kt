@@ -56,6 +56,8 @@ object Achievements {
     }
 
     /** Units with all their lessons done: lesson keys are "<unit id>#<lesson>" (see Memory.lessonKey). */
-    fun unitsDone(done: Set<String>, lessonsPerUnit: Int = 6): Int =
-        done.filter { '#' in it && '|' !in it }.groupBy { it.substringBeforeLast('#') }.count { (_, keys) -> keys.size >= lessonsPerUnit }
+    fun unitsDone(done: Set<String>): Int {
+        val lessons = (0 until UnitSteps.LESSONS).map { "$it" }.toSet() // reading, writing and the test of a topic do not stand in for a lesson
+        return done.filter { '#' in it && '|' !in it && it.substringAfterLast('#') in lessons }.groupBy { it.substringBeforeLast('#') }.count { (_, keys) -> keys.size == lessons.size }
+    }
 }

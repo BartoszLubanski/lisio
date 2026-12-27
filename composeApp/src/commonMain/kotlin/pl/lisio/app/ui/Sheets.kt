@@ -47,7 +47,7 @@ fun TopicSheet(app: AppController, ui: Int, chosen: Int?, onClose: () -> kotlin.
 @Composable
 internal fun ColumnScope.TopicCard(app: AppController, ui: Int, chosen: Int?, onClose: () -> kotlin.Unit) {
     val u = app.course?.units?.getOrNull(ui) ?: return
-    val next = (0 until LESSONS_PER_UNIT).firstOrNull { !app.isDone(ui, it) } ?: 0
+    val next = app.steps(ui).firstOrNull { !app.isDone(ui, it) } ?: 0
     var picked by remember(ui, chosen) { mutableStateOf(chosen ?: next) }
     val open = app.available(ui, picked)
     val done = app.isDone(ui, picked)
@@ -61,7 +61,7 @@ internal fun ColumnScope.TopicCard(app: AppController, ui: Int, chosen: Int?, on
             Text(u.desc, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-            for (l in 0 until LESSONS_PER_UNIT) LessonRow(app, ui, l, next, picked == l) { picked = l }
+            for (l in app.steps(ui)) LessonRow(app, ui, l, next, picked == l) { picked = l }
         }
         if (large) grammar(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp))
     }

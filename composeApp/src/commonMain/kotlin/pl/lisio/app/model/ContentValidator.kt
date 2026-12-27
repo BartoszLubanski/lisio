@@ -2,11 +2,13 @@ package pl.lisio.app.model
 
 import pl.lisio.app.logic.ANY_ORDER
 import pl.lisio.app.logic.Assessment
-import pl.lisio.app.logic.ScriptedPartner
+import pl.lisio.app.logic.FreeAnswer
 import pl.lisio.app.logic.LanguageProfile
 import pl.lisio.app.logic.LanguageProfiles
+import pl.lisio.app.logic.OwnText
 import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.SentenceResult
+import pl.lisio.app.logic.UnitSteps
 import pl.lisio.app.logic.expandChoices
 
 /**
@@ -18,6 +20,8 @@ object ContentValidator {
     const val MIN_PICTURED_WORDS = 4
     const val MIN_SENTENCES = 7
     private const val MAX_PARTS = 4 // 24 orders
+    private const val MIN_READING_QUESTIONS = 4
+    private const val TEST_QUESTIONS = 2
     private val GAP_RUN = Regex("_{3,}")
 
     private val ALLOWED_TAGS = setOf("b", "strong", "s", "br", "table", "tr", "td")
@@ -42,6 +46,7 @@ object ContentValidator {
         val p = mutableListOf<String>()
         val lang = LanguageProfiles.of(course.language)
         val checker = SentenceChecker(course)
+        val judge = FreeAnswer(course)
         course.units.forEachIndexed { ui, u ->
             val at = "unit ${ui + 1} (${u.title})"
 
@@ -92,6 +97,18 @@ object ContentValidator {
                 options(p, what, q.o)
                 if (q.at !in 1..u.story.lines.size) p += "$what: at = ${q.at} outside 1..${u.story.lines.size}"
             }
+            u.read?.let { reading(p, "$at, reading", it, lang, judge) }
+            u.write?.takeIf { it.check.isNotEmpty() }?.let { ownText(p, "$at, own text", it) }
+            u.culture?.let { culture(p, "$at, culture corner", it) }
+            u.test?.let { t ->
+                if (t.skill != "read" || t.who.isNotEmpty()) p += "$at, topic test: only a text to read"
+                if (t.q.size != TEST_QUESTIONS) p += "$at, topic test: ${t.q.size} questions, expected $TEST_QUESTIONS"
+                t.lines.forEach { text(p, "$at, topic test", "text", it.text) }
+                t.q.forEach { options(p, "$at, topic test, question '${it.q}'", it.o) }
+            }
+            // steps of a unit in its complete form come together (#290)
+            val parts = listOf(u.read != null, u.write?.check?.isNotEmpty() == true, u.culture != null, u.test != null, UnitSteps.hasPractice(u.gram))
+            if (parts.toSet().size > 1) p += "$at: complete units need a text, a writing task with a list, a culture corner, a test and questions for the grammar practice"
         }
         course.pairs.forEach { g -> html(p, "pronunciation group '${g.sound}'", g.tip) }
         if (course.sectionIds.toSet().size != course.sectionIds.size) p += "two sections with the same number in saved results: ${course.sectionIds}"
@@ -102,14 +119,13 @@ object ContentValidator {
             if (t.turns.size < 3) p += "$at: fewer than 3 turns"
             text(p, at, "scene", t.scene)
             text(p, at, "end", t.end)
-            val partner = ScriptedPartner(course, t)
             t.turns.forEachIndexed { i, turn ->
                 val what = "$at, turn ${i + 1}"
                 listOf("line" to turn.line, "goal" to turn.goal, "model" to turn.model, "hint" to turn.hint).forEach { (f, v) -> text(p, what, f, v) }
-                if (partner.assess(turn, turn.model) != Assessment.Good) p += "$what: the model answer is not accepted"
+                if (judge.assess(turn, turn.model) != Assessment.Good) p += "$what: the model answer is not accepted"
                 turn.ok.forEach { o -> if (o.count { it == '(' } != o.count { it == ')' } || '|' in expandChoices(o).first()) p += "$what: broken choices in '$o'" }
                 if (turn.key.isEmpty() || turn.key.any { it.isEmpty() }) p += "$what: no key words"
-                if (!partner.isUnderstood(turn, turn.model)) p += "$what: the model answer misses its key words"
+                if (!judge.isUnderstood(turn, turn.model)) p += "$what: the model answer misses its key words"
             }
         }
         course.exam?.let { pool ->
@@ -125,6 +141,55 @@ object ContentValidator {
             }
         }
         return p
+    }
+
+    private fun reading(p: MutableList<String>, at: String, r: Reading, lang: LanguageProfile, judge: FreeAnswer) {
+        listOf("title" to r.title, "intro" to r.intro).forEach { (f, v) -> text(p, at, f, v) }
+        r.lines.forEachIndexed { i, l ->
+            val what = "$at, sentence ${i + 1}"
+            text(p, what, "text", l.text)
+            text(p, what, "translation", l.translation)
+            pairedMarks(p, what, l.text, lang)
+        }
+        val all = r.lines.joinToString(" ") { it.text }
+        r.words.forEach { w ->
+            text(p, "$at, new word '${w.text}'", "translation", w.translation)
+            if (w.text !in all) p += "$at: new word '${w.text}' is not in the text"
+        }
+        if (r.q.size < MIN_READING_QUESTIONS) p += "$at: ${r.q.size} questions, expected at least $MIN_READING_QUESTIONS"
+        r.q.forEach { q ->
+            val what = "$at, question '${q.q}'"
+            if (q.at !in 0..r.lines.size) p += "$what: at = ${q.at} outside 0..${r.lines.size}"
+            when (q.kind) {
+                ReadQuestion.PICK -> options(p, what, q.o)
+                ReadQuestion.TRUE_FALSE -> if (q.o != listOf("yes") && q.o != listOf("no")) p += "$what: o must be yes or no"
+                ReadQuestion.FIND -> if (q.at == 0) p += "$what: no sentence to find"
+                ReadQuestion.WRITE -> {
+                    if (judge.assess(q.turn, q.o[0]) != Assessment.Good) p += "$what: the model answer is not accepted"
+                    if (q.key.isEmpty() || !judge.isUnderstood(q.turn, q.o[0])) p += "$what: the model answer misses its key words"
+                }
+                else -> p += "$what: unknown kind '${q.kind}'"
+            }
+        }
+    }
+
+    /** The model text has to pass the list the learner checks their own text against. */
+    private fun ownText(p: MutableList<String>, at: String, w: WriteTask) {
+        if (w.min <= 0 || OwnText.wordCount(w.ex) < w.min) p += "$at: the model text has ${OwnText.wordCount(w.ex)} words, the learner has to write ${w.min}"
+        if (w.ask.isEmpty()) p += "$at: no questions that help to start"
+        w.check.forEach { c ->
+            text(p, at, "check", c.t)
+            (c.find + c.bad).forEach { if (OwnText.wordCount(it) == 0) p += "$at: empty phrase in '${c.t}'" }
+            val r = OwnText.check(w.ex, c)
+            if (r is OwnText.Result.Missing || r is OwnText.Result.Mistake) p += "$at: the model text fails '${c.t}': $r"
+        }
+    }
+
+    private fun culture(p: MutableList<String>, at: String, c: Culture) {
+        if (c.kind !in Culture.KINDS) p += "$at: unknown kind '${c.kind}'"
+        listOf("title" to c.title, "by" to c.by, "body" to c.body).forEach { (f, v) -> if (v.isBlank()) p += "$at: empty $f" }
+        html(p, at, c.body)
+        if (c.src.map { it.substringAfter("://").substringBefore('/') }.toSet().size < 2) p += "$at: facts need two different sources"
     }
 
     /** Plain text: not blank, no HTML, no double spaces, no space before punctuation. */

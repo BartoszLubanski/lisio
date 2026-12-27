@@ -5,7 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -38,6 +38,7 @@ import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.stripTags
 import pl.lisio.app.logic.ExTag
 import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.model.ReadQuestion
 import pl.lisio.app.resources.*
 
 /** Footer state set by the current exercise. */
@@ -46,6 +47,8 @@ class FooterState {
     var hidden by mutableStateOf(false)
     var cardLabel by mutableStateOf<StringResource?>(null)
     var checkLabel by mutableStateOf(Res.string.common_check)
+    /** The learner writes a longer text: Enter starts a new line and does not press the button. */
+    var enterIsNewLine by mutableStateOf(false)
     /** Replaces the footer button (flashcard ratings). */
     var content by mutableStateOf<(@Composable () -> kotlin.Unit)?>(null)
     var onCheck: (() -> kotlin.Unit)? = null
@@ -91,8 +94,11 @@ fun LessonScreen(app: AppController, lc: LessonController) {
         Row(Modifier.weight(1f).inTheMiddle(LESSON_WIDTH)) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
                 val room = maxHeight
+                // the text stays where it is between questions about it
+                val text = (lc.current as? Ex.TextQuestion)?.takeIf { it.q.kind != ReadQuestion.FIND }?.ui
+                val scroll = remember(text?.let { "text $it" } ?: lc.stepId) { ScrollState(0) }
                 key(lc.stepId) {
-                    Column(Modifier.widthIn(max = PAGE_WIDTH).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = if (wide) 32.dp else 18.dp, vertical = 6.dp)) {
+                    Column(Modifier.widthIn(max = PAGE_WIDTH).fillMaxSize().verticalScroll(scroll).padding(horizontal = if (wide) 32.dp else 18.dp, vertical = 6.dp)) {
                         lc.current.tag?.let { Tag(it.label()); Spacer(Modifier.height(4.dp)) }
                         lc.earlierMistake?.let { EarlierMistakeNote(app, it) }
                         CompositionLocalProvider(LocalExerciseHeight provides room) { ExerciseView(app, lc, lc.current, footer, locked = lc.feedback != null) }
@@ -126,7 +132,7 @@ internal fun Hearts(count: Int) = Row(Modifier.says(stringResource(Res.string.a1
  */
 private fun handleLessonKey(key: Key, lc: LessonController, footer: FooterState, enter: Boolean): Boolean {
     if (key == Key.Enter || key == Key.NumPadEnter) {
-        if (!enter) return false
+        if (!enter || footer.enterIsNewLine) return false
         when {
             lc.feedback != null -> lc.next()
             footer.cardLabel != null -> lc.cardNext()
@@ -281,6 +287,10 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
         }
         is Ex.SLine -> StoryLineEx(app, lc, ex, footer)
         is Ex.Sq -> StoryQuestionEx(app, lc, ex, footer, locked)
+        is Ex.Text -> TextEx(app, ex, footer)
+        is Ex.TextQuestion -> TextQuestionEx(app, lc, ex, footer, locked)
+        is Ex.OwnWords -> OwnWordsEx(app, lc, ex, footer)
+        is Ex.Tip -> CultureEx(ex, footer)
         is Ex.PairEx -> PairExView(app, lc, ex, footer, locked)
     }
     // autoplay for tasks with target-language text

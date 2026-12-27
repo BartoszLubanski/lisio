@@ -40,7 +40,7 @@ UI labels below are quoted in English; in the app they are Polish (e.g. "Learn" 
 ## 2. Course structure
 
 ```
-Level (A1) → Section (A1.1…A1.6) → Unit (48) → Lesson (6 per unit) → Step (exercise or card)
+Level (A1) → Section (A1.1…A1.6) → Unit (48) → Lesson (6 per unit, 10 steps in a complete unit) → Step (exercise or card)
 ```
 
 ### Six lessons per unit
@@ -59,6 +59,22 @@ Lessons 1–4 start with a **warm-up**: up to 3 due items from *other* units (we
 **New words in a lesson** (`wordLesson`): the first exercise for a word the learner has not met yet (not in memory and not earlier in the lesson)
 is labeled **"✨ NEW WORD"** and is always **recognition**. If the plan asks for typing or dictation, it becomes a picture exercise
 (when the word has its own picture) or a meaning choice. The matching exercise also counts its words as met.
+
+### Complete units: four more steps (`UnitSteps`, #290)
+
+| # | Step | Content |
+|---|---|---|
+| 6 | Grammar in practice (between Sentences and Review) | every grammar question of the unit, typed wherever it has a typed version |
+| 7 | Reading | the text, 4–5 questions with the text in view, the culture corner |
+| 8 | Your own text | questions to start with, the learner's text, then the model text and a list to check (`OwnText`) |
+| 9 | Topic test | 12 questions without hints, see [Section tests](#section-tests-and-the-final-exam-exam-uiexamscreenkt) |
+
+- The numbers are saved with the progress, so they never change and do not give the order: the path is 0–3, 6, 4, 5, 7, 8, 9.
+- **Nothing waits for steps 6–9.** The next unit, the mastery check and the end of the level need only the six lessons. A learner who has gone further is not called back
+  to units that got their new steps later (`AppController.firstOpen`), but can open them at any time.
+- In the text a tapped sentence is read aloud and translated. After an answer the sentence with the answer is marked. Mistakes cost no hearts.
+- A written answer is judged like in situations (`FreeAnswer`), and the model answer always stands next to it. The app does not grade the learner's own text: it says what it
+  found, what is missing and which phrases are surely wrong, and leaves the rest to the learner. The text stays on the device.
 
 Unlocking: lessons unlock in order (`AppController.available`), unless **test mode** is on (`unlockAll`, a switch in the profile). It is on from the start only in debug builds (#236).
 A state saved without the field means "on", so nobody who learned before loses access to a lesson.
@@ -339,18 +355,18 @@ It trains fluency, so only known words appear (box ≥ 1 and the last answer rig
 
 ### Section tests and the final exam (`Exam`, `ui/ExamScreen.kt`)
 
-| | Section test | Final exam |
-|---|---|---|
-| Where | after the last unit of a section | after the last unit, only if the course has an `exam` pool |
-| Questions | 12: 5 words, 4 grammar, 3 sentences by ear (read when sound is off) | 40: 12 words, 10 grammar, 3 dialogues and 3 texts with 3 questions each |
-| Needs sound | no | yes: without a voice the exam cannot start |
+| | Topic test (#290) | Section test | Final exam |
+|---|---|---|---|
+| Where | last step of a complete unit | after the last unit of a section | after the last unit, only if the course has an `exam` pool |
+| Questions | 12: 4 words to write, 2 words missing in sentences (first letter given), 3 grammar (2 written), 1 sentence by ear, 2 about a new text | 12: 5 words, 4 grammar, 3 sentences by ear (read when sound is off) | 40: 12 words, 10 grammar, 3 dialogues and 3 texts with 3 questions each |
+| Needs sound | no | no | yes: without a voice the exam cannot start |
 
-- **Pass**: at least 70% in total **and** at least 50% in every skill, so a strong vocabulary cannot hide missing listening.
+- **Pass**: at least 70% in total **and** at least 50% in every skill, so a strong vocabulary cannot hide missing listening. A topic test has one limit, 75%: two questions of a kind say nothing about a skill.
 - No hearts, hints or feedback until the end. Every second word is typed and every second grammar question is written. There is no typo tolerance, but `alts` and words with the same Polish meaning count.
 - Dialogues are read line by line by text-to-speech, up to 3 times, and their text stays hidden. The texts never appear in lessons.
 - Answers about items already in memory are recorded like any other answer, so mistakes come back in reviews. Items the learner has not met yet are left out.
 - XP = number of correct answers. The first pass of the final exam completes the level (`levelsDone`); a course without an exam is completed by its last unit.
-- Tests never lock anything and can be repeated. The final exam waits only for postponed tasks (see §3). Speaking and free writing are not assessed, and the result screen says so.
+- Tests never lock anything and can be repeated. A topic test counts as a finished step whatever the result is. The final exam waits only for postponed tasks (see §3). Speaking and free writing are not assessed, and the result screen says so.
 
 ### Typos
 

@@ -17,7 +17,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 | Group | Fields | Notes |
 |---|---|---|
 | Courses (v3, [ADR-0012](adr/0012-multiple-target-languages.md)) | `course` (selected language), `courses: Map<lang, CourseProgress>` with `level`, `placementDone`; `courseChosen` (false = the app asks for the language to learn in and the course); `AppState.level` / `placementDone` read the selected course | XP, streak, goal and settings are shared |
-| Progress | `done` (`"<unit id>#<lesson>"`), `mem` (item memory), `writes` ("Write about yourself" texts, keyed by unit ID), `placementDone` | keys are stable content IDs, see below |
+| Progress | `done` (`"<unit id>#<lesson>"`, 0–5 = lessons, 6–9 = steps of complete units, [04](04-learning-engine.md#complete-units-four-more-steps-unitsteps-290)), `mem` (item memory), `writes` ("Write about yourself" texts, keyed by unit ID), `placementDone` | keys are stable content IDs, see below |
 | Statistics | `xp`, `streak`, `lastDay`, `dayXp`, `dayIdx`, `lessons`, `sessions` | days computed as `(nowMillis + tzOffset) / 86,400,000` |
 | Settings | `goal`, `audio`, `sound`, `speak`, `useMic`, `unlockAll`, `reminder`, `reminderHour`, `newPerDay` (new item limit, 30 by default), `hearts` (false = no-hearts mode) | |
 | Habit | `freezes` (streak freezes, max 2), `freezeUsed` (for a one-time notice) | engine v2 |
@@ -26,7 +26,7 @@ saved as JSON under the key **`lisio-state-v1`** in the platform's key-value sto
 | Finished real-life situations (#121) | `situations: Set<situation id>` | ids carry the language |
 | Closed "missing voice" messages (#109) | `voiceBannerClosed: Set<course code>` | one per course |
 | Mastery checks (#119) | `checks: Map<unit id, {due, passed, tries}>` | not shared between courses: unit ids carry the language |
-| Exam results (#110) | `exams: Map<"A1" or "A1#<section>", {best, passed, tries}>` per course; the number of a section is its `secId` or its place | stage 8 |
+| Exam results (#110) | `exams: Map<"A1", "A1#<section>" or unit ID (topic test, #290), {best, passed, tries}>` per course; the number of a section is its `secId` or its place | stage 8 |
 | Speed round record (#90) | `speedBest: Int` per course | most right answers in one round |
 | Achievements (#85) | `achievements: Map<id, unlock time>`, `perfectLessons`, `levelsDone` (see `logic/Achievements.kt`) | stage 1.7 |
 | Answer log (engine v2) | `log: List<Ans>` (last 1,000 answers), `days: Map<day, DayStat>` (90 days) | about 70 KB with a full log |

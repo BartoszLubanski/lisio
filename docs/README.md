@@ -33,7 +33,7 @@ Wherever they differ, we name the roadmap stage that closes the gap.
 
 All logic and all UI live in common code (`composeApp/src/commonMain`). Platforms only provide
 text-to-speech, speech recognition, storage and notifications through the `PlatformServices` interface.
-The course content is a JSON file in the app resources (English A1 and A2: 48 units with 6 lessons each, section tests and a final exam; Spanish A1 has the same).
+The course content is a JSON file in the app resources (English A1 and A2: 48 units with 6 lessons each, section tests and a final exam; three units so far also have a text to read, a text to write and a test; Spanish A1 has the same).
 Learner progress is stored locally on the device. Reviews use a box system (Leitner) with answer grades,
 a cap for recognition-only practice and a daily planner that sends the learner to reviews first (learning engine v2, [ADR-0009](adr/0009-learning-engine-v2.md)).
 AI features (role-plays, writing feedback, mnemonics) call the Claude API. They are **postponed** and will be hidden in releases. The app works fully offline.

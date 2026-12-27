@@ -18,7 +18,7 @@ enum class ExerciseKind(val code: String, val skill: Skill = Skill.RECOGNISE) : 
     SPEAK("speak", Skill.SAY), SHADOW("shadow", Skill.SAY),
     /** A grammar question: the answer is chosen or written. */
     RULE("gq"), WRITE_RULE("gw", Skill.WRITE), COMMON_MISTAKE("mist"),
-    MATCH("match"), FLASHCARD("flash"), STORY("sq"), PAIR("pair"), SPEED("speed"), EXAM("exam"),
+    MATCH("match"), FLASHCARD("flash"), STORY("sq"), READING("read"), PAIR("pair"), SPEED("speed"), EXAM("exam"),
     /** Something to read, without an answer. */
     CARD("card");
 

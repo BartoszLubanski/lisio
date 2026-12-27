@@ -163,7 +163,7 @@ abstract class ScreenShots(private val info: CourseInfo = CourseCatalog.default)
         when {
             ex is Ex.Match -> { ex.pairs.forEach { lc.markMatch(it.id, true) }; lc.submit(true, markKey = false); lc.next() }
             ex.isCard -> lc.cardNext()
-            else -> { lc.submit(ok, soft = ex is Ex.Sq || ex is Ex.Speak); if (lc.feedback != null) lc.next() }
+            else -> { lc.submit(ok, soft = ex is Ex.Sq || ex is Ex.TextQuestion || ex is Ex.Speak); if (lc.feedback != null) lc.next() }
         }
     }
 }

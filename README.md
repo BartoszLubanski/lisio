@@ -17,7 +17,7 @@ Nothing to install and no account needed. It is a trial version, so far tested o
 
 | | |
 |---|---|
-| **Courses** | English A1 and A2: 96 units, 1108 words, 960 sentences, 878 grammar questions, section tests and final exams. In beta: Spanish A1 (48 units) and the first 3 units of Polish for English speakers |
+| **Courses** | English A1 and A2: 96 units, 1108 words, 960 sentences, 967 grammar questions, section tests and final exams. In beta: Spanish A1 (48 units) and the first 3 units of Polish for English speakers |
 | **Platforms** | Android 12+, Windows and modern browsers. macOS and Linux share the desktop version, but nobody has tried it there yet. The iOS code compiles, the app has not run on an iPhone yet |
 | **Shared code** | about 14,600 lines of Kotlin for all platforms, about 1,500 for the differences between them |
 | **Tests** | 527, from the rules of memory to real screens that are drawn, clicked and typed into |
@@ -57,7 +57,7 @@ Choosing an answer lifts a word only to a low level of memory. To go higher, the
 
 ### Reading, writing and a test of the topic
 
-This is the complete form of a unit. 50 of the 96 English units have it so far; the others are [next on the roadmap](docs/12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content).
+This is the complete form of a unit. 65 of the 96 English units have it so far; the others are [next on the roadmap](docs/12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content).
 
 <table>
   <tr>

@@ -28,7 +28,8 @@ class CompleteUnitsScreensTest : ScreenShots() {
     private val unit = course.units.indexOfFirst { it.id == "en.u15.moj-dzien" }
 
     private fun AppController.finish(ui: Int, steps: Iterable<Int> = 0 until LESSONS_PER_UNIT) = store.update { st -> st.copy(done = st.done + steps.map { Memory.lessonKey(course!!, ui, it) }) }
-    private fun before(theme: String = ThemeMode.LIGHT) = app(theme).also { a -> (0 until unit).forEach { a.finish(it) } }
+    /** Everything before the unit is done, also the texts and tests: only then is the unit next (#301). */
+    private fun before(theme: String = ThemeMode.LIGHT) = app(theme).also { a -> (0 until unit).forEach { a.finish(it, a.steps(it)) } }
 
     @Test fun newStepsStandInTheWayOfNobody() {
         val a = before()

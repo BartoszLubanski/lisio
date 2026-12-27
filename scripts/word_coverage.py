@@ -27,7 +27,7 @@ IRREGULAR = {
         "man": "men", "woman": "women", "person": "people", "tooth": "teeth", "foot": "feet", "good": "better best", "bad": "worse worst",
         "fall": "fell fallen", "bite": "bit bitten", "win": "won", "hide": "hid hidden", "choose": "chose chosen", "lend": "lent", "mean": "meant",
         "fly": "flew flown", "steal": "stole stolen", "catch": "caught", "build": "built", "spend": "spent", "become": "became", "burn": "burnt",
-        "grow up": "grew up|grown up", "wolf": "wolves",
+        "grow up": "grew up|grown up", "wolf": "wolves", "get": "got",
     },
     "es": {
         "despertarse": "me despierto|te despiertas|se despierta", "levantarse": "me levanto|te levantas|se levanta",
@@ -43,8 +43,15 @@ IRREGULAR = {
 
 # the same form with another meaning or role than the taught word: never asked for
 OTHER_SENSE = {
-    "en.w.do": r"^(?!.*do the housework)", "en.w.go": r"\bgoing\b", "en.w.have": r"have lunch", "en.w.open": r"\bis open\b",
+    "en.w.do": r"^(?!.*do the housework)", "en.w.go": r"\bgoing\b", "en.w.open": r"\bis open\b",
     "en.w.play": r"playing with", "en.w.about": r"excited about",
+    "en.w.left": r"(?i)^(?!.*\b(turn|go|the) left\b)", "en.w.right": r"\bright (skills|size|answer)\b", "en.w.glass": r"\bglasses\b(?! of)|recycle glass",
+    "en.w.iron": r"\b(the|your) iron\b", "en.w.cook": r"(?i)^(?!.*\b(a|the|good) cook\b)", "en.w.book": r"\bbooked\b|\bbook a\b",
+    "en.w.stop": r"\bthe stop\b", "en.w.take-off": r"(?i)\b(take|took) off (his|her|my|your)\b", "en.w.miss": r"\bmissed the\b", "en.w.light": r"\blights\b|\bthe light\b",
+    "en.w.cleaner": r"\bwill be cleaner\b", "en.w.back": r"\b(money|came|come|went|go|get|got) back\b", "en.w.meet": r"\b(a|the) meeting\b",
+    "en.w.clean": r"\b(is|are|a|so|very) clean\b|\bclean air\b", "en.w.use": r"\bused to\b", "en.w.so": r"^(?!.*, so\b)",
+    "en.w.like": r"\b(looks?|looked) like\b|'d like\b|\bWould \w+ like\b", "en.w.there": r"(?i)\bthere (is|are|was|were|will|might)\b|(^|, )(is|are|was|were|isn't) there\b",
+    "en.w.have": r"(?i)have lunch|\b(have|has|had)(n't)? (to|just|already|never|ever|been|had|known|found|sent|seen|made|read|quit|lost|won|put|(?!red\b)\w+ed)\b|\b(have|has) (you|he|she|it|we|they) (already |ever )?\w+ed\b",
     # la mañana / mañana, la tarde / tarde, el juego / juego: the article or the preposition tells them apart
     "es.w.manana": r"(?i)\blas? mañanas?\b", "es.w.la-manana": r"(?i)^(?!.*\blas? mañanas?\b)",
     "es.w.tarde": r"(?i)\b(las?|esta|buenas) tardes?\b", "es.w.la-tarde": r"(?i)^(?!.*\b(las?|esta|buenas) tardes?\b)",
@@ -56,6 +63,9 @@ OTHER_SENSE = {
     "es.w.recordar": r"(?i)\bun recuerdo\b", "es.w.reirse": r"(?i)\b(el|del) río\b", "es.w.parar": r"(?i)\bpara\b",
     "es.w.descansar": r"(?i)\b(un|el) descanso\b", "es.w.la-parada": r"(?i)\bparado\b",
 }
+
+
+WHOLE = r"(?<![\w'])%s(?!\w|'t)"  # a whole word: no "clock" in "o'clock", no "won" in "won't"
 
 
 def tokens(text):
@@ -80,7 +90,10 @@ def forms(word, lang):
         tail = f" {tail}" if tail else ""
         for v in {head} | set(IRREGULAR["en"].get(head, "").split() if tail else []):
             y = v[:-1] if v.endswith("y") else None
-            out |= {v + tail, v + "s" + tail, v + "es" + tail, v + "ing" + tail, v + "ed" + tail, v + "d" + tail, v + v[-1] + "ing" + tail, v + v[-1] + "ed" + tail}
+            # only spellings that the rules allow: "win" has no form "wind" and "hat" no form "hates"
+            out |= {v + tail, v + "s" + tail, v + "ing" + tail, v + v[-1] + "ing" + tail, v + v[-1] + "ed" + tail, v + ("d" if v.endswith("e") else "ed") + tail}
+            if re.search(r"(s|x|z|ch|sh|o)$", v):
+                out.add(v + "es" + tail)
             if v.endswith("e"):
                 out.add(v[:-1] + "ing" + tail)
             if y:
@@ -101,7 +114,7 @@ def forms(word, lang):
 
 def contains(text, form):
     text = text.lower().replace("’", "'")
-    return form in text and re.search(r"(?<!\w)" + re.escape(form) + r"(?!\w)", text) is not None  # the first test is much faster
+    return form in text and re.search(WHOLE % re.escape(form), text) is not None  # the first test is much faster
 
 
 def texts(unit):
@@ -198,7 +211,7 @@ def link_words(course, lang, below=()):
                 hits = [f for f in fs if not f.startswith("'") and contains(s["text"], f)]
                 if hits:
                     form = max(hits, key=len)
-                    if len(re.findall(r"(?<!\w)" + re.escape(form) + r"(?!\w)", s["text"].lower())) == 1:
+                    if len(re.findall(WHOLE % re.escape(form), s["text"].lower().replace("’", "'"))) == 1:
                         found[key] = form
             # "single room" and not also "room"
             s["w"] = {k: v for k, v in found.items() if not any(v != o and contains(o, v) for o in found.values())}

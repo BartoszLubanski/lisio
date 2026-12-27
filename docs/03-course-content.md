@@ -206,7 +206,7 @@ There are no voice recordings: text-to-speech reads everything. Later levels may
 
 ### English A1
 
-48 units in 6 sections: 532 words, 480 sentences, 406 grammar questions, 48 stories, 6 groups of minimal pairs and an exam pool of 12 unseen texts.
+48 units in 6 sections: 532 words, 480 sentences, 506 grammar questions, 48 stories, 6 groups of minimal pairs and an exam pool of 12 unseen texts.
 Common A1 word lists hold roughly 500 words, so the size matches the level the app declares.
 
 | Section | Units |
@@ -229,7 +229,7 @@ The pilot (#290) had three units; the maintainer accepted the form on 2026-12-27
 
 | Level | Units in their complete form |
 |---|---|
-| A1 | sections A1.1 and A1.2 (18 units, #299), *Mój dzień* (`u15`) |
+| A1 | sections A1.1–A1.4 (36 units, #299, #301) |
 | A2 | *Dzieciństwo* (`u104`), *Wakacje* (`u120`) |
 
 **The texts grow with the level**, from a short message to whole articles at B2. The scale is our own, the numbers are words in one text; `CourseContentTest.textsGrowWithTheLevel` guards it:

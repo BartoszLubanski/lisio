@@ -6,6 +6,7 @@ import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.ExTag
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.Plan
+import pl.lisio.app.logic.UnitSteps
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.ui.AppController
 import pl.lisio.app.ui.LessonMode
@@ -79,7 +80,9 @@ class ChosenLessonTest : ScreenShots() {
         assertEquals(LessonMode.Lesson(airport, next, replay = false), a.lesson!!.mode)
         a.goHome()
         assertEquals(airport to next, open(services).firstOpen(), "the app was closed in between")
-        a.startLesson(a2.units.lastIndex, a.steps(a2.units.lastIndex).last())
+        val last = a2.units.lastIndex
+        a.store.update { st -> st.copy(done = st.done + a.steps(last).filter { it != UnitSteps.STORY }.map { Memory.lessonKey(a2, last, it) }) }
+        a.startLesson(last, UnitSteps.STORY)
         a.finish()
         assertEquals(0 to 0, a.firstOpen(), "after the end of the level comes what was left out")
     }

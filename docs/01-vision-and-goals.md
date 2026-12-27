@@ -52,7 +52,7 @@ Consequences:
 
 ### Done
 - English A1 and A2 (48 units in 6 sections each, section tests, a final exam per level). A unit has 6 lessons: grammar, new words I and II, sentences, review, story.
-- A growing part of English A1 and A2 in the complete form (#288, [03](03-course-content.md#units-in-their-complete-form)): also grammar in practice, a text to read with a culture corner, a text in the learner's own words and a test. The rest of A1 and A2 follows (#288).
+- Every unit of English A1 and A2 also has the second part of the complete form (#288, [03](03-course-content.md#units-in-their-complete-form)): grammar in practice, a text to read with a culture corner, a text in the learner's own words and a test.
 - In beta: Spanish A1 (48 units) and the first three units of Polish A1 for English speakers. The interface is in Polish or English, by the language of the learner.
 - Exercise types: picture, choice, typing words and whole sentences, dictation, sentence choice, gap fill, sentence building (also by ear), speaking and shadowing, matching,
   grammar chosen and written, flashcards, story and text questions, minimal pairs.
@@ -65,7 +65,7 @@ Consequences:
 - AI (role-play conversations, "Write about yourself" feedback, mnemonics): **the code exists, but the features are postponed** and hidden in releases.
 
 ### Planned
-- English A1 and A2 in depth: every unit in its complete form (#288). Everything below waits for it.
+- English A1 and A2 in depth, what is left: words that come back in later units, common words still missing, a check against public requirements (#288).
 - The account for everybody, after the privacy policy (#221); usage statistics with consent (#295, proposed).
 - The release on Google Play, the Xcode project for iOS ([12](12-roadmap-and-tech-debt.md)).
 - English B1, the rest of Polish A1 for English speakers, more languages.

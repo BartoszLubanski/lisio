@@ -77,7 +77,7 @@ We use [Conventional Commits](https://www.conventionalcommits.org/):
 | `refactor` | code change that neither fixes a bug nor adds a feature |
 | `test` | adding or fixing tests |
 | `docs` | documentation |
-| `content` | course content (`en-a1.json` and future content sources) |
+| `content` | course content (`en-a1.json`, `en-a2.json` and the other course files) |
 | `build` | Gradle, dependencies, version catalog |
 | `ci` | CI configuration |
 | `chore` | other maintenance |
@@ -111,8 +111,10 @@ Rules:
 ## Testing
 
 ```
-./gradlew :composeApp:testAndroidHostTest   # unit tests
+./gradlew :composeApp:testAndroidHostTest   # rules and course content
+./gradlew :composeApp:desktopTest           # rules and screens
 ./gradlew :androidApp:assembleDebug         # debug build
+python scripts/check_links.py               # links in the documentation
 ```
 
 Building from a terminal requires JDK 17 or 21, the versions the project is tested with.
@@ -162,6 +164,7 @@ requires the author's permission. Contributions are accepted only by agreement w
 | `ci` | CI/CD and tooling |
 | `i18n` | localization and language support |
 | `chore` | maintenance |
+| `ready-for-agent` / `proposed` | an AI agent may work on it / found by the agent, waits for the maintainer |
 | `size:S` / `size:M` / `size:L` | up to half a day / 1–3 days / more than 3 days |
 | `platform:android` / `platform:ios` / `platform:desktop` / `platform:web` | platform-specific work |
 

@@ -15,12 +15,13 @@ The decisions behind the architecture are recorded as [ADRs](adr/README.md).
 | UI | Compose Multiplatform (Material 3) | 1.13.0 |
 | Serialization | kotlinx.serialization (JSON) | 1.13.0 |
 | Concurrency | kotlinx.coroutines | 1.11.0 |
-| HTTP | Ktor Client (OkHttp on Android, Darwin on iOS) | 3.6.3 |
+| HTTP | Ktor Client (OkHttp on Android and desktop, Darwin on iOS, JS on the web) | 3.6.3 |
 | Build | Gradle 9.5.1, AGP 9.1.1, version catalog `gradle/libs.versions.toml` | how the versions depend on each other: [10](10-build-and-release.md#dependency-updates) |
 | Android | minSdk 31, targetSdk 36, compileSdk 37, JVM 17 | minimum versions of all platforms: [07](07-platforms.md#minimum-system-versions) |
 | iOS | iosArm64, iosSimulatorArm64; static framework `ComposeApp` | iosX64 (Intel simulator) dropped: Compose no longer publishes it |
-| Desktop (planned) | `jvm("desktop")`, installers from `compose.desktop` | stage 2 |
-| Web | `wasmJs { browser() }` without webpack, Compose on Wasm (beta) | stage 4, in progress: [07](07-platforms.md#5-web) |
+| Desktop | `jvm("desktop")` | runs from Gradle; installers come later (#25), see [07](07-platforms.md#4-desktop) |
+| Web | `wasmJs { browser() }` without webpack, Compose on Wasm (beta) | [published](https://bartoszlubanski.github.io/lisio/) from CI, see [07](07-platforms.md#5-web) |
+| Accounts and sync | Firebase Authentication and Cloud Firestore through their web API, no SDK | [ADR-0011](adr/0011-backend-accounts-and-sync.md) |
 
 Versions live in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
 
@@ -28,7 +29,7 @@ Versions live in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
 
 Two Gradle modules (#151):
 
-- `:composeApp`: all the code, shared by Android, iOS and desktop. For Android it is a library (namespace `pl.lisio.app.shared`).
+- `:composeApp`: all the code, shared by Android, iOS, desktop and web. For Android it is a library (namespace `pl.lisio.app.shared`).
 - `:androidApp`: the Android application and nothing else: `MainActivity`, launcher icon, theme, `applicationId` and version.
   AGP 9 does not allow the application plugin in a multiplatform module. The other platforms do not need such a module.
 
@@ -36,38 +37,43 @@ Two Gradle modules (#151):
 androidApp/src/main/            MainActivity, launcher icon, theme, application manifest
 composeApp/src/
 ├─ commonMain/
-│  ├─ composeResources/files/en-a1.json      A1 course content (about 112 KB)
+│  ├─ composeResources/files/   courses (en-a1.json, en-a2.json, es-a1.json, pl-en-a1.json; 35–600 KB each),
+│  │                            pics/ (word pictures), art/ (covers, scenes, avatars), licenses/
+│  ├─ composeResources/values/, values-pl/   UI strings in English and Polish
 │  └─ kotlin/pl/lisio/app/
 │     ├─ App.kt                 entry point: course loading, main screen switch, toast
-│     ├─ model/Course.kt        content models (@Serializable)
-│     ├─ data/AppState.kt       AppState (all progress) + Store (persistence, XP, streak)
+│     ├─ model/                 content models, course catalog, content IDs and the content validator
+│     ├─ data/                  AppState (all progress), Store (saving), migrations, merging of two devices
 │     ├─ account/               AuthRepository (optional account) and its Firebase implementation
-│     ├─ logic/Exercises.kt     Ex (step types) + ExerciseFactory (lessons, sessions, placement)
-│     ├─ logic/Memory.kt        spaced repetition (boxes, grades, recognition cap)
-│     ├─ logic/Journal.kt       answer log and effectiveness metrics
-│     ├─ logic/Planner.kt       daily planner (the "Learn" button)
-│     ├─ logic/Placement.kt     adaptive placement test
-│     ├─ logic/Streak.kt        streak, daily goal, streak freezes
-│     ├─ logic/LessonState.kt   rules of a lesson: queue, hearts, repeats, end
-│     ├─ logic/Text.kt          answer normalization, speech scoring, content HTML parser
-│     ├─ ai/Claude.kt           Messages API client + ready-made prompts (Prompts)
-│     ├─ platform/              platform service interfaces (PlatformServices, Tts, ...)
+│     ├─ sync/                  Sync, SyncRepository and its Firestore implementation
+│     ├─ logic/                 the learning engine, without UI and platform:
+│     │                         Exercises (steps, lesson generator), LessonState (rules of a lesson), Memory, Skill, Planner,
+│     │                         Journal, Placement, Exam, Mastery, Streak, SentenceCheck, Mistakes, OwnText, Situations…
+│     ├─ ai/                    Claude API client and prompts (postponed)
+│     ├─ platform/              platform service interfaces (PlatformServices, Tts, …)
 │     └─ ui/                    AppController, LessonController, screens, components, theme
-├─ androidMain/                 AndroidServices, ReminderReceiver, permissions
+├─ androidMain/                 AndroidServices, reminder receivers, permissions
 ├─ iosMain/                     MainViewController, IosServices
-├─ wasmJsMain/                  main.kt, WebServices, index.html
-├─ commonTest/                  LogicTest, EngineV2Test
-└─ androidHostTest/             CourseContentTest (real A1 content, JVM)
+├─ desktopMain/                 window, DesktopServices, system voices, one-window lock
+├─ wasmJsMain/                  main.kt, WebServices, sign-in form of the page, index.html
+├─ commonTest/                  rules: memory, planner, answer checking, migrations, merging… (run on two JVMs)
+├─ androidHostTest/             the real courses, pictures and strings; Android voices and reminders
+└─ desktopTest/                 screens drawn off-screen, accessibility, account and sync against a fake server
 iosApp/iosApp/                  Swift files (no Xcode project)
 ```
+
+Size in December 2026: about 14,600 lines of shared Kotlin, 1,500 lines for the four platforms together and 8,300 lines of tests.
 
 ### Simplified flow
 
 ```mermaid
 flowchart TD
-    MA[MainActivity / MainViewController] -->|PlatformServices| App
-    App -->|Res.readBytes en-a1.json| Course
+    MA["Entry point of the platform"] -->|PlatformServices| App
+    App -->|"course files up to the chosen level"| Course
     App --> AC[AppController]
+    App --> Sync
+    Sync --> Store
+    Sync -->|"optional account"| FB[(Firebase)]
     AC --> Store[Store / AppState]
     AC --> AI[ClaudeClient]
     AC -->|startLesson / startSession| EF[ExerciseFactory]
@@ -84,7 +90,7 @@ flowchart TD
 - **`LessonController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt)) connects it with memory, the answer log, sounds, XP and the result screen.
 - **Compose state** is `mutableStateOf` fields in the controllers. `Store.state` is one too, so Compose draws a screen again when the progress changes (#260). `AppState` and the records inside it are immutable: a screen changes a setting with `store.update { it.copy(goal = 30) }`, and every rule (`Memory`, `Streak`, `Exam`…) returns the next state, or `Changed(state, result)` when it has more to say. A state in a local variable is a snapshot: read `app.st` again after a change.
 - **Long lists** are lazy (`ListTab` in `HomeScreen.kt`), because a decoded picture takes about 1 MB. Filter the data before the list is built. Never leave a composable loop early (`return@forEach`) for hidden rows: the state of the rows gets mixed up and the app crashes (#216).
-- **Navigation** is a `sealed class Screen` in a single `when` in `App.kt`, without a back stack.
+- **Navigation** is a `sealed class Screen` in a single `when` in `App.kt`, without a back stack. `AppController.back()` is the one way back for the button, the gesture, Esc and the browser.
 - **DI** is manual: the platform passes `PlatformServices` to `App()`, and `AppController` creates the rest.
 - **Account** (#212): screens know only `AuthRepository`. `FirebaseAuth` implements it with the web API of Firebase Authentication and Ktor
   ([ADR-0011](adr/0011-backend-accounts-and-sync.md)). `App` creates it once, next to `Store`, because it outlives a change of the course. The address of the
@@ -109,7 +115,7 @@ flowchart TD
 | A3 | ~~**Lesson engine mixed with UI and navigation**~~ the rules of a lesson are in `logic/LessonState.kt` since #245. `LessonController` still opens the result screen itself, until screens have ViewModels (step 8) | — | `ui/LessonController.kt` |
 | A4 | ~~**Mutable `AppState` + `version` counter**~~ fixed in #254, #256, #258 and #260: an immutable state that changes only through `Store.update` and is observed directly | — | `data/AppState.kt` |
 | A5 | **Saving the whole state as one JSON on every answer** | At C1–C2 (thousands of items) saving gets slow. Limited answer history | `Store.save()` |
-| A6 | **No state versioning or migrations** | Changing the shape of `AppState` can silently reset progress (`catch → AppState()`) | `Store.load()` |
+| A6 | ~~**No state versioning or migrations**~~ fixed in #16: `schemaVersion`, tested migrations, copies of a state that cannot be read ([05 §4](05-data-and-state.md#4-migrations)) | — | — |
 | A7 | **API key in the app** | Not acceptable in a store ([06](06-ai.md)); AI is postponed, so releases hide it behind a feature flag | `ai/Claude.kt` |
 | A11 | **Synchronous data access** | SQLDelight in the browser is asynchronous only, so `Store` has to change together with the database (step 9). Until then it is fast enough, see [05 §1](05-data-and-state.md#save-cycle) | `data/AppState.kt` |
 | A8 | ~~**UI strings hardcoded**~~ fixed in #6 and #15: all UI strings in `strings.xml`, English and Polish since #228 | — | — |
@@ -260,9 +266,10 @@ We consider Koin only when `AppGraph` exceeds about 30 dependencies or Gradle mo
 
 ## 3. Gradle modules: when to split
 
-**For now the shared code stays in a single module** organized into packages as above (`:androidApp` holds no logic). Splitting costs configuration and build time, and brings nothing at 3–10k lines.
+**For now the shared code stays in a single module** organized into packages as above (`:androidApp` holds no logic). Splitting costs configuration and build time.
 
 We split when **any** of these happens: the code exceeds about 15k lines; an incremental build takes more than 30 s; a second consumer of the code appears (content tool, AI server).
+The first limit is almost reached (14,600 lines). The packages do not have the boundaries of the target split yet, so look at it together with step 8 of the plan below, not before.
 Desktop and web do not need separate modules: they are additional targets of the same `:composeApp` module.
 
 Target split:
@@ -288,20 +295,21 @@ Every step leaves a working app. Details and status are in [12](12-roadmap-and-t
 
 | Step | Change | Closes | Roadmap stage |
 |---|---|---|---|
-| 1 | Git, CI, content validation test | foundation | 0 |
-| 2 | Kotlin and Compose upgrade; AI hidden behind a release feature flag | A7 (for now) | 1 |
-| 3 | **Stable content IDs + progress key migration** ([ADR-0004](adr/0004-stable-content-ids.md)) | A1 | 1 |
-| 4 | `schemaVersion` in saved state + migrations | A6 | 1 |
-| 5 | Desktop target + `DesktopServices` + wide window layout | — | 2 |
+| 1 | ✅ Git, CI, content validation test | foundation | 0 |
+| 2 | ✅ Kotlin and Compose upgrade; AI hidden behind a release feature flag | A7 (for now) | 1 |
+| 3 | ✅ **Stable content IDs + progress key migration** ([ADR-0004](adr/0004-stable-content-ids.md)) | A1 | 1 |
+| 4 | ✅ `schemaVersion` in saved state + migrations | A6 | 1 |
+| 5 | ✅ Desktop target + `DesktopServices` + wide window layout | — | 2 |
 | 6 | ✅ Rules of a lesson (`LessonState`) out of `LessonController` + tests (#245) | A3 | 3 |
 | 7 | ✅ Immutable state: the records in it (#254), every change through `Store.update` (#256), `AppState` itself (#258), observed instead of a counter (#260) | A4 | 3 |
 | 8 | ViewModels per screen with a `StateFlow<UiState>`; screens without `AppController`; `Navigator` | A2, A10 | 3 |
 | 9 | SQLDelight + answer log ([ADR-0008](adr/0008-data-persistence.md)) behind **asynchronous** repositories (`suspend` / `Flow`) | A5, A11 | 3 |
 | 10 | ✅ Exercise kinds as an enum (#247); UI strings in resources (#6) | A8, A9 | 3 |
-| 11 | Web target + `WebServices` + website deployment | — | 4 |
-| 12 | `AuthRepository` / `SyncRepository` and the backend ([ADR-0011](adr/0011-backend-accounts-and-sync.md)) | — | 5 |
+| 11 | ✅ Web target + `WebServices` + website deployment | — | 4 |
+| 12 | ✅ `AuthRepository` / `SyncRepository` and the backend ([ADR-0011](adr/0011-backend-accounts-and-sync.md)); for testers until the privacy policy is published | — | 5 |
 | 13 | AI proxy server ([ADR-0006](adr/0006-ai-proxy-server.md)) | A7 | 9 |
 
 Step 7 has no `StateFlow` on purpose: every screen reads the progress through `AppController`, so a flow would need a bridge to Compose that step 8 removes again.
 
-Steps 3–4 happen **before** the first release and before sync, because afterwards every key change requires migrating real users' data (including on the server).
+Steps 3–4 came **before** the first release and before sync, because afterwards every key change requires migrating real users' data (including on the server).
+Steps 11–12 were done before 8–9: the state is small enough to be saved and exchanged as a whole ([05 §1](05-data-and-state.md#save-cycle)), so the database was not in their way.

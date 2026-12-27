@@ -22,9 +22,12 @@ Why these versions and when they change: [ADR-0014](adr/0014-minimum-system-vers
 |---|---|---|
 | Text-to-speech | `Tts`: `status`, `available`, `setLanguage(tag)`, `refresh()`, `openVoiceSettings()`, `opensVoiceSettings`, `guide`, `speak(text, slow, pitch)`, `speaking`, `stop()` (language from the course `LanguageProfile`) | reading words, sentences, stories (different voices via `pitch`) |
 | Speech recognition | `SpeechInput`: `available`, `listen(onResult)`, `cancel()` | "Say it out loud" exercise, speaking practice |
-| Storage | `KeyValueStore`: `getString`, `putString` | saving `AppState` |
+| Storage | `storage` (`KeyValueStore`): `getString`, `putString`, `remove`, `flush` | saving `AppState` |
+| Secrets | `secrets`, also a `KeyValueStore` | what must stay on this device: the login, the id of the installation, the API key ([05 §5](05-data-and-state.md#5-local-data-privacy)) |
 | Reminders | `Reminders`: `available`, `schedule(hour, title, body, onResult)`, `cancel()` | daily notification |
 | Sound | `beep(ok)` | short signal after an answer |
+| Account | `accounts` (`ALL`, `SIGN_IN`, `NONE`), `signInPage` | what this build offers around the account, and the form of the web page |
+| Kind of build | `debugBuild` | features that are not ready for a release (AI) |
 | Keyboard | `hasKeyboard` | showing the shortcuts of a lesson |
 | Accessibility settings | `screenReader`, `reducedMotion` | not talking over a screen reader, stopping endless animations ([08 §7](08-ui-and-design-system.md#7-accessibility)) |
 | Time | `nowMillis()`, `tzOffsetMillis()` | reviews, day streak |
@@ -71,10 +74,10 @@ The `<queries>` section declares the TTS and speech recognition services, becaus
 |---|---|---|
 | 1 | ~~Reminders disappear after a phone restart~~ | ✅ `ReminderRestoreReceiver` (#173) |
 | 2 | `AndroidServices` holds a reference to the activity | safe today thanks to `configChanges` in the manifest; target: services on `applicationContext`; permission requests already come through a separate function |
-| 3 | The TTS engine is never shut down (`shutdown`) | shut it down in `onDestroy` |
+| 3 | The TTS engine is shut down only when a new one replaces it | shut it down in `onDestroy` too |
 | 4 | ~~`allowBackup="true"` includes the API key~~ | ✅ backup rules, see [05](05-data-and-state.md#5-local-data-privacy) (#185) |
 | 5 | ~~Release without R8~~ | ✅ smaller and without unused resources, see [10](10-build-and-release.md#android-google-play) (#236) |
-| 6 | Temporary icon (vector) | adaptive icon (foreground + background) and a monochrome icon |
+| 6 | ~~Temporary icon~~ | ✅ adaptive icon with the fox and a monochrome version (#89) |
 
 ## 3. iOS
 
@@ -160,8 +163,8 @@ Skia 3.1 MB, the app 1.9 MB, Nunito 0.3 MB, the English course 0.1 MB. Pictures 
 
 | # | Problem | Solution |
 |---|---|---|
-| 1 | Safari deletes the progress of a site that was not visited for 7 days | an account keeps the progress ([05 §7](05-data-and-state.md#7-sync-with-the-account)), for testers of the app, who can sign in on the page (#241); until then the README says so |
-| 2 | Not tried on real devices with Safari or Firefox | before the link goes into the README, open it on an iPhone and in Firefox |
+| 1 | Safari deletes the progress of a site that was not visited for 7 days | an account keeps the progress ([05 §7](05-data-and-state.md#7-sync-with-the-account)), for testers of the app, who can sign in on the page (#241); the README says so |
+| 2 | Not tried on real devices with Safari or Firefox, only in Chrome | open it on an iPhone and in Firefox (#201); until then the README calls it a trial version |
 | 3 | Letters that arrive every 20 ms can change places (Compose 1.13); every 85 ms they are right, also on a processor slowed down four times | nobody types that fast, but programs that type for people do; try again after an upgrade |
 | 4 | ~~Sign-in form: password managers do not see the fields~~ | ✅ real fields of the page (#214). The question about the password when deleting the account is still drawn by Compose, so there it has to be typed |
 
@@ -171,8 +174,8 @@ A step-by-step guide is in [11](11-guides.md#new-platform-service). In short:
 
 1. an interface in `platform/` (with `available` if the service may be missing),
 2. a field in `PlatformServices`,
-3. implementations in `AndroidServices` and `IosServices` (even an "unavailable" one),
-4. a fake implementation for tests (`FakePlatformServices` in `commonTest`),
+3. implementations in `AndroidServices`, `IosServices`, `DesktopServices` and `WebServices` (even an "unavailable" one),
+4. a fake implementation for tests (`FakeServices` in `desktopTest/ScreenShots.kt`),
 5. an exercise variant without the service.
 
 ## 7. Target direction

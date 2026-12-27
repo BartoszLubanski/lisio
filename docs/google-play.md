@@ -8,7 +8,7 @@ Building and signing are in [10](10-build-and-release.md#android-google-play).
 ## 1. What only the maintainer can do
 
 - Create the developer account, the upload key and its passwords, and upload the bundle.
-- Decide about the age group (section 3).
+- Confirm the age groups in the form (section 3).
 - Run the closed test: new personal accounts need [at least 12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465).
 
 ## 2. Data safety
@@ -44,7 +44,7 @@ Shared with others: no (Firebase works for the app as a service provider). Encry
 | Ads | no |
 | Advertising ID | not used; the app has no `AD_ID` permission |
 | App access | everything works without signing in. With accounts: signing in is optional |
-| [Target audience](https://support.google.com/googleplay/android-developer/answer/9867159) | recommendation: 13–15, 16–17, 18 and over ([01](01-vision-and-goals.md#who-it-is-for)), **to be confirmed by the maintainer**. In some countries the first two count as children, and then the Families Policy applies |
+| [Target audience](https://support.google.com/googleplay/android-developer/answer/9867159) | 16–17, 18 and over: accounts are for people from 16 ([01](01-vision-and-goals.md#who-it-is-for)). In some countries people under 18 count as children, and then the Families Policy applies; check it when the form is filled in |
 | Content rating | category: education. No violence, sex, drugs, gambling, purchases or contact between users. The English course teaches the word "wine", so answer the question about alcohol with a mention |
 | News, health, finance, government | no |
 

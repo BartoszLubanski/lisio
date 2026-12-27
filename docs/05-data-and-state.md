@@ -71,9 +71,10 @@ State saved before version 2 used positions (`w|A1|0|3`, `A1|0|2`) and is migrat
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Reordering content breaks progress | high as content grows | wrong reviews | stable IDs + migration |
-| Changing the shape of `AppState` resets progress | medium | data loss | `schemaVersion` + migrations + a test on saved JSON |
-| API key on a rooted phone | certain with the current design (plain text, but outside backups since #185) | key leak, costs | proxy server |
+| ~~Reordering content breaks progress~~ | – | – | ✅ stable IDs (#17, #18) |
+| ~~Changing the shape of `AppState` resets progress~~ | – | – | ✅ `schemaVersion`, migrations and tests on saved JSON (#16, [§4](#4-migrations)) |
+| API key on a rooted phone (debug builds only, AI is hidden in releases) | certain with the current design (plain text, but outside backups since #185) | key leak, costs | proxy server |
+| Login on an iPhone in `NSUserDefaults`, which are in the backup | certain | whoever has the backup has the account | the Keychain, before the account is shown in iOS releases |
 | Slow saving with many items | low at A1, grows with levels and the log | UI jank | database, incremental writes |
 | Short answer history | the log in the state keeps only 1,000 entries | little data for tuning FSRS | `review_log` table in a database ([ADR-0008](adr/0008-data-persistence.md)) |
 
@@ -152,7 +153,7 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
    corrected, the raw JSON is copied like corrupted data. Times are not corrected, because the clock of the device may be the wrong one.
 6. Every migration has a test: a saved sample JSON of the old version → expected result (`StateStorageTest`).
 
-### Planned migrations
+### List of migrations
 
 | From → to | Change |
 |---|---|
@@ -161,7 +162,7 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
 | 3 → 4 ✅ (#81) | `onboarded = true` for existing saved states (new installs see the onboarding) |
 | 4 → 5 ✅ (#118) | `mem[…].s` (box per skill) filled from the item box and the answer log; item boxes and dates unchanged |
 | 5 → 6 ✅ (#228) | `language` = `pl`: whoever learned with the Polish interface keeps it; new learners get the language of their system |
-| 5 → 6 | move from KV to SQLDelight (`item_memory`, `lesson_completion`, `writing`, log `log` → `review_log`, `days` → `daily_stats`); settings stay in KV |
+| next, planned | move from KV to SQLDelight (`item_memory`, `lesson_completion`, `writing`, log `log` → `review_log`, `days` → `daily_stats`); settings stay in KV |
 
 ## 5. Local data privacy
 
@@ -182,7 +183,8 @@ Implemented in `data/StateStorage.kt` (`StateMigrations`, `StateStorage`), issue
 - Deleting the account (password asked again) first removes the progress from the server, then the account at Firebase. The progress stays on the device.
 - "Reset progress" (`AppController.startAgain`, `Store.reset`) removes the progress with every backup and unreadable copy and cancels the reminder (#164). It keeps the settings: `unlockAll`, `goal`, the API key, `newPerDay`, `hearts`, sounds, reading aloud, speaking, microphone, theme and the language to learn in. The onboarding then asks for the goal and the reminder again.
   Signed in, it also counts on the server and on every other device of the account, and the question says so. Signed out, the account keeps its progress.
-- Before adding analytics: the age group decision ([01](01-vision-and-goals.md#who-it-is-for)), a privacy policy and the Google Play "Data safety" form.
+- There are no usage statistics today. Before they are added (#295): a clear yes of the learner, also when there is no account and the age is unknown ([01](01-vision-and-goals.md#who-it-is-for)), a published privacy policy (#221) and
+  a new answer in the Google Play "Data safety" form ([google-play](google-play.md)).
 
 ## 6. Merging progress from two devices
 

@@ -1,7 +1,7 @@
 # Lisio wiki 🦊
 
-Technical and product documentation of **Lisio**, an English-learning app for Polish speakers.
-Lisio is built with Kotlin Multiplatform and Compose Multiplatform: Android, iOS and desktop today, web in progress ([ADR-0010](adr/0010-target-platforms.md)).
+Technical and product documentation of **Lisio**, a language-learning app: English for Polish speakers first of all, Spanish and Polish as beta.
+Lisio is built with Kotlin Multiplatform and Compose Multiplatform for Android, desktop, web and iOS ([ADR-0010](adr/0010-target-platforms.md)).
 
 It is a **portfolio and learning project** built to commercial standards: repository, CI, tests, architecture and a real release ([01](01-vision-and-goals.md#project-goal)).
 
@@ -33,20 +33,24 @@ Wherever they differ, we name the roadmap stage that closes the gap.
 
 All logic and all UI live in common code (`composeApp/src/commonMain`). Platforms only provide
 text-to-speech, speech recognition, storage and notifications through the `PlatformServices` interface.
-The course content is a JSON file in the app resources (English A1 and A2: 48 units with 6 lessons each, section tests and a final exam; three units so far also have a text to read, a text to write and a test; Spanish A1 has the same).
+The course content is one JSON file per level in the app resources. English A1 and A2 have 48 units each with 6 lessons, section tests and a final exam; three units so far also have a text to read, a text to write and a test.
+Spanish A1 (beta) has 48 units, section tests and a final exam, and the Polish course for English speakers (beta) has its first 3 units.
 Learner progress is stored locally on the device. Reviews use a box system (Leitner) with answer grades,
 a cap for recognition-only practice and a daily planner that sends the learner to reviews first (learning engine v2, [ADR-0009](adr/0009-learning-engine-v2.md)).
-AI features (role-plays, writing feedback, mnemonics) call the Claude API. They are **postponed** and will be hidden in releases. The app works fully offline.
+AI features (role-plays, writing feedback, mnemonics) call the Claude API. They are **postponed** and hidden in releases. The app works fully offline.
 An optional account keeps the progress the same on every device; for now it is for testers ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
 
-## Project status (2026-12-26)
+## Project status (2026-12-27)
 
 - ✅ Android and desktop: build and run, covered by unit and screen tests.
-- ✅ English A1 (48 units, section tests, final exam) and, as beta, Spanish A1 (the same) ([03](03-course-content.md)). No language teacher has reviewed the texts yet.
+- ✅ English A1 and A2: 96 units, section tests, final exams ([03](03-course-content.md)). No language teacher has reviewed the texts yet.
+- 🟨 English in depth: reading, own writing and topic tests in every unit; 3 of 96 units are done ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)).
+- ⏸️ Beta courses, paused until English is deep enough: Spanish A1 (48 units) and Polish A1 for English speakers (3 units).
 - ✅ Learning engine v2 ([04](04-learning-engine.md)).
 - ✅ Git repository with an agreed workflow ([CONTRIBUTING.md](../CONTRIBUTING.md)) and agent guidance ([CLAUDE.md](../CLAUDE.md)).
 - ⚠️ iOS: Kotlin code is ready, but there is no Xcode project in the repository ([07](07-platforms.md#3-ios)).
 - ✅ Web: published as a [trial version](https://bartoszlubanski.github.io/lisio/) with every change of `main` ([07](07-platforms.md#5-web)).
+- 🟨 Account and sync: work in the web and tester versions, hidden in releases until the privacy policy is published ([05](05-data-and-state.md#7-sync-with-the-account)).
 - ⏸️ AI: postponed. Until then the AI features are hidden in releases ([06](06-ai.md)).
 - ⏳ Google Play: the release build is ready ([10](10-build-and-release.md#android-google-play)), the store page and the test are not ([answers and texts](google-play.md)).
 

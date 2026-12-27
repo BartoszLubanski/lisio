@@ -9,12 +9,14 @@ Step-by-step instructions for the most common changes. They describe the **curre
 1. Open [`en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json) and add an object to `units` in the right place.
    Progress is keyed by stable IDs ([ADR-0004](adr/0004-stable-content-ids.md)), so inserting a unit in the middle is safe.
    Unit IDs contain the position at creation time (`en.u23.…`); that is only a name, it does not have to match the order.
+   The other levels are in the same folder.
 2. Give every word a picture key (`img`, [03 §4.6](03-course-content.md#46-word-pictures)) and fill in all fields according to the schema in [03](03-course-content.md#2-schema-current-state): 12 words (10 in the oldest units), 10 sentences, 3–4 cards, a mistake, a fun fact, 6–7 questions (`o[0]` correct), a story, 2 can-do statements, a role-play and a writing task.
+   For the [complete form](03-course-content.md#units-in-their-complete-form) add `read`, `test`, `write.check` and, when something really fits, `culture`.
 3. If the unit starts a new section, set `sec`.
    Then run `python scripts/assign_content_ids.py` to give the new items stable IDs (existing IDs are never changed).
 4. Check the editorial rules ([03 §3](03-course-content.md#3-editorial-rules)).
 5. Run the tests (`CourseContentTest` runs the new unit through the generator and checks all content conventions and IDs).
-6. Run the app in test mode and go through **all 6 lessons** of the new unit. Pay attention to the tiles in "build the sentence" and the gaps in "fill the gap", because they are generated automatically.
+6. Run the app in test mode and go through **all lessons** of the new unit. Pay attention to the tiles in "build the sentence" and the gaps in "fill the gap", because they are generated automatically.
 
 ## Fixing existing content
 
@@ -80,8 +82,10 @@ Example: haptic feedback after an answer.
 2. A `val haptics: Haptics` field in `PlatformServices`.
 3. Android: implementation in [`AndroidServices.kt`](../composeApp/src/androidMain/kotlin/pl/lisio/app/AndroidServices.kt) (`Vibrator`/`VibratorManager`, the `VIBRATE` permission in the manifest).
 4. iOS: implementation in [`IosServices.kt`](../composeApp/src/iosMain/kotlin/pl/lisio/app/IosServices.kt) (`UINotificationFeedbackGenerator`) or `object : Haptics { override val available = false … }`.
-5. Use it in common code always with `if (platform.haptics.available && st.<setting>)` and a setting to turn it off in the profile.
-6. Add the service to the table in [07 §1](07-platforms.md#1-the-platformservices-contract).
+5. Desktop and web: the same field in [`DesktopServices.kt`](../composeApp/src/desktopMain/kotlin/pl/lisio/app/DesktopServices.kt) and [`WebServices.kt`](../composeApp/src/wasmJsMain/kotlin/pl/lisio/app/WebServices.kt),
+   and in the tests in `FakeServices` ([`ScreenShots.kt`](../composeApp/src/desktopTest/kotlin/pl/lisio/app/ScreenShots.kt)).
+6. Use it in common code always with `if (platform.haptics.available && st.<setting>)` and a setting to turn it off in the profile.
+7. Add the service to the table in [07 §1](07-platforms.md#1-the-platformservices-contract).
 
 ## New AI prompt
 
@@ -97,5 +101,6 @@ Once the server exists, a prompt is added on the server as a new endpoint, and t
 ## Changing the saved state shape (`AppState`)
 
 1. **A new field with a default value**: safe, because `ignoreUnknownKeys` and default values handle old saves.
-2. **Renaming a field or changing its type or meaning**: requires a migration ([05 §4](05-data-and-state.md#4-migrations)). Until `schemaVersion` exists, **do not make such changes**, because `Store.load()` silently resets the state on errors.
+2. **Renaming a field or changing its type or meaning**: requires a migration ([05 §4](05-data-and-state.md#4-migrations)): raise the schema version and add a step that changes the old JSON, like `MigrationV6.kt`.
 3. Add a test: a saved JSON of the old version loads correctly.
+4. When the field should be the same on every device, decide how two versions of it are merged (`StateMerge`, [05 §6](05-data-and-state.md#6-merging-progress-from-two-devices)).

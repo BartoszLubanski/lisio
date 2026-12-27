@@ -1,7 +1,7 @@
 # 0016. The language you learn in decides the interface and the courses
 
 - **Status:** Accepted. Replaces points 1 and 5 of [ADR-0015](0015-interface-languages.md); the rest of it stays valid.
-- **Date:** 2026-12-26
+- **Date:** 2026-12-26; points 2 and 3 changed on 2026-12-27 (#286)
 
 ## Context
 
@@ -16,9 +16,12 @@ between two similar settings, and gets offered courses they cannot read.
 
 1. **One choice instead of two: the language you learn in.** It is the language of the buttons, translations and explanations,
    and it decides which courses are offered: in Polish – English and Spanish, in English – Polish.
-2. **The first start asks for it** right after the welcome screen, and then for a course explained in it. Until then the app uses the language of the system,
-   English when the system uses any other language.
-3. **Profile has the same choice above the list of courses**, instead of the setting of the interface language. A change goes to the course used last
+2. **The first start asks for it together with the course**, on one screen right after the welcome: "Mówię po polsku" or "I speak English" at the top,
+   the courses for that person below. Two questions one after another were confusing: "Which language do you want to learn in?" is easily read as
+   "Which language do you want to learn?", and whoever wanted English and took "English" got a course of Polish (#286).
+   Until the choice is made the app uses the language of the system, English when the system uses any other language.
+3. **Profile has the same choice above the list of courses**, instead of the setting of the interface language. Every course shows the flags of both
+   its languages and says in words in which one it is taught. A change goes to the course used last
    in that language, or to the only one; otherwise the learner picks. The progress of every course stays.
 4. **The chosen course decides.** `AppState.appLanguage` is the `from` of the course; the saved `language` counts only until a course is chosen.
    The two cannot contradict each other, also after signing in on a new device, and no migration is needed.

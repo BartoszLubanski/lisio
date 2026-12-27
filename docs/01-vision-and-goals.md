@@ -65,7 +65,7 @@ Consequences:
 - AI (role-play conversations, "Write about yourself" feedback, mnemonics): **the code exists, but the features are postponed** and hidden in releases.
 
 ### Planned
-- English A1 and A2 in depth, what is left: words that come back in later units, common words still missing, a check against public requirements (#288).
+- English A1 and A2 in depth, what is left: common words still missing, a check against public requirements (#288).
 - The account for everybody, after the privacy policy (#221); usage statistics with consent (#295, proposed).
 - The release on Google Play, the Xcode project for iOS ([12](12-roadmap-and-tech-debt.md)).
 - English B1, the rest of Polish A1 for English speakers, more languages.

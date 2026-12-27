@@ -79,7 +79,7 @@ Course
 | Unit `cover` and `scene` and speaker `avatar` are keys from `model/ArtKeys.kt` ([08 §4](08-ui-and-design-system.md#4-pictures-of-the-app)); the avatar fits the person (a waiter looks like a waiter) | The validator reports unknown keys, `ArtTest` missing pictures | — |
 | ≥ 4 words with a picture and no `ex` per unit | The picture exercise needs 4 options | A plain choice appears instead of pictures |
 | `sent.alts` lists every other natural version of `text`; `(a\|b)` = choice, `(a \|)` = may be left out, `a / b / c` = the parts may stand in any order (at most 4, every order must sound natural) | Typed sentences ([04](04-learning-engine.md#typed-sentences)) accept them | A correct answer is called wrong |
-| `more` uses only words and grammar taught in this or an earlier unit; every word appears in at least 3 different sentences | `python scripts/word_coverage.py` reports both, `--write` fills `w` after an edit | A review asks for something never taught |
+| `more` uses only words and grammar taught in this or an earlier unit; every word appears in at least 3 different sentences | `python scripts/word_coverage.py` reports both, `--write` fills `w` after an edit. A form with another meaning is not linked ("glasses" is not *szklanka*): such cases are listed in `OTHER_SENSE` | A review asks for something never taught |
 | Polish: `words[].forms` lists the other forms of a word that the course uses (*kawa*: `["kawę", "kawy", "kawą"]`) | `word_coverage.py` finds the word in a sentence, and a wrong form is not taken for a typo | A wrong ending counts as a slip |
 | `sent` has ≥ 7 items | Lesson II takes `subList(3, 7)` | Fewer sentences in the lesson |
 | `quiz[].typed`: `kind` is `gap`, `fix`, `ask` or `neg`; `a` + `alts` list **every** correct answer; `fix` has the meaning in `translation`; at least 3 per unit | Written grammar (`Ex.Gw`); the validator checks that the answers pass and the prompt itself does not | A correct answer is called wrong |
@@ -241,6 +241,10 @@ The pilot (#290) had three units; the maintainer accepted the form on 2026-12-27
 | A2 | 90–125 | 105–140 | 120–155 | 135–170 | 150–190 | 170–220 | 22 words | in English |
 
 B1 (300 words and more) and B2 (articles of 600 and more) are plans; no such texts exist yet. The learner's own text grows too: from 12 words in the first unit to 25 and more at the end of A1 and 40 at A2.
+
+**Words come back** (#315). A word met in one topic only is soon forgotten, so every word of A1 and of A2 units 1–40 appears in at least three later units, and a word of A2 units 41–47 in at least one:
+in extra sentences, texts, stories or topic tests. Most of it is done by the extra sentences of A2, about 48 in a unit, which mix the new words with those of earlier topics. `CourseContentTest.wordsComeBackInLaterUnits` guards it.
+Before #315 more than half of the words of A2 never came back.
 
 Every complete unit needs at least a few extra sentences (`more`): the topic test takes its gaps from them. A fast way to check a new text is `CourseContentTest`: it names every word that has not been taught.
 Names at the start of a sentence are listed in `CourseContentTest.PEOPLE`.

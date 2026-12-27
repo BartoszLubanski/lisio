@@ -195,6 +195,33 @@ class CourseContentTest {
         assertTrue(texts >= 3, "only $texts texts checked")
     }
 
+    /** A word met in one topic only is soon forgotten: every English word comes back in three later units, near the end of A2 in one (#315). */
+    @Test fun wordsComeBackInLaterUnits() {
+        val units = courses.filter { it.language == "en" && it.id == english.id }.sortedBy { it.level }.flatMap { it.units }
+        val texts = units.map { u ->
+            val lines = (u.sent + u.more).map { it.text } + u.story.lines.map { it.text } + u.read?.lines.orEmpty().map { it.text } + u.test?.lines.orEmpty().map { it.text }
+            lines.joinToString("\n").lowercase()
+        }
+        /** The forms written in the content, plus the regular ones: "tyres", "searched". */
+        fun regular(w: String) = listOf(w, w + "s", w + "ing", w + w.last() + "ing", w + w.last() + "ed") + when {
+            w.endsWith("e") -> listOf(w + "d", w.dropLast(1) + "ing")
+            w.endsWith("y") -> listOf(w.dropLast(1) + "ies", w.dropLast(1) + "ied", w + "ed")
+            else -> listOf(w + "es", w + "ed")
+        }
+        val forms = units.flatMap { it.more }.flatMap { it.words.entries }.groupBy({ it.key }, { it.value })
+        val seen = mutableSetOf<String>()
+        val rare = units.flatMapIndexed { i, u ->
+            val needed = if (i < units.size - 8) 3 else if (i < units.lastIndex) 1 else 0
+            u.words.filter { seen.add(it.id) }.mapNotNull { w ->
+                val any = (forms[w.id].orEmpty() + (w.alts + w.text).flatMap { regular(it.removePrefix("the ")) }).map { it.lowercase() }.distinct().joinToString("|") { Regex.escape(it) }
+                val word = Regex("(?<![\\p{L}'])(?:$any)(?!\\p{L}|'t)")
+                val back = texts.drop(i + 1).count { word.containsMatchIn(it) }
+                "${w.text} (${u.title}): $back".takeIf { back < needed }
+            }
+        }
+        assertTrue(rare.isEmpty(), "words that do not come back often enough: $rare")
+    }
+
     /** The texts to read grow from section to section, like the scale in wiki 03 §5: longer texts, and longer sentences at A2 (#299). */
     @Test fun textsGrowWithTheLevel() {
         val words = mapOf(

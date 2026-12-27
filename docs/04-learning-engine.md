@@ -403,10 +403,9 @@ In lessons one wrong letter is accepted as a typo only when the answer is not an
 Done in v2: answer log, exercise weight (recognition cap), grades, planner, new material limit, placement test with seeding, streak freezes, interleaved grammar, no-hearts mode.
 
 Done later: grammar production (#114), the common mistake as an exercise and a register of typical mistakes (#115), stories heard first (#116), a memory per skill (#118),
-mastery checks (#119), words in new sentences (#117), exercise kinds as an enum (#247), reading, own texts and topic tests (#290).
+mastery checks (#119), words in new sentences (#117), exercise kinds as an enum (#247), reading, own texts and topic tests (#290), words that come back in later units (#315).
 
 Next, in order of value ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)):
 
-1. **Words that come back**: a test that counts in how many later units a word appears (#288).
-2. **FSRS** instead of boxes, once the answer log has data ([ADR-0005](adr/0005-spaced-repetition-box-system.md)).
-3. **Lesson plans as data** instead of lists in code.
+1. **FSRS** instead of boxes, once the answer log has data ([ADR-0005](adr/0005-spaced-repetition-box-system.md)).
+2. **Lesson plans as data** instead of lists in code.

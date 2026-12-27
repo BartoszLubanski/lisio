@@ -1,13 +1,21 @@
 # 03. Course content
 
-Content is the project's most valuable asset: the 48 English A1 units hold 532 words, 480 sentences, 294 grammar questions, 48 stories, 48 role-plays and 6 groups of minimal pairs.
-The code generates exercises from it, so **the quality and consistency of the content decide the quality of the lessons**.
+Content is the project's most valuable asset. The code generates exercises from it, so **the quality and consistency of the content decide the quality of the lessons**.
+
+| Course | Units | Words | Sentences, extra ones for reviews | Grammar cards, questions | Stories, conversations, exam texts |
+|---|---|---|---|---|---|
+| English A1 | 48 | 532 | 480 + 374 | 145, 300 | 48, 6, 12 |
+| English A2 | 48 | 576 | 480 + 945 | 152, 301 | 48, 6, 12 |
+| Spanish A1 (beta) | 48 | 532 | 480 + 836 | 144, 288 | 48, 6, 12 |
+| Polish A1 for English speakers (beta) | 3 so far | 36 | 30 + 52 | 12, 19 | 3, –, – |
+
+Counted on 2026-12-27.
 
 Course content is app content, so it stays in the language the course is explained in: Polish, and English for the Polish course. This document describes it in English.
 
 ## 1. Where it lives and how it gets into the app
 
-- File: [`composeApp/src/commonMain/composeResources/files/en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
+- One file per level in [`composeApp/src/commonMain/composeResources/files/`](../composeApp/src/commonMain/composeResources/files/), e.g. [`en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
 - Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam), Spanish A1 (`es-a1.json`, 48 units and a final exam, Spain Spanish; AI-written and self-reviewed, no human review yet, so it is offered as beta, #289) and, also in beta, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
 - Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<course>-<level>.json`; the file has `"language": "en"`
 - Explanation language: `CourseInfo.from` (`pl`, and `en` for the Polish pilot) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md)). The whole app is shown in it while the course is chosen, and the course is offered only to people who learn in it ([ADR-0016](adr/0016-language-to-learn-in.md)). The file repeats it as `"from"` when it is not `pl`
@@ -135,6 +143,8 @@ Migration (done, #18): a one-time mapping `w|A1|<unit>|<idx>` → `id` based on 
 
 ### 4.2 Package metadata
 
+Planned, for packages that are downloaded. Today a file has only `language`, `from` and `level`.
+
 ```json
 { "schemaVersion": 2, "contentVersion": "2026.12.1", "language": "en", "from": "pl",
   "level": "A1", "units": [...], "pairs": [...] }
@@ -145,7 +155,7 @@ Migration (done, #18): a one-time mapping `w|A1|<unit>|<idx>` → `id` based on 
 
 ### 4.3 Content sources vs. the app file
 
-A single 112 KB file is hard to review in diffs. Target layout:
+A single file of 440–600 KB is hard to review in diffs. Target layout:
 
 ```
 content/en/a1/
@@ -155,7 +165,7 @@ content/en/a1/
 └─ pairs.yaml
 ```
 
-A `:tools:content` tool (or a simple script to start with) **validates and merges** the sources into `composeResources/files/en-a1.json`. It runs in CI.
+A `:tools:content` tool (or a simple script to start with) would **validate and merge** the sources into `composeResources/files/en-a1.json` and run in CI. Not started.
 
 ### 4.4 Validation
 
@@ -175,8 +185,8 @@ Errors fail the test; warnings are printed. It checks:
 ### 4.5 More levels and app size
 
 - A1 stays **bundled in the app** (works from the first launch, offline).
-- A2+ can be bundled (simpler) or **downloaded as packages** (smaller app, content updates without a release). A downloaded package has a SHA-256 checksum and is cached locally.
-- A2 is bundled (#223): its texts take about 0.6 MB and its pictures about 5 MB. A third level with pictures of its own should be a package.
+- A2 is bundled too (#223): its texts take about 0.6 MB and its pictures about 5 MB. All word pictures together have 11 MB, the other illustrations 1.6 MB.
+- A third level with pictures of its own should be **downloaded as a package** (smaller app, content updates without a release), with a SHA-256 checksum and a local copy.
 
 ### 4.6 Word pictures
 
@@ -192,9 +202,11 @@ New picture: describe it in `pictures.tsv`, run `python art/gen/batch.py --n 4 -
 
 There are no voice recordings: text-to-speech reads everything. Later levels may be packages with a version and checksum, downloaded on demand ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
 
-## 5. English A1 statistics (as of 2026-12-23)
+## 5. The courses
 
-48 units in 6 sections: 532 words, 480 sentences, 294 grammar questions, 48 stories, 6 groups of minimal pairs and an exam pool of 12 unseen texts.
+### English A1
+
+48 units in 6 sections: 532 words, 480 sentences, 300 grammar questions, 48 stories, 6 groups of minimal pairs and an exam pool of 12 unseen texts.
 Common A1 word lists hold roughly 500 words, so the size matches the level the app declares.
 
 | Section | Units |
@@ -213,8 +225,8 @@ Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing
 
 Six lessons teach a topic, but there was little to read, nothing longer to write and only six questions about the grammar. In its complete form a unit also has
 grammar in practice (12 questions, most of them typed), a text to read with questions and a culture corner, a text in the learner's own words and a topic test (#288).
-The pilot (#290): A1 *Mój dzień* (`u15`), A2 *Dzieciństwo* (`u104`) and *Wakacje* (`u120`). The other units follow after the maintainer has judged these three.
-Texts have about 40–80 words at A1 (questions in Polish) and 90–150 at A2 (questions in English).
+The pilot (#290): A1 *Mój dzień* (`u15`), A2 *Dzieciństwo* (`u104`) and *Wakacje* (`u120`). The maintainer accepted the form on 2026-12-27; the other units follow (#288).
+The texts of the pilot have 69 words at A1 (questions in Polish), 92 and 114 at A2 (questions in English). **They have to grow with the level**: longer and harder from unit to unit, up to whole articles at B2.
 
 ### Spanish A1
 

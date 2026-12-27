@@ -47,7 +47,7 @@ Typography: **Nunito** (variable font, `composeResources/font/nunito.ttf`, SIL O
 set on every Material text style in `LisTheme`, so plain `Text` uses it.
 
 Icons: line icons in `ui/LisIcons.kt` (24 × 24 grid, 2 px round stroke, #68), drawn with `LisIcon`; icon-only buttons use
-`IconAction` / `SpeakerButton` with a Polish accessibility label (`cd_*` strings). No emoji in the UI; `NoEmojiTest` checks strings and UI code. Anything larger than an icon is a picture ([§4](#4-pictures-of-the-app)).
+`IconAction` / `SpeakerButton` with an accessibility label (`cd_*` strings, in both languages). No emoji in the UI; `NoEmojiTest` checks strings and UI code. Anything larger than an icon is a picture ([§4](#4-pictures-of-the-app)).
 
 Mascot: `Fox(size, happy)` in `ui/LisFox.kt` (#69), a vector fox head with a normal and a happy (closed eyes) variant;
 used on the loading and welcome screens, in the profile and in speech bubbles.
@@ -111,21 +111,28 @@ UI names are given in English; in the app they are Polish.
 
 ```
 App
-├─ HomeScreen (tabs in the bottom bar)
+├─ OnboardingScreen, CoursePickerScreen, StreakSavedScreen   before Home, when there is a reason
+├─ HomeScreen (tabs in the bottom bar, NavRail in a wide window)
 │  ├─ Learn      landscape path (PathScreen), topic card and level sheet (Sheets), bar with the next step
 │  ├─ Practice   daily review, tasks to catch up on, memory strength, practice sessions, AI role-plays (TrainScreen)
 │  ├─ Grammar    topic list → ReaderScreen
 │  ├─ Words      dictionary with memory strength → WordDetailScreen
-│  └─ Profile    statistics, "Learning effectiveness", settings (goal, new item limit, hearts), reminders, API key, reset
+│  └─ Profile    account, "Learning effectiveness", settings (goal, new item limit, hearts, theme, language), reminders, reset
+├─ CourseMapScreen  all sections and units at a glance
+├─ StatsScreen, AchievementsScreen
+├─ SignInScreen     create an account, sign in, new password
 ├─ LessonScreen     lesson step + footer (Check / feedback / Next)
 ├─ DoneScreen       result: points, accuracy, time, new words, "Now you can…"
-├─ ExamScreen       section tests and the final exam
+├─ ExamScreen       topic tests, section tests and the final exam
 ├─ SituationScreen  real-life conversation
 ├─ SpeedRoundScreen rules, a minute of questions, result with the record
 ├─ ReaderScreen     the unit's grammar to read
-├─ ChatScreen       AI role-play
-└─ WriteScreen      "Write about yourself" with AI feedback
+├─ ChatScreen       AI role-play (debug builds)
+└─ WriteScreen      "Write about yourself" with AI feedback (debug builds)
 ```
+
+Reading, the learner's own text and the culture corner of a complete unit are steps of LessonScreen (`ReadingExercises.kt`, `OwnTextExercise.kt`).
+The web version adds a page of its own around the app: the loading page and the sign-in form ([07 §5](07-platforms.md#5-web)).
 
 ## 6. UI rules
 
@@ -218,7 +225,6 @@ Rules for wide windows, desktop and web ([ADR-0010](adr/0010-target-platforms.md
 |---|---|
 | Content readable in a wide window | from 1000 dp (`WIDE_BREAKPOINT`, #87) Home and the lesson use two columns: `NavRail` on the left, content up to 760 dp, `LearnSidePanel` / `LessonSidePanel` on the right; other screens stay a centered column of max 760 dp (`Modifier.pageWidth`), full-screen moments put the picture on the left (`PicturePage`) |
 | Big monitors (#207) | `WindowFrame` fills the whole window. The layouts are drawn for at most 1800 × 1000 dp; a bigger window shows them enlarged, up to 2 times (`windowScale`), so texts do not get tiny. The menu stays at the left edge, the panel of Home at the right edge and the landscape fills the space between them; a lesson with its panel takes at most 1280 dp in the middle |
-| Width-dependent layout | window size classes (compact < 600 dp, medium, expanded); on expanded the bottom tab bar can become a side rail |
 | Keyboard in lessons | Enter = "Check" / "Next", keys 1–4 = pick an option, Esc = ask whether to leave the lesson |
 | Mouse | hover state on option cards and buttons |
 | Back | Esc on desktop, the browser back button on web (`PlatformBackHandler`); everything goes through `AppController.back()`, which asks with `LeaveSheet` before the answers of a lesson, a test or a conversation are lost |

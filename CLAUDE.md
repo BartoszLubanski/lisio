@@ -4,11 +4,12 @@ Guidance for AI coding agents (Claude Code) working in this repository. Humans: 
 
 ## Project
 
-Lisio is an English-learning app for Polish speakers, built with Kotlin Multiplatform and Compose Multiplatform
-(Android and iOS today, desktop and web planned). It is a portfolio project built to commercial standards.
+Lisio is a language-learning app, first of all English for Polish speakers, built with Kotlin Multiplatform and Compose Multiplatform
+(Android, desktop and web; the iOS code compiles but has no Xcode project yet). It is a portfolio project built to commercial standards.
 All logic and UI live in `composeApp/src/commonMain`; platforms only implement `PlatformServices`.
 `androidApp` is only the Android application: `MainActivity`, icon, theme, version.
-The course content is `composeApp/src/commonMain/composeResources/files/en-a1.json`.
+The course content is one JSON file per level in `composeApp/src/commonMain/composeResources/files/` (`en-a1.json`, `en-a2.json`, …).
+English comes first; the Spanish and Polish courses are beta and paused (#288).
 
 Start with the wiki: [docs/README.md](docs/README.md) (architecture, learning engine, data, roadmap, ADRs).
 

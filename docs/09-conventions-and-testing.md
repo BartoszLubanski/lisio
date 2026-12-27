@@ -7,7 +7,7 @@ This chapter covers code conventions and testing.
 
 - **Kotlin official code style** (`kotlin.code.style=official` in `gradle.properties`), editor settings in [`.editorconfig`](../.editorconfig). Formatting: Android Studio → *Reformat Code*.
   Target: ktlint or Spotless in CI.
-- **Language**: everything in English (identifiers, comments, KDoc). UI strings are Polish app content and belong in resources ([08](08-ui-and-design-system.md#8-ui-strings-and-translations)).
+- **Language**: everything in English (identifiers, comments, KDoc). UI strings belong in resources, always in English and Polish ([08](08-ui-and-design-system.md#8-ui-strings-and-translations)).
 - **Line length**: up to 140 characters. Existing composables have longer lines; we wrap them when touching the code.
 - **Names in the content model**: short JSON keys (`o`, `q`, `mist`, `sent`) stay for size and compatibility, but **new Kotlin code uses descriptive names** mapped with `@SerialName`:
   ```kotlin
@@ -43,7 +43,7 @@ pl.lisio.app
 
 | Rule | Why |
 |---|---|
-| **Do not swallow `Exception` silently.** The code has 13 `catch (Exception)` blocks today, many of them empty. Catch specific exceptions; if you must catch everything, log it (`println` in debug, a `Logger` later) and handle the state | Silent errors hid, for example, the possible progress loss in `Store.load()` |
+| **Do not swallow `Exception` silently.** The code has 19 `catch (Exception)` blocks today, three of them empty (sounds and speech on Android). Catch specific exceptions; if you must catch everything, log it (`println` in debug, a `Logger` later) and handle the state | Silent errors once hid a possible loss of progress in `Store.load()` (fixed in #16) |
 | **Do not catch `CancellationException`** in coroutines (rethrow it from `catch (e: Exception)`) | Otherwise scope cancellation breaks |
 | **Time only through `PlatformServices.nowMillis()` / `Clock`**, never `System.currentTimeMillis()` in common code | Testability, consistent local days |
 | **Randomness through an injected `Random`** | Deterministic lesson generator tests |
@@ -60,34 +60,46 @@ pl.lisio.app
 
 | Level | What | Where | Tools | Coverage goal |
 |---|---|---|---|---|
-| Domain unit tests | `Memory`/`Scheduler`, `normAnswer`, `speechScore`, `parseRich`, `ExerciseFactory`/`LessonPlanner`, `LessonState`, XP and streak | `commonTest` | `kotlin.test` | ≥ 80% of domain lines |
+| Domain unit tests | `Memory`, answer checking, `ExerciseFactory`, `LessonState`, `Planner`, `Streak`, exams | `commonTest` | `kotlin.test` | ≥ 80% of domain lines (not measured yet, #138) |
 | Content | validation of every package ([03](03-course-content.md#44-validation)) | `commonTest` / `androidHostTest` | `kotlin.test` + JSON loading | 100% of packages |
 | Migrations | saved JSON of an old version → new | `commonTest` | `kotlin.test` | every migration |
-| ViewModels | event → state | `commonTest` | `kotlinx-coroutines-test`, fake repositories | key flows (lesson, session) |
-| UI | selected screens: lesson, result | `androidInstrumentedTest` or Compose Multiplatform tests | `compose.uiTest` | critical paths |
+| Account and sync | sign-in, exchange of progress, access errors | `desktopTest` | `FakeFirestore`: a small HTTP server on localhost | every answer the app handles |
+| Screens | real screens drawn off-screen in 8 sizes, clicked and typed into, also in dark theme and with a large font | `desktopTest` | `TestScene`, `ScreenShots` | every screen |
+| ViewModels (planned, stage 3) | event → state | `commonTest` | `kotlinx-coroutines-test`, fake repositories | key flows (lesson, session) |
 | Manual | iOS, microphone, notifications, TTS | devices | checklist in [10](10-build-and-release.md#6-release-checklist) | before every release |
 
-Today (32 tests), run by the pre-push hook before every push and by CI on every pull request:
-- [`LogicTest.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/LogicTest.kt) (5): normalization, tokens, speech scoring, boxes, HTML parser;
-- [`EngineV2Test.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt) (29): grades and the recognition cap, saved state (also in the pre-v2 format), answer log, streak and freezes, planner, placement test, new words and interleaving in the generator (on a synthetic course);
-- [`CourseContentTest.kt`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app/CourseContentTest.kt) (3, JVM): the generator on the real `a1.json` (every lesson of every unit, 5 random seeds; options contain the correct answer), placement test questions, practice sessions.
+Today there are 527 tests (2026-12-27). The pre-push hook runs them before every push and CI on every pull request:
 
-### Most important missing tests (in this order)
+| Folder | Tests | What they cover |
+|---|---|---|
+| [`commonTest`](../composeApp/src/commonTest/kotlin/pl/lisio/app) | 261, run on the desktop and the Android JVM | the rules: memory, exercises, answer checking, planner, exams, streak, statistics, migrations, merging of progress |
+| [`androidHostTest`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app) | 45 | the real content: every lesson of every course through the generators, word pictures, UI strings in both languages, no emoji; Android voices and reminder times |
+| [`desktopTest`](../composeApp/src/desktopTest/kotlin/pl/lisio/app) | 221 | the screens, screen readers, contrast, account and sync against a local server, files and secrets on the desktop |
 
-1. **Full schema validation of `en-a1.json`** (rules from [03](03-course-content.md#44-validation)): uniqueness, `story.q.at`, speakers, allowed HTML.
-2. ✅ **Rules of a lesson** ([`LessonStateTest.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/LessonStateTest.kt), #245): hearts, first encounter without penalty, failed tasks coming back, soft mistakes, skipping, finishing, the placement test.
-3. **Day boundaries and time zones** in `Streak` (DST changes, travel).
+Good places to start reading: [`LessonStateTest`](../composeApp/src/commonTest/kotlin/pl/lisio/app/LessonStateTest.kt) (rules of a lesson),
+[`StateMergeTest`](../composeApp/src/commonTest/kotlin/pl/lisio/app/StateMergeTest.kt) (progress from two devices) and
+[`CourseContentTest`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app/CourseContentTest.kt) (the courses).
+
+The drawn screens are saved in `composeApp/build/screens`. The pictures of the README come from there too ([10](10-build-and-release.md)).
+
+### Most important missing tests
+
+1. **The access rules of Firestore**: they need the Firebase emulator (#218).
+2. **Travel between time zones** in `Streak`. The end of a day and the change to summer time are covered (`NewDayTest`, `ReminderTimeTest`).
+3. **iOS**: the common tests do not run there, because the iOS job is switched off for now (#161).
+4. **Test coverage** is not measured (#138).
 
 ### Test conventions
 
 - The test name describes the behavior: `@Test fun wrongAnswerReturnsExerciseToEndOfQueue()`.
 - One test, one behavior; a *given / when / then* structure (with comments when the test is longer than 10 lines).
-- Fakes (`FakePlatformServices`, `FakeClock`, `InMemoryKeyValueStore`) live in `commonTest/.../fakes/` and are shared.
+- Shared fakes: `FakeServices` in [`ScreenShots.kt`](../composeApp/src/desktopTest/kotlin/pl/lisio/app/ScreenShots.kt) (all platform services, also what the microphone "heard") and
+  [`FakeFirestore`](../composeApp/src/desktopTest/kotlin/pl/lisio/app/FakeFirestore.kt) (the server). Tests never talk to the real Firebase project.
 - Tests that draw a screen use [`TestScene`](../composeApp/src/desktopTest/kotlin/pl/lisio/app/TestScene.kt), never `ImageComposeScene` directly: with its default
   dispatcher a test can wait for a text for ever (the reason is in the class comment, #151). It draws on the event thread of Swing, like the app. An action of an element (`SemanticsActions`) belongs there too: `onMainThread { … }` (#251).
-- No `Thread.sleep` and no real time; time is advanced manually through `FakeClock`.
+- No `Thread.sleep` and no real time in tests of rules: the time is an argument (`now`).
 
-Running: `./gradlew :composeApp:testAndroidHostTest` (environment details in [10](10-build-and-release.md)).
+Running: `./gradlew :composeApp:testAndroidHostTest :composeApp:desktopTest` (environment details in [10](10-build-and-release.md)).
 
 ## 5. Git and workflow
 

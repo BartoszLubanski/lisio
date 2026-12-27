@@ -1,7 +1,10 @@
 # 12. Roadmap and tech debt
 
 Sizes: **S** up to half a day, **M** 1–3 days, **L** more than 3 days. Status: ⬜ to do · 🟨 in progress · ✅ done.
-Tasks are tracked as GitHub issues; this page is the overview.
+Tasks are tracked as GitHub issues; this page is the overview. State of 2026-12-27.
+
+**What comes next**, in this order: every English unit in its complete form with longer and harder texts (#288); the privacy policy (#221), which opens the account to more people; usage statistics with consent (#295);
+ViewModels and the local database (stage 3); Google Play (stage 6).
 
 **Direction (2026-11-21):** Lisio is a portfolio project built to commercial standards ([01](01-vision-and-goals.md#project-goal)).
 Work that shows craftsmanship comes first: repository and CI, architecture, tests, four platforms ([ADR-0010](adr/0010-target-platforms.md)),
@@ -11,13 +14,13 @@ account and sync ([ADR-0011](adr/0011-backend-accounts-and-sync.md)), a real rel
 |---|---|---|
 | 0 | Foundations: git, public repository, CI | the first thing a recruiter sees; commit history from the start |
 | 0.5 | Learning engine v2 ✅ | — |
-| 1 | Library upgrades and data safety | prerequisite for desktop and web; stable IDs before any release and sync |
+| 1 | Library upgrades and data safety ✅ | prerequisite for desktop and web; stable IDs before any release and sync |
 | 1.5 | More target languages (Spanish first) | builds on stable IDs and migrations from stage 1; paused since 2026-12-27: English A1 and A2 in depth come first (#288) |
 | 1.8 | Interface languages (English and Polish) | a visitor from outside Poland can use the app |
-| 2 | Desktop | cheap, speeds up development, enforces clean platform code |
+| 2 | Desktop ✅ without installers | cheap, speeds up development, enforces clean platform code |
 | 3 | Architecture and local database | the strongest portfolio point; asynchronous repositories needed for web |
-| 4 | Web | a "try it in the browser" demo in the README |
-| 5 | Account and sync | backend, offline + sync |
+| 4 | Web ✅ as a trial version | anybody can open the app from the README |
+| 5 | Account and sync, for testers so far | backend, offline + sync |
 | 6 | Android release | the full publishing process |
 | 7 | iOS | requires a Mac |
 | 8 | Better learning and content | improving the method and the material |
@@ -33,10 +36,10 @@ Internal testing on Google Play can start any time after stage 1, regardless of 
 | Agent guidance and repository setup: labels, milestones, merge settings, [CLAUDE.md](../CLAUDE.md) (#9) | M | ✅ |
 | Code comments in English (#2) | M | ✅ |
 | CI: tests + `assembleDebug` + docs link check on every pull request (#5) | S | ✅ |
-| Documentation in English (#4) | L | 🟨 |
-| README as a portfolio landing page: screenshots/GIF, architecture in a few sentences, how to run, wiki link | S | 🟨 |
+| Documentation in English (#4) | L | ✅ |
+| README as a portfolio landing page: screenshots drawn by the tests, architecture, how to run, wiki link (#296) | S | ✅ |
 | Pre-push hook with tests, build and link check (#27) | S | ✅ |
-| Repository public; CI for Android, desktop, iOS and docs; Dependabot (#134) | S | ✅ |
+| Repository public; CI for Android, desktop, web and docs; Dependabot (#134) | S | ✅; the iOS job is started by hand for now (#161) |
 | Branch protection: pull request and the "All checks" job required on `main` | S | ⬜ |
 | GitHub Project board (needs the `project` token scope) | S | ⬜ |
 | Content validation test ([03 §4.4](03-course-content.md#44-validation)): `ContentValidator` on the real content (#21) | M | ✅ |
@@ -50,8 +53,8 @@ Based on [13](13-research.md), decision [ADR-0009](adr/0009-learning-engine-v2.m
 |---|---|
 | Grades AGAIN / HARD / GOOD; promotion counted from the last answer | ✅ |
 | Recognition cap (choice → max box 2 for words and sentences) | ✅ |
-| Reversed picture exercise: EN → picture, options are emoji only | ✅ |
-| First encounter with a word without penalty + "✨ NEW WORD" label, always recognition | ✅ |
+| Reversed picture exercise: EN → picture, the options are pictures only | ✅ |
+| First encounter with a word without penalty + "New word" label, always recognition | ✅ |
 | Second chance with a hint (typing, sentence building) | ✅ |
 | Answer log + daily statistics + "Learning effectiveness" in the profile | ✅ |
 | Daily planner "Learn" + "Next" on the result screen + soft new item limit | ✅ |
@@ -114,7 +117,7 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | Courses know the language they are explained in (#229) | S | ✅ |
 | Neutral names of content fields, course codes like `pl-en` (#230) | M | ✅ |
 | Polish as a target language: answer checking and content tools (#231) | M | ✅ |
-| Polish A1 for English speakers, plan and pilot of three units (#232) | L | ✅ to be read by the maintainer |
+| Polish A1 for English speakers, plan and pilot of three units (#232) | L | ✅ as beta |
 | One choice of the language to learn in, for the interface and the courses; the pilot offered as beta (#284) | M | ✅ |
 | One screen to choose a course, with flags of both its languages (#286) | S | ✅ |
 | Polish A1 for English speakers, units 4–48 ([plan](03-course-content.md#polish-a1-for-english-speakers)) | L | ⬜ paused, English comes first (#288) |
@@ -130,7 +133,7 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | `actual PlatformBackHandler` (Esc) (#22) | S | ✅ |
 | Wide-window layout (centered content, max width) + keyboard shortcuts (Enter, 1–4) (#24) | M | ✅ |
 | Logic tests running on the desktop target (`desktopTest`, #22) | S | ✅ |
-| Installers (`compose.desktop`: msi/dmg/deb) and GitHub Releases from CI | M | ⬜ |
+| Installers (`compose.desktop`: msi/dmg/deb) and GitHub Releases from CI (#25) | M | ⬜ |
 
 ## Stage 3: Architecture and local database
 
@@ -156,7 +159,8 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | First visit: loading page, browsers that are too old, on-screen keyboard, fonts, size (#200) | S | ✅ |
 | Integration with the browser back button (#199) | S | ✅ |
 | Deployment to GitHub Pages from CI (#201) | S | ✅ |
-| Check in Safari and Firefox, then the "try it in the browser" link in the README (#201) | S | ⬜ |
+| Link in the README, as a trial version (#296) | S | ✅ |
+| Check in Safari on an iPhone and in Firefox, then drop the word "trial" (#201) | S | ⬜ |
 
 ## Stage 5: Account and sync
 
@@ -168,14 +172,15 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | Progress that can be merged: parts per device, dates of change, `StateMerge` ([05 §6](05-data-and-state.md#6-merging-progress-from-two-devices), #210) | M | ✅ |
 | `AuthRepository`: optional account with e-mail and password, also deleting it ([02](02-architecture.md#simplified-flow), #212); later Google / Apple | M | 🟡 for testers (#241); for everybody after the privacy policy (#221) |
 | `SyncRepository`: exchange of states at the start and after a lesson, access rules ([05 §7](05-data-and-state.md#7-sync-with-the-account), #213) | L | 🟡 for testers; tests of the rules need the Firebase emulator |
-| Privacy policy, progress in an EU region | M | ⬜ |
+| Privacy policy (#221): the draft waits for a contact address and the region of the database from the maintainer | M | 🟨 |
 | Crash reporting (Crashlytics on Android and iOS), only with consent | S | ⬜ |
 
 ## Stage 6: Android release
 
 | Task | Size | Status |
 |---|---|---|
-| **Decision: age group.** Recommendation: 13+ / adults ([01](01-vision-and-goals.md#who-it-is-for)) | S | ⬜ |
+| **Decision: age group.** 16 and over, confirmed when an account is created ([01](01-vision-and-goals.md#who-it-is-for)) | S | ✅ |
+| A version for friends before the store: the beta APK ([10](10-build-and-release.md#before-the-app-goes-to-friends)) | S | 🟨 |
 | Test mode off for new learners in releases; the switch stays in the profile | S | ✅ #236 |
 | Reminders after a phone restart ([07 §2](07-platforms.md#known-android-gaps)) | S | ✅ #173 |
 | R8 + release build test | S | ✅ #236 |
@@ -216,7 +221,7 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | Real-life situations, one per section of English A1 (#121) | M | ✅ |
 | Speed round: a minute of recognising known words (#90) | M | ✅ |
 | The same situations for Spanish A1; a local AI model as the partner | M | ⬜ |
-| Longer reading texts built from known words (input) | L (content) | ⬜ |
+| Longer reading texts built from known words (input) | L (content) | 🟨 part of #288 |
 | Content sources per unit (YAML) + merge tool | M | ⬜ |
 | English A2, part 1: people, food and shopping, units 1–16 (#223) | L (content) | ✅ |
 | English A2, part 2: city, travel, school, work and technology, units 17–32 (#224) | L (content) | ✅ |
@@ -227,7 +232,7 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | Spanish A1, units 41–48: the world and stories (#278) | M (content) | ✅ |
 | Spanish A1: final exam, situations and minimal pairs (#281, [03](03-course-content.md#spanish-a1)) | M (content) | ✅ |
 | Spanish A1 offered as beta: nobody who knows Spanish has checked the texts yet (#289) | S | ✅ |
-| English A1 and A2 in depth: reading, own writing, more grammar, a test after every topic (#288) | L (content) | 🟨 pilot done, waits for the maintainer's opinion |
+| English A1 and A2 in depth: reading, own writing, more grammar, a test after every topic (#288) | L (content) | 🟨 the maintainer accepted the pilot on 2026-12-27; 3 of 96 units done, texts get longer and harder with the level, up to whole articles at B2 |
 | Pilot: three English units in their complete form (#290, [03](03-course-content.md#units-in-their-complete-form)) | M | ✅ |
 | Spanish A2, new languages, English B1 | L (content) | ⬜ after English A1 and A2 in depth |
 
@@ -248,7 +253,7 @@ Current state and plan: [06](06-ai.md).
 
 ## Later / to decide
 
-- Product analytics (after the age group and privacy decisions).
+- Product analytics with consent (#295): the age group is decided, the privacy policy (#221) comes first.
 - Parent / teacher dashboard (needs the backend from stage 5).
 
 ---
@@ -268,16 +273,16 @@ Every item has an owner stage in the roadmap. New debt is added here (or as a `t
 | D7 | `AppController` as a god object; screens depend on it | `ui/AppController.kt`, all `ui/*Screen.kt` | 🟠 cost of change | 3 |
 | D8 | ~~Lesson logic mixed with UI and navigation~~ the rules are in `LessonState` since #245 | `ui/LessonController.kt` | ✅ paid | 3 |
 | D9 | ~~Mutable state + `version` counter~~ immutable and observed since #260 | `data/AppState.kt` | ✅ paid | 3 |
-| D21 | Synchronous data access (blocks SQLDelight in the browser) | `data/AppState.kt` (`Store`) | 🟠 blocks web | 3 |
+| D21 | Synchronous data access. The web version works with localStorage; SQLDelight in the browser needs asynchronous access | `data/AppState.kt` (`Store`) | 🟡 blocks the database, not the web | 3 |
 | D10 | ~~Exercise types as strings~~ an enum since #247 | `logic/ExerciseKind.kt` | ✅ paid | 3 |
-| D11 | UI strings in code | `ui/*.kt` (about 170 lines) | 🟡 no i18n | 1 (#6) |
-| D15 | TTS engine never shut down; services hold the `Activity` | `AndroidServices.kt`, `MainActivity.kt` | 🟡 | 3 |
+| D11 | ~~UI strings in code~~ in resources since #6 and #15, in two languages since #228 | `composeResources/values*` | ✅ paid | 1 |
+| D15 | TTS engine shut down only when a new one replaces it; services hold the `Activity` | `AndroidServices.kt`, `MainActivity.kt` | 🟡 | 3 |
 | D17 | Answer log only in `AppState` (1,000 entries, whole state saved on every answer) | `data/AppState.kt`, `logic/Journal.kt` | 🟡 short history, save cost | 3 |
 | D18 | ~~Shared components inside a screen file~~ `LessonScreen.kt` is split since #262 | `ui/ExerciseParts.kt` | ✅ paid | 3 |
 | D5 | ~~Test mode on by default~~ off for new learners in releases since #236 | `AppState.unlockAll`, `Store` | ✅ paid | 6 |
 | D6 | ~~Reminders do not survive a phone restart~~ restored since #173 | `AndroidServices.kt` (`ReminderRestoreReceiver`) | ✅ paid | 6 |
 | D14 | ~~`Tts.available` is always `true` on Android~~ real voice status since #109 | `AndroidServices.kt` (`AndroidTts`) | ✅ paid | 6 |
-| D16 | Screen readers say texts in the target language with a Polish voice, the layout at 200% text size is not checked on every screen | `ui/*` | 🟢 | 6 |
+| D16 | Texts are marked with their language, but TalkBack ignores it and reads English words with a Polish voice ([08 §7](08-ui-and-design-system.md#7-accessibility)); the layout at 200% text size is not checked on every screen | `ui/*` | 🟢 | 6 |
 | D13 | No Xcode project | `iosApp/` | 🟠 iOS cannot be built without manual work | 7 |
-| D12 | 13 `catch (Exception)` blocks, many empty | whole project | 🟡 hidden errors | ongoing |
+| D12 | 19 `catch (Exception)` blocks, three of them empty (sounds and speech on Android) | whole project | 🟢 | ongoing |
 | D19 | Boxes earned in v1 through recognition alone remain (they even out in reviews) | `AppState.mem` | 🟡 temporarily inflated strength for testers | — |

@@ -13,6 +13,7 @@ Code:
 - [`logic/LessonState.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt): rules of a lesson (queue, hearts, repeats, end)
 - [`ui/LessonController.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt): connects a lesson with memory, sounds and screens
 - Tests: [`EngineV2Test.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt), [`CourseContentTest.kt`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app/CourseContentTest.kt)
+  and one class per rule in `commonTest` ([09 §4](09-conventions-and-testing.md#4-testing))
 
 UI labels below are quoted in English; in the app they are Polish (e.g. "Learn" is „Ucz się”).
 
@@ -40,25 +41,25 @@ UI labels below are quoted in English; in the app they are Polish (e.g. "Learn" 
 ## 2. Course structure
 
 ```
-Level (A1) → Section (A1.1…A1.6) → Unit (48) → Lesson (6 per unit, 10 steps in a complete unit) → Step (exercise or card)
+Level (A1, A2) → Section (A1.1…A1.6) → Unit (48) → Lesson (6 per unit, 10 steps in a complete unit) → Step (exercise or card)
 ```
 
 ### Six lessons per unit
 
 | # | Lesson | Content | Step plan |
 |---|---|---|---|
-| 0 | 📘 Grammar | rule cards, 2 questions after every 2 cards; common mistake; fun fact; remaining questions | `grammarLesson` |
-| 1 | 🌱 New words I | the first half of the words, sentences 1–4 | `plans[0]`: 10 steps |
-| 2 | 🌿 New words II | the other half of the words, sentences 4–7 | `plans[1]`: 10 steps |
-| 3 | 💬 Sentences | all words, sentences 6–10, quiz, listening, speaking | `plans[2]`: 11 steps |
-| 4 | 🔁 Review | harder tasks + words (`prev`) and **grammar (`pgq`) from earlier units** the learner has started; without such units the tasks come from this one (#293) | `plans[3]`: 15 steps |
-| 5 | 📖 Story | dialogue line by line **by ear**, comprehension question, then the text (#116), finally "build a sentence from the story" | `storyLesson` |
+| 0 | Grammar | rule cards, 2 questions after every 2 cards; common mistake; fun fact; remaining questions | `grammarLesson` |
+| 1 | New words I | the first half of the words, sentences 1–4 | `plans[0]`: 10 steps |
+| 2 | New words II | the other half of the words, sentences 4–7 | `plans[1]`: 10 steps |
+| 3 | Sentences | all words, sentences 6–10, quiz, listening, speaking | `plans[2]`: 11 steps |
+| 4 | Review | harder tasks + words (`prev`) and **grammar (`pgq`) from earlier units** the learner has started; without such units the tasks come from this one (#293) | `plans[3]`: 15 steps |
+| 5 | Story | dialogue line by line **by ear**, comprehension question, then the text (#116), finally "build a sentence from the story" | `storyLesson` |
 
 Lessons 1–4 started with the planner's button begin with a **warm-up**: up to 3 due items from *other* units (weakest first). The button says so, and the
 label of each task names its unit. A lesson chosen on the path has no warm-up: it is just that lesson (#293).
 
 **New words in a lesson** (`wordLesson`): the first exercise for a word the learner has not met yet (not in memory and not earlier in the lesson)
-is labeled **"✨ NEW WORD"** and is always **recognition**. If the plan asks for typing or dictation, it becomes a picture exercise
+is labeled **"New word"** and is always **recognition**. If the plan asks for typing or dictation, it becomes a picture exercise
 (when the word has its own picture) or a meaning choice. The matching exercise also counts its words as met. A lesson of new words that is done for the
 first time introduces its words also when the learner has met them in a later lesson.
 
@@ -185,7 +186,7 @@ stateDiagram-v2
 ```
 
 - **Hearts**: 5 per lesson. A hard mistake takes a heart and the task goes to the end of the queue.
-  - **Exception: the first encounter with a word** (not in memory). The mistake is a guess, so the heart stays. The task comes back and the feedback is neutral (primary color, "✨ New! Remember:", button "Got it").
+  - **Exception: the first encounter with a word** (not in memory). The mistake is a guess, so the heart stays. The task comes back and the feedback is neutral (primary color, "New! Remember:", button "Got it").
     This does not apply to sentences or grammar questions: they come after the words and the rule were introduced, so a mistake there is a real signal.
   - **No-hearts mode** (setting `hearts = false`): hearts never decrease and are not shown.
 - **Second chance**: when a typed answer is close (edit distance ≤ 2), a hint appears: "Almost! Hint: t _ _ _ e".
@@ -401,13 +402,11 @@ In lessons one wrong letter is accepted as a typo only when the answer is not an
 
 Done in v2: answer log, exercise weight (recognition cap), grades, planner, new material limit, placement test with seeding, streak freezes, interleaved grammar, no-hearts mode.
 
+Done later: grammar production (#114), the common mistake as an exercise and a register of typical mistakes (#115), stories heard first (#116), a memory per skill (#118),
+mastery checks (#119), words in new sentences (#117), exercise kinds as an enum (#247), reading, own texts and topic tests (#290).
+
 Next, in order of value ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)):
 
-1. ~~**Grammar production**: gap fills, "find the mistake", transformations.~~ Done (#114).
-2. ~~**"Common mistake" as an exercise** ("Which sentence is correct?").~~ Done (#115).
-3. ~~**Stories listening-first**, text revealed afterwards.~~ Done (#116).
-4. ~~Unit mastery check before "Now you can…" is confirmed.~~ Done (#119).
-5. ~~**Separate memory per skill** (recognition, recall, listening, speaking).~~ Done (#118).
-6. ~~**Register of mistakes typical for Poles** and targeted exercises.~~ Done (#115).
-7. **FSRS** instead of boxes, once the answer log has data ([ADR-0005](adr/0005-spaced-repetition-box-system.md)).
-8. **Lesson plans as data** instead of lists in code; exercise types as an `enum` instead of strings.
+1. **Every English unit in its complete form** (#288), with texts that get longer and harder.
+2. **FSRS** instead of boxes, once the answer log has data ([ADR-0005](adr/0005-spaced-repetition-box-system.md)).
+3. **Lesson plans as data** instead of lists in code.

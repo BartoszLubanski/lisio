@@ -38,22 +38,22 @@ A JDK with the `jdk.crypto.mscapi` module can use the certificates of Windows (t
 |---|---|
 | Debug APK | `./gradlew :androidApp:assembleDebug` |
 | Install on a connected device | `./gradlew :androidApp:installDebug` |
-| Logic tests (JVM) | `./gradlew :composeApp:testAndroidHostTest` |
-| Logic tests (desktop JVM) | `./gradlew :composeApp:desktopTest` |
+| Tests of the rules and of the courses (Android JVM) | `./gradlew :composeApp:testAndroidHostTest` |
+| Tests of the rules and of the screens (desktop JVM); pictures in `composeApp/build/screens` | `./gradlew :composeApp:desktopTest` |
+| Pictures of the README, after a change of the look | `./gradlew :composeApp:desktopTest --tests pl.lisio.app.ReadmePicturesTest --tests pl.lisio.app.ReadmeEnglishPicturesTest`, then `python scripts/readme_images.py` (needs Pillow) |
 | Run the desktop app | `./gradlew :composeApp:run` |
 | Kotlin compilation only (quick check) | `./gradlew :composeApp:compileAndroidMain` |
 | Release (AAB for Google Play) | `./gradlew :androidApp:bundleRelease` |
+| APK for testers | `./gradlew :androidApp:assembleBeta` |
+| Desktop: installer for the current OS | `./gradlew :composeApp:packageDistributionForCurrentOS` |
 | iOS framework (Mac) | `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` |
 | Docs link check | `python scripts/check_links.py` |
-| Desktop: run (after stage 2) | `./gradlew :composeApp:run` |
-| Desktop: JVM tests (after stage 2) | `./gradlew :composeApp:desktopTest` |
-| Desktop: installer for the current OS (after stage 2) | `./gradlew :composeApp:packageDistributionForCurrentOS` |
 | Web: development server | `./gradlew :composeApp:wasmJsBrowserDevelopmentRun` |
 | Web: production build, about 5 minutes; result in `composeApp/build/dist/wasmJs/productionExecutable` | `./gradlew :composeApp:wasmJsBrowserDistribution` |
 | Web: does the code compile | `./gradlew :composeApp:compileKotlinWasmJs` |
 
 On Windows the iOS targets are disabled; `kotlin.native.ignoreDisabledTargets=true` in `gradle.properties` hides the warning.
-Desktop and web task names come from the Kotlin and Compose plugins; check them with `./gradlew :composeApp:tasks` after adding the targets.
+Desktop and web task names come from the Kotlin and Compose plugins; `./gradlew :composeApp:tasks` lists them.
 
 ## 3. Build configuration
 
@@ -79,7 +79,7 @@ Desktop and web task names come from the Kotlin and Compose plugins; check them 
 Checks run in two places (#134):
 
 - **On your machine:** [`.githooks/pre-push`](../.githooks/pre-push) runs before every push: the docs link check, then unit tests, desktop tests and
-  `assembleDebug` (skipped for docs-only changes). A failure blocks the push. Enable it once per clone with `git config core.hooksPath .githooks`.
+  `assembleDebug` and the compilation of the web version (skipped for docs-only changes). A failure blocks the push. Enable it once per clone with `git config core.hooksPath .githooks`.
 - **On GitHub:** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request and every push to `main`.
   Standard runners, macOS included, are free for public repositories.
 
@@ -93,7 +93,7 @@ Checks run in two places (#134):
 | All checks | ubuntu-latest | green only when every job above succeeded (iOS may be skipped); **the one check to require in branch protection** | ✅ |
 | PR title | ubuntu-latest | `#<issue> <type>(<scope>): <summary>`, separate workflow | ✅ |
 | Web page | ubuntu-latest | separate workflow [`pages.yml`](../.github/workflows/pages.yml), on a push to `main`: `wasmJsBrowserDistribution` → GitHub Pages | ✅ |
-| Desktop installers | Windows, macOS, Linux | on a version tag: installers → GitHub Releases | planned |
+| Desktop installers | Windows, macOS, Linux | on a version tag: installers → GitHub Releases | planned (#25) |
 | `release-android` (stage 6) | ubuntu-latest | on a version tag: signed AAB → a Google Play testing track | planned |
 
 **iOS is not tested in CI at the moment (#160).** GitHub often had no macOS runner for the job, which then failed after 15 minutes without running.
@@ -121,7 +121,7 @@ Its titles carry no issue number. GitHub's security features are left for later 
    ```
 
 2. **Build.** `./gradlew :androidApp:bundleRelease` gives the bundle for the store, `:androidApp:assembleRelease` an APK for a phone. R8 makes the code smaller and removes unused resources:
-   the APK has 11 MB, a debug one 49 MB (December 2026). The libraries bring their own rules; ours are in [`proguard-rules.pro`](../androidApp/proguard-rules.pro).
+   the APK has 14 MB, most of it pictures, and a debug one 51 MB (December 2026). The libraries bring their own rules; ours are in [`proguard-rules.pro`](../androidApp/proguard-rules.pro).
    Keep `androidApp/build/outputs/mapping/release/mapping.txt` of every version given to other people: without it the stack traces cannot be read. The native file of a library supports 16 KB memory pages.
 3. Tracks: *internal testing* → *closed testing* (required for new developer accounts: at least 12 testers for 14 days, check the current rules) → *production* (staged rollout 10% → 50% → 100%).
 4. Play Console forms and store texts: [prepared answers](google-play.md).
@@ -134,7 +134,20 @@ It is called "Lisio Beta" and has the id `pl.lisio.app.beta`, so it stands next 
 - Build it from `main`: the number of the version is the number of commits, and an update needs a higher one.
 - It is always signed with the debug key of the maintainer's computer (`~/.android/debug.keystore`). Keep a copy of that file: with another key the testers have to uninstall the app first,
   and only the progress in an account survives that.
-- Do not give debug builds to testers: they show unfinished features (AI) and are five times bigger.
+- Do not give debug builds to testers: they show unfinished features (AI) and are several times bigger.
+
+#### Before the app goes to friends
+
+The web page needs nothing more: it is public, works without an account and offers no new accounts. The APK does offer them, so first:
+
+- [ ] Privacy policy published and linked in the app (#221). It needs a contact address and the region of the database, both from the maintainer.
+- [ ] The rules in the Firebase console are the same as [`firestore.rules`](../firestore.rules) ([05 §7](05-data-and-state.md#7-sync-with-the-account)).
+- [ ] A copy of the debug key outside this computer (above).
+- [ ] The [release checklist](#6-release-checklist) on a real phone with the beta APK: a lesson, an account, the same progress on the web page, an update over the older version, deleting the account.
+- [ ] A way to deliver it: the file itself, or Firebase App Distribution, which also announces new versions (not set up; it needs the e-mail addresses of the testers).
+- [ ] A short message for the testers: Android 12 or newer, how to allow an app from outside the store, what is beta, that no teacher has reviewed the texts, where to report problems. There are no crash reports, so somebody has to tell us.
+
+Friends with an iPhone use the web page. Safari deletes its data after 7 days without a visit, and only an account keeps the progress; the page cannot create one.
 
 ### iOS (App Store)
 
@@ -153,7 +166,7 @@ It is called "Lisio Beta" and has the id `pl.lisio.app.beta`, so it stands next 
 
 1. [`pages.yml`](../.github/workflows/pages.yml) publishes the production build at <https://bartoszlubanski.github.io/lisio/> on every push to `main` that changes more than docs (#201). It can also be started by hand: Actions → Web page → Run workflow.
    The job that builds can only read the repository; the job that publishes runs no code of the project.
-2. A "try it in the browser" link at the top of the README: after the page has been opened in Safari on an iPhone and in Firefox.
+2. The README links to the page as a trial version. "Trial" goes away after the page has been opened in Safari on an iPhone and in Firefox.
 3. The loading page is ready (#200), see [07 §5](07-platforms.md#5-web).
 
 ## 6. Release checklist
@@ -162,9 +175,11 @@ It is called "Lisio Beta" and has the id `pl.lisio.app.beta`, so it stands next 
 - [x] AI features hidden in releases, API key field not visible ([06](06-ai.md), AI postponed)
 - [x] Stable content IDs and progress key migration ([ADR-0004](adr/0004-stable-content-ids.md))
 - [x] Test mode (`unlockAll`) off for new learners (#236)
-- [ ] Age group decision (recommendation: 13+ / adults) and its requirements met ([01](01-vision-and-goals.md#who-it-is-for))
-- [ ] If there are accounts: account deletion in the app, data in an EU region ([ADR-0011](adr/0011-backend-accounts-and-sync.md))
-- [ ] Privacy policy published
+- [x] Age group: 16 and over, confirmed when an account is created ([01](01-vision-and-goals.md#who-it-is-for))
+- [x] If there are accounts: account deletion in the app (#212)
+- [ ] If there are accounts: a page with the way to delete an account without the app, required by Google Play (#221)
+- [ ] If there are accounts: check in the Firebase console that the database is in an EU region ([ADR-0011](adr/0011-backend-accounts-and-sync.md))
+- [ ] Privacy policy published (#221)
 - [x] R8 enabled, release build tested on an emulator (#236)
 
 **Before every release**
@@ -174,6 +189,6 @@ It is called "Lisio Beta" and has the id `pl.lisio.app.beta`, so it stands next 
 - [ ] Manual test: first launch, placement test, a lesson of each type (0–5), daily review, out of hearts, result screen
 - [ ] Text-to-speech, microphone (granted and denied), reminder (turn on and receive), silent mode
 - [ ] AI not visible in releases (while AI is postponed)
-- [ ] Desktop and web (when available): launch, a lesson with the keyboard, wide window, progress saved after restart
+- [ ] Desktop and web: launch, a lesson with the keyboard, wide window, progress saved after restart
 - [ ] Small screen (e.g. 360×640 dp) and large system font
 - [ ] Changelog for users (in Polish, 2–4 points)

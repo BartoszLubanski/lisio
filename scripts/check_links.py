@@ -1,4 +1,4 @@
-"""Checks relative links and heading anchors in the repository's Markdown files.
+"""Checks relative links, pictures and heading anchors in the repository's Markdown files.
 
 Usage: python scripts/check_links.py
 Exits with status 1 when a linked file or anchor does not exist.
@@ -15,6 +15,7 @@ SKIP_DIRS = {".git", ".gradle", ".idea", ".kotlin", "build", "node_modules"}
 CODE_BLOCK = re.compile(r"```.*?```", re.S)
 HEADING = re.compile(r"^#{1,6}\s+(.*)$", re.M)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
+PICTURE = re.compile(r'<img[^>]*\bsrc="([^"]+)"')
 MD_LINK_TEXT = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 
 
@@ -40,7 +41,7 @@ def main() -> int:
 
     problems = 0
     for f, text in texts.items():
-        for target in LINK.findall(text):
+        for target in LINK.findall(text) + PICTURE.findall(text):
             if re.match(r"^(https?:|mailto:)", target):
                 continue
             path, _, anchor = target.partition("#")

@@ -64,8 +64,8 @@ Lisio's opportunity: **teaching Poles with their typical mistakes in mind**, wit
 8. **The placement test uses binary search** (question pairs per unit), and words from skipped units go into reviews to quickly verify the learner knows them.
 9. **Habit with slack**: streak freezes instead of punishing a single missed day.
 
-What is left for later and why: [12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)
-(separate memory per skill, grammar production, more texts, listening-first stories, section checkpoints, FSRS, a register of mistakes typical for Poles).
+Added since then: a memory per skill, grammar production, stories heard first, section tests and exams, a register of mistakes typical for Poles.
+What is left and why: [12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content) (more and longer texts in every unit, FSRS).
 
 ---
 

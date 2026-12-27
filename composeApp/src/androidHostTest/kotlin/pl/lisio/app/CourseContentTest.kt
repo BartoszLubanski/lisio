@@ -6,6 +6,7 @@ import pl.lisio.app.data.MigrationV2Map
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExerciseFactory
+import pl.lisio.app.logic.LanguageProfiles
 import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.SessionKind
@@ -15,6 +16,8 @@ import pl.lisio.app.logic.SpeedRound
 import pl.lisio.app.model.ContentValidator
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
+import pl.lisio.app.model.ReadQuestion
+import pl.lisio.app.model.TypedGrammar
 import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
@@ -158,6 +161,37 @@ class CourseContentTest {
         }
     }
 
+    /** A text to read is made of words met before. The few new ones are explained under it, names of people and places aside (#290). */
+    @Test fun textsUseKnownWords() {
+        val word = Regex("[a-z]+(?:'[a-z]+)?")
+        fun words(s: String) = word.findAll(s.lowercase()).map { it.value }.toList()
+        /** The word and what it can be a regular form of. */
+        fun forms(w: String) = setOf(w) + listOf("s" to "", "es" to "", "ies" to "y", "ed" to "", "ed" to "e", "ied" to "y", "ing" to "", "ing" to "e", "'s" to "", "'ll" to "", "n't" to "", "'m" to "", "'re" to "")
+            .filter { (end, _) -> w.endsWith(end) }.map { (end, base) -> w.removeSuffix(end) + base }
+        val met = mutableSetOf<String>()
+        var texts = 0
+        for (course in courses.filter { it.language == "en" && it.id == english.id }.sortedBy { it.level }) for (u in course.units) {
+            u.words.forEach { w -> met += words(w.text) + w.alts.flatMap(::words) }
+            (u.sent + u.more).forEach { met += words(it.text) }
+            u.story.lines.forEach { met += words(it.text) }
+            u.gram.cards.forEach { c -> c.ex.forEach { met += words(it.text) } }
+            u.gram.quiz.forEach { met += words(it.typed?.full.orEmpty()) }
+            val r = u.read ?: continue
+            texts++
+            val explained = r.words.flatMap { words(it.text) }
+            fun check(what: String, text: String) {
+                val names = Regex("""(?<=[\p{L},] )\p{Lu}[a-z]+""").findAll(text).map { it.value.lowercase() }.toSet()
+                val left = words(text).filter { w -> forms(w).none { it in met || it in explained || it in names } }.distinct()
+                assertTrue(left.isEmpty(), "${course.name}, ${u.title}, $what: $left never met before")
+            }
+            val questions = if (r.foreignQuestions) r.q.joinToString(" ") { q -> (listOf(q.q) + q.o.takeIf { q.kind != ReadQuestion.TRUE_FALSE }.orEmpty()).joinToString(" ") } else ""
+            check("text", r.lines.joinToString(" ") { it.text } + " " + questions)
+            check("model text", u.write!!.ex)
+            check("topic test", u.test!!.lines.joinToString(" ") { it.text })
+        }
+        assertTrue(texts >= 3, "only $texts texts checked")
+    }
+
     /** Every unit has grammar to write; where the prompt repeats the question, both have the same answer and the wrong options stay wrong. */
     @Test fun typedGrammarMatchesItsQuestion() = courses.forEach { course ->
         val checker = SentenceChecker(course)
@@ -178,6 +212,26 @@ class CourseContentTest {
     }
 
     /** Every section test and many final exams can be built from the real content; the exam tasks have questions with one answer. */
+    @Test fun topicTestsWorkOnRealContent() {
+        var tests = 0
+        for (course in courses) for ((ui, u) in course.units.withIndex()) {
+            if (u.test == null) continue
+            tests++
+            val checker = SentenceChecker(course)
+            repeat(40) { seed ->
+                val qs = Exam.topic(course, ui, audioOn = true, Random(seed))
+                assertEquals(12, qs.size, "${course.name}, ${u.title}")
+                assertEquals(qs.size, qs.map { it.key ?: it.prompt }.distinct().size, "${course.name}, ${u.title}: a question comes twice")
+                qs.forEach { q ->
+                    assertTrue(Exam.isCorrect(q, q.grammar?.a ?: q.answer, LanguageProfiles.of(course.language), checker), "${course.name}, ${u.title}: '${q.answer}' is not accepted")
+                    if (!q.typed) assertTrue(q.answer in q.options && q.options.distinct().size == q.options.size && q.options.size >= 2, "bad options: $q")
+                    if (q.grammar?.kind == TypedGrammar.GAP) assertTrue(q.grammar.a !in q.prompt.split(' ', '.', '?', ','), "'${q.prompt}' gives the answer away")
+                }
+            }
+        }
+        assertTrue(tests >= 3, "only $tests topic tests")
+    }
+
     @Test fun examsWorkOnRealContent() {
         assertTrue(english.exam != null && english.sections.size == 6)
         for (course in courses) for (seed in 0 until 50) {

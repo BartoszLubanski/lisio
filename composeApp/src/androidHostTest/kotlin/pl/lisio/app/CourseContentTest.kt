@@ -7,6 +7,7 @@ import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.LanguageProfiles
+import pl.lisio.app.logic.OwnText
 import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.SentenceResult
 import pl.lisio.app.logic.SessionKind
@@ -43,6 +44,8 @@ class CourseContentTest {
 
     private companion object {
         val json = Json { ignoreUnknownKeys = true }
+        /** People and pets in the texts: a name at the start of a sentence looks like any other word there. */
+        val PEOPLE = setOf("adam", "eva", "kate", "pablo", "paul")
     }
 
     /** All content conventions and stable IDs (ContentValidator, wiki 03 §4.4). */
@@ -167,8 +170,8 @@ class CourseContentTest {
         fun words(s: String) = word.findAll(s.lowercase()).map { it.value }.toList()
         /** The word and what it can be a regular form of. */
         fun forms(w: String) = setOf(w) + listOf("s" to "", "es" to "", "ies" to "y", "ed" to "", "ed" to "e", "ied" to "y", "ing" to "", "ing" to "e", "'s" to "", "'ll" to "", "n't" to "", "'m" to "", "'re" to "")
-            .filter { (end, _) -> w.endsWith(end) }.map { (end, base) -> w.removeSuffix(end) + base }
-        val met = mutableSetOf<String>()
+            .filter { (end, _) -> w.endsWith(end) }.map { (end, base) -> w.removeSuffix(end) + base } + (w + "s")
+        val met = PEOPLE.toMutableSet()
         var texts = 0
         for (course in courses.filter { it.language == "en" && it.id == english.id }.sortedBy { it.level }) for (u in course.units) {
             u.words.forEach { w -> met += words(w.text) + w.alts.flatMap(::words) }
@@ -190,6 +193,27 @@ class CourseContentTest {
             check("topic test", u.test!!.lines.joinToString(" ") { it.text })
         }
         assertTrue(texts >= 3, "only $texts texts checked")
+    }
+
+    /** The texts to read grow from section to section, like the scale in wiki 03 §5: longer texts, and longer sentences at A2 (#299). */
+    @Test fun textsGrowWithTheLevel() {
+        val words = mapOf(
+            "A1" to listOf(30..60, 40..70, 55..85, 65..95, 75..105, 85..115),
+            "A2" to listOf(90..125, 105..140, 120..155, 135..170, 150..190, 170..220),
+        )
+        val longestSentence = mapOf("A1" to 15, "A2" to 22)
+        courses.filter { it.language == "en" }.forEach { course ->
+            var section = -1
+            course.units.forEach { u ->
+                if (u.sec != null) section++
+                val r = u.read ?: return@forEach
+                val at = "${course.name}, section ${section + 1}, ${u.title}"
+                val count = r.lines.sumOf { OwnText.wordCount(it.text) }
+                val range = words.getValue(course.level)[section]
+                assertTrue(count in range, "$at: the text has $count words, expected $range")
+                r.lines.forEach { l -> assertTrue(OwnText.wordCount(l.text) <= longestSentence.getValue(course.level), "$at: too long: ${l.text}") }
+            }
+        }
     }
 
     /** Every unit has grammar to write; where the prompt repeats the question, both have the same answer and the wrong options stay wrong. */

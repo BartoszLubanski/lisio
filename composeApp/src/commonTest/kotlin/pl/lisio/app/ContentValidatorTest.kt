@@ -42,6 +42,8 @@ class ContentValidatorTest {
         assertReported("more than one gap", withQuiz(Quiz("I ___ a ___.", listOf("a", "b"))))
     }
 
+    @Test fun noQuestionTwice() = assertReported("asked twice") { it.copy(gram = it.gram.copy(quiz = it.gram.quiz + it.gram.quiz[0].copy(id = "en.g.x.99"))) }
+
     @Test fun artKeys() {
         assertReported("unknown cover 'rocket'") { it.copy(cover = "rocket") }
         assertReported("unknown scene 'moon'") { it.copy(sec = "A1.1 · Start", scene = "moon") }

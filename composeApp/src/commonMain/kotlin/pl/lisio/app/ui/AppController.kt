@@ -266,14 +266,29 @@ class AppController(
 
     /**
      * The next thing on the path. Units left behind are asked only for their lessons: what they got later (a text, a test) waits there
-     * and does not call anybody back.
+     * and does not call anybody back. With everything unlocked it goes on from the lesson chosen last, wherever it is (#293).
      */
     fun firstOpen(): Pair<Int, Int>? {
         val c = course ?: return null
+        if (st.unlockAll) {
+            val path = c.units.indices.flatMap { ui -> steps(ui).map { ui to it } }
+            val from = path.indexOf(lastLesson ?: lastDone(c)).coerceAtLeast(0)
+            return path.drop(from).firstOrNull { (ui, l) -> !isDone(ui, l) } ?: path.take(from).firstOrNull { (ui, l) -> l < LESSONS_PER_UNIT && !isDone(ui, l) }
+        }
         val reached = c.units.indices.lastOrNull { ui -> (0 until LESSONS_PER_UNIT).any { isDone(ui, it) } } ?: 0
         for (ui in c.units.indices) for (l in steps(ui)) if (!isDone(ui, l) && (l < LESSONS_PER_UNIT || ui >= reached)) return ui to l
         return null
     }
+
+    /** The lesson opened last in this level since the start of the app, also one that was left. */
+    private var lastLesson: Pair<Int, Int>? = null
+
+    /** The lesson finished last in this level: a set keeps the order in which its items came. */
+    private fun lastDone(c: Course): Pair<Int, Int>? {
+        val units = c.units.withIndex().associate { (ui, u) -> u.id to ui }
+        return st.done.reversed().firstNotNullOfOrNull { key -> units[key.substringBeforeLast('#')]?.let { ui -> key.substringAfterLast('#').toIntOrNull()?.let { ui to it } } }
+    }
+
     fun dueCount(): Int = Memory.dueKeys(st, known, now()).size
     /** Known items due within the next 24 hours (for "next review tomorrow"). */
     fun dueByTomorrow(): Int = Memory.levelKeys(st, known).count { st.mem.getValue(it).due <= now() + 86_400_000L }
@@ -287,8 +302,15 @@ class AppController(
     fun newToday(): Int = Journal.newToday(st, store.today())
     fun overNewLimit(): Boolean = Planner.overNewLimit(newToday(), st.newPerDay)
 
-    /** Daily planner recommendation (the "Learn" button). */
-    fun plan(): Plan = Planner.recommend(dueCount(), newToday(), st.newPerDay, firstOpen(), examPending(), postponedCount(), waitingCheck(), st.days[store.today()]?.reviews ?: 0)
+    /**
+     * Daily planner recommendation (the "Learn" button). With everything unlocked it only leads through the lessons: whoever picks them
+     * freely gets no review instead of the next one. What is due waits in Practice (#293).
+     */
+    fun plan(): Plan {
+        val next = firstOpen()
+        if (st.unlockAll && next != null) return Plan.Lesson(next.first, next.second, warmUp = 0)
+        return Planner.recommend(dueCount(), newToday(), st.newPerDay, next, examPending(), postponedCount(), waitingCheck(), st.days[store.today()]?.reviews ?: 0)
+    }
 
     /** Unit of [known] whose mastery check is waiting (#119): also the last units of the level before. */
     fun waitingCheck(): Int? = Mastery.waiting(st, known, now())
@@ -318,7 +340,7 @@ class AppController(
     fun startPlan(p: Plan = plan()) {
         when (p) {
             is Plan.Review -> startSession(SessionKind.REVIEW)
-            is Plan.Lesson -> startLesson(p.unit, p.lesson)
+            is Plan.Lesson -> startLesson(p.unit, p.lesson, warmUp = p.warmUp > 0)
             Plan.Rest -> startSession(if (audioOn) SessionKind.LISTEN else SessionKind.GRAMMAR)
             is Plan.Check -> startUnitCheck(p.unit)
             is Plan.CatchUp -> startCatchUp()
@@ -330,14 +352,15 @@ class AppController(
     fun showToast(msg: UiText) { toast = msg }
 
     // ---------- starting lessons / sessions ----------
-    fun startLesson(ui: Int, l: Int) {
+    /** [warmUp] = a few due items from other units first. Only the planner asks for it, and says so; a chosen lesson is just that lesson (#293). */
+    fun startLesson(ui: Int, l: Int, warmUp: Boolean = false) {
         val c = course ?: return
+        lastLesson = ui to l
         if (l == UnitSteps.TEST) return startTopicTest(ui)
         val f = factory()
         var steps = f.lesson(ui, l)
         val replaced = f.replaced.toList() // before the warm-up adds its own
-        // warm-up before vocabulary lessons: 3 due items from other units
-        if (l in 1..4) steps = f.warmUp(ui) + steps
+        if (warmUp) steps = f.warmUp(ui) + steps
         lesson = LessonController(this, steps, LessonMode.Lesson(ui, l, replay = isDone(ui, l)), replaced)
         screen = Screen.Lesson
     }

@@ -276,11 +276,12 @@ class EngineV2Test {
 
     @Test fun reviewLessonInterleavesEarlierGrammar() {
         val course = testCourse(3)
-        val found = (0 until 30).any { seed ->
-            ExerciseFactory(course, AppState(), audioOn = true, now = 0, rnd = Random(seed)).lesson(2, 4)
+        fun earlier(st: AppState) = (0 until 30).any { seed ->
+            ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(seed)).lesson(2, 4)
                 .any { it is Ex.Gq && it.ui < 2 }
         }
-        assertTrue(found)
+        assertTrue(earlier(AppState(done = setOf(Memory.lessonKey(course, 0, 0)))))
+        assertFalse(earlier(AppState()), "units never started are not a review (#293)")
     }
 
     /** Tiles while a sentence is new, typing once it was answered correctly (#112). */

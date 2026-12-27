@@ -45,7 +45,7 @@ class LevelsTest : ScreenShots() {
         val asked = a.lesson!!.queue.mapNotNull { it.key }
         assertTrue(asked.size >= 8 && before.containsAll(asked), "$asked")
         a.goHome()
-        a.startLesson(0, 1) // the warm-up of a new lesson as well
+        a.startLesson(0, 1, warmUp = true) // the warm-up of a new lesson as well
         assertTrue(a.lesson!!.queue.take(3).all { it.key in before })
         assertEquals("A2", a.course!!.level)
     }

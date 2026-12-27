@@ -165,8 +165,8 @@
     <string name="lesson_name_writing">Twój tekst</string>
     <string name="lesson_name_test">Test z tematu</string>
     <string name="lesson_desc_grammar">Objaśnienie reguły, częsty błąd, ciekawostka i ćwiczenia</string>
-    <string name="lesson_desc_words1">Poznajesz pierwsze 5 słówek</string>
-    <string name="lesson_desc_words2">Poznajesz kolejne 5 słówek</string>
+    <string name="lesson_desc_words1">Poznajesz pierwszą połowę słówek z tematu</string>
+    <string name="lesson_desc_words2">Poznajesz drugą połowę słówek z tematu</string>
     <string name="lesson_desc_sentences">Słówka w zdaniach, słuchanie i mówienie</string>
     <string name="lesson_desc_review">Trudniejsze zadania + powtórka z wcześniejszych części</string>
     <string name="lesson_desc_story">Dialog do posłuchania i pytania o treść</string>
@@ -567,7 +567,7 @@
     <string name="profile_reminder_at">Codziennie o %1$d:00</string>
     <string name="profile_reminder_unavailable">Niedostępne</string>
     <string name="profile_test_mode">Tryb testowy</string>
-    <string name="profile_test_mode_sub">Wszystkie lekcje odblokowane</string>
+    <string name="profile_test_mode_sub">Wszystkie lekcje odblokowane, bez powtórek między nimi</string>
     <string name="profile_api_key_title">Klucz API Claude (rozmowy z AI)</string>
     <string name="profile_api_key_info">Klucz zostaje tylko na tym urządzeniu. Do publikacji w sklepie potrzebny będzie własny serwer.</string>
     <string name="profile_api_key_save">Zapisz klucz</string>
@@ -623,7 +623,7 @@
 
     <!-- exercise tags (labels above a task) -->
     <string name="tag_new_word">Nowe słowo</string>
-    <string name="tag_warm_up">Rozgrzewka</string>
+    <string name="tag_warm_up">Rozgrzewka: „%1$s”</string>
     <string name="tag_grammar_from_unit">Gramatyka z części „%1$s”</string>
     <string name="tag_from_unit">Z części „%1$s”</string>
     <string name="tag_grammar_topic">%1$s</string>

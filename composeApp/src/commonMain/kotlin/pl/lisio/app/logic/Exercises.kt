@@ -91,7 +91,7 @@ sealed class Ex {
 /** Label shown above a task. The UI maps it to a string resource. */
 sealed interface ExTag {
     data object NewWord : ExTag
-    data object WarmUp : ExTag
+    data class WarmUp(val unitTitle: String) : ExTag
     data class GrammarFromUnit(val unitTitle: String) : ExTag
     data class FromUnit(val unitTitle: String) : ExTag
     data object StorySentence : ExTag
@@ -298,7 +298,7 @@ class ExerciseFactory(
             .filter { Memory.parse(it, course)?.unit != ui }
             .sortedBy { Memory.recall(st, it, now) }
             .take(3)
-        return due.mapNotNull { adaptive(it, ExTag.WarmUp) }
+        return due.mapNotNull { key -> Memory.parse(key, course)?.let { adaptive(key, ExTag.WarmUp(u(it.unit).title)) } }
     }
 
     private fun wordLesson(ui: Int, l: Int): List<Ex> {
@@ -316,8 +316,9 @@ class ExerciseFactory(
         val ns = Cycler(sents.ifEmpty { unit.sent }, rnd)
         val nsAll = Cycler(unit.sent, rnd)
         val ngq = Cycler((0 until UnitSteps.lessonQuestions(unit.gram)).toList(), rnd)
-        // words already encountered (in memory or earlier in this lesson)
-        val seen = w.indices.filter { Memory.keyWord(course, ui, it) in st.mem }.map { w[it] }.toMutableSet()
+        // words already encountered (in memory or earlier in this lesson); a lesson of new words introduces them also when a later lesson was opened first (#293)
+        val introduces = l < 2 && Memory.lessonKey(course, ui, l + 1) !in st.done
+        val seen = (if (introduces) emptyList() else w.filter { it.id in st.mem }).toMutableSet()
 
         /** First encounter with a word: always recognition (no penalty for mistakes) with the "new word" label. */
         fun newAware(t: ExerciseKind, wd: Word): Ex {
@@ -339,16 +340,17 @@ class ExerciseFactory(
             else -> sentence(kind, ui, ns.next())
         }
 
+        val earlier = startedUnits().filter { it < ui } // only what the learner has seen; with everything unlocked it may be nothing (#293)
         return plans[l].mapNotNull { step ->
             when (step) {
                 is ExerciseKind -> task(step)
-                Earlier.RULE -> if (ui == 0) task(RULE) else {
-                    val uj = rnd.nextInt(ui)
+                Earlier.RULE -> if (earlier.isEmpty()) task(RULE) else {
+                    val uj = earlier.pick()
                     val qz = u(uj).gram.quiz
                     if (qz.isEmpty()) null else grammar(uj, rnd.nextInt(qz.size), ExTag.GrammarFromUnit(u(uj).title))
                 }
-                Earlier.WORD -> if (ui == 0) task(TYPE) else {
-                    val uj = rnd.nextInt(ui)
+                Earlier.WORD -> if (earlier.isEmpty()) task(TYPE) else {
+                    val uj = earlier.pick()
                     word(if (rnd.nextBoolean()) TYPE else CHOOSE, uj, u(uj).words.pick(), ExTag.FromUnit(u(uj).title))
                 }
             }
@@ -401,10 +403,8 @@ class ExerciseFactory(
     }
 
     // ---------- practice sessions ----------
-    private fun practiceUnits(): List<Int> {
-        val r = course.units.indices.filter { ui -> (0 until UnitSteps.LESSONS).any { Memory.lessonKey(course, ui, it) in st.done } }
-        return r.ifEmpty { listOf(0) }
-    }
+    private fun startedUnits(): List<Int> = course.units.indices.filter { ui -> (0 until UnitSteps.LESSONS).any { Memory.lessonKey(course, ui, it) in st.done } }
+    private fun practiceUnits(): List<Int> = startedUnits().ifEmpty { listOf(0) }
 
     fun session(kind: SessionKind): List<Ex> {
         val keys = Memory.levelKeys(st, course)

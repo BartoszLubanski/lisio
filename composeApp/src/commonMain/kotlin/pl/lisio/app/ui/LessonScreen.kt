@@ -314,7 +314,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
 @Composable
 private fun ExTag.label(): String = when (this) {
     ExTag.NewWord -> stringResource(Res.string.tag_new_word)
-    ExTag.WarmUp -> stringResource(Res.string.tag_warm_up)
+    is ExTag.WarmUp -> stringResource(Res.string.tag_warm_up, unitTitle)
     is ExTag.GrammarFromUnit -> stringResource(Res.string.tag_grammar_from_unit, unitTitle)
     is ExTag.FromUnit -> stringResource(Res.string.tag_from_unit, unitTitle)
     ExTag.StorySentence -> stringResource(Res.string.tag_story_sentence)

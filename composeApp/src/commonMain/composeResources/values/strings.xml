@@ -164,8 +164,8 @@
     <string name="lesson_name_writing">Your own text</string>
     <string name="lesson_name_test">Topic test</string>
     <string name="lesson_desc_grammar">The rule explained, a common mistake, a fun fact and exercises</string>
-    <string name="lesson_desc_words1">Meet the first 5 words</string>
-    <string name="lesson_desc_words2">Meet 5 more words</string>
+    <string name="lesson_desc_words1">Meet the first half of the words in this topic</string>
+    <string name="lesson_desc_words2">Meet the other half of the words in this topic</string>
     <string name="lesson_desc_sentences">Words in sentences, listening and speaking</string>
     <string name="lesson_desc_review">Harder tasks and a review of earlier units</string>
     <string name="lesson_desc_story">A dialogue to listen to and questions about it</string>
@@ -551,7 +551,7 @@
     <string name="profile_reminder_at">Every day at %1$d:00</string>
     <string name="profile_reminder_unavailable">Not available</string>
     <string name="profile_test_mode">Test mode</string>
-    <string name="profile_test_mode_sub">All lessons unlocked</string>
+    <string name="profile_test_mode_sub">All lessons unlocked, no reviews in between</string>
     <string name="profile_api_key_title">Claude API key (AI conversations)</string>
     <string name="profile_api_key_info">The key stays only on this device. A store release will need its own server.</string>
     <string name="profile_api_key_save">Save the key</string>
@@ -607,7 +607,7 @@
 
     <!-- exercise tags (labels above a task) -->
     <string name="tag_new_word">New word</string>
-    <string name="tag_warm_up">Warm-up</string>
+    <string name="tag_warm_up">Warm-up: “%1$s”</string>
     <string name="tag_grammar_from_unit">Grammar from “%1$s”</string>
     <string name="tag_from_unit">From “%1$s”</string>
     <string name="tag_grammar_topic">%1$s</string>

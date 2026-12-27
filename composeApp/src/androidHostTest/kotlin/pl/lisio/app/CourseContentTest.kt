@@ -19,6 +19,7 @@ import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.model.ReadQuestion
 import pl.lisio.app.model.TypedGrammar
+import pl.lisio.app.model.WriteCheck
 import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
@@ -34,11 +35,10 @@ class CourseContentTest {
     /** Every content file in the catalog (all courses and levels). */
     private val courses: List<Course> by lazy {
         CourseCatalog.all.flatMap { it.levels }.map { lf ->
-            val f = listOf("src/commonMain/composeResources/${lf.file}", "composeApp/src/commonMain/composeResources/${lf.file}")
-                .map(::File).first { it.exists() }
-            json.decodeFromString(Course.serializer(), f.readText())
+            json.decodeFromString(Course.serializer(), file("src/commonMain/composeResources/${lf.file}").readText())
         }
     }
+    private fun file(path: String) = listOf(path, "composeApp/$path").map(::File).first { it.exists() }
     private val english: Course by lazy { courses.first { it.language == "en" && it.level == "A1" } }
     private val Course.name get() = "$language-$level"
 
@@ -214,6 +214,23 @@ class CourseContentTest {
                 r.lines.forEach { l -> assertTrue(OwnText.wordCount(l.text) <= longestSentence.getValue(course.level), "$at: too long: ${l.text}") }
             }
         }
+    }
+
+    /** What a list calls a mistake is wrong in every sentence, so no correct sentence of the courses or of the file with tricky ones has it (#308). */
+    @Test fun nothingCorrectIsCalledAMistake() {
+        val units = courses.filter { it.language == "en" }.flatMap { it.units }
+        val correct = units.flatMap { u ->
+            (u.sent + u.more).map { it.text } + u.story.lines.map { it.text } + u.gram.cards.flatMap { c -> c.ex.map { it.text } } +
+                u.read?.lines.orEmpty().map { it.text } + listOfNotNull(u.write?.ex) + u.test?.lines.orEmpty().map { it.text }
+        } + file("src/androidHostTest/resources/correct-english.txt").readLines()
+        val texts = correct.map { it.lowercase() }.distinct()
+        val phrases = units.flatMap { u -> u.write?.check.orEmpty().flatMap { c -> c.bad.map { u.title to it } } }
+        val alarms = phrases.flatMap { (title, phrase) ->
+            val words = phrase.trim('^', '$').lowercase()
+            texts.filter { words in it && OwnText.check(it, WriteCheck("", bad = listOf(phrase))) is OwnText.Result.Mistake }.map { "$title: '$phrase' in '$it'" }
+        }
+        assertTrue(phrases.size > 2000 && texts.size > 4000, "${phrases.size} phrases, ${texts.size} texts")
+        assertTrue(alarms.isEmpty(), alarms.joinToString(System.lineSeparator()))
     }
 
     /** Every unit has grammar to write; where the prompt repeats the question, both have the same answer and the wrong options stay wrong. */

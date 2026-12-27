@@ -173,6 +173,9 @@ object ContentValidator {
         }
     }
 
+    /** Words with single spaces, "^" only at the start and "$" only at the end: other marks would mean nothing (#308). */
+    private val PHRASE = Regex("""\^?[\p{L}\p{N}'-]+( [\p{L}\p{N}'-]+)*\$?""")
+
     /** The model text has to pass the list the learner checks their own text against. */
     private fun ownText(p: MutableList<String>, at: String, w: WriteTask) {
         if (w.min <= 0 || OwnText.wordCount(w.ex) < w.min) p += "$at: the model text has ${OwnText.wordCount(w.ex)} words, the learner has to write ${w.min}"
@@ -180,6 +183,7 @@ object ContentValidator {
         w.check.forEach { c ->
             text(p, at, "check", c.t)
             (c.find + c.bad).forEach { if (OwnText.wordCount(it) == 0) p += "$at: empty phrase in '${c.t}'" }
+            c.bad.filterNot(PHRASE::matches).forEach { p += "$at: '$it' is no phrase to look for" }
             val r = OwnText.check(w.ex, c)
             if (r is OwnText.Result.Missing || r is OwnText.Result.Mistake) p += "$at: the model text fails '${c.t}': $r"
         }

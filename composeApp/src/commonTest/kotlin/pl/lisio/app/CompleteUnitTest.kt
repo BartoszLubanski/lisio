@@ -101,6 +101,12 @@ class CompleteUnitTest {
         assertEquals(OwnText.Result.Mistake("didn't used to"), OwnText.check("We didn’t used to play.", spelling))
         assertEquals(OwnText.Result.Mistake("I use to"), OwnText.check("It was fun. I use to climb trees", spelling))
         assertEquals(OwnText.Result.Ask, OwnText.check("Did I use to sing?", spelling), "a correct question is not a mistake")
+        val ends = WriteCheck("", bad = listOf("friend which", "black long", "speaks good$", "^we enough$"))
+        listOf("I came with a friend, which was nice.", "A black long-sleeved top.", "He speaks good English.", "Do we enough?", "We enough of it.")
+            .forEach { assertEquals(OwnText.Result.Ask, OwnText.check(it, ends), it) }
+        assertEquals(OwnText.Result.Mistake("friend which"), OwnText.check("I have a friend which sings.", ends))
+        assertEquals(OwnText.Result.Mistake("speaks good"), OwnText.check("Tom is nice. He speaks good!", ends))
+        assertEquals(OwnText.Result.Mistake("we enough"), OwnText.check("We enough.", ends))
         assertEquals(6, OwnText.wordCount("I didn't go -- not at 7!"))
         assertEquals(0, OwnText.wordCount(" ... "))
     }

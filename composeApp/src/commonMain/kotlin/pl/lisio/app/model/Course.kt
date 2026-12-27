@@ -237,7 +237,8 @@ data class WriteTask(val p: String, val ex: String, val ask: List<String> = empt
 
 /**
  * One thing to check in the learner's own text. With [find] the app looks itself: at least [n] of these phrases.
- * [bad] = phrases that are always a mistake ("^" at the start = only at the beginning of a sentence). Without [find] the learner decides.
+ * [bad] = phrases that are a mistake in every sentence ("^" at the start = only at the beginning of a sentence, "$" at the end = only
+ * at its end). Without [find] the learner decides.
  */
 @Serializable
 data class WriteCheck(val t: String, val find: List<String> = emptyList(), val n: Int = 1, val bad: List<String> = emptyList())

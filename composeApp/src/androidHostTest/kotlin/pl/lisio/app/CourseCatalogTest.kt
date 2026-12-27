@@ -10,6 +10,7 @@ import pl.lisio.app.ui.Flags
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Every catalog entry points at a bundled file whose language and level match (ADR-0012). */
@@ -36,13 +37,19 @@ class CourseCatalogTest {
         assertEquals(setOf(AppLanguage.POLISH, AppLanguage.ENGLISH), CourseCatalog.visible.map { it.from }.toSet())
     }
 
-    /** A course in beta says how many units it has; a complete first level ends with an exam. */
-    @Test fun betaTellsTheTruth() {
+    /** A course that is still being written says how many units it has; a complete first level ends with an exam. */
+    @Test fun theCatalogTellsTheTruth() {
         CourseCatalog.all.forEach { info ->
             val first = json.decodeFromString(Course.serializer(), resource(info.levels.first().file).readText())
-            if (info.beta) assertEquals(first.units.size to 1, info.betaUnits to info.levels.size, info.id)
-            if (info.visible) assertEquals(info.beta, first.exam == null, info.id)
+            if (!info.complete) assertEquals(first.units.size to 1, info.unitsSoFar to info.levels.size, info.id)
+            if (info.visible) assertEquals(info.complete, first.exam != null, info.id)
         }
+    }
+
+    /** Texts nobody with a good knowledge of the language has read are not sold as finished; English, the main course, comes first. */
+    @Test fun uncheckedCoursesAreOfferedAsBeta() {
+        assertEquals(listOf("es", "pl-en"), CourseCatalog.visible.filter { it.beta }.map { it.id })
+        assertFalse(CourseCatalog.default.beta)
     }
 
     @Test fun catalogFilesExistAndMatch() {

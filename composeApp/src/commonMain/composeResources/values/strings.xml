@@ -62,6 +62,7 @@
     <string name="course_pick_sub">You can change the course in Profile at any time. Your progress in each language is kept.</string>
     <string name="profile_course">Course</string>
     <string name="course_beta">beta</string>
+    <string name="course_beta_why">Nobody who knows this language well has checked the texts yet.</string>
     <string name="course_levels">Levels: %1$s</string>
 
     <!-- accessibility labels of icon-only buttons -->

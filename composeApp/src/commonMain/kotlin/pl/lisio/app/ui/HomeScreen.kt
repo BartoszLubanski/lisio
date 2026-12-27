@@ -446,7 +446,7 @@ private fun ProfileTab(app: AppController) {
             app.store.changeApiKey(keyDraft.trim()); app.showToast(text(Res.string.toast_saved))
         }
     }
-    if (!app.courseInfo.beta) {
+    if (app.courseInfo.complete) {
         GhostBtn(stringResource(Res.string.profile_placement), Modifier.fillMaxWidth()) { app.startSession(SessionKind.PLACEMENT) }
         Spacer(Modifier.height(10.dp))
     }

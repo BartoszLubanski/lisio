@@ -26,7 +26,7 @@ between two similar settings, and gets offered courses they cannot read.
 4. **The chosen course decides.** `AppState.appLanguage` is the `from` of the course; the saved `language` counts only until a course is chosen.
    The two cannot contradict each other, also after signing in on a new device, and no migration is needed.
 5. **A language is offered only with a course a learner can take.** A course whose first level is still being written may be offered as **beta**
-   (`CourseInfo.betaUnits`): the picker says how many units there are, there is no placement test, and finishing the units is not called a finished level.
+   (`CourseInfo.beta`, `unitsSoFar`): the picker says how many units there are, there is no placement test, and finishing the units is not called a finished level.
    Polish for English speakers is the first one.
 
 ## Consequences

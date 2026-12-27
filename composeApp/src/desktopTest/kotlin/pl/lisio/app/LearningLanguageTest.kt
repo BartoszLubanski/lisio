@@ -147,7 +147,7 @@ class LearningLanguageTest : ScreenShots() {
     }
 
     /** Three units are not a level: no "level completed", no achievement for it and no placement test. */
-    @Test fun theEndOfABetaCourseIsNotTheEndOfALevel() {
+    @Test fun theEndOfAnUnfinishedCourseIsNotTheEndOfALevel() {
         val services = FakeServices()
         val store = Store(services).apply { update { it.copy(onboarded = true, courseChosen = true, course = "pl-en") } }
         val a = AppController(services, store, polish, polishCourse)

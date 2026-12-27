@@ -8,12 +8,15 @@ data class LevelFile(val level: String, val file: String, val visible: Boolean =
  * [language] is the code of the target language, [id] the code of the course and the prefix of its content IDs (`en.w.mother`), see [courseId].
  * [from] is the language of translations, grammar cards and story questions, and of the whole app while the course is chosen (ADR-0016).
  * [visible] = false hides a course that is still being written.
- * [betaUnits] = the course is offered before its first level is complete: how many units it has so far. Finishing them is not finishing a level.
+ * [beta] = nobody who knows the target language has checked the texts yet; the learner is told so before choosing the course.
+ * [unitsSoFar] = the course is offered before its first level is complete: how many units it has. Finishing them is not finishing a level.
  */
 data class CourseInfo(
-    val language: String, val levels: List<LevelFile>, val visible: Boolean = true, val from: String = "pl", val betaUnits: Int? = null,
+    val language: String, val levels: List<LevelFile>, val visible: Boolean = true, val from: String = "pl", val beta: Boolean = false,
+    val unitsSoFar: Int? = null,
 ) {
-    val beta: Boolean get() = betaUnits != null
+    /** Its levels have all their units, so there are a placement test, an exam and "level completed". */
+    val complete: Boolean get() = unitsSoFar == null
 
     val id: String get() = courseId(language, from)
     fun file(level: String): String? = levels.firstOrNull { it.level == level }?.file
@@ -26,8 +29,8 @@ data class CourseInfo(
 object CourseCatalog {
     val all: List<CourseInfo> = listOf(
         CourseInfo("en", listOf(LevelFile("A1", "files/en-a1.json"), LevelFile("A2", "files/en-a2.json"))),
-        CourseInfo("es", listOf(LevelFile("A1", "files/es-a1.json"))),
-        CourseInfo("pl", listOf(LevelFile("A1", "files/pl-en-a1.json")), from = "en", betaUnits = 3), // a pilot (#232)
+        CourseInfo("es", listOf(LevelFile("A1", "files/es-a1.json")), beta = true), // paused, English comes first (#288)
+        CourseInfo("pl", listOf(LevelFile("A1", "files/pl-en-a1.json")), from = "en", beta = true, unitsSoFar = 3), // a pilot (#232)
     )
 
     val default: CourseInfo get() = all.first()

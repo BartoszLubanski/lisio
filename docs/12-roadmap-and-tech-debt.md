@@ -12,7 +12,7 @@ account and sync ([ADR-0011](adr/0011-backend-accounts-and-sync.md)), a real rel
 | 0 | Foundations: git, public repository, CI | the first thing a recruiter sees; commit history from the start |
 | 0.5 | Learning engine v2 ✅ | — |
 | 1 | Library upgrades and data safety | prerequisite for desktop and web; stable IDs before any release and sync |
-| 1.5 | More target languages (Spanish first) | maintainer priority; builds on stable IDs and migrations from stage 1 |
+| 1.5 | More target languages (Spanish first) | builds on stable IDs and migrations from stage 1; paused since 2026-12-27: English A1 and A2 in depth come first (#288) |
 | 1.8 | Interface languages (English and Polish) | a visitor from outside Poland can use the app |
 | 2 | Desktop | cheap, speeds up development, enforces clean platform code |
 | 3 | Architecture and local database | the strongest portfolio point; asynchronous repositories needed for web |
@@ -117,7 +117,7 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | Polish A1 for English speakers, plan and pilot of three units (#232) | L | ✅ to be read by the maintainer |
 | One choice of the language to learn in, for the interface and the courses; the pilot offered as beta (#284) | M | ✅ |
 | One screen to choose a course, with flags of both its languages (#286) | S | ✅ |
-| Polish A1 for English speakers, units 4–48 ([plan](03-course-content.md#polish-a1-for-english-speakers)) | L | ⬜ after the pilot is read |
+| Polish A1 for English speakers, units 4–48 ([plan](03-course-content.md#polish-a1-for-english-speakers)) | L | ⬜ paused, English comes first (#288) |
 
 ## Stage 2: Desktop
 
@@ -226,7 +226,9 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | Spanish A1, units 34–40: among people (#276) | M (content) | ✅ |
 | Spanish A1, units 41–48: the world and stories (#278) | M (content) | ✅ |
 | Spanish A1: final exam, situations and minimal pairs (#281, [03](03-course-content.md#spanish-a1)) | M (content) | ✅ |
-| Spanish A2 | L (content) | ⬜ |
+| Spanish A1 offered as beta: nobody who knows Spanish has checked the texts yet (#289) | S | ✅ |
+| English A1 and A2 in depth: reading, own writing, more grammar, a test after every topic (#288); first a pilot of three units (#290) | L (content) | 🟨 |
+| Spanish A2, new languages, English B1 | L (content) | ⬜ after English A1 and A2 in depth |
 
 ## Stage 9: AI (future)
 

@@ -53,29 +53,26 @@ class LearningLanguageTest : ScreenShots() {
             assertTrue(assertNotNull(node.config[SemanticsActions.OnClick].action)(), text)
             settle()
         }
+        /** Is [text] above [other]? */
+        fun above(text: String, other: String) = scene.spoken().let { all -> all.last { text in it.words }.boundsInRoot.bottom <= all.last { other in it.words }.boundsInRoot.top }
         fun picture(name: String) = File(out, "learning-$name.png").writeBytes(assertNotNull(scene.render(++frame * 60_000_000L).encodeToData()).bytes)
     }
 
-    private fun phone(services: FakeServices = FakeServices(), check: Phone.() -> kotlin.Unit) =
-        TestScene(Device.S24.w, Device.S24.h) { App(services) }.use { Phone(it, services).check() }
+    private fun phone(services: FakeServices = FakeServices(), device: Device = Device.S24, check: Phone.() -> kotlin.Unit) =
+        TestScene(device.w, device.h) { App(services) }.use { Phone(it, services).check() }
 
     @Test fun theFirstStartOffersOnlyCoursesInTheChosenLanguage() = phone {
         tap("Zacznij")
-        waitFor("W jakim języku chcesz się uczyć?")
-        assertTrue(sees("Kursy: Angielski, Hiszpański") && sees("Kursy: Polski"), "$texts")
-        picture("first-pl")
-        tap("Dalej")
         waitFor("Czego chcesz się uczyć?")
-        assertTrue(sees("Angielski") && sees("Hiszpański") && !sees("Polski"), "$texts")
+        assertTrue(sees("Mówię po polsku") && sees("I speak English"), "$texts") // the same in every language
+        assertTrue(sees("Angielski") && sees("Hiszpański") && sees("Kurs po polsku") && !sees("Polski"), "$texts")
+        picture("first-pl")
 
-        tap("Poprzednia")
-        tap("English")
-        waitFor("Which language do you want to learn in?")
-        picture("first-en")
-        tap("Next")
+        tap("I speak English") // the courses below change at once
         waitFor("What do you want to learn?")
-        assertTrue(sees("Polish") && sees("A1, 3 units so far") && !sees("Spanish"), "$texts")
-        picture("first-en-courses")
+        assertTrue(sees("Polish") && sees("Course taught in English") && sees("A1, 3 units so far") && !sees("Spanish"), "$texts")
+        assertTrue(sees("Mówię po polsku"), "$texts")
+        picture("first-en")
         tap("Next")
         tap("Next")
         waitFor("Greetings")
@@ -85,19 +82,30 @@ class LearningLanguageTest : ScreenShots() {
         assertFalse(texts.any { it in listOf("Nauka", "Ucz się", "Profil") }, "$texts")
     }
 
+    /** Both languages and all courses are seen without scrolling, also on the smallest phone. */
+    @Test fun theChoiceFitsOnEveryScreen() = listOf(Device.SMALL, Device.WIDE).forEach { d ->
+        phone(device = d) {
+            tap("Zacznij")
+            waitFor("Kurs po polsku")
+            picture("first-${d.name.lowercase()}")
+            assertTrue(above("I speak English", "Angielski") && above("Hiszpański", "Dalej"), d.name)
+        }
+    }
+
     @Test fun profileChangesTheLanguageAndTheCourses() = phone {
-        tap("Zacznij"); tap("Dalej"); tap("Hiszpański"); tap("Dalej"); tap("Dalej")
+        tap("Zacznij"); tap("Hiszpański"); tap("Dalej"); tap("Dalej")
         tap("Profil")
         assertEquals("es" to "pl", state.course to state.appLanguage)
 
-        tap("English") // the only course in English opens at once
+        tap("I speak English") // the only course in English opens at once
         waitFor("Greetings")
         assertEquals("pl-en" to "en", state.course to state.appLanguage)
         tap("Profile")
-        waitFor("Language you learn in")
+        waitFor("Course and language")
+        picture("profile-en")
         assertFalse(sees("Spanish"), "$texts")
 
-        tap("Polski") // nothing learned there yet, so the learner chooses
+        tap("Mówię po polsku") // nothing learned there yet, so the learner chooses
         waitFor("Czego chcesz się uczyć?")
         picture("picker-pl")
         assertTrue(sees("Angielski") && sees("Hiszpański"), "$texts")

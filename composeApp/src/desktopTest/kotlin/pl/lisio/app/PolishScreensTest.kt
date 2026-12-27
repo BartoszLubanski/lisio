@@ -31,7 +31,7 @@ class PolishScreensTest : ScreenShots() {
     private fun polishApp(): AppController {
         val services = FakeServices()
         val store = Store(services).apply { update { it.copy(onboarded = true, course = "pl-en") } }
-        return AppController(services, store, CourseInfo("pl", "PL", listOf(LevelFile("A1", "files/pl-en-a1.json")), from = "en"), course.copy(language = "pl", from = "en"))
+        return AppController(services, store, CourseInfo("pl", listOf(LevelFile("A1", "files/pl-en-a1.json")), from = "en"), course.copy(language = "pl", from = "en"))
     }
 
     private val SemanticsNode.words: String

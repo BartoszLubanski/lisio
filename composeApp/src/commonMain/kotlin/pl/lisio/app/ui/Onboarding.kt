@@ -23,12 +23,11 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.model.CourseInfo
-import pl.lisio.app.model.explainedIn
 import pl.lisio.app.resources.*
 
 /**
- * First-run flow (#81): welcome → language to learn in → course → daily goal → reminder. Only the language is saved at once, because the next
- * steps are written in it (ADR-0016); the rest at the end. The placement test is then offered on the Learn tab. Shown once (`AppState.onboarded`).
+ * First-run flow (#81): welcome → own language and course → daily goal → reminder. Only the language is saved at once, because everything after it
+ * is written in it (ADR-0016); the rest at the end. The placement test is then offered on the Learn tab. Shown once (`AppState.onboarded`).
  */
 @Composable
 fun OnboardingScreen(app: AppController) {
@@ -41,7 +40,7 @@ fun OnboardingScreen(app: AppController) {
     val courses = coursesToChoose(app)
     val course = courses.firstOrNull { it.id == picked } ?: courses.firstOrNull() // another language has other courses
     // desktop and web have no reminders, so there is nothing to ask about (#198)
-    val steps = listOfNotNull(Step.LANGUAGE.takeIf { app.learningLanguages.size > 1 }, Step.COURSE, Step.GOAL, Step.REMINDER.takeIf { app.platform.reminders.available })
+    val steps = listOfNotNull(Step.COURSE, Step.GOAL, Step.REMINDER.takeIf { app.platform.reminders.available })
 
     fun finish(reminder: Boolean) {
         app.store.update {
@@ -65,27 +64,9 @@ fun OnboardingScreen(app: AppController) {
             Text(stringResource(Res.string.onb_step, index + 1, steps.size), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
         }
         when (step) {
-            Step.LANGUAGE -> StepPage(stringResource(Res.string.onb_language_title), stringResource(Res.string.onb_language_text), Res.string.onb_next, ::next) {
-                val shown = stringResource(Res.string.app_language)
-                app.learningLanguages.forEach { language ->
-                    Choice(selected = shown == language, onClick = { app.store.update { it.copy(language = language) } }) {
-                        Column {
-                            Text(LanguageNames.own(language), fontWeight = FontWeight.Black, fontSize = 18.sp)
-                            val names = app.availableCourses.explainedIn(language).map { LanguageNames.name(it.language) }
-                            Text(stringResource(Res.string.onb_language_courses, names.joinToString(", ")), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        }
-                    }
-                }
-            }
             Step.COURSE -> StepPage(stringResource(Res.string.course_pick_title), stringResource(Res.string.course_pick_sub), Res.string.onb_next, ::next) {
-                courses.forEach { info ->
-                    Choice(selected = info == course, onClick = { picked = info.id }) {
-                        Column {
-                            Text(LanguageNames.name(info.language), fontWeight = FontWeight.Black, fontSize = 18.sp)
-                            CourseSize(app, info)
-                        }
-                    }
-                }
+                SpokenLanguageChoice(app) { language -> app.store.update { it.copy(language = language) } }
+                courses.forEach { info -> CourseCard(app, info, selected = info == course) { picked = info.id } }
             }
             Step.GOAL -> StepPage(stringResource(Res.string.onb_goal_title), stringResource(Res.string.onb_goal_hint), Res.string.onb_next, ::next) {
                 listOf(
@@ -116,7 +97,7 @@ fun OnboardingScreen(app: AppController) {
     }
 }
 
-private enum class Step { LANGUAGE, COURSE, GOAL, REMINDER }
+private enum class Step { COURSE, GOAL, REMINDER }
 
 /** "Hello" in the languages the learner can choose. */
 private val GREETINGS = mapOf("en" to "Hello", "es" to "¡Hola!", "pl" to "Cześć!")

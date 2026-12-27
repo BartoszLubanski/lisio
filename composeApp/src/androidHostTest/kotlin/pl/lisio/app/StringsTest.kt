@@ -33,8 +33,14 @@ class StringsTest {
     fun englishTextsAreTranslated() {
         val left = (texts(files.getValue("en")).toList() + arrays(files.getValue("en")).map { it.key to it.value.joinToString() })
             .filter { (_, text) -> text.any { it in "ąćęłńśźżĄĆĘŁŃŚŹŻ" } || text.isBlank() }
-            .filter { (key, text) -> key !in explainPolish || text.isBlank() }
+            .filter { (key, text) -> key !in explainPolish + "speak_pl" || text.isBlank() }
         assertEquals(emptyList(), left)
+    }
+
+    /** "Mówię po polsku" and "I speak English": everybody looks for their own language, whatever the app is in now (#286). */
+    @Test
+    fun theChoiceOfTheLanguageIsTheSameInBothLanguages() {
+        for (key in listOf("speak_pl", "speak_en")) assertEquals(texts(files.getValue("en")).getValue(key), texts(files.getValue("pl"))[key])
     }
 
     /** Texts with a number must not depend on the language of the device (#122). */

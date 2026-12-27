@@ -143,12 +143,13 @@ private fun TopBar(app: AppController, onLevels: () -> kotlin.Unit) {
     val st = app.st
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val full = LanguageNames.name(app.courseInfo.language)
-        val name = if (maxWidth < 350.dp || LocalDensity.current.fontScale > 1.05f) app.courseInfo.language.uppercase() else full
+        val name = if (maxWidth < 400.dp || LocalDensity.current.fontScale > 1.05f) "" else "$full " // the flags say it on a small screen
         val change = stringResource(Res.string.cd_change_level)
         Row(Modifier.fillMaxWidth().height(TOP_BAR).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) {
                 Chip(Modifier.clickable(onClickLabel = change, role = Role.Button, onClick = onLevels)) {
-                    Text("$name ${st.level}", Modifier.weight(1f, fill = false).says("$full ${st.level}"), fontWeight = FontWeight.ExtraBold, fontSize = fixedSp(15f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    CourseFlag(app.courseInfo, 34.dp, C.Surface)
+                    Text("$name${st.level}", Modifier.weight(1f, fill = false).says("$full ${st.level}"), fontWeight = FontWeight.ExtraBold, fontSize = fixedSp(15f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     LisIcon(LisIcons.ChevronDown, C.Muted, 18.dp)
                 }
             }
@@ -408,8 +409,10 @@ private fun ProfileTab(app: AppController) {
     app.auth?.let { AccountCard(app, it) }
     LearningStats(app)
     SectionCard {
-        LearningLanguageChoice(app)
-        Text(stringResource(Res.string.profile_course), fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+        Text(stringResource(Res.string.profile_course_language), fontWeight = FontWeight.Black)
+        Text(stringResource(Res.string.profile_course_language_sub), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(bottom = 10.dp))
+        SpokenLanguageChoice(app) { app.learnIn(it) }
+        Spacer(Modifier.height(10.dp))
         CourseChoices(app)
     }
     SectionCard {

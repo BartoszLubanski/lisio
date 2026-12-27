@@ -116,6 +116,7 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | Polish as a target language: answer checking and content tools (#231) | M | ✅ |
 | Polish A1 for English speakers, plan and pilot of three units (#232) | L | ✅ to be read by the maintainer |
 | One choice of the language to learn in, for the interface and the courses; the pilot offered as beta (#284) | M | ✅ |
+| One screen to choose a course, with flags of both its languages (#286) | S | ✅ |
 | Polish A1 for English speakers, units 4–48 ([plan](03-course-content.md#polish-a1-for-english-speakers)) | L | ⬜ after the pilot is read |
 
 ## Stage 2: Desktop

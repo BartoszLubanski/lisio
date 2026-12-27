@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 class LevelsTest : ScreenShots() {
     private val first = course.copy(units = course.units.dropLast(3))
     private val second = course.copy(level = "A2", units = course.units.takeLast(3), exam = null)
-    private val info = CourseInfo("en", "GB", listOf(LevelFile("A1", ""), LevelFile("A2", ""), LevelFile("B1", "", visible = false)))
+    private val info = CourseInfo("en", listOf(LevelFile("A1", ""), LevelFile("A2", ""), LevelFile("B1", "", visible = false)))
 
     private fun onSecondLevel(): AppController {
         val services = FakeServices(null)

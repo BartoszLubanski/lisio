@@ -28,17 +28,17 @@ class OnboardingTest : ScreenShots() {
     }
 
     @Test fun withoutRemindersTheGoalIsTheLastStep() {
-        val (done, _) = walk(FakeServices(), "Zacznij", "Dalej", "Dalej", "Dalej")
+        val (done, _) = walk(FakeServices(), "Zacznij", "Dalej", "Dalej")
         assertTrue(done)
     }
 
     @Test fun withRemindersTheirHourIsAsked() {
         val services = FakeServices().apply { remindersAvailable = true }
-        val (done, texts) = walk(services, "Zacznij", "Dalej", "Dalej", "Dalej")
+        val (done, texts) = walk(services, "Zacznij", "Dalej", "Dalej")
         assertFalse(done)
         assertTrue("Włącz przypomnienia" in texts, "$texts")
         assertEquals(null, services.reminder)
-        val (finished, _) = walk(services, "Zacznij", "Dalej", "Dalej", "Dalej", "Nie teraz")
+        val (finished, _) = walk(services, "Zacznij", "Dalej", "Dalej", "Nie teraz")
         assertTrue(finished)
     }
 }

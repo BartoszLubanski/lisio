@@ -71,6 +71,8 @@ Desktop and web task names come from the Kotlin and Compose plugins; `./gradlew 
   AGP up to 9.4.1; Android Studio Panda 2 opens projects with AGP up to 9.1; AGP 9.1 needs Gradle 9.3.1 or newer; Compose 1.13 and `androidx.core` 1.20
   need AGP 9.1 and compileSdk 37. That is why Dependabot does not propose new AGP versions, and a Gradle update needs a look at Kotlin's limit.
 - An update is a separate pull request with a full manual test on Android.
+- Ktor pins the npm package `ws` to a version with known vulnerabilities, so [`build.gradle.kts`](../build.gradle.kts) overrides it (#318). The browser never runs it. With every new Ktor
+  check whether the override can go; after any change of npm packages run `./gradlew kotlinWasmUpgradePackageLock`.
 - `targetSdk` is raised before the Google Play deadline (usually every year in August). It is 36 now (#186), required for new apps since 2026-08-31. With every change check on an emulator with that API: system bars, keyboard, back button and back gesture, rotation, notifications.
   At the same time look at the minimum versions ([ADR-0014](adr/0014-minimum-system-versions.md)).
 
@@ -94,7 +96,7 @@ Checks run in two places (#134):
 | PR title | ubuntu-latest | `#<issue> <type>(<scope>): <summary>`, separate workflow | ✅ |
 | Web page | ubuntu-latest | separate workflow [`pages.yml`](../.github/workflows/pages.yml), on a push to `main`: `wasmJsBrowserDistribution` → GitHub Pages | ✅ |
 | CodeQL | ubuntu-latest | separate workflow [`codeql.yml`](../.github/workflows/codeql.yml), when a workflow, a script or the web page changes, and every Monday: GitHub's code scanner | ✅, without the Kotlin code (below) |
-| Dependency graph | ubuntu-latest | separate workflow [`dependency-graph.yml`](../.github/workflows/dependency-graph.yml), on a push to `main` that changes the build files: tells GitHub which libraries the app uses | ✅ |
+| Dependency graph | ubuntu-latest | separate workflow [`dependency-graph.yml`](../.github/workflows/dependency-graph.yml), on a push to `main` that changes the build files: tells GitHub which libraries are inside the app | ✅ |
 | Desktop installers | Windows, macOS, Linux | on a version tag: installers → GitHub Releases | planned (#25) |
 | `release-android` (stage 6) | ubuntu-latest | on a version tag: signed AAB → a Google Play testing track | planned |
 
@@ -116,7 +118,7 @@ The files are in the repository, the switches are in the settings and only the m
 |---|---|---|
 | Private vulnerability reporting | Settings → Advanced Security | the form that [`SECURITY.md`](../SECURITY.md) links to |
 | Dependency graph | Settings → Advanced Security | the list of libraries; GitHub does not read Gradle files, so `dependency-graph.yml` sends it. Without the switch that workflow fails |
-| Dependabot alerts and security updates | Settings → Advanced Security | a warning and a pull request when a library has a known vulnerability. "Runtime" libraries are inside the app and matter most, "development" ones only build and test it |
+| Dependabot alerts and security updates | Settings → Advanced Security | a warning and a pull request when a library has a known vulnerability. Only libraries inside the app are on the list. The tools of the build and the tests are left out on purpose (#318): they come with AGP and Kotlin, Dependabot cannot update them one by one, and their alerts would hide the important ones. A new version of a plugin brings newer ones |
 | Secret scanning and push protection | Settings → Advanced Security | stops a push that contains a password or a private key. The Firebase web key in `account/Firebase.kt` is public on purpose (it only names the project): close such an alert |
 | Code scanning | `codeql.yml` | reads workflows, scripts and the web page. **Not the app:** CodeQL supports Kotlin up to 2.4.2x, the app uses 2.5 (December 2026). Check again when CodeQL is updated |
 | Rules for `main` | Settings → Rules → Rulesets → New ruleset → Import a ruleset → [`main.json`](../.github/rulesets/main.json) | changes only through a pull request with green "All checks", squash merge, no force push, no deletion. After a change in the settings export the file again |

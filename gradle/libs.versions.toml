@@ -7,6 +7,8 @@ androidx-core = "1.20.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.13.0"
 ktor = "3.6.3"
+# npm package of the web version, see build.gradle.kts
+ws = "8.23.4"
 android-compileSdk = "37"
 android-minSdk = "31"
 android-targetSdk = "36"

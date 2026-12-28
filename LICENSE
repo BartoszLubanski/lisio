@@ -1,0 +1,20 @@
+Copyright (c) 2026 Bartosz Lubański. All rights reserved.
+
+The source code, the course content, the illustrations and the documentation in
+this repository are published for portfolio purposes. This is not an open-source
+license.
+
+You may view this repository, and fork it on GitHub as far as the GitHub Terms of
+Service allow. Any other use, such as copying, changing, publishing or
+distributing the material or parts of it, needs the prior written permission of
+the copyright holder.
+
+The material is provided "as is", without warranty of any kind. The copyright
+holder is not liable for any damage that results from its use.
+
+Material of other authors keeps its own license:
+
+- Nunito font: SIL Open Font License 1.1, see
+  composeApp/src/commonMain/composeResources/files/licenses/nunito-ofl.txt
+- Gradle Wrapper (gradlew, gradlew.bat, gradle/wrapper): Apache License 2.0
+- Libraries downloaded during the build: the licenses of their authors

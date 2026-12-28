@@ -1,6 +1,8 @@
 # Lisio: learn English and Spanish
 
 [![CI](https://github.com/BartoszLubanski/lisio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BartoszLubanski/lisio/actions/workflows/ci.yml)
+[![Web page](https://github.com/BartoszLubanski/lisio/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/BartoszLubanski/lisio/actions/workflows/pages.yml)
+[![CodeQL](https://github.com/BartoszLubanski/lisio/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/BartoszLubanski/lisio/actions/workflows/codeql.yml)
 
 A language-learning app for Polish speakers, built with **Kotlin Multiplatform** and **Compose Multiplatform**.
 One codebase runs on Android, on the desktop and in the browser. The lessons work offline, and there are no ads.
@@ -216,5 +218,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Rules for the AI coding agent are in [CL
 
 ## License
 
-No open-source license: **all rights reserved**. The code and course content are published for portfolio purposes;
-see [CONTRIBUTING.md](CONTRIBUTING.md#license).
+No open-source license: **all rights reserved**, see [LICENSE](LICENSE). The code and course content are published for portfolio purposes.
+
+Found a security problem? Please report it privately, as described in [SECURITY.md](SECURITY.md).

@@ -1,0 +1,58 @@
+name: Dependency graph
+
+# Tells GitHub which libraries the app uses: Insights → Dependency graph. GitHub does not read Gradle files itself,
+# and without the list Dependabot cannot warn about a library with a known vulnerability.
+# Needs Settings → Advanced Security → Dependency graph. A pull request that changes this file only makes the list, it never sends it.
+# Actions are pinned to commit hashes; Dependabot updates them (.github/dependabot.yml).
+on:
+  push:
+    branches: [main]
+    paths: ["gradle/**", "**.gradle.kts", gradle.properties, .github/workflows/dependency-graph.yml]
+  pull_request:
+    paths: [.github/workflows/dependency-graph.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: dependency-graph-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    name: List the libraries
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use the JDK 17 of the runner image
+        run: |
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+      - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+          dependency-graph: generate-and-upload
+          artifact-retention-days: 7
+        env:
+          # Libraries inside the published app count as "runtime", tools of the build and the tests as "development".
+          DEPENDENCY_GRAPH_RUNTIME_INCLUDE_CONFIGURATIONS: "(release|beta|desktop|wasmJs)RuntimeClasspath"
+
+  submit:
+    name: Send the list to GitHub
+    if: github.ref == 'refs/heads/main'
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Only this job may write to the repository, and it runs no code of the project.
+    permissions:
+      contents: write
+    steps:
+      - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+          dependency-graph: download-and-submit

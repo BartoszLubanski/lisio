@@ -1,7 +1,8 @@
 name: Dependency graph
 
-# Tells GitHub which libraries the app uses: Insights → Dependency graph. GitHub does not read Gradle files itself,
+# Tells GitHub which libraries are inside the app: Insights → Dependency graph. GitHub does not read Gradle files itself,
 # and without the list Dependabot cannot warn about a library with a known vulnerability.
+# Tools of the build and the tests are left out: they come with the plugins (AGP, Kotlin), so only a new plugin can update them (#318).
 # Needs Settings → Advanced Security → Dependency graph. A pull request that changes this file only makes the list, it never sends it.
 # Actions are pinned to commit hashes; Dependabot updates them (.github/dependabot.yml).
 on:
@@ -38,9 +39,7 @@ jobs:
           cache-provider: basic
           dependency-graph: generate-and-upload
           artifact-retention-days: 7
-        env:
-          # Libraries inside the published app count as "runtime", tools of the build and the tests as "development".
-          DEPENDENCY_GRAPH_RUNTIME_INCLUDE_CONFIGURATIONS: "(release|beta|desktop|wasmJs)RuntimeClasspath"
+          dependency-graph-include-configurations: "(release|beta|desktop|wasmJs)RuntimeClasspath"
 
   submit:
     name: Send the list to GitHub

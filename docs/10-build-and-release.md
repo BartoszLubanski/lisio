@@ -93,6 +93,8 @@ Checks run in two places (#134):
 | All checks | ubuntu-latest | green only when every job above succeeded (iOS may be skipped); **the one check to require in branch protection** | ✅ |
 | PR title | ubuntu-latest | `#<issue> <type>(<scope>): <summary>`, separate workflow | ✅ |
 | Web page | ubuntu-latest | separate workflow [`pages.yml`](../.github/workflows/pages.yml), on a push to `main`: `wasmJsBrowserDistribution` → GitHub Pages | ✅ |
+| CodeQL | ubuntu-latest | separate workflow [`codeql.yml`](../.github/workflows/codeql.yml), when a workflow, a script or the web page changes, and every Monday: GitHub's code scanner | ✅, without the Kotlin code (below) |
+| Dependency graph | ubuntu-latest | separate workflow [`dependency-graph.yml`](../.github/workflows/dependency-graph.yml), on a push to `main` that changes the build files: tells GitHub which libraries the app uses | ✅ |
 | Desktop installers | Windows, macOS, Linux | on a version tag: installers → GitHub Releases | planned (#25) |
 | `release-android` (stage 6) | ubuntu-latest | on a version tag: signed AAB → a Google Play testing track | planned |
 
@@ -104,7 +106,20 @@ Rules for workflows: read-only permissions by default, actions pinned to commit 
 only through environment variables, never pasted into a script. Java comes from the runner image and is not downloaded.
 
 [Dependabot](../.github/dependabot.yml) opens grouped updates once a month: Kotlin and Compose together, other libraries, GitHub Actions.
-Its titles carry no issue number. GitHub's security features are left for later (#143).
+Its titles carry no issue number.
+
+### Security features of GitHub (#143)
+
+The files are in the repository, the switches are in the settings and only the maintainer can turn them.
+
+| Feature | Where | What it does |
+|---|---|---|
+| Private vulnerability reporting | Settings → Advanced Security | the form that [`SECURITY.md`](../SECURITY.md) links to |
+| Dependency graph | Settings → Advanced Security | the list of libraries; GitHub does not read Gradle files, so `dependency-graph.yml` sends it. Without the switch that workflow fails |
+| Dependabot alerts and security updates | Settings → Advanced Security | a warning and a pull request when a library has a known vulnerability. "Runtime" libraries are inside the app and matter most, "development" ones only build and test it |
+| Secret scanning and push protection | Settings → Advanced Security | stops a push that contains a password or a private key. The Firebase web key in `account/Firebase.kt` is public on purpose (it only names the project): close such an alert |
+| Code scanning | `codeql.yml` | reads workflows, scripts and the web page. **Not the app:** CodeQL supports Kotlin up to 2.4.2x, the app uses 2.5 (December 2026). Check again when CodeQL is updated |
+| Rules for `main` | Settings → Rules → Rulesets → New ruleset → Import a ruleset → [`main.json`](../.github/rulesets/main.json) | changes only through a pull request with green "All checks", squash merge, no force push, no deletion. After a change in the settings export the file again |
 
 ## 5. Signing and publishing
 

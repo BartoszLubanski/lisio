@@ -2,6 +2,7 @@
 
 Lisio is a portfolio project built to commercial standards. This guide describes how work is planned,
 written, reviewed and merged. It applies to everyone, including the maintainer.
+In issues and pull requests the [code of conduct](CODE_OF_CONDUCT.md) applies. Security problems are reported [privately](SECURITY.md).
 
 ## Language policy
 
@@ -147,7 +148,7 @@ The repository is set up so an AI coding agent (Claude Code) can deliver issues 
 
 ## License
 
-This repository has **no open-source license**: all rights reserved. The code and the course content
+This repository has **no open-source license**: all rights reserved, see [LICENSE](LICENSE). The code and the course content
 are published for portfolio purposes. You may view the code, but copying, redistributing or reusing it
 requires the author's permission. Contributions are accepted only by agreement with the author.
 

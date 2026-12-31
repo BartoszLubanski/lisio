@@ -12,6 +12,7 @@ import pl.lisio.app.data.Changed
 import pl.lisio.app.data.LoadProblem
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Achievements
+import pl.lisio.app.logic.CoursePath
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.Journal
@@ -274,63 +275,18 @@ class AppController(
 
     // ---------- progress ----------
     // [st] is the state in the middle of a change, see [reward]
-    fun isDone(ui: Int, l: Int, st: AppState = this.st) = course?.let { Memory.lessonKey(it, ui, l) in st.done } == true
+    private fun path(st: AppState = this.st): CoursePath? = course?.let { CoursePath(it, st) }
 
-    /** Numbers of the steps of a unit, in the order of the path. */
-    fun steps(ui: Int): List<Int> = course?.units?.getOrNull(ui)?.let(UnitSteps::of).orEmpty()
-    fun stepsDone(ui: Int): Int = steps(ui).count { isDone(ui, it) }
-
-    /** Everything the unit has is done. */
-    fun unitDone(ui: Int, st: AppState = this.st) = steps(ui).all { isDone(ui, it, st) }
-
-    /** The six lessons are done: the next unit opens, and the mastery check of this one is planned. */
-    fun lessonsDone(ui: Int, st: AppState = this.st) = (0 until LESSONS_PER_UNIT).all { isDone(ui, it, st) }
-
-    /** A lesson waits for the lesson before it. The other steps wait for what stands before them, or for all the lessons. */
-    fun available(ui: Int, l: Int): Boolean {
-        if (st.unlockAll || isDone(ui, l)) return true
-        if (l >= LESSONS_PER_UNIT) return lessonsDone(ui) || steps(ui).takeWhile { it != l }.all { isDone(ui, it) }
-        val g = ui * LESSONS_PER_UNIT + l
-        if (g == 0) return true
-        return isDone((g - 1) / LESSONS_PER_UNIT, (g - 1) % LESSONS_PER_UNIT)
-    }
-
-    /**
-     * The next thing on the path. Units left behind are asked only for their lessons: what they got later (a text, a test) waits there
-     * and does not call anybody back. With everything unlocked it goes on from the lesson chosen last, wherever it is (#293).
-     */
-    fun firstOpen(): Pair<Int, Int>? {
-        val c = course ?: return null
-        if (st.unlockAll) {
-            val path = c.units.indices.flatMap { ui -> steps(ui).map { ui to it } }
-            val from = path.indexOf(lastLesson ?: lastDone(c)).coerceAtLeast(0)
-            return path.drop(from).firstOrNull { (ui, l) -> !isDone(ui, l) }
-                ?: path.take(from).firstOrNull { (ui, l) ->
-                    l < LESSONS_PER_UNIT && !isDone(ui, l)
-                }
-        }
-        val reached = c.units.indices.lastOrNull { ui -> (0 until LESSONS_PER_UNIT).any { isDone(ui, it) } } ?: 0
-        for (ui in c.units.indices) for (l in steps(ui)) if (!isDone(ui, l) && (l < LESSONS_PER_UNIT || ui >= reached)) return ui to l
-        return null
-    }
+    fun isDone(ui: Int, l: Int, st: AppState = this.st) = path(st)?.isDone(ui, l) == true
+    fun steps(ui: Int): List<Int> = path()?.steps(ui).orEmpty()
+    fun stepsDone(ui: Int): Int = path()?.stepsDone(ui) ?: 0
+    fun unitDone(ui: Int, st: AppState = this.st) = path(st)?.unitDone(ui) != false
+    fun lessonsDone(ui: Int, st: AppState = this.st) = path(st)?.lessonsDone(ui) == true
+    fun available(ui: Int, l: Int): Boolean = path()?.available(ui, l) == true
+    fun firstOpen(): Pair<Int, Int>? = path()?.next(chosen = lastLesson)
 
     /** The lesson opened last in this level since the start of the app, also one that was left. */
     private var lastLesson: Pair<Int, Int>? = null
-
-    /** The lesson finished last in this level: a set keeps the order in which its items came. */
-    private fun lastDone(c: Course): Pair<Int, Int>? {
-        val units = c.units.withIndex().associate { (ui, u) -> u.id to ui }
-        return st.done.reversed().firstNotNullOfOrNull { key ->
-            units[key.substringBeforeLast('#')]?.let { ui ->
-                key
-                    .substringAfterLast('#')
-                    .toIntOrNull()
-                    ?.let {
-                        ui to it
-                    }
-            }
-        }
-    }
 
     fun dueCount(): Int = Memory.dueKeys(st, known, now()).size
 
@@ -371,28 +327,18 @@ class AppController(
 
     /** Listening / speaking tasks put off in this level. */
     fun postponed(skill: QuietSkill): Int = course?.let { Postponed.keys(st, it, skill).size } ?: 0
-    fun postponedCount(st: AppState = this.st): Int = course?.let { Postponed.count(st, it) } ?: 0
+    fun postponedCount(): Int = path()?.postponed ?: 0
 
-    /**
-     * The exam is passed, or (without an exam) every lesson is done and nothing is put off. Never in a course
-     * whose level is still being written.
-     */
-    fun levelFinished(st: AppState = this.st): Boolean {
-        val c = course ?: return false
-        if (!courseInfo.complete) return false
-        return if (c.exam != null) !examPending(st) else c.units.indices.all { lessonsDone(it, st) } && postponedCount(st) == 0
-    }
-
-    /** The final exam opens only when nothing is put off; an exam passed before stays open for another try. */
-    fun finalExamLocked(): Boolean = examPending() && postponedCount() > 0
+    /** Never true in a course whose level is still being written. */
+    fun levelFinished(st: AppState = this.st): Boolean = courseInfo.complete && path(st)?.finished == true
+    fun finalExamLocked(): Boolean = path()?.examLocked == true
 
     /** Mistake type that keeps coming back, if any (#115). */
     fun frequentMistake(): MistakeType? = if (course == null) null else Mistakes.frequent(st)
 
     fun startCatchUp() = startSession(if (postponed(QuietSkill.LISTEN) > 0) SessionKind.CATCH_UP_LISTEN else SessionKind.CATCH_UP_SPEAK)
 
-    /** The level has a final exam and the learner has not passed it. */
-    fun examPending(st: AppState = this.st): Boolean = course?.let { it.exam != null && !Exam.passed(st, Exam.key(it, null)) } == true
+    fun examPending(): Boolean = path()?.examPending == true
 
     fun startPlan(p: Plan = plan()) {
         when (p) {

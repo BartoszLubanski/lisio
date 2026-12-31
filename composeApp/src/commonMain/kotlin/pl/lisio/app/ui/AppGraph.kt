@@ -8,5 +8,6 @@ import pl.lisio.app.platform.PlatformServices
 class AppGraph(private val platform: PlatformServices, private val store: Store) {
     fun stats() = StatsViewModel(store.progress, store::today, platform::nowMillis)
     fun achievements() = AchievementsViewModel(store.progress)
+    fun courseMap(course: Course, chosen: () -> Pair<Int, Int>?) = CourseMapViewModel(store.progress, course, chosen)
     fun word(course: Course, unit: Int, word: Int) = WordViewModel(store.progress, course, unit, word, platform.tts, platform::nowMillis)
 }

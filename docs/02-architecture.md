@@ -98,7 +98,7 @@ flowchart TD
 - **Long lists** are lazy (`ListTab` in `HomeScreen.kt`), because a decoded picture takes about 1 MB. Filter the data before the list is built. Never leave a composable loop early (`return@forEach`) for hidden rows: the state of the rows gets mixed up and the app crashes (#216).
 - **Navigation**: `Navigator` ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Navigator.kt)) holds the open tab and the stack of screens over it, `App.kt` draws the top one. A page (a word, the statistics) goes on the stack with `open`,
   and a task or its result replaces the whole stack with `start`, because nobody goes back into a finished lesson. `AppController.back()` is the one way back for the button, the gesture, Esc and the browser: it asks first when answers would be lost.
-- **ViewModels** (step 8, in progress): the statistics, the achievements and a word have one. It turns the progress (`Store.progress`, a `StateFlow`) into an `XxxUiState`,
+- **ViewModels** (step 8, in progress): the statistics, the achievements, a word and the course map have one. It turns the progress (`Store.progress`, a `StateFlow`) into an `XxxUiState`,
   and the screen gets only that state and functions. It lives as long as its screen is on the stack of `Navigator`. The other screens still get `AppController`.
 - **DI** is manual: the platform passes `PlatformServices` to `App()`, `AppGraph` creates the ViewModels and `AppController` the rest.
 - **Account** (#212): screens know only `AuthRepository`. `FirebaseAuth` implements it with the web API of Firebase Authentication and Ktor

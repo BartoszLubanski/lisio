@@ -286,7 +286,8 @@ class AppController(
     fun firstOpen(): Pair<Int, Int>? = path()?.next(chosen = lastLesson)
 
     /** The lesson opened last in this level since the start of the app, also one that was left. */
-    private var lastLesson: Pair<Int, Int>? = null
+    var lastLesson: Pair<Int, Int>? = null
+        private set
 
     fun dueCount(): Int = Memory.dueKeys(st, known, now()).size
 

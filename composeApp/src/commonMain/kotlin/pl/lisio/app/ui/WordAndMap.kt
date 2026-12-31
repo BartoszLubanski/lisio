@@ -306,14 +306,28 @@ fun CourseMapScreen(app: AppController) {
         app.goHome()
         return
     }
-    val n = course.units.size
-    val unitsDone = course.units.indices.count { app.unitDone(it) }
-    val fo = app.firstOpen()
+    val state by app.nav.model { app.graph.courseMap(course, app::lastLesson) }.state.collectAsStateWithLifecycle()
+    CourseMapScreen(
+        state,
+        language = LanguageNames.name(app.courseInfo.language),
+        onBack = app::leavePage,
+        onUnit = {
+            app.pathFocus = it
+            app.nav.home(Tab.Learn)
+        },
+    )
+}
+
+@Composable
+fun CourseMapScreen(state: CourseMapUiState, language: String, onBack: () -> kotlin.Unit, onUnit: (Int) -> kotlin.Unit) {
+    val n = state.units.size
+    val unitsDone = state.unitsDone
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         BackHeader(
             stringResource(Res.string.map_title),
-            counted(Res.array.map_sub, n, LanguageNames.name(app.courseInfo.language), app.st.level, n),
-        ) { app.leavePage() }
+            counted(Res.array.map_sub, n, language, state.level, n),
+            onBack = onBack,
+        )
         Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             ProgressBar(unitsDone.toFloat() / maxOf(1, n), Modifier.weight(1f), height = 10.dp)
             Spacer(Modifier.width(10.dp))
@@ -328,19 +342,15 @@ fun CourseMapScreen(app: AppController) {
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            course.units.forEachIndexed { ui, u ->
-                u.sec?.let { sec ->
+            state.units.forEachIndexed { ui, u ->
+                u.section?.let { sec ->
                     Row(Modifier.padding(top = if (ui == 0) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Label(sec)
                         Spacer(Modifier.width(8.dp))
                         Box(Modifier.weight(1f).height(1.dp).background(C.Line))
                     }
                 }
-                val done = app.unitDone(ui)
-                val current = fo?.first == ui
-                val locked = !app.available(ui, 0)
-                val steps = app.steps(ui)
-                val stepsDone = app.stepsDone(ui)
+                val current = u.now != null
                 val shape = RoundedCornerShape(20.dp)
                 Row(
                     Modifier
@@ -351,21 +361,19 @@ fun CourseMapScreen(app: AppController) {
                             if (current) 2.dp else 1.dp,
                             if (current) C.Primary else C.Line,
                             shape,
-                        ).clickable(role = Role.Button, enabled = !locked) {
-                            app.pathFocus = ui
-                            app.nav.home(Tab.Learn)
-                        }.padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
+                        ).clickable(role = Role.Button, enabled = !u.locked) { onUnit(ui) }
+                        .padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TopicCover(u.cover, Modifier.size(84.dp, 58.dp).alpha(if (locked) 0.6f else 1f), corner = 13.dp)
+                    TopicCover(u.cover, Modifier.size(84.dp, 58.dp).alpha(if (u.locked) 0.6f else 1f), corner = 13.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("${ui + 1} · ${u.title}", fontWeight = FontWeight.Black, autoSize = WholeWords(16.sp), fontSize = 16.sp)
                         Text(
                             when {
-                                done -> stringResource(Res.string.map_unit_done, steps.size)
-                                current -> stringResource(Res.string.map_unit_now, steps.indexOf(fo?.second) + 1, steps.size)
-                                else -> stringResource(Res.string.map_unit_lessons, steps.size)
+                                u.done -> stringResource(Res.string.map_unit_done, u.steps)
+                                u.now != null -> stringResource(Res.string.map_unit_now, u.now, u.steps)
+                                else -> stringResource(Res.string.map_unit_lessons, u.steps)
                             },
                             color = C.Muted,
                             fontWeight = FontWeight.Bold,
@@ -373,9 +381,9 @@ fun CourseMapScreen(app: AppController) {
                         )
                     }
                     when {
-                        done -> DoneMark(28.dp)
-                        locked -> LisIcon(LisIcons.Lock, C.Muted, 20.dp, stringResource(Res.string.map_cd_locked))
-                        current || stepsDone > 0 -> Pill("${stepsDone * 100 / steps.size}%", C.PrimaryLight, C.PrimaryDeep)
+                        u.done -> DoneMark(28.dp)
+                        u.locked -> LisIcon(LisIcons.Lock, C.Muted, 20.dp, stringResource(Res.string.map_cd_locked))
+                        current || u.stepsDone > 0 -> Pill("${u.stepsDone * 100 / u.steps}%", C.PrimaryLight, C.PrimaryDeep)
                     }
                 }
             }

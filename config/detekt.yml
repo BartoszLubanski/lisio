@@ -1,0 +1,67 @@
+# Rules for the Kotlin code (#138), on top of the defaults of detekt: https://detekt.dev/docs/rules/style
+# Every rule switched off here has a reason; findings older than the check are in detekt-baseline.xml.
+
+complexity:
+  # Screens and the rules of the course are many small functions side by side; the size of files is watched in reviews.
+  TooManyFunctions:
+    active: false
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ["Composable"]
+  # Files are named after their subject, and platform files end with the platform: BackHandler.desktop.kt.
+  MatchingDeclarationName:
+    active: false
+  # expect/actual files keep the package of the shared code, also when their folder is higher.
+  InvalidPackageDeclaration:
+    active: false
+
+style:
+  MaxLineLength:
+    maxLineLength: 140
+  # Sizes in dp, points and days of the memory boxes: the name of the parameter says what the number is.
+  MagicNumber:
+    active: false
+  # Android Studio joins more than five imports of one package, and Compose needs dozens.
+  WildcardImport:
+    active: false
+  # Early returns keep the rules flat.
+  ReturnCount:
+    active: false
+
+ktlint:
+  # The same as style > MaxLineLength.
+  MaximumLineLength:
+    active: false
+  # The same as style > WildcardImport.
+  NoWildcardImports:
+    active: false
+  # The same as naming > MatchingDeclarationName.
+  Filename:
+    active: false
+  ArgumentListWrapping:
+    maxLineLength: 140
+  BinaryExpressionWrapping:
+    maxLineLength: 140
+  ClassSignature:
+    maxLineLength: 140
+  ContextParameterListWrapping:
+    maxLineLength: 140
+  FunctionExpressionBody:
+    maxLineLength: 140
+  FunctionLiteral:
+    maxLineLength: 140
+  FunctionReturnTypeSpacing:
+    maxLineLength: 140
+  FunctionSignature:
+    maxLineLength: 140
+  ParameterListSpacing:
+    maxLineLength: 140
+  ParameterListWrapping:
+    maxLineLength: 140
+  ParameterWrapping:
+    maxLineLength: 140
+  PropertyWrapping:
+    maxLineLength: 140
+  Wrapping:
+    maxLineLength: 140

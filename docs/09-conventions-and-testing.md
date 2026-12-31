@@ -69,6 +69,7 @@ pl.lisio.app
 | Content | validation of every package ([03](03-course-content.md#44-validation)) | `commonTest` / `androidHostTest` | `kotlin.test` + JSON loading | 100% of packages |
 | Migrations | saved JSON of an old version → new | `commonTest` | `kotlin.test` | every migration |
 | Account and sync | sign-in, exchange of progress, access errors | `desktopTest` | `FakeFirestore`: a small HTTP server on localhost | every answer the app handles |
+| Look of the screens | 30 pictures compared with their references ([below](#reference-pictures-of-the-screens)) | `desktopTest` | `ReferenceScreensTest` | every kind of screen |
 | Screens | real screens drawn off-screen in 8 sizes, clicked and typed into, also in dark theme and with a large font | `desktopTest` | `TestScene`, `ScreenShots` | every screen |
 | ViewModels (planned, stage 3) | event → state | `commonTest` | `kotlinx-coroutines-test`, fake repositories | key flows (lesson, session) |
 | Manual | iOS, microphone, notifications, TTS | devices | checklist in [10](10-build-and-release.md#6-release-checklist) | before every release |
@@ -109,6 +110,26 @@ The drawn screens are saved in `composeApp/build/screens`. The pictures of the R
   their results at the end, which needs the larger heap set in `composeApp/build.gradle.kts`.
 - The tests of the real courses (`androidHostTest`) are not counted, so the true number is a bit higher.
 - A covered line was only run. Whether its result is checked, nobody measures.
+
+### Reference pictures of the screens
+
+30 screens are drawn and compared with the pictures in `composeApp/src/desktopTest/references`
+([`ReferenceScreensTest`](../composeApp/src/desktopTest/kotlin/pl/lisio/app/ReferenceScreensTest.kt), #139). They cover every kind of screen,
+the dark theme, a tablet, a wide window, a small phone with a large font and the English interface.
+
+- **CI compares**, in the job "Desktop tests and screenshots". A changed screen fails it. The page of the run lists what changed, and the artifact
+  `reference-screens` shows every changed screen before, after and with the difference in red.
+- **An unintended change**: repair the code.
+- **An intended change**: accept it in the same pull request, so the reviewer sees the old and the new picture among the changed files:
+
+  ```
+  python scripts/accept_screens.py    # takes the pictures from the last finished CI run of the branch; needs the GitHub CLI
+  ```
+
+- **On your computer the screens are only drawn** (`composeApp/build/reference-screens/drawn`), because Windows and macOS draw letters differently from Linux.
+  To compare two versions of the code on one computer, copy that folder and give its path in `LISIO_REFERENCES`.
+- **The same every time**: the clock stands still, chance has a fixed start (`AppController.rnd`) and nothing moves. A new screen in the test has to keep to that.
+- Differences of up to 3 of 255 shades and up to 20 pixels are ignored.
 
 ### Test conventions
 

@@ -136,7 +136,7 @@ What may interest a developer:
 - **Saved progress is versioned.** Every change of the format has a migration, a test and a copy made before it ([05](docs/05-data-and-state.md#4-migrations)).
 - **Firebase without its SDK:** accounts and sync use the web API through Ktor, so the same code works on every platform ([ADR-0011](docs/adr/0011-backend-accounts-and-sync.md)).
 - **Tests draw the real screens** without a device. The pictures on this page were made by [one of them](composeApp/src/desktopTest/kotlin/pl/lisio/app/ReadmePicturesTest.kt), with real answers typed and checked.
-- **CI** builds and tests Android, desktop and web on every pull request, checks the code style and the test coverage of the domain (at least 90%), and publishes the web version from `main` ([10](docs/10-build-and-release.md#4-continuous-integration)).
+- **CI** builds and tests Android, desktop and web on every pull request, checks the code style and the test coverage of the domain (at least 90%), compares 30 screens with reference pictures, and publishes the web version from `main` ([10](docs/10-build-and-release.md#4-continuous-integration)).
 
 Kotlin 2.5 · Compose Multiplatform 1.13 · Ktor · kotlinx.serialization · Kotlin/Wasm · Firebase Authentication and Firestore · GitHub Actions
 

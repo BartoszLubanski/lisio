@@ -230,7 +230,7 @@ class LessonController(
             val combo = state.combo
             if (speakOnOk != null && app.speaksAlone) app.platform.tts.speak(speakOnOk)
             if (combo == 5 || combo == 8 || combo == 12) app.showToast(text(Res.string.toast_combo, combo))
-            feedback = Feedback(true, text(PRAISE.random()), note = note, why = why, mnemonicWord = mnemonicWord)
+            feedback = Feedback(true, text(PRAISE.random(app.rnd)), note = note, why = why, mnemonicWord = mnemonicWord)
         } else {
             state = state.wrong(soft, guess = firstTime)
             val title = when {

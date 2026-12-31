@@ -168,8 +168,8 @@ internal fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx,
 
 @Composable
 internal fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, footer: FooterState) {
-    val left = remember { ex.pairs.shuffled() }
-    val right = remember { ex.pairs.shuffled() }
+    val left = remember { ex.pairs.shuffled(app.rnd) }
+    val right = remember { ex.pairs.shuffled(app.rnd) }
     val round = remember { MatchRound(ex.pairs.map { it.text }) }
     var version by remember { mutableStateOf(0) } // bumps after every pick, so the round's state is re-read
     var wrong by remember { mutableStateOf<Pair<String, String>?>(null) }

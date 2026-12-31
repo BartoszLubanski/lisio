@@ -14,6 +14,7 @@ import pl.lisio.app.data.DayStat
 import pl.lisio.app.data.Mem
 import pl.lisio.app.data.SkillMem
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.UnitSteps
 import pl.lisio.app.model.CourseCatalog

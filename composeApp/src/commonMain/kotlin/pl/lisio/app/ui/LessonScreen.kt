@@ -37,6 +37,7 @@ import pl.lisio.app.ai.ChatMsg
 import pl.lisio.app.ai.Prompts
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.ExTag
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.stripTags
 import pl.lisio.app.model.ReadQuestion

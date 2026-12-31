@@ -18,6 +18,8 @@ import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.LanguageProfile
 import pl.lisio.app.logic.LanguageProfiles
+import pl.lisio.app.logic.LessonEnd
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.Mastery
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.MistakeType
@@ -332,6 +334,7 @@ class AppController(
 
     /** Never true in a course whose level is still being written. */
     fun levelFinished(st: AppState = this.st): Boolean = courseInfo.complete && path(st)?.finished == true
+    internal fun lessonEnd() = LessonEnd(course ?: loaded, known, courseInfo.complete, store.today(), now())
     fun finalExamLocked(): Boolean = path()?.examLocked == true
 
     /** Mistake type that keeps coming back, if any (#115). */

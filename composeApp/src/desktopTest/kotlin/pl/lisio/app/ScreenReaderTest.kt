@@ -11,11 +11,11 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.getOrNull
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Grade
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.ui.AppController
 import pl.lisio.app.ui.LESSONS_PER_UNIT
 import pl.lisio.app.ui.LessonController
-import pl.lisio.app.ui.LessonMode
 import pl.lisio.app.ui.LessonScreen
 import pl.lisio.app.ui.LisTheme
 import pl.lisio.app.ui.LocalCourseLanguage

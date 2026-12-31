@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.model.Word
 import pl.lisio.app.resources.*

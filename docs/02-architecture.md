@@ -228,10 +228,9 @@ data class LessonState(val queue: List<Ex>, val repeats: Boolean, val heartsOn: 
 }
 ```
 
-Still in `LessonController`: XP, the texts of the feedback and what a finished lesson changes in the progress.
+What a finished lesson changes in the progress is in `logic/LessonEnd.kt`: it gets a `FinishedLesson` and returns the next progress with a `LessonOutcome` (the unit is done, the level is done, the check passed).
 
-The target: a `LessonOutcome` (XP, accuracy, time, answers) goes to `ProgressRepository` and `Gamification`.
-The result screen gets a ready object. This makes all lesson logic (hearts, repeating mistakes, "soft" mistakes in stories, the placement test) unit-testable.
+Still in `LessonController`: grading and saving a single answer, the texts of the feedback and of the result screen.
 
 ### Navigation
 

@@ -4,12 +4,12 @@ import pl.lisio.app.data.Mem
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.ExTag
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.UnitSteps
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.ui.AppController
-import pl.lisio.app.ui.LessonMode
 import pl.lisio.app.ui.Screen
 import pl.lisio.app.ui.ThemeMode
 import kotlin.test.Test

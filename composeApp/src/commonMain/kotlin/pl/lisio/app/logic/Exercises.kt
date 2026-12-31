@@ -286,7 +286,7 @@ class ExerciseFactory(
      */
     private fun skillToTrain(key: String): Skill {
         val m = st.mem[key]
-        if (m == null || m.b <= 1 && (m.s[Skill.RECOGNISE.code]?.b ?: 0) <= 1) return Skill.RECOGNISE
+        if (m == null || (m.b <= 1 && (m.s[Skill.RECOGNISE.code]?.b ?: 0) <= 1)) return Skill.RECOGNISE
         val byNeed = Memory.skillsByNeed(st, key)
         val off = mapOf(Skill.HEAR to !audioOn, Skill.SAY to !st.speak)
         if (off[byNeed.first()] == true) replaced += (if (byNeed.first() == Skill.HEAR) QuietSkill.LISTEN else QuietSkill.SPEAK) to key
@@ -380,7 +380,7 @@ class ExerciseFactory(
     )
 
     /** Label for the first encounter with a new word. */
-    private val NEW_TAG = ExTag.NewWord
+    private val newTag = ExTag.NewWord
 
     fun lesson(ui: Int, lesson: Int): List<Ex> = when (lesson) {
         0 -> grammarLesson(ui)
@@ -444,7 +444,7 @@ class ExerciseFactory(
             if (wd in seen) return word(t, ui, wd)
             seen += wd
             val easy = if (t == TYPE || t == DICTATION) (if (wd.pictured) PICK else CHOOSE) else t
-            return word(easy, ui, wd, NEW_TAG)
+            return word(easy, ui, wd, newTag)
         }
 
         fun task(kind: ExerciseKind): Ex? = when (kind) {
@@ -572,7 +572,7 @@ class ExerciseFactory(
                         val asked = EarlierMistake.askedFor(st, k)
                         when (r.type) {
                             'w' -> word(
-                                if (asked == Asked.WORD || asked == null && rnd.nextBoolean()) TYPE else CHOOSE,
+                                if (asked == Asked.WORD || (asked == null && rnd.nextBoolean())) TYPE else CHOOSE,
                                 r.unit,
                                 u(r.unit).words[r.index],
                             )

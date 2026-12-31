@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -196,9 +197,9 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
     val learnNew = fb != null && !fb.ok && fb.firstTime
     val bg by animateColorAsState(
         when {
-            fb == null -> C.Surface;
-            fb.ok -> C.OkLight;
-            learnNew -> C.PrimaryLight;
+            fb == null -> C.Surface
+            fb.ok -> C.OkLight
+            learnNew -> C.PrimaryLight
             else -> C.BadLight
         },
     )
@@ -225,15 +226,15 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
         Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
             if (fb != null) {
                 val accent = when {
-                    fb.ok -> C.OkDeep;
-                    learnNew -> C.PrimaryDeep;
+                    fb.ok -> C.OkDeep
+                    learnNew -> C.PrimaryDeep
                     else -> C.BadDeep
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LisIcon(
                         when {
-                            fb.ok -> LisIcons.Check;
-                            learnNew -> LisIcons.Star;
+                            fb.ok -> LisIcons.Check
+                            learnNew -> LisIcons.Star
                             else -> LisIcons.Close
                         },
                         accent,
@@ -295,6 +296,8 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
                             scope.launch {
                                 mnemonic = try {
                                     app.ai.send(Prompts.TEACHER, listOf(ChatMsg("user", Prompts.mnemonic(w.text, w.translation))), 200)
+                                } catch (e: CancellationException) {
+                                    throw e
                                 } catch (e: Exception) {
                                     e.message ?: ""
                                 }
@@ -314,20 +317,20 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
             Btn3D(
                 stringResource(
                     when {
-                        fb.ok -> Res.string.common_next;
-                        learnNew -> Res.string.common_remember;
+                        fb.ok -> Res.string.common_next
+                        learnNew -> Res.string.common_remember
                         else -> Res.string.common_understood
                     },
                 ),
                 Modifier.fillMaxWidth(),
                 color = when {
-                    fb.ok -> C.Ok;
-                    learnNew -> C.Primary;
+                    fb.ok -> C.Ok
+                    learnNew -> C.Primary
                     else -> C.Bad
                 },
                 shadow = when {
-                    fb.ok -> C.OkDark;
-                    learnNew -> C.PrimaryDark;
+                    fb.ok -> C.OkDark
+                    learnNew -> C.PrimaryDark
                     else -> C.BadDark
                 },
             ) { lc.next() }

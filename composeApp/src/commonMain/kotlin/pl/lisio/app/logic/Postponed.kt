@@ -13,8 +13,8 @@ fun Ex.needsListening(): Boolean =
     (this is Ex.Type && dictation) || (this is Ex.Build && listen) || this is Ex.PairEx || (this is Ex.Sq && byEar)
 fun Ex.needsSpeaking(): Boolean = this is Ex.Speak
 val Ex.quietSkill: QuietSkill? get() = when {
-    needsListening() -> QuietSkill.LISTEN;
-    needsSpeaking() -> QuietSkill.SPEAK;
+    needsListening() -> QuietSkill.LISTEN
+    needsSpeaking() -> QuietSkill.SPEAK
     else -> null
 }
 

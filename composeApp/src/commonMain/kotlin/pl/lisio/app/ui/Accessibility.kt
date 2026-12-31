@@ -193,8 +193,8 @@ private class PressOrRing(private val source: InteractionSource, private val pre
         coroutineScope.launch {
             source.interactions.collect {
                 when (it) {
-                    is FocusInteraction.Focus -> focused++;
-                    is FocusInteraction.Unfocus -> focused--;
+                    is FocusInteraction.Focus -> focused++
+                    is FocusInteraction.Unfocus -> focused--
                     else -> return@collect
                 }
                 update()

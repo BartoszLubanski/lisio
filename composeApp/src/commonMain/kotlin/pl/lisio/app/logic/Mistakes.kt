@@ -116,6 +116,7 @@ internal object Mistakes {
     private val PREPOSITIONS = setOf("in", "on", "at", "to", "for", "from", "by", "with", "of", "about")
     private val SUBJECTS = setOf("i", "you", "he", "she", "it", "we", "they", "there")
     private val THIRD = setOf("he", "she", "it")
+    private val BE_FORMS = listOf(setOf("am", "is", "are"), setOf("was", "were"))
     private val FREQUENCY = setOf("always", "usually", "often", "sometimes", "never", "also", "only")
     private val AUX = setOf("do", "does", "did", "can", "must", "should", "will")
     private val DO = setOf("do", "does", "did")
@@ -163,23 +164,21 @@ internal object Mistakes {
         return when {
             mine == null -> when {
                 good in ARTICLES -> MistakeType.ARTICLE_MISSING
-                good == "to" && (d.before() in setOf("want", "wants") || d.before() == "like" && "would" in g.take(d.at)) -> MistakeType.TO_MISSING
+                good == "to" && (d.before() in setOf("want", "wants") || (d.before() == "like" && "would" in g.take(d.at))) ->
+                    MistakeType.TO_MISSING
                 good in DO && (d.next == "not" || d.next in SUBJECTS) -> MistakeType.DO_MISSING
                 d.at == 0 && good in SUBJECTS -> MistakeType.SUBJECT_MISSING
                 else -> null
             }
             good == null -> when {
                 mine in ARTICLES -> MistakeType.ARTICLE_EXTRA
-                mine == "to" && (afterAux || d.before() == "us" && d.before(2) == "let") -> MistakeType.BARE_VERB
+                mine == "to" && (afterAux || (d.before() == "us" && d.before(2) == "let")) -> MistakeType.BARE_VERB
                 else -> null
             }
-            mine in setOf("am", "is", "are") && good in setOf("am", "is", "are") || mine in setOf("was", "were") && good in setOf(
-                "was",
-                "were",
-            ) -> MistakeType.BE_FORM
-            good == "does" && mine == "do" || good == "has" && mine == "have" -> MistakeType.THIRD_PERSON
+            BE_FORMS.any { mine in it && good in it } -> MistakeType.BE_FORM
+            (good == "does" && mine == "do") || (good == "has" && mine == "have") -> MistakeType.THIRD_PERSON
             afterAux && (mine in withS(good) || mine in withEd(good) || PAST[mine] == good) -> MistakeType.BARE_VERB
-            good in withS(mine) && (d.before() in THIRD || d.before() in FREQUENCY && d.before(2) in THIRD) -> MistakeType.THIRD_PERSON
+            good in withS(mine) && (d.before() in THIRD || (d.before() in FREQUENCY && d.before(2) in THIRD)) -> MistakeType.THIRD_PERSON
             (good in withS(mine) || IRREGULAR_PLURAL[mine] == good) && d.before() in MANY -> MistakeType.PLURAL
             // "with she husband" needs "her" as an owner, which is another rule
             OBJECT[mine] == good && d.at > 0 && (
@@ -247,7 +246,7 @@ internal object Mistakes {
             SER.indexOf(mine).let {
                 it >= 0 && it == ESTAR.indexOf(good)
             } || ESTAR.indexOf(mine).let { it >= 0 && it == SER.indexOf(good) } -> MistakeType.SER_ESTAR
-            mine == "hay" && good in setOf("está", "están") || good == "hay" && mine in setOf("está", "están") -> MistakeType.HAY_ESTAR
+            (mine == "hay" && good in setOf("está", "están")) || (good == "hay" && mine in setOf("está", "están")) -> MistakeType.HAY_ESTAR
             good in TENER && (mine in SER || mine in ESTAR) && d.next in STATES -> MistakeType.TENER
             PLURAL_VERBS[mine] == good || PLURAL_VERBS[good] == mine -> MistakeType.VERB_NUMBER
             // "el agua" is feminine all the same, so agreement would explain it wrongly
@@ -312,7 +311,7 @@ internal object Mistakes {
             // a preposition asks for a case of its own, and there is no single rule to show
             mine !in known || before.isEmpty() || before.last() in PolishSentenceRules.PREPOSITIONS -> null
             before.takeLast(2).any { it in PL_BE } && "to" !in before &&
-                (good == mine + "em" || good == mine + "iem" || mine.endsWith('a') && good == stem + "ą") -> MistakeType.INSTRUMENTAL
+                (good == mine + "em" || good == mine + "iem" || (mine.endsWith('a') && good == stem + "ą")) -> MistakeType.INSTRUMENTAL
             "nie" in before && before.none { it in PL_BE_ANY } && (mine.endsWith('a') || mine.endsWith('ę')) &&
                 (good == stem + "y" || good == stem + "i") -> MistakeType.GENITIVE
             mine.endsWith('a') && good == stem + "ę" -> MistakeType.ACCUSATIVE

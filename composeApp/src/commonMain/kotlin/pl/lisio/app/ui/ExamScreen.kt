@@ -320,8 +320,6 @@ private fun ReadingText(t: ExamTask) {
 
 private const val MAX_PLAYS = 3
 
-/** Reads a dialogue line by line (at most [MAX_PLAYS] times) and shows who is speaking; the text stays hidden. */
-
 /**
  * Reads the lines (speaker id to text) one after another in the voices of their speakers; [onLine] gets the index of the line being read.
  */

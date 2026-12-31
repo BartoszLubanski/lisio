@@ -283,8 +283,8 @@ object ThemeMode {
 @Composable
 fun LisTheme(mode: String = ThemeMode.SYSTEM, content: @Composable () -> kotlin.Unit) {
     val dark = when (mode) {
-        ThemeMode.DARK -> true;
-        ThemeMode.LIGHT -> false;
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
         else -> isSystemInDarkTheme()
     }
     val colors = if (dark) DarkColors else LightColors

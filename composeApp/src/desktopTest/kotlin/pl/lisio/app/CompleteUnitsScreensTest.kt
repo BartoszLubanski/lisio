@@ -32,7 +32,7 @@ class CompleteUnitsScreensTest : ScreenShots() {
     }
 
     /** Everything before the unit is done, also the texts and tests: only then is the unit next (#301). */
-    private fun before(theme: String = ThemeMode.LIGHT) = app(theme).also { a -> (0 until unit).forEach { a.finish(it, a.steps(it)) } }
+    private fun before(theme: String = ThemeMode.LIGHT) = app(theme).also { a -> repeat(unit) { a.finish(it, a.steps(it)) } }
 
     @Test fun newStepsStandInTheWayOfNobody() {
         val a = before()
@@ -78,7 +78,8 @@ class CompleteUnitsScreensTest : ScreenShots() {
 
     /** The list next to the learner's text: what the app found, what is missing, what is wrong and what only the learner can tell. */
     @Test fun ownTextIsComparedWithTheModel() {
-        val text = "I get up at seven. I drink tea and I eat breakfast. My brother don't eat breakfast. He don't work. In the evening we watch TV and read books together. I sleep eight hours."
+        val text = "I get up at seven. I drink tea and I eat breakfast. My brother don't eat breakfast. He don't work. " +
+            "In the evening we watch TV and read books together. I sleep eight hours."
         for ((theme, height) in listOf(ThemeMode.LIGHT to 1500, ThemeMode.DARK to 780)) {
             val a = before(theme)
             a.store.update { it.copy(writes = it.writes + (course.units[unit].id to text)) }
@@ -147,8 +148,8 @@ class CompleteUnitsScreensTest : ScreenShots() {
             while (a.screen == Screen.Lesson) {
                 val ex = lc.current
                 val name = when (ex) {
-                    is Ex.TextQuestion -> ex.q.kind;
-                    is Ex.Tip -> "culture";
+                    is Ex.TextQuestion -> ex.q.kind
+                    is Ex.Tip -> "culture"
                     else -> "text"
                 }
                 device("complete-$name", d, theme, font) { LessonScreen(a, lc) }

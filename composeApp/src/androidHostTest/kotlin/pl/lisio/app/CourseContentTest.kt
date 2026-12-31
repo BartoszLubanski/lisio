@@ -203,10 +203,10 @@ class CourseContentTest {
                 val shown = (f.lesson(ui, 1) + f.lesson(ui, 2))
                     .flatMap { ex ->
                         when (ex) {
-                            is Ex.Pick -> listOf(ex.w);
-                            is Ex.Mc -> listOf(ex.w);
-                            is Ex.Type -> listOf(ex.w);
-                            is Ex.Match -> ex.pairs;
+                            is Ex.Pick -> listOf(ex.w)
+                            is Ex.Mc -> listOf(ex.w)
+                            is Ex.Type -> listOf(ex.w)
+                            is Ex.Match -> ex.pairs
                             else -> emptyList()
                         }
                     }.map { it.id }

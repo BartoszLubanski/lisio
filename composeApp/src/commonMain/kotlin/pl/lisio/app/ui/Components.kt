@@ -177,10 +177,10 @@ fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, color: Color = C
  * card, tested in ThemeContrastTest.
  */
 fun strengthColor(level: Int, colors: LisColors): Color = when (level) {
-    1 -> colors.primaryText;
-    2 -> colors.goldDeep;
-    3 -> colors.blueText;
-    4 -> colors.okText;
+    1 -> colors.primaryText
+    2 -> colors.goldDeep
+    3 -> colors.blueText
+    4 -> colors.okText
     else -> colors.line
 }
 

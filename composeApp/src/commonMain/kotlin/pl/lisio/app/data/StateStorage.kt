@@ -110,7 +110,7 @@ object StateStorage {
             val state = StateCheck.repaired(read)
             if (state != read) keepUnreadable(storage, raw)
             LoadedState(state, secret = secret)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             keepUnreadable(storage, raw)
             LoadedState(fresh(), LoadProblem.CORRUPTED)
         }
@@ -119,12 +119,15 @@ object StateStorage {
     /** Only the newest backup is kept. */
     private fun keepBackup(storage: KeyValueStore, from: Int, target: Int, raw: String) {
         val kept = storage.putString(backupKey(from), raw)
-        if (kept) (1 until target).filter { it != from }.forEach { storage.remove(backupKey(it)) }
+        if (!kept) return
+        for (version in 1 until target) if (version != from) storage.remove(backupKey(version))
     }
 
     /** Removes every copy of earlier progress. */
-    fun removeCopies(storage: KeyValueStore) =
-        ((1 until StateMigrations.CURRENT).map(::backupKey) + unreadableKeys).forEach(storage::remove)
+    fun removeCopies(storage: KeyValueStore) {
+        for (version in 1 until StateMigrations.CURRENT) storage.remove(backupKey(version))
+        unreadableKeys.forEach(storage::remove)
+    }
 
     private fun keepUnreadable(storage: KeyValueStore, raw: String) {
         val copies = unreadableKeys.associateWith { storage.getString(it) }

@@ -322,7 +322,11 @@ fun SignInScreen(app: AppController, create: Boolean) {
                 singleLine = true,
                 shape = FieldShape,
                 colors = fieldColors(),
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                keyboardOptions = KeyboardOptions(
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next,
+                ),
             )
             Spacer(Modifier.height(10.dp))
             PasswordField(

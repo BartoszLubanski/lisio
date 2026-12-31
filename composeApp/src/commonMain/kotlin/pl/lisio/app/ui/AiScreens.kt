@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.ai.ChatMsg
@@ -172,6 +173,8 @@ fun ChatScreen(app: AppController, ui: Int) {
                 messages += ChatMsg("assistant", reply)
                 val spoken = reply.lines().filterNot { it.startsWith(Prompts.FIX_MARK) }.joinToString(" ")
                 if (app.audioOn) app.platform.tts.speak(spoken)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 error = e.message
             }
@@ -187,6 +190,8 @@ fun ChatScreen(app: AppController, ui: Int) {
                 val transcript = messages.joinToString("\n") { (if (it.role == "user") "Learner: " else "Partner: ") + it.text }
                 summary = app.ai.send(Prompts.roleplaySummary(app.st.level), listOf(ChatMsg("user", transcript)), 400)
                 app.store.update { Streak.addXp(it, app.store.today(), 15).state.copy(sessions = it.sessions + 1) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 error = e.message
             }
@@ -368,7 +373,7 @@ fun WriteScreen(app: AppController, ui: Int) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconAction(LisIcons.ChevronLeft, stringResource(Res.string.cd_previous), C.Primary, enabled = unitIdx > 0) { unitIdx-- }
                 Box(Modifier.weight(1f)) { Tag(stringResource(Res.string.common_unit_tag, unitIdx + 1, u.title)) }
-                IconAction(LisIcons.ChevronRight, stringResource(Res.string.cd_next), C.Primary, enabled = unitIdx < course.units.size - 1) {
+                IconAction(LisIcons.ChevronRight, stringResource(Res.string.cd_next), C.Primary, unitIdx < course.units.lastIndex) {
                     unitIdx++
                 }
             }

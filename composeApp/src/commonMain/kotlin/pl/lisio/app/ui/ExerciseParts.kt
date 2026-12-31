@@ -57,14 +57,14 @@ internal fun optionState(locked: Boolean, right: Boolean, selected: Boolean) = w
 @Composable
 internal fun OptionMark(state: OptState, modifier: Modifier = Modifier) {
     val fill = when (state) {
-        OptState.Right -> C.Ok;
-        OptState.Wrong -> C.Bad;
+        OptState.Right -> C.Ok
+        OptState.Wrong -> C.Bad
         else -> C.Primary
     }
     Box(modifier.size(26.dp).clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
         val description = when (state) {
-            OptState.Right -> stringResource(Res.string.cd_right);
-            OptState.Wrong -> stringResource(Res.string.cd_wrong);
+            OptState.Right -> stringResource(Res.string.cd_right)
+            OptState.Wrong -> stringResource(Res.string.cd_wrong)
             else -> null
         }
         LisIcon(if (state == OptState.Wrong) LisIcons.Close else LisIcons.Check, Color.White, 17.dp, description)
@@ -104,9 +104,9 @@ fun OptionList(
                         autoSize = WholeWords(17.sp),
                         fontSize = 17.sp,
                         color = when {
-                            state == OptState.Right -> C.OkDeep;
-                            state == OptState.Wrong -> C.BadDeep;
-                            sel == i -> C.PrimaryDeep;
+                            state == OptState.Right -> C.OkDeep
+                            state == OptState.Wrong -> C.BadDeep
+                            sel == i -> C.PrimaryDeep
                             else -> C.Text
                         },
                     )

@@ -144,8 +144,8 @@ internal fun WriteEx(app: AppController, lc: LessonController, ex: Ex.Write, foo
                 grade = if (retry) Grade.HARD else Grade.GOOD,
                 mistake = type,
                 note = when {
-                    !r.same -> text(Res.string.feedback_other_version, ex.s.text);
-                    retry -> text(Res.string.feedback_second_try);
+                    !r.same -> text(Res.string.feedback_other_version, ex.s.text)
+                    retry -> text(Res.string.feedback_second_try)
                     else -> null
                 },
             )
@@ -242,8 +242,8 @@ internal fun GwEx(app: AppController, lc: LessonController, ex: Ex.Gw, footer: F
                 grade = if (retry) Grade.HARD else Grade.GOOD,
                 mistake = type,
                 note = when {
-                    !r.same -> text(Res.string.feedback_other_version, ex.g.full);
-                    retry -> text(Res.string.feedback_second_try);
+                    !r.same -> text(Res.string.feedback_other_version, ex.g.full)
+                    retry -> text(Res.string.feedback_second_try)
                     else -> null
                 },
             )
@@ -468,7 +468,7 @@ internal fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foo
         val retry = hint != null
         val sameWords = chosen.map { ex.tiles[it].lowercase() }.sorted() == ex.toks.map { it.lowercase() }.sorted()
         // what was heard has one order, a translation may have more
-        val ok = same || !ex.listen && sameWords && checker.check(mine, ex.s) is SentenceResult.Correct
+        val ok = same || (!ex.listen && sameWords && checker.check(mine, ex.s) is SentenceResult.Correct)
         when {
             ok -> lc.submit(
                 true,
@@ -476,8 +476,8 @@ internal fun BuildEx(app: AppController, lc: LessonController, ex: Ex.Build, foo
                 grade = if (retry) Grade.HARD else Grade.GOOD,
                 mistake = if (retry) MistakeType.ORDER else null,
                 note = when {
-                    !same -> text(Res.string.feedback_other_version, ex.s.text);
-                    retry -> text(Res.string.feedback_second_try);
+                    !same -> text(Res.string.feedback_other_version, ex.s.text)
+                    retry -> text(Res.string.feedback_second_try)
                     else -> null
                 },
             )

@@ -152,7 +152,7 @@ class Sync(
     private fun read(copy: RemoteCopy): AppState = try {
         SyncFormat.join(copy.parts)
     } catch (e: Exception) {
-        throw SyncException("unreadable: ${e.message}")
+        throw SyncException("unreadable: ${e.message}", e)
     }
 
     private fun forget() {

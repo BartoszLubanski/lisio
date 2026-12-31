@@ -266,7 +266,10 @@ private fun HeartOption(
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(if (highlighted) C.OkLight else C.Soft), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(44.dp).clip(CircleShape).background(if (highlighted) C.OkLight else C.Soft),
+            contentAlignment = Alignment.Center,
+        ) {
             LisIcon(icon, if (highlighted) C.OkDeep else C.Muted, 24.dp)
         }
         Spacer(Modifier.width(12.dp))

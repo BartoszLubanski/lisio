@@ -227,8 +227,8 @@ internal fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foo
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             left.forEach { w ->
                 val st = when {
-                    round.isMatched(w.text) -> OptState.Gone;
-                    wrong?.first == w.text -> OptState.Wrong;
+                    round.isMatched(w.text) -> OptState.Gone
+                    wrong?.first == w.text -> OptState.Wrong
                     else -> OptState.Normal
                 }
                 OptionCard(Modifier.fillMaxWidth().heightIn(min = 56.dp), selected = round.left == w.text, state = st, onClick = {
@@ -252,8 +252,8 @@ internal fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foo
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             right.forEach { w ->
                 val st = when {
-                    round.isMatched(w.text) -> OptState.Gone;
-                    wrong?.second == w.text -> OptState.Wrong;
+                    round.isMatched(w.text) -> OptState.Gone
+                    wrong?.second == w.text -> OptState.Wrong
                     else -> OptState.Normal
                 }
                 OptionCard(Modifier.fillMaxWidth().heightIn(min = 56.dp), selected = round.right == w.text, state = st, onClick = {

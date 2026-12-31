@@ -422,8 +422,8 @@ private enum class WordFilter(val label: StringResource) {
 
     /** [strength] as in [Memory.strength]. */
     fun shows(strength: Int) = when (this) {
-        ALL -> true;
-        FADING -> strength in 1..2;
+        ALL -> true
+        FADING -> strength in 1..2
         NEW -> strength == 0
     }
 }

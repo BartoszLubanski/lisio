@@ -197,7 +197,10 @@ private fun SectionStart(app: AppController, course: Course, section: Int, width
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (number.isEmpty()) stringResource(Res.string.path_section_plain) else stringResource(Res.string.path_section, number),
+                    when {
+                        number.isEmpty() -> stringResource(Res.string.path_section_plain)
+                        else -> stringResource(Res.string.path_section, number)
+                    },
                     color = C.Muted,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 13.sp,

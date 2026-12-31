@@ -48,7 +48,8 @@ class StoryStepsTest {
     @Test fun postponedStoryQuestionComesBackByEar() {
         var st = AppState()
         st = Postponed.add(st, QuietSkill.LISTEN, "en.q.u01.02")
-        val ex = ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(1)).session(SessionKind.CATCH_UP_LISTEN).single() as Ex.Sq
+        val factory = ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(1))
+        val ex = factory.session(SessionKind.CATCH_UP_LISTEN).single() as Ex.Sq
         assertTrue(ex.byEar && ex.reveal && ex.n == 5)
         st = Postponed.settle(st, ex)
         assertEquals(0, Postponed.count(st, course))

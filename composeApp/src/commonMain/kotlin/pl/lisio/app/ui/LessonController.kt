@@ -419,8 +419,8 @@ class LessonController(
                 title = text(Res.string.done_session_title, text(mode.kind.title))
                 kind =
                     when (mode.kind) {
-                        SessionKind.REVIEW -> ResultKind.REVIEW;
-                        SessionKind.MISTAKES -> ResultKind.MISTAKES;
+                        SessionKind.REVIEW -> ResultKind.REVIEW
+                        SessionKind.MISTAKES -> ResultKind.MISTAKES
                         else -> ResultKind.LESSON
                     }
                 val due = app.dueCount()

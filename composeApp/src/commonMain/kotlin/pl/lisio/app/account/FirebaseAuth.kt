@@ -151,7 +151,7 @@ class FirebaseAuth(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            throw AuthException(AuthProblem.NO_CONNECTION, e.message.orEmpty())
+            throw AuthException(AuthProblem.NO_CONNECTION, e.message.orEmpty(), e)
         }
         val answer = try {
             json.parseToJsonElement(text).jsonObject
@@ -184,7 +184,8 @@ class FirebaseAuth(
             "INVALID_EMAIL", "MISSING_EMAIL" -> AuthProblem.BAD_EMAIL
             "WEAK_PASSWORD", "MISSING_PASSWORD", "PASSWORD_DOES_NOT_MEET_REQUIREMENTS" -> AuthProblem.WEAK_PASSWORD
             "TOO_MANY_ATTEMPTS_TRY_LATER", "RESET_PASSWORD_EXCEED_LIMIT", "QUOTA_EXCEEDED" -> AuthProblem.TOO_MANY_ATTEMPTS
-            "TOKEN_EXPIRED", "USER_DISABLED", "USER_NOT_FOUND", "INVALID_REFRESH_TOKEN", "INVALID_ID_TOKEN", "CREDENTIAL_TOO_OLD_LOGIN_AGAIN" -> AuthProblem.SIGNED_OUT
+            "TOKEN_EXPIRED", "USER_DISABLED", "USER_NOT_FOUND" -> AuthProblem.SIGNED_OUT
+            "INVALID_REFRESH_TOKEN", "INVALID_ID_TOKEN", "CREDENTIAL_TOO_OLD_LOGIN_AGAIN" -> AuthProblem.SIGNED_OUT
             // in the console: creating or deleting accounts, or the password login
             "ADMIN_ONLY_OPERATION", "OPERATION_NOT_ALLOWED" -> AuthProblem.SWITCHED_OFF
             else -> AuthProblem.UNKNOWN

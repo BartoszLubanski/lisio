@@ -242,7 +242,8 @@ class DeviceScreensTest : ScreenShots() {
             a.store.update {
                 Journal
                     .record(
-                        it, s.id, pl.lisio.app.logic.ExerciseKind.WRITE, Grade.AGAIN, outcome, a.now() - Memory.DAY, 0, MistakeType.ARTICLE_MISSING,
+                        it, s.id, pl.lisio.app.logic.ExerciseKind.WRITE, Grade.AGAIN, outcome, a.now() - Memory.DAY, 0,
+                        MistakeType.ARTICLE_MISSING,
                         s.text
                             .replace(" the ", " ")
                             .replace(" a ", " ") + " yes",

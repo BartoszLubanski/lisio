@@ -259,8 +259,8 @@ private fun SpeedOptions(app: AppController, s: SpeedSession, height: Dp) {
                                     ).wrapContentHeight()
                                     .padding(horizontal = if (columns == 1) 34.dp else 8.dp, vertical = if (columns == 1) 11.dp else 26.dp),
                                 color = when (state) {
-                                    OptState.Right -> C.OkDeep;
-                                    OptState.Wrong -> C.BadDeep;
+                                    OptState.Right -> C.OkDeep
+                                    OptState.Wrong -> C.BadDeep
                                     else -> C.Text
                                 },
                                 autoSize = WholeWords(size),

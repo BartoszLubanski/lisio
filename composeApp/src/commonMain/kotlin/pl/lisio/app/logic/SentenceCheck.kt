@@ -89,7 +89,7 @@ class SentenceChecker(course: Course) {
     private fun isOtherWord(word: String, good: String, answer: String): Boolean = rules.lettersMakeForms &&
         (
             word.indices.any { word[it] != good[it] && word[it] in lang.extraLetters } ||
-                word in known && answer.lowercase().any { it in lang.extraLetters }
+                (word in known && answer.lowercase().any { it in lang.extraLetters })
             )
 
     /** Checks typed grammar: a single form must be exact (accents aside), a whole sentence follows the rules of [check]. */
@@ -307,9 +307,11 @@ object EnglishSentenceRules : SentenceRules() {
     private const val DAY = "monday|tuesday|wednesday|thursday|friday|saturday|sunday"
     private const val MONTH = "january|february|march|april|may|june|july|august|september|october|november|december"
     private const val TIME =
-        "yesterday|today|tomorrow|now|tonight|last (?:week|summer|year|month)|two days ago|every (?:day|morning|evening|night|week|summer|year|$DAY)|" +
-            "on (?:$DAY)(?: and (?:on )?(?:$DAY))?|in (?:the morning|the afternoon|the evening|winter|spring|summer|autumn|$MONTH)|at night|after school|" +
-            "at (?:$HOUR)"
+        "yesterday|today|tomorrow|now|tonight|last (?:week|summer|year|month)|two days ago|" +
+            "every (?:day|morning|evening|night|week|summer|year|$DAY)|" +
+            "on (?:$DAY)(?: and (?:on )?(?:$DAY))?|" +
+            "in (?:the morning|the afternoon|the evening|winter|spring|summer|autumn|$MONTH)|" +
+            "at night|after school|at (?:$HOUR)"
 
     /** "Yesterday I was…" → "I was … yesterday"; only before a subject, so "Today is Monday" and questions stay as they are. */
     private val TIME_FIRST = Regex(
@@ -361,7 +363,8 @@ object SpanishSentenceRules : SentenceRules() {
         "bicicleta" to "bici", "boleto" to "billete", "cabello" to "pelo", "banana" to "plátano", "sandwich" to "sándwich",
     )
     private const val DAY = "lunes|martes|miércoles|jueves|viernes|sábado|domingo|sábados|domingos"
-    private const val TIME = "hoy|mañana|(?:el|los) (?:$DAY)|(?:el|los) fin(?:es)? de semana|en (?:verano|invierno|otoño|primavera|agosto|mayo|octubre)|por la (?:mañana|tarde|noche)"
+    private const val TIME = "hoy|mañana|(?:el|los) (?:$DAY)|(?:el|los) fin(?:es)? de semana|" +
+        "en (?:verano|invierno|otoño|primavera|agosto|mayo|octubre)|por la (?:mañana|tarde|noche)"
     private val TIME_FIRST = Regex("^($TIME) (?!es |son )(\\S+ .+)$")
     private val PLACE_FIRST = Regex("^((?:en|enfrente) .+?) ((?:no )?hay .+)$")
     private val PLEASE = Regex("^(?:(.+) )?por favor (.+)$")

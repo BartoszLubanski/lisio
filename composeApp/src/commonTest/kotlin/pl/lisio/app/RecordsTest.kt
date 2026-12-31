@@ -63,7 +63,8 @@ class RecordsTest {
         )
         assertEquals("""{"u":{"due":8,"passed":true,"tries":1}}""", json["checks"].toString())
         assertEquals(
-            """{"phone":{"xp":1,"lessons":2,"sessions":3,"perfectLessons":4,"days":{"20000":{"answers":0,"good":0,"reviews":0,"reviewsOk":0,"newItems":0,"xp":1,"seconds":0}}}}""",
+            """{"phone":{"xp":1,"lessons":2,"sessions":3,"perfectLessons":4,""" +
+                """"days":{"20000":{"answers":0,"good":0,"reviews":0,"reviewsOk":0,"newItems":0,"xp":1,"seconds":0}}}}""",
             json["others"].toString(),
         )
         assertEquals(st, StateStorage.fromJson(json))

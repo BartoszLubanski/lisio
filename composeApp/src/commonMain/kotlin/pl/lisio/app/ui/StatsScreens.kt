@@ -128,8 +128,8 @@ fun StatsScreen(app: AppController) {
                     rates.forEach { (cat, rate) ->
                         val pct = rate.percent ?: 0
                         val color = when {
-                            pct >= 85 -> C.OkText;
-                            pct >= 70 -> C.BlueText;
+                            pct >= 85 -> C.OkText
+                            pct >= 70 -> C.BlueText
                             else -> C.GoldDeep
                         }
                         Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -166,8 +166,8 @@ fun StatsScreen(app: AppController) {
                         fontSize = 13.sp,
                     )
                     val kind = when (weak) {
-                        Stats.Category.LISTENING -> SessionKind.LISTEN;
-                        Stats.Category.SPEAKING -> SessionKind.SPEAK;
+                        Stats.Category.LISTENING -> SessionKind.LISTEN
+                        Stats.Category.SPEAKING -> SessionKind.SPEAK
                         else -> SessionKind.REVIEW
                     }
                     Text(
@@ -304,8 +304,8 @@ private fun StreakCalendar(active: List<Boolean>, today: Long) {
                             Box(
                                 Modifier.size(22.dp).clip(CircleShape).background(
                                     when {
-                                        on -> C.Primary;
-                                        d == today -> C.PrimaryLight;
+                                        on -> C.Primary
+                                        d == today -> C.PrimaryLight
                                         else -> C.Line
                                     },
                                 ),

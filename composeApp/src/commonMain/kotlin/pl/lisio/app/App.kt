@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -80,6 +81,8 @@ private fun SelectedCourse(platform: PlatformServices, store: Store, auth: Fireb
                 courses.firstOrNull { it.id == info.id && it.level == l.level }
                     ?: courseJson.decodeFromString(Course.serializer(), Res.readBytes(l.file).decodeToString())
             }
+        } catch (e: CancellationException) {
+            throw e // another level was chosen meanwhile
         } catch (e: Exception) {
             loadError = e.message ?: loadErrorFallback
         }

@@ -263,10 +263,10 @@ private val STRENGTH_NAMES = listOf(
 
 @Composable
 private fun strengthText(s: Int) = when (s) {
-    1 -> C.PrimaryText;
-    2 -> C.GoldDeep;
-    3 -> C.OkText;
-    4 -> C.OkText;
+    1 -> C.PrimaryText
+    2 -> C.GoldDeep
+    3 -> C.OkText
+    4 -> C.OkText
     else -> C.Muted
 }
 

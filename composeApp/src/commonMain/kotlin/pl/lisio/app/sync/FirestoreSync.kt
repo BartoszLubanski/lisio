@@ -182,9 +182,9 @@ class FirestoreSync(
     private inline fun <T> understood(read: () -> T): T = try {
         read()
     } catch (e: IllegalArgumentException) {
-        throw SyncException(e.message.orEmpty())
+        throw SyncException(e.message.orEmpty(), e)
     } catch (e: NoSuchElementException) {
-        throw SyncException(e.message.orEmpty())
+        throw SyncException(e.message.orEmpty(), e)
     }
 
     /** All writes or none. Null = the copy is not the expected one any more. */
@@ -219,7 +219,7 @@ class FirestoreSync(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        throw AuthException(AuthProblem.NO_CONNECTION, e.message.orEmpty())
+        throw AuthException(AuthProblem.NO_CONNECTION, e.message.orEmpty(), e)
     }
 
     private fun JsonObject.value(field: String, type: String): JsonElement =

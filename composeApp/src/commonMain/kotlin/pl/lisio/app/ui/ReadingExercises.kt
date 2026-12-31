@@ -298,9 +298,9 @@ internal fun CultureEx(ex: Ex.Tip, footer: FooterState) {
     Title(c.title, spoken = foreign(c.title))
     val kind = stringResource(
         when (c.kind) {
-            "film" -> Res.string.culture_film;
-            "series" -> Res.string.culture_series;
-            "book" -> Res.string.culture_book;
+            "film" -> Res.string.culture_film
+            "series" -> Res.string.culture_series
+            "book" -> Res.string.culture_book
             else -> Res.string.culture_song
         },
     )

@@ -100,7 +100,9 @@ object PolishSentenceRules : SentenceRules() {
             val next = w.getOrNull(i + n + 1)?.let(PolishProfile::foldAccents)
             n += when {
                 word in TIME -> 1
-                (word == "w" || word == "we") && next in TIME_IN || word == "po" && next == "poludniu" || word == "o" && next in HOURS -> 2
+                (word == "w" || word == "we") && next in TIME_IN -> 2
+                word == "po" && next == "poludniu" -> 2
+                word == "o" && next in HOURS -> 2
                 else -> return n
             }
         }
@@ -112,7 +114,7 @@ object PolishSentenceRules : SentenceRules() {
         if (w.any { it in CLAUSES }) return w
         val at = if (timeAt(w, 0) > 0) {
             0
-        } else if (w.isNotEmpty() && w[0] !in HOLDS_NEXT || w.firstOrNull() == "co" && w.getOrNull(1) in NOW) {
+        } else if ((w.isNotEmpty() && w[0] !in HOLDS_NEXT) || (w.firstOrNull() == "co" && w.getOrNull(1) in NOW)) {
             1
         } else {
             return w
@@ -194,7 +196,7 @@ object PolishSentenceRules : SentenceRules() {
             while (bare.getOrNull(i) in DEGREE) i++
             val word = bare.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: return out
             val future = bare[from - 1] in setOf("będę", "będziesz")
-            val isMasculine = word.last() in "yi" || future && word.endsWith('ł')
+            val isMasculine = word.last() in "yi" || (future && word.endsWith('ł'))
             val fits =
                 word.length >= (if (future) 3 else 4) && word !in NOT_ADJECTIVES && bare.getOrNull(i + 1) != "raz" &&
                     w[i].none { it.isUpperCase() } &&

@@ -299,7 +299,7 @@ class ReadmePicturesTest : ScreenShots() {
         val a = learner()
         picture("stats") { StatsScreen(a) }
         picture("courses") { CoursePickerScreen(a) }
-        a.tab = Tab.Train
+        a.nav.home(Tab.Train)
         picture("practice") { HomeScreen(a) }
     }
 

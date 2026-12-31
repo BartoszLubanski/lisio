@@ -120,12 +120,12 @@ class LeavingTest : ScreenShots() {
     @Test fun otherScreensGoBackAtOnce() {
         val a = app()
         assertFalse(a.canGoBack, "on the learning path back closes the app")
-        a.tab = Tab.Words
+        a.nav.home(Tab.Words)
         assertTrue(a.canGoBack)
         a.back()
         assertEquals(Tab.Learn, a.tab)
         for (screen in listOf(Screen.Stats, Screen.Achievements, Screen.CourseMap)) {
-            a.screen = screen
+            a.nav.start(screen)
             goesHome(a)
         }
     }

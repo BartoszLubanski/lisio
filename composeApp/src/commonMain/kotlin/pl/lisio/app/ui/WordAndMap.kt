@@ -148,7 +148,7 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
     val strength = Memory.strength(app.st, key, now)
     val examples = remember(ui, wi) { WordInfo.examples(course, ui, w.text) }
     val tts = app.platform.tts.available
-    val back = { app.screen = Screen.Home }
+    val back = { app.leavePage() }
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         BackHeader(unit.title, onBack = back)
         Column(
@@ -245,7 +245,7 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                 SectionCard {
                     Label(stringResource(Res.string.word_same_unit))
                     Spacer(Modifier.height(10.dp))
-                    WordStrip(app, others.map { unit.words[it] }) { app.screen = Screen.WordDetail(ui, unit.words.indexOf(it)) }
+                    WordStrip(app, others.map { unit.words[it] }) { app.nav.open(Screen.WordDetail(ui, unit.words.indexOf(it))) }
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -300,7 +300,7 @@ fun CourseMapScreen(app: AppController) {
         BackHeader(
             stringResource(Res.string.map_title),
             counted(Res.array.map_sub, n, LanguageNames.name(app.courseInfo.language), app.st.level, n),
-        ) { app.screen = Screen.Home }
+        ) { app.leavePage() }
         Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             ProgressBar(unitsDone.toFloat() / maxOf(1, n), Modifier.weight(1f), height = 10.dp)
             Spacer(Modifier.width(10.dp))
@@ -340,9 +340,7 @@ fun CourseMapScreen(app: AppController) {
                             shape,
                         ).clickable(role = Role.Button, enabled = !locked) {
                             app.pathFocus = ui
-                            app.tab = Tab.Learn
-                            app.screen =
-                                Screen.Home
+                            app.nav.home(Tab.Learn)
                         }.padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

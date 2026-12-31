@@ -37,7 +37,7 @@ class AccessibilityTest : ScreenShots() {
     private fun screens(look: (name: String, height: Int, content: @Composable () -> kotlin.Unit) -> kotlin.Unit) {
         val a = busy(ThemeMode.LIGHT)
         for (tab in Tab.entries) {
-            a.tab = tab
+            a.nav.home(tab)
             look("tab $tab", if (tab == Tab.Learn) 780 else 2600) { HomeScreen(a) }
         }
         val sheet = app().also { it.topic = 0 to null }
@@ -49,9 +49,9 @@ class AccessibilityTest : ScreenShots() {
         look("statistics", 2000) { StatsScreen(a) }
         look("achievements", 2000) { AchievementsScreen(a) }
         look("word", 1600) { WordDetailScreen(a, 3, 0) }
-        a.screen = Screen.Reader(3)
+        a.nav.start(Screen.Reader(3))
         look("grammar", 2600) { Root(a) }
-        a.screen = Screen.Home
+        a.nav.home()
         val done = LessonResult(
             raw("Bezbłędnie!"),
             raw("Seria: 23 dni"),
@@ -258,7 +258,7 @@ class AccessibilityTest : ScreenShots() {
 
     @Test fun theElementWithTheKeyboardFocusCanBeSeen() {
         val a = busy(ThemeMode.LIGHT)
-        a.tab = Tab.Profile
+        a.nav.home(Tab.Profile)
         // how often Tab moves to another element: the welcome screen has only its button
         for ((times, content) in listOf<Pair<Int, @Composable () -> kotlin.Unit>>(
             8 to { HomeScreen(a) },

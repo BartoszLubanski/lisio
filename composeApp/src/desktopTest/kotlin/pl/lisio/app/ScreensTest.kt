@@ -128,10 +128,10 @@ class ScreensTest : ScreenShots() {
         b.store.update { st -> st.copy(done = st.done + a.st.done) }
         b.store.update { st -> st.copy(postponed = st.postponed + a.st.postponed) }
         for (x in listOf(a, b)) {
-            x.tab = Tab.Learn
+            x.nav.home(Tab.Learn)
             x.pathFocus = course.units.lastIndex
             shot("postponed-path-${x.st.theme}", x.st.theme, height = 1500) { HomeScreen(x) }
-            x.tab = Tab.Train
+            x.nav.home(Tab.Train)
             shot("postponed-practice-${x.st.theme}", x.st.theme) { HomeScreen(x) }
         }
         var sessions = 0
@@ -245,7 +245,7 @@ class ScreensTest : ScreenShots() {
         a.goHome()
         val key = course.units[21].sent[1].id
         repeat(3) { a.store.update { st -> st.copy(log = st.log + pl.lisio.app.data.Ans(key, "write", 0, false, 1, 0, "3rd")) } }
-        a.tab = Tab.Train
+        a.nav.home(Tab.Train)
         shot("mistake-practice", height = 1200) { HomeScreen(a) }
         a.startSession(pl.lisio.app.logic.SessionKind.FREQUENT_MISTAKE)
         assertEquals(key, assertNotNull(a.lesson).current.key)
@@ -408,7 +408,7 @@ class ScreensTest : ScreenShots() {
         }
         shot("word-detail-skills") { WordDetailScreen(a, 3, 0) }
         shot("word-detail-example") { WordDetailScreen(a, course.units.indexOfFirst { u -> u.words.any { it.text == "because" } }, 2) }
-        a.tab = Tab.Words
+        a.nav.home(Tab.Words)
         shot("word-list") { HomeScreen(a) }
     }
 }

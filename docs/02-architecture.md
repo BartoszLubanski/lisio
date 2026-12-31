@@ -91,12 +91,13 @@ flowchart TD
     Screens --> LC
 ```
 
-- **`AppController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/AppController.kt)) ties everything together: the course, `Store`, the AI client, platform services, navigation (`Screen`, `Tab`), toast, progress counters and lesson start.
+- **`AppController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/AppController.kt)) ties everything together: the course, `Store`, the AI client, platform services, toast, progress counters and lesson start.
 - **`LessonState`** ([file](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt)) holds the rules of a single lesson: step queue, hearts, repeating failed tasks, skipping, the end. It is immutable, and every rule is a function that returns the next state.
 - **`LessonController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt)) connects it with memory, the answer log, sounds, XP and the result screen.
 - **Compose state** is `mutableStateOf` fields in the controllers. `Store.state` is one too, so Compose draws a screen again when the progress changes (#260). `AppState` and the records inside it are immutable: a screen changes a setting with `store.update { it.copy(goal = 30) }`, and every rule (`Memory`, `Streak`, `Exam`…) returns the next state, or `Changed(state, result)` when it has more to say. A state in a local variable is a snapshot: read `app.st` again after a change.
 - **Long lists** are lazy (`ListTab` in `HomeScreen.kt`), because a decoded picture takes about 1 MB. Filter the data before the list is built. Never leave a composable loop early (`return@forEach`) for hidden rows: the state of the rows gets mixed up and the app crashes (#216).
-- **Navigation** is a `sealed class Screen` in a single `when` in `App.kt`, without a back stack. `AppController.back()` is the one way back for the button, the gesture, Esc and the browser.
+- **Navigation**: `Navigator` ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Navigator.kt)) holds the open tab and the stack of screens over it, `App.kt` draws the top one. A page (a word, the statistics) goes on the stack with `open`,
+  and a task or its result replaces the whole stack with `start`, because nobody goes back into a finished lesson. `AppController.back()` is the one way back for the button, the gesture, Esc and the browser: it asks first when answers would be lost.
 - **DI** is manual: the platform passes `PlatformServices` to `App()`, and `AppController` creates the rest.
 - **Account** (#212): screens know only `AuthRepository`. `FirebaseAuth` implements it with the web API of Firebase Authentication and Ktor
   ([ADR-0011](adr/0011-backend-accounts-and-sync.md)). `App` creates it once, next to `Store`, because it outlives a change of the course. The address of the
@@ -232,12 +233,7 @@ The result screen gets a ready object. This makes all lesson logic (hearts, repe
 
 ### Navigation
 
-At the current scale a **simple custom route stack** is enough:
-
-```kotlin
-sealed interface Route { data object Home; data class Lesson(val ref: LessonRef); data class Done(val outcome: LessonOutcome); ... }
-class Navigator { val stack: StateFlow<List<Route>>; fun push(r: Route); fun pop(); fun replace(r: Route) }
-```
+At the current scale our own `Navigator` with a stack of `Screen`s is enough. It knows nothing about lessons or progress, so it is tested without the app.
 
 We move to Navigation Compose (KMP) when deep links appear, e.g. a notification that opens a specific review or a link to a role-play.
 
@@ -301,7 +297,8 @@ Every step leaves a working app. Details and status are in [12](12-roadmap-and-t
 | 6 | ✅ Rules of a lesson (`LessonState`) out of `LessonController` + tests (#245) | A3 | 3 |
 | 7 | ✅ Immutable state: the records in it (#254), every change through `Store.update` (#256), `AppState` itself (#258), observed instead of a counter (#260) | A4 | 3 |
 | 7a | ✅ The domain as a module, `:core:domain` (#322) | — | 3 |
-| 8 | ViewModels per screen with a `StateFlow<UiState>`; screens without `AppController`; `Navigator` | A2, A10 | 3 |
+| 7b | ✅ `Navigator` with a stack of screens, out of `AppController` | A2 | 3 |
+| 8 | ViewModels per screen with a `StateFlow<UiState>`; screens without `AppController` | A2, A10 | 3 |
 | 9 | SQLDelight + answer log ([ADR-0008](adr/0008-data-persistence.md)) behind **asynchronous** repositories (`suspend` / `Flow`) | A5, A11 | 3 |
 | 10 | ✅ Exercise kinds as an enum (#247); UI strings in resources (#6) | A8, A9 | 3 |
 | 11 | ✅ Web target + `WebServices` + website deployment | — | 4 |

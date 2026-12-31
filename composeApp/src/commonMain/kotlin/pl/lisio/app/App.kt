@@ -172,7 +172,7 @@ internal fun Root(app: AppController) {
             is Screen.Reader -> ReaderScreen(app, s.unit)
             is Screen.Chat -> ChatScreen(app, s.unit)
             is Screen.Write -> WriteScreen(app, s.unit)
-            is Screen.WordDetail -> WordDetailScreen(app, s.unit, s.word)
+            is Screen.WordDetail -> key(s) { WordDetailScreen(app, s.unit, s.word) } // every word starts at the top
             Screen.RealLife -> app.situation?.let { SituationScreen(app, it) } ?: HomeScreen(app)
             Screen.Exam -> app.exam?.let { ExamScreen(app, it) } ?: HomeScreen(app)
             Screen.CourseMap -> CourseMapScreen(app)

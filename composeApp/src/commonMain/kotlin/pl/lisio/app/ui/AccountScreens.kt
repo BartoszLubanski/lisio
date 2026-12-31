@@ -109,13 +109,13 @@ internal fun AccountCard(app: AppController, auth: AuthRepository) = SectionCard
     if (account == null && app.platform.accounts == Accounts.SIGN_IN) {
         Text(stringResource(Res.string.account_offer_sign_in), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Spacer(Modifier.height(12.dp))
-        GhostBtn(stringResource(Res.string.account_sign_in), Modifier.fillMaxWidth()) { app.screen = Screen.SignIn(create = false) }
+        GhostBtn(stringResource(Res.string.account_sign_in), Modifier.fillMaxWidth()) { app.nav.open(Screen.SignIn(create = false)) }
     } else if (account == null) {
         Text(stringResource(Res.string.account_offer), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Spacer(Modifier.height(12.dp))
-        Btn3D(stringResource(Res.string.account_create), Modifier.fillMaxWidth()) { app.screen = Screen.SignIn(create = true) }
+        Btn3D(stringResource(Res.string.account_create), Modifier.fillMaxWidth()) { app.nav.open(Screen.SignIn(create = true)) }
         Spacer(Modifier.height(8.dp))
-        GhostBtn(stringResource(Res.string.account_have_one), Modifier.fillMaxWidth()) { app.screen = Screen.SignIn(create = false) }
+        GhostBtn(stringResource(Res.string.account_have_one), Modifier.fillMaxWidth()) { app.nav.open(Screen.SignIn(create = false)) }
     } else {
         Text(stringResource(Res.string.account_signed_in_as), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Text(account.email, fontWeight = FontWeight.ExtraBold)
@@ -221,7 +221,7 @@ fun SignInScreen(app: AppController, create: Boolean) {
     fun change() {
         request.error = null
         linkSent = false
-        app.screen = Screen.SignIn(!create)
+        app.nav.start(Screen.SignIn(!create))
     }
     fun forgot() {
         if (ready(emailProblem())) {

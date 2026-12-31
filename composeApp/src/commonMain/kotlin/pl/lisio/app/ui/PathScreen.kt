@@ -231,8 +231,7 @@ private fun SectionStart(app: AppController, course: Course, section: Int, width
                     .clip(RoundedCornerShape(14.dp))
                     .background(C.Soft)
                     .clickable(role = Role.Button) {
-                        app.screen =
-                            Screen.CourseMap
+                        app.nav.open(Screen.CourseMap)
                     }.padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),

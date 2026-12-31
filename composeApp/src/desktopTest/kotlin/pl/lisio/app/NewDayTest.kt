@@ -53,6 +53,15 @@ class NewDayTest : ScreenShots() {
         assertTrue(a.streakSaved, "the lesson was left, today's is still to do")
     }
 
+    @Test fun noticeWaitsForTheEndOfAPage() {
+        val a = learner()
+        a.nav.open(Screen.Stats)
+        later(a, 2)
+        assertFalse(a.streakSaved)
+        a.back()
+        assertTrue(a.streakSaved)
+    }
+
     @Test fun noticeDoesNotAskForALessonThatIsDone() {
         val a = learner()
         a.startLesson(0, 0)

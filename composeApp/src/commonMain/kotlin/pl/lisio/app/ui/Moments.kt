@@ -405,8 +405,7 @@ fun ReviewDoneScreen(app: AppController, r: LessonResult) {
         mark = { PageMark(LisIcons.Check, C.Ok) },
         buttons = {
             Btn3D(stringResource(Res.string.review_done_button), Modifier.fillMaxWidth()) {
-                app.goHome()
-                app.tab = Tab.Train
+                app.goHome(Tab.Train)
             }
         },
     ) {

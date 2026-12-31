@@ -317,8 +317,7 @@ fun SpeedRoundDone(app: AppController, r: LessonResult, speed: SpeedResult) {
         buttons = {
             Btn3D(stringResource(Res.string.speed_again), Modifier.fillMaxWidth()) { app.startSpeedRound() }
             GhostBtn(stringResource(Res.string.review_done_button), Modifier.fillMaxWidth()) {
-                app.goHome()
-                app.tab = Tab.Train
+                app.goHome(Tab.Train)
             }
         },
     ) {

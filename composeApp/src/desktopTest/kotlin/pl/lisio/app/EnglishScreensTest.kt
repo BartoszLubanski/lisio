@@ -22,8 +22,7 @@ class EnglishScreensTest : ScreenShots(CourseCatalog.all.first { it.from == "en"
         english("path") { HomeScreen(it) }
         for ((name, tab) in listOf("practice" to Tab.Train, "words" to Tab.Words, "profile" to Tab.Profile)) {
             english(name) { a ->
-                a.tab =
-                    tab
+                a.nav.home(tab)
                 HomeScreen(a)
             }
         }

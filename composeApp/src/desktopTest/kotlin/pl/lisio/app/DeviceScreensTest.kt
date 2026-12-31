@@ -54,8 +54,8 @@ class DeviceScreensTest : ScreenShots() {
         val b = busy(ThemeMode.DARK)
         for (tab in Tab.entries - Tab.Learn) {
             val name = "tab-${tab.name.lowercase()}"
-            a.tab = tab
-            b.tab = tab
+            a.nav.home(tab)
+            b.nav.home(tab)
             for (d in listOf(Device.SMALL, Device.S24, Device.BIG_TABLET)) device(name, d, ThemeMode.LIGHT) { HomeScreen(a) }
             device(name, Device.S24, ThemeMode.DARK) { HomeScreen(b) }
             device(name, Device.SMALL, ThemeMode.LIGHT, font = 1.5f) { HomeScreen(a) }
@@ -295,7 +295,7 @@ class DeviceScreensTest : ScreenShots() {
         }
         device("voice-sheet-android", Device.S24, ThemeMode.DARK) { VoiceSheet(silent(ThemeMode.DARK)) }
         device("voice-sheet-android", Device.SMALL, ThemeMode.LIGHT, font = 1.5f) { VoiceSheet(silent(ThemeMode.LIGHT)) }
-        shot("voice-profile", width = 360, height = 2400) { HomeScreen(silent(ThemeMode.LIGHT).also { it.tab = Tab.Profile }) }
+        shot("voice-profile", width = 360, height = 2400) { HomeScreen(silent(ThemeMode.LIGHT).also { it.nav.home(Tab.Profile) }) }
         val a = silent(ThemeMode.LIGHT)
         a.startLesson(20, 1)
         val lc = assertNotNull(a.lesson)
@@ -352,7 +352,7 @@ class DeviceScreensTest : ScreenShots() {
         val lc = assertNotNull(a.lesson)
         until(lc) { it is Ex.Pick }
         device("lesson-pick", d, ThemeMode.DARK) { LessonScreen(a, lc) }
-        a.tab = Tab.Words
+        a.nav.home(Tab.Words)
         device("tab-words", d, ThemeMode.DARK) { HomeScreen(a) }
         device("done", d, ThemeMode.DARK) {
             DoneScreen(

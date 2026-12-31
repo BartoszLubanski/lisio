@@ -1,5 +1,6 @@
 package pl.lisio.app
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -71,6 +72,18 @@ class LearningLanguageTest : ScreenShots() {
             settle()
         }
 
+        fun top(text: String) = scene.spoken().first { text in it.words }.boundsInRoot.top
+
+        /** Down the page until [text] is in the middle of the window. */
+        fun scrollTo(text: String) {
+            repeat(60) {
+                if (top(text) in 200f..500f) return
+                scene.wheel(Offset(180f, 400f), 2f)
+                settle()
+            }
+            error("\"$text\" is not on this page")
+        }
+
         /** Is [text] above [other]? */
         fun above(text: String, other: String) = scene.spoken().let { all ->
             all.last { text in it.words }.boundsInRoot.bottom <= all.last { other in it.words }.boundsInRoot.top
@@ -130,11 +143,14 @@ class LearningLanguageTest : ScreenShots() {
         assertEquals("es", state.course)
 
         tap("Profil")
+        scrollTo("Angielski B1")
+        val place = top("Angielski B1")
         tap("Angielski B1")
         waitFor("48 · Własny artykuł")
         picture("plan-profile")
         tap("Wróć")
         waitFor("Kurs i język")
+        assertEquals(place, top("Angielski B1"), "the profile stays where it was")
         assertEquals("es", state.course)
     }
 

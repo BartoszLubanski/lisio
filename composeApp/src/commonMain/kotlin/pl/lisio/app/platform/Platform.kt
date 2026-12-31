@@ -1,5 +1,7 @@
 package pl.lisio.app.platform
 
+import pl.lisio.app.data.KeyValueStore
+
 /**
  * Platform-dependent services. Each platform (Android, iOS, desktop, web) provides its own implementation
  * and passes it to App(), so all logic and UI stay in common code.
@@ -117,18 +119,6 @@ interface SpeechInput {
     /** Listens to one utterance in the current language. Returns the recognition alternatives, or null (error / no permission). */
     fun listen(onResult: (List<String>?) -> kotlin.Unit)
     fun cancel()
-}
-
-interface KeyValueStore {
-    fun getString(key: String): String?
-
-    /** False when the value was not saved and the old one is still there. Some systems write later and always answer true, see [flush]. */
-    fun putString(key: String, value: String): Boolean
-
-    fun remove(key: String)
-
-    /** Waits until everything is really on the disk; false when it is not. */
-    fun flush(): Boolean = true
 }
 
 interface Reminders {

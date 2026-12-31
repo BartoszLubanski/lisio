@@ -1,6 +1,6 @@
 package pl.lisio.app
 
-import pl.lisio.app.platform.KeyValueStore
+import pl.lisio.app.data.KeyValueStore
 import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.platform.Reminders
 import pl.lisio.app.platform.SpeechInput

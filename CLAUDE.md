@@ -6,7 +6,8 @@ Guidance for AI coding agents (Claude Code) working in this repository. Humans: 
 
 Lisio is a language-learning app, first of all English for Polish speakers, built with Kotlin Multiplatform and Compose Multiplatform
 (Android, desktop and web; the iOS code compiles but has no Xcode project yet). It is a portfolio project built to commercial standards.
-All logic and UI live in `composeApp/src/commonMain`; platforms only implement `PlatformServices`.
+The learning rules, the course model and the saved state live in `core/domain` (pure Kotlin, no Compose), everything else shared in
+`composeApp/src/commonMain`; platforms only implement `PlatformServices`.
 `androidApp` is only the Android application: `MainActivity`, icon, theme, version.
 The course content is one JSON file per level in `composeApp/src/commonMain/composeResources/files/` (`en-a1.json`, `en-a2.json`, …).
 English comes first; the Spanish and Polish courses are beta and paused (#288).
@@ -21,7 +22,8 @@ Use JDK 17/21 (tested here and in CI), e.g. the JBR bundled with Android Studio:
 export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash on Windows
 ./gradlew detekt                           # code style and analysis (must pass); --auto-correct, repeated until stable, repairs the formatting
 ./gradlew :composeApp:testAndroidHostTest  # unit tests (must pass)
-./gradlew :composeApp:desktopTest          # common tests on the desktop JVM (must pass)
+./gradlew :core:domain:desktopTest         # tests of the learning rules, a few seconds (must pass)
+./gradlew :composeApp:desktopTest          # screens, account and sync on the desktop JVM (must pass)
 ./gradlew :androidApp:assembleDebug        # debug APK (must build)
 git config core.hooksPath .githooks        # once per clone: pre-push hook runs style, tests, coverage, build and docs link check
 ```

@@ -8,7 +8,6 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import pl.lisio.app.platform.KeyValueStore
 
 /** A migration step: takes the saved state of version n and returns version n + 1. */
 typealias Migration = (JsonObject) -> JsonObject

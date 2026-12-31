@@ -22,8 +22,9 @@ import org.jetbrains.compose.resources.StringArrayResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import pl.lisio.app.logic.showVoiceBanner
+import pl.lisio.app.data.AppState
 import pl.lisio.app.platform.VoiceGuide
+import pl.lisio.app.platform.VoiceStatus
 import pl.lisio.app.resources.*
 
 // Messages about a missing text-to-speech voice (#109).
@@ -31,6 +32,12 @@ import pl.lisio.app.resources.*
 /** "Brak angielskiego głosu" */
 @Composable
 private fun missingVoice(app: AppController) = stringResource(Res.string.voice_missing, LanguageNames.genitive(app.courseInfo.language))
+
+/**
+ * Whether Home asks for the missing voice (#109): only when it is really missing, the learner wants listening exercises
+ * and has not closed the message for this course. The profile and the lessons keep their own hint either way.
+ */
+fun showVoiceBanner(st: AppState, status: VoiceStatus): Boolean = status.missing && st.audio && st.course !in st.voiceBannerClosed
 
 /** Message on Home; closing it is remembered for the course. */
 @Composable

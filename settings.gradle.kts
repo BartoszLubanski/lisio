@@ -17,4 +17,5 @@ dependencyResolutionManagement {
 }
 
 include(":composeApp")
+include(":core:domain")
 include(":androidApp")

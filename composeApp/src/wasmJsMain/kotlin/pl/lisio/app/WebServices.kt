@@ -3,8 +3,8 @@
 package pl.lisio.app
 
 import androidx.compose.ui.unit.dp
+import pl.lisio.app.data.KeyValueStore
 import pl.lisio.app.platform.Accounts
-import pl.lisio.app.platform.KeyValueStore
 import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.platform.Reminders
 import pl.lisio.app.platform.SpeechInput

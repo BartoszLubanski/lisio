@@ -65,9 +65,9 @@ pl.lisio.app
 
 | Level | What | Where | Tools | Coverage goal |
 |---|---|---|---|---|
-| Domain unit tests | `Memory`, answer checking, `ExerciseFactory`, `LessonState`, `Planner`, `Streak`, exams | `commonTest` | `kotlin.test` | ≥ 90% of domain lines, checked in CI ([below](#test-coverage)) |
-| Content | validation of every package ([03](03-course-content.md#44-validation)) | `commonTest` / `androidHostTest` | `kotlin.test` + JSON loading | 100% of packages |
-| Migrations | saved JSON of an old version → new | `commonTest` | `kotlin.test` | every migration |
+| Domain unit tests | `Memory`, answer checking, `ExerciseFactory`, `LessonState`, `Planner`, `Streak`, exams | `commonTest` of `:core:domain` | `kotlin.test` | ≥ 90% of domain lines, checked in CI ([below](#test-coverage)) |
+| Content | validation of every package ([03](03-course-content.md#44-validation)) | `commonTest` of `:core:domain` / `androidHostTest` | `kotlin.test` + JSON loading | 100% of packages |
+| Migrations | saved JSON of an old version → new | `commonTest` of `:core:domain` | `kotlin.test` | every migration |
 | Account and sync | sign-in, exchange of progress, access errors | `desktopTest` | `FakeFirestore`: a small HTTP server on localhost | every answer the app handles |
 | Look of the screens | 30 pictures compared with their references ([below](#reference-pictures-of-the-screens)) | `desktopTest` | `ReferenceScreensTest` | every kind of screen |
 | Screens | real screens drawn off-screen in 8 sizes, clicked and typed into, also in dark theme and with a large font | `desktopTest` | `TestScene`, `ScreenShots` | every screen |
@@ -82,8 +82,8 @@ Today there are 527 tests (2026-12-27). The pre-push hook runs them before every
 | [`androidHostTest`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app) | 45 | the real content: every lesson of every course through the generators, word pictures, UI strings in both languages, no emoji; Android voices and reminder times |
 | [`desktopTest`](../composeApp/src/desktopTest/kotlin/pl/lisio/app) | 221 | the screens, screen readers, contrast, account and sync against a local server, files and secrets on the desktop |
 
-Good places to start reading: [`LessonStateTest`](../composeApp/src/commonTest/kotlin/pl/lisio/app/LessonStateTest.kt) (rules of a lesson),
-[`StateMergeTest`](../composeApp/src/commonTest/kotlin/pl/lisio/app/StateMergeTest.kt) (progress from two devices) and
+Good places to start reading: [`LessonStateTest`](../core/domain/src/commonTest/kotlin/pl/lisio/app/LessonStateTest.kt) (rules of a lesson),
+[`StateMergeTest`](../core/domain/src/commonTest/kotlin/pl/lisio/app/StateMergeTest.kt) (progress from two devices) and
 [`CourseContentTest`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app/CourseContentTest.kt) (the courses).
 
 The drawn screens are saved in `composeApp/build/screens`. The pictures of the README come from there too ([10](10-build-and-release.md)).
@@ -141,7 +141,7 @@ the dark theme, a tablet, a wide window, a small phone with a large font and the
   dispatcher a test can wait for a text for ever (the reason is in the class comment, #151). It draws on the event thread of Swing, like the app. An action of an element (`SemanticsActions`) belongs there too: `onMainThread { … }` (#251).
 - No `Thread.sleep` and no real time in tests of rules: the time is an argument (`now`).
 
-Running: `./gradlew :composeApp:testAndroidHostTest :composeApp:desktopTest` (environment details in [10](10-build-and-release.md)).
+Running: `./gradlew :core:domain:desktopTest :composeApp:testAndroidHostTest :composeApp:desktopTest` (environment details in [10](10-build-and-release.md)).
 
 ## 5. Git and workflow
 

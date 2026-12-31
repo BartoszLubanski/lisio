@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import pl.lisio.app.data.KeyValueStore
 import pl.lisio.app.platform.*
 import pl.lisio.app.shared.R
 import java.time.Instant

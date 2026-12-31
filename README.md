@@ -131,7 +131,8 @@ What may interest a developer:
 
 - **Platforms implement one interface**, [`PlatformServices`](composeApp/src/commonMain/kotlin/pl/lisio/app/platform/Platform.kt): speech, microphone, storage, reminders. Everything else is shared ([02](docs/02-architecture.md)).
 - **Exercises are generated from the content.** Tests run every lesson of every course through the generators and catch ambiguous or impossible tasks before a learner does ([03](docs/03-course-content.md#44-validation)).
-- **The rules of a lesson are an immutable state**, and every rule is a function that returns the next one: [`LessonState`](composeApp/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt).
+- **The learning rules are a module of their own**, [`:core:domain`](core/domain/build.gradle.kts), in pure Kotlin: without Compose, network and platforms, and the compiler guards it ([ADR-0017](docs/adr/0017-gradle-modules.md)).
+- **The rules of a lesson are an immutable state**, and every rule is a function that returns the next one: [`LessonState`](core/domain/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt).
 - **Progress from two devices is merged, not overwritten.** The order of merging and repeating it change nothing; tests check it on random histories of three devices ([05](docs/05-data-and-state.md#6-merging-progress-from-two-devices)).
 - **Saved progress is versioned.** Every change of the format has a migration, a test and a copy made before it ([05](docs/05-data-and-state.md#4-migrations)).
 - **Firebase without its SDK:** accounts and sync use the web API through Ktor, so the same code works on every platform ([ADR-0011](docs/adr/0011-backend-accounts-and-sync.md)).

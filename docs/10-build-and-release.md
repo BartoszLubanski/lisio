@@ -39,7 +39,8 @@ A JDK with the `jdk.crypto.mscapi` module can use the certificates of Windows (t
 | Debug APK | `./gradlew :androidApp:assembleDebug` |
 | Install on a connected device | `./gradlew :androidApp:installDebug` |
 | Tests of the rules and of the courses (Android JVM) | `./gradlew :composeApp:testAndroidHostTest` |
-| Tests of the rules and of the screens (desktop JVM); pictures in `composeApp/build/screens` | `./gradlew :composeApp:desktopTest` |
+| Tests of the rules, a few seconds | `./gradlew :core:domain:desktopTest` |
+| Tests of the screens, the account and the sync (desktop JVM); pictures in `composeApp/build/screens` | `./gradlew :composeApp:desktopTest` |
 | Pictures of the README, after a change of the look | `./gradlew :composeApp:desktopTest --tests pl.lisio.app.ReadmePicturesTest --tests pl.lisio.app.ReadmeEnglishPicturesTest`, then `python scripts/readme_images.py` (needs Pillow) |
 | Run the desktop app | `./gradlew :composeApp:run` |
 | Kotlin compilation only (quick check) | `./gradlew :composeApp:compileAndroidMain` |

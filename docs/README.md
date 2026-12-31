@@ -31,7 +31,7 @@ Wherever they differ, we name the roadmap stage that closes the gap.
 
 ## The project in one paragraph
 
-All logic and all UI live in common code (`composeApp/src/commonMain`). Platforms only provide
+All logic and all UI live in common code: the learning rules in `core/domain`, the screens in `composeApp/src/commonMain`. Platforms only provide
 text-to-speech, speech recognition, storage and notifications through the `PlatformServices` interface.
 The course content is one JSON file per level in the app resources. English A1 and A2 have 48 units each with 6 lessons, section tests and a final exam; three units so far also have a text to read, a text to write and a test.
 Spanish A1 (beta) has 48 units, section tests and a final exam, and the Polish course for English speakers (beta) has its first 3 units.

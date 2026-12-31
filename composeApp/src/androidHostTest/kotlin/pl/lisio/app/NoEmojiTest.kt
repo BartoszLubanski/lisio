@@ -11,7 +11,9 @@ import kotlin.test.assertTrue
 class NoEmojiTest {
     private val emoji = Regex("""[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B50}\x{1F000}-\x{1F2FF}]""")
 
-    private fun file(path: String) = listOf("src/$path", "composeApp/src/$path").map(::File).first { it.exists() }
+    private val root = File(if (File("composeApp").isDirectory) "." else "..")
+
+    private fun file(path: String) = File(root, "composeApp/src/$path")
 
     @Test
     fun stringsHaveNoEmoji() {
@@ -24,9 +26,10 @@ class NoEmojiTest {
 
     @Test
     fun uiCodeHasNoEmoji() {
-        val dirs = listOf("commonMain/kotlin/pl/lisio/app/ui", "commonMain/kotlin/pl/lisio/app/model")
+        val dirs = listOf(file("commonMain/kotlin/pl/lisio/app/ui"), File(root, "core/domain/src/commonMain"))
         val bad = dirs.flatMap { d ->
-            file(d)
+            assertTrue(d.isDirectory, "$d")
+            d
                 .walk()
                 .filter { it.extension == "kt" }
                 .flatMap { f ->

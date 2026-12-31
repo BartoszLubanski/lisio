@@ -20,7 +20,7 @@ Nothing to install and no account needed. It is a trial version, so far tested o
 
 | | |
 |---|---|
-| **Courses** | English A1 and A2: 96 units, 1108 words, 960 sentences, 1153 grammar questions, section tests and final exams. In beta: Spanish A1 (48 units) and the first 3 units of Polish for English speakers |
+| **Courses** | English A1 and A2: 96 units, 1108 words, 960 sentences, 1153 grammar questions, section tests and final exams. In beta: Spanish A1 (48 units) and the first 3 units of Polish for English speakers. The app also shows the topics of the planned ones: English B1, German, French and more |
 | **Platforms** | Android 12+, Windows and modern browsers. macOS and Linux share the desktop version, but nobody has tried it there yet. The iOS code compiles, the app has not run on an iPhone yet |
 | **Shared code** | about 14,600 lines of Kotlin for all platforms, about 1,500 for the differences between them |
 | **Tests** | 527, from the rules of memory to real screens that are drawn, clicked and typed into |

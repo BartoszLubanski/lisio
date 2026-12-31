@@ -57,9 +57,10 @@ interface PlatformServices {
 enum class Accounts {
     /** Nothing about it is shown, and nothing is sent. */
     NONE,
+
     /** For people who created their account in another build. */
     SIGN_IN,
-    ALL
+    ALL,
 }
 
 /** Whether the device can read texts in the current language (#109). */
@@ -67,10 +68,13 @@ enum class VoiceStatus {
     /** The check is still running. Almost every device has a voice, so the app acts as if this one had it too. */
     CHECKING,
     READY,
+
     /** The language is supported, but its voice has to be downloaded first. */
     MISSING_DATA,
+
     /** No speech engine, or the engine does not know the language. */
-    NOT_SUPPORTED;
+    NOT_SUPPORTED,
+    ;
 
     val missing: Boolean get() = this == MISSING_DATA || this == NOT_SUPPORTED
 }
@@ -81,27 +85,35 @@ enum class VoiceGuide { ANDROID, IOS, WINDOWS, MACOS, LINUX, WEB }
 interface Tts {
     /** Backed by Compose state, so the screens follow it when a voice is installed or the check ends. */
     val status: VoiceStatus
+
     /** False when the device has no voice for the current language; exercises then use their non-audio variants. */
     val available: Boolean get() = !status.missing
     val guide: VoiceGuide
+
     /** There is probably a system screen to open, see [openVoiceSettings]. */
     val opensVoiceSettings: Boolean get() = guide == VoiceGuide.ANDROID
+
     /** Looks for a missing voice again; called whenever the learner comes back to the app. */
     fun refresh()
+
     /** Opens the system screen where a voice can be downloaded. False when there is none to open; show the [guide] then. */
     fun openVoiceSettings(): Boolean
+
     /** Voice language as a BCP 47 tag (e.g. "en-US", "es-ES"), from the course LanguageProfile. */
     fun setLanguage(tag: String)
     fun speak(text: String, slow: Boolean = false, pitch: Float = 1f)
     fun stop()
+
     /** True while a text passed to [speak] is being read; lets the exam read a dialogue line by line. */
     val speaking: Boolean
 }
 
 interface SpeechInput {
     val available: Boolean
+
     /** Recognition language as a BCP 47 tag, from the course LanguageProfile. */
     fun setLanguage(tag: String)
+
     /** Listens to one utterance in the current language. Returns the recognition alternatives, or null (error / no permission). */
     fun listen(onResult: (List<String>?) -> kotlin.Unit)
     fun cancel()
@@ -121,7 +133,11 @@ interface KeyValueStore {
 
 interface Reminders {
     val available: Boolean
-    /** Schedules a daily reminder at the given hour (0–23) and asks for the permission when needed. [onResult] gets false when notifications are not allowed. */
+
+    /**
+     * Schedules a daily reminder at the given hour (0–23) and asks for the permission when needed. [onResult] gets false when
+     * notifications are not allowed.
+     */
     fun schedule(hour: Int, title: String, body: String, onResult: (allowed: Boolean) -> kotlin.Unit)
     fun cancel()
 }

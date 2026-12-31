@@ -4,10 +4,20 @@ package pl.lisio.app.account
 data class Account(val id: String, val email: String)
 
 /** Why something with the account did not work, as far as the learner can do something about it. */
-enum class AuthProblem { EMAIL_TAKEN, WRONG_LOGIN, BAD_EMAIL, WEAK_PASSWORD, TOO_MANY_ATTEMPTS, NO_CONNECTION, SIGNED_OUT, SWITCHED_OFF, UNKNOWN }
+enum class AuthProblem {
+    EMAIL_TAKEN,
+    WRONG_LOGIN,
+    BAD_EMAIL,
+    WEAK_PASSWORD,
+    TOO_MANY_ATTEMPTS,
+    NO_CONNECTION,
+    SIGNED_OUT,
+    SWITCHED_OFF,
+    UNKNOWN,
+}
 
 /** [detail] is the answer of the server, for the log and not for the learner. */
-class AuthException(val problem: AuthProblem, val detail: String = "") : Exception("$problem $detail")
+class AuthException(val problem: AuthProblem, val detail: String = "", cause: Throwable? = null) : Exception("$problem $detail", cause)
 
 /**
  * The optional account (ADR-0011). The app works without one, and nothing is sent before the learner uses one of these functions.
@@ -32,6 +42,9 @@ interface AuthRepository {
      */
     suspend fun delete(password: String, before: suspend () -> kotlin.Unit = {})
 
-    /** Proof for the server that the request comes from [account]. [fresh] = a new one, which the server gives only to an account that still exists. */
+    /**
+     * Proof for the server that the request comes from [account]. [fresh] = a new one, which the server gives only
+     * to an account that still exists.
+     */
     suspend fun token(fresh: Boolean = false): String
 }

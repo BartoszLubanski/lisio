@@ -13,7 +13,9 @@ class TypedGrammarTest {
     private val base = EngineV2Test.testCourse(2)
     private val checker = SentenceChecker(base)
     private fun gap(q: String, a: String, vararg alts: String) = TypedGrammar("gap", q, a, alts.toList())
-    private fun course(t: TypedGrammar) = base.copy(units = base.units.map { u -> u.copy(gram = u.gram.copy(quiz = u.gram.quiz.map { it.copy(typed = t) })) })
+    private fun course(t: TypedGrammar) = base.copy(
+        units = base.units.map { u -> u.copy(gram = u.gram.copy(quiz = u.gram.quiz.map { it.copy(typed = t) })) },
+    )
 
     @Test fun aFormMustBeExact() {
         val g = gap("Look! She ___ a red dress. (wear)", "is wearing", "'s wearing")
@@ -23,7 +25,10 @@ class TypedGrammarTest {
         assertEquals(Correct(true), checker.check("look she is wearing a red dress", g))
         for (wrong in listOf("wears", "is wear", "wearing", "is waering", "")) assertEquals(Wrong, checker.check(wrong, g), wrong)
         assertEquals("Mañana voy a viajar.", gap("Mañana (yo) ___ a viajar. (ir)", "voy").full)
-        assertEquals(Almost(Detail.ACCENT), SentenceChecker(base.copy(language = "es")).check("estan", gap("Los libros ___ en la mesa. (estar)", "están")))
+        assertEquals(
+            Almost(Detail.ACCENT),
+            SentenceChecker(base.copy(language = "es")).check("estan", gap("Los libros ___ en la mesa. (estar)", "están")),
+        )
     }
 
     @Test fun sentencesFollowTheRulesOfTypedSentences() {
@@ -36,7 +41,13 @@ class TypedGrammarTest {
     @Test fun choiceComesBeforeWriting() {
         val c = course(gap("She ___ here. (be)", "is"))
         val key = c.units[0].gram.quiz[0].id
-        fun step(box: Int?) = ExerciseFactory(c, AppState(mem = if (box == null) emptyMap() else mapOf(key to Mem(b = box))), audioOn = true, now = 0, rnd = Random(1)).adaptive(key)
+        fun step(box: Int?) = ExerciseFactory(
+            c,
+            AppState(mem = if (box == null) emptyMap() else mapOf(key to Mem(b = box))),
+            audioOn = true,
+            now = 0,
+            rnd = Random(1),
+        ).adaptive(key)
         assertTrue(step(null).let { it is Ex.Gq && it.effort == Effort.RECOGNITION })
         assertTrue(step(0) is Ex.Gq)
         assertTrue(step(1).let { it is Ex.Gw && it.effort == Effort.RECALL && it.key == key })

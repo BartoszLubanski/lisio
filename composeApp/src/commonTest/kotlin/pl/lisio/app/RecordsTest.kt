@@ -49,12 +49,22 @@ class RecordsTest {
             others = mapOf("phone" to Share(1, 2, 3, 4, mapOf(day to DayStat(xp = 1)))),
         )
         val json = StateStorage.toJson(st)
-        assertEquals("""{"en":{"level":"A2","placementDone":true,"exams":{"A1":{"best":90,"passed":true,"tries":2}},"speedBest":7}}""", json["courses"].toString())
-        assertEquals("""{"en.w.cat":{"b":3,"due":50,"last":40,"n":6,"bad":1,"lastOk":true,"f":10,"s":{"w":{"b":2,"last":40,"ok":false}}}}""", json["mem"].toString())
-        assertEquals("""{"20000":{"answers":1,"good":2,"reviews":3,"reviewsOk":4,"newItems":5,"xp":6,"seconds":7}}""", json["days"].toString())
+        assertEquals(
+            """{"en":{"level":"A2","placementDone":true,"exams":{"A1":{"best":90,"passed":true,"tries":2}},"speedBest":7}}""",
+            json["courses"].toString(),
+        )
+        assertEquals(
+            """{"en.w.cat":{"b":3,"due":50,"last":40,"n":6,"bad":1,"lastOk":true,"f":10,"s":{"w":{"b":2,"last":40,"ok":false}}}}""",
+            json["mem"].toString(),
+        )
+        assertEquals(
+            """{"20000":{"answers":1,"good":2,"reviews":3,"reviewsOk":4,"newItems":5,"xp":6,"seconds":7}}""",
+            json["days"].toString(),
+        )
         assertEquals("""{"u":{"due":8,"passed":true,"tries":1}}""", json["checks"].toString())
         assertEquals(
-            """{"phone":{"xp":1,"lessons":2,"sessions":3,"perfectLessons":4,"days":{"20000":{"answers":0,"good":0,"reviews":0,"reviewsOk":0,"newItems":0,"xp":1,"seconds":0}}}}""",
+            """{"phone":{"xp":1,"lessons":2,"sessions":3,"perfectLessons":4,""" +
+                """"days":{"20000":{"answers":0,"good":0,"reviews":0,"reviewsOk":0,"newItems":0,"xp":1,"seconds":0}}}}""",
             json["others"].toString(),
         )
         assertEquals(st, StateStorage.fromJson(json))

@@ -60,20 +60,45 @@ class FirestoreSync(
         repeat(TRIES) {
             val answer = read(listOf(home) + names.map { "$home/parts/$it" })
             val head = answer.found[home] ?: return null
-            val saved = understood { head.fields.value(PARTS, "arrayValue").jsonObject["values"]?.jsonArray.orEmpty().map { it.jsonObject.getValue("stringValue").jsonPrimitive.content }.toSet() }
-            if (saved == names) return understood {
-                RemoteCopy(
-                    head.updated, head.fields.value(SCHEMA, "integerValue").jsonPrimitive.content.toInt(),
-                    names.associateWith { (answer.found["$home/parts/$it"] ?: throw SyncException("part $it is missing")).fields.value(JSON, "stringValue").jsonPrimitive.content },
-                    answer.now,
-                )
+            val saved = understood {
+                head.fields
+                    .value(PARTS, "arrayValue")
+                    .jsonObject["values"]
+                    ?.jsonArray
+                    .orEmpty()
+                    .map {
+                        it.jsonObject
+                            .getValue("stringValue")
+                            .jsonPrimitive.content
+                    }.toSet()
+            }
+            if (saved == names) {
+                return understood {
+                    RemoteCopy(
+                        head.updated,
+                        head.fields.value(SCHEMA, "integerValue").jsonPrimitive.content.toInt(),
+                        names.associateWith {
+                            (answer.found["$home/parts/$it"] ?: throw SyncException("part $it is missing"))
+                                .fields
+                                .value(JSON, "stringValue")
+                                .jsonPrimitive.content
+                        },
+                        answer.now,
+                    )
+                }
             }
             names = saved
         }
         throw SyncException("the copy changes all the time")
     }
 
-    override suspend fun save(expected: String?, schema: Int, parts: Set<String>, changed: Map<String, String>, removed: Set<String>): String? {
+    override suspend fun save(
+        expected: String?,
+        schema: Int,
+        parts: Set<String>,
+        changed: Map<String, String>,
+        removed: Set<String>,
+    ): String? {
         val home = home
         val answer = commit {
             addJsonObject {
@@ -81,11 +106,26 @@ class FirestoreSync(
                     put("name", home)
                     putJsonObject("fields") {
                         putJsonObject(SCHEMA) { put("integerValue", schema.toString()) }
-                        putJsonObject(PARTS) { putJsonObject("arrayValue") { putJsonArray("values") { parts.sorted().forEach { addJsonObject { put("stringValue", it) } } } } }
+                        putJsonObject(PARTS) {
+                            putJsonObject("arrayValue") {
+                                putJsonArray("values") {
+                                    parts.sorted().forEach {
+                                        addJsonObject {
+                                            put("stringValue", it)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 // Firestore keeps the old time of change when a write changes nothing, so the document gets the time of the server
-                putJsonArray("updateTransforms") { addJsonObject { put("fieldPath", SAVED); put("setToServerValue", "REQUEST_TIME") } }
+                putJsonArray("updateTransforms") {
+                    addJsonObject {
+                        put("fieldPath", SAVED)
+                        put("setToServerValue", "REQUEST_TIME")
+                    }
+                }
                 putJsonObject("currentDocument") { if (expected == null) put("exists", false) else put("updateTime", expected) }
             }
             changed.forEach { (name, text) ->
@@ -107,7 +147,10 @@ class FirestoreSync(
             val copy = load() ?: return
             val done = commit {
                 copy.parts.keys.forEach { addJsonObject { put("delete", "$home/parts/$it") } }
-                addJsonObject { put("delete", home); putJsonObject("currentDocument") { put("updateTime", copy.revision) } }
+                addJsonObject {
+                    put("delete", home)
+                    putJsonObject("currentDocument") { put("updateTime", copy.revision) }
+                }
             }
             if (done != null) return
         }
@@ -125,7 +168,10 @@ class FirestoreSync(
             val entries = json.jsonArray.map { it.jsonObject }
             Documents(
                 entries.mapNotNull { it["found"]?.jsonObject }.associate { d ->
-                    d.getValue("name").jsonPrimitive.content to Document(d["fields"]?.jsonObject ?: JsonObject(emptyMap()), d.getValue("updateTime").jsonPrimitive.content)
+                    d.getValue("name").jsonPrimitive.content to Document(
+                        d["fields"]?.jsonObject ?: JsonObject(emptyMap()),
+                        d.getValue("updateTime").jsonPrimitive.content,
+                    )
                 },
                 entries.maxOf { Instant.parse(it.getValue("readTime").jsonPrimitive.content).toEpochMilliseconds() },
             )
@@ -136,9 +182,9 @@ class FirestoreSync(
     private inline fun <T> understood(read: () -> T): T = try {
         read()
     } catch (e: IllegalArgumentException) {
-        throw SyncException(e.message.orEmpty())
+        throw SyncException(e.message.orEmpty(), e)
     } catch (e: NoSuchElementException) {
-        throw SyncException(e.message.orEmpty())
+        throw SyncException(e.message.orEmpty(), e)
     }
 
     /** All writes or none. Null = the copy is not the expected one any more. */
@@ -150,7 +196,11 @@ class FirestoreSync(
     }
 
     private class Answer(val status: HttpStatusCode, val text: String) {
-        fun json(): JsonElement = try { Json.parseToJsonElement(text) } catch (_: Exception) { throw AuthException(AuthProblem.NO_CONNECTION, "no JSON") }
+        fun json(): JsonElement = try {
+            Json.parseToJsonElement(text)
+        } catch (_: Exception) {
+            throw AuthException(AuthProblem.NO_CONNECTION, "no JSON")
+        }
     }
 
     private suspend fun call(action: String, body: JsonObjectBuilder.() -> kotlin.Unit): Answer {
@@ -169,7 +219,7 @@ class FirestoreSync(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        throw AuthException(AuthProblem.NO_CONNECTION, e.message.orEmpty())
+        throw AuthException(AuthProblem.NO_CONNECTION, e.message.orEmpty(), e)
     }
 
     private fun JsonObject.value(field: String, type: String): JsonElement =
@@ -182,6 +232,7 @@ class FirestoreSync(
         const val JSON = "json"
         const val TIMEOUT_MS = 30_000L
         const val TRIES = 5
+
         /** Answers to a write whose condition is not met, or that met another write. */
         val CHANGED_MEANWHILE = listOf("FAILED_PRECONDITION", "ALREADY_EXISTS", "NOT_FOUND", "ABORTED")
     }

@@ -20,11 +20,13 @@ internal object MigrationV2 {
             out["done"] = JsonArray(done.map { e -> e.stringOrNull()?.let { JsonPrimitive(lessonKey(it)) } ?: e }.distinct())
         }
         (state["log"] as? JsonArray)?.let { log ->
-            out["log"] = JsonArray(log.map { e ->
-                val entry = e as? JsonObject
-                val key = entry?.get("k")?.stringOrNull()
-                if (entry == null || key == null) e else JsonObject(entry + ("k" to JsonPrimitive(itemKey(key))))
-            })
+            out["log"] = JsonArray(
+                log.map { e ->
+                    val entry = e as? JsonObject
+                    val key = entry?.get("k")?.stringOrNull()
+                    if (entry == null || key == null) e else JsonObject(entry + ("k" to JsonPrimitive(itemKey(key))))
+                },
+            )
         }
         (state["writes"] as? JsonObject)?.let { writes -> out["writes"] = JsonObject(writes.mapKeys { unitKey(it.key) }) }
         return JsonObject(out)

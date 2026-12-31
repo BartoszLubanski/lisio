@@ -5,10 +5,15 @@ This chapter covers code conventions and testing.
 
 ## 1. Code style
 
-- **Kotlin official code style** (`kotlin.code.style=official` in `gradle.properties`), editor settings in [`.editorconfig`](../.editorconfig). Formatting: Android Studio → *Reformat Code*.
-  Target: ktlint or Spotless in CI.
+- **Kotlin official code style** (`kotlin.code.style=official` in `gradle.properties`), editor settings in [`.editorconfig`](../.editorconfig).
+- **Checked by a tool** (#138): `./gradlew detekt` looks at the style (rules of ktlint) and at the code itself: lost causes of errors, conditions that are hard to read,
+  functions that are too complex. It runs in the pre-push hook and in CI, and one finding fails both.
+  - `./gradlew detekt --auto-correct` repairs the formatting. Run it again until nothing changes: a broken line gets its indentation in the next run.
+  - The rules are in [`config/detekt.yml`](../config/detekt.yml). Each one that is off has its reason there.
+  - [`config/detekt-baseline.xml`](../config/detekt-baseline.xml) lists the functions that were too complex before the check. Only new ones fail. After simplifying one, remove its line; do not add lines.
+  - detekt 2 is still an alpha version. The stable 1.23 does not know Kotlin 2.5, and a tool of the build does not get into the app.
 - **Language**: everything in English (identifiers, comments, KDoc). UI strings belong in resources, always in English and Polish ([08](08-ui-and-design-system.md#8-ui-strings-and-translations)).
-- **Line length**: up to 140 characters. Existing composables have longer lines; we wrap them when touching the code.
+- **Line length**: up to 140 characters.
 - **Names in the content model**: short JSON keys (`o`, `q`, `mist`, `sent`) stay for size and compatibility, but **new Kotlin code uses descriptive names** mapped with `@SerialName`:
   ```kotlin
   @Serializable data class Quiz(@SerialName("q") val question: String, @SerialName("o") val options: List<String>, val why: String = "")
@@ -60,7 +65,7 @@ pl.lisio.app
 
 | Level | What | Where | Tools | Coverage goal |
 |---|---|---|---|---|
-| Domain unit tests | `Memory`, answer checking, `ExerciseFactory`, `LessonState`, `Planner`, `Streak`, exams | `commonTest` | `kotlin.test` | ≥ 80% of domain lines (not measured yet, #138) |
+| Domain unit tests | `Memory`, answer checking, `ExerciseFactory`, `LessonState`, `Planner`, `Streak`, exams | `commonTest` | `kotlin.test` | ≥ 90% of domain lines, checked in CI ([below](#test-coverage)) |
 | Content | validation of every package ([03](03-course-content.md#44-validation)) | `commonTest` / `androidHostTest` | `kotlin.test` + JSON loading | 100% of packages |
 | Migrations | saved JSON of an old version → new | `commonTest` | `kotlin.test` | every migration |
 | Account and sync | sign-in, exchange of progress, access errors | `desktopTest` | `FakeFirestore`: a small HTTP server on localhost | every answer the app handles |
@@ -87,7 +92,23 @@ The drawn screens are saved in `composeApp/build/screens`. The pictures of the R
 1. **The access rules of Firestore**: they need the Firebase emulator (#218).
 2. **Travel between time zones** in `Streak`. The end of a day and the change to summer time are covered (`NewDayTest`, `ReminderTimeTest`).
 3. **iOS**: the common tests do not run there, because the iOS job is switched off for now (#161).
-4. **Test coverage** is not measured (#138).
+
+### Test coverage
+
+[Kover](https://github.com/Kotlin/kotlinx-kover) measures it on the desktop, where the shared tests and those of the screens run (#138):
+
+```
+./gradlew :composeApp:koverHtmlReportDesktop   # composeApp/build/reports/kover/htmlDesktop/index.html
+./gradlew :composeApp:koverVerifyDomain        # fails below 90% of the domain
+```
+
+- **Domain** = `model`, `logic`, `data`, `account` and `sync`: the rules, the progress and the account, without screens and platforms.
+- CI shows a table per package on the page of every run ([`scripts/coverage.py`](../scripts/coverage.py)). After a merge the badge of the README and
+  [the report](https://bartoszlubanski.github.io/lisio/coverage/) are published together with the web page.
+- State of 2026-12-31: 96.8% of the domain, 87.1% of the screens. A sudden drop may also mean lost data: the test processes run side by side and join
+  their results at the end, which needs the larger heap set in `composeApp/build.gradle.kts`.
+- The tests of the real courses (`androidHostTest`) are not counted, so the true number is a bit higher.
+- A covered line was only run. Whether its result is checked, nobody measures.
 
 ### Test conventions
 

@@ -27,8 +27,10 @@ object Streak {
         val kept = when {
             missed <= 0 -> st
             st.streak > 0 && missed <= st.freezes -> st.copy(
-                freezes = st.freezes - missed.toInt(), freezeUsed = st.freezeUsed + missed.toInt(),
-                frozen = st.frozen + (st.lastDay + 1 until today), lastDay = today - 1,
+                freezes = st.freezes - missed.toInt(),
+                freezeUsed = st.freezeUsed + missed.toInt(),
+                frozen = st.frozen + (st.lastDay + 1 until today),
+                lastDay = today - 1,
             )
             else -> st.copy(streak = 0)
         }

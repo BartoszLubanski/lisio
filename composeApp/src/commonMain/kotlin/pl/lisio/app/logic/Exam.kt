@@ -77,18 +77,23 @@ object Exam {
     }
 
     /**
-     * Test after a topic (#290), 12 questions: 4 words to write, 2 words missing in new sentences, 3 grammar questions, 1 new sentence by ear
-     * and 2 questions about a short new text. The sentences are the extra ones, which the lessons do not show.
+     * Test after a topic (#290), 12 questions: 4 words to write, 2 words missing in new sentences, 3 grammar questions, 1 new sentence by
+     * ear and 2 questions about a short new text. The sentences are the extra ones, which the lessons do not show.
      */
     fun topic(course: Course, ui: Int, audioOn: Boolean, rnd: Random = Random.Default): List<ExamQuestion> {
         val unit = course.units[ui]
         val words = unit.words.shuffled(rnd)
-        val gaps = words.mapNotNull { w -> unit.more.filter { w.id in it.words }.randomOrNull(rnd)?.let { gap(it, w, ui) } }.distinctBy { it.answer }.take(2)
+        val gaps = words
+            .mapNotNull { w -> unit.more.filter { w.id in it.words }.randomOrNull(rnd)?.let { gap(it, w, ui) } }
+            .distinctBy { it.answer }
+            .take(2)
         val asked = words.filter { w -> gaps.none { it.key == w.id } }.take(4)
         val grammar = grammar(course, List(3) { ui }, 3, rnd, typed = { it != 0 })
         val used = gaps.map { it.answer }
         val sentence = sentence(course, ui, audioOn, rnd, unit.more.filter { it.text !in used }.ifEmpty { unit.sent })
-        val text = unit.test?.let { t -> t.q.map { ExamQuestion(ExamSkill.READING, it.q, it.o[0], it.o.shuffled(rnd), task = t) } }.orEmpty()
+        val text = unit.test
+            ?.let { t -> t.q.map { ExamQuestion(ExamSkill.READING, it.q, it.o[0], it.o.shuffled(rnd), task = t) } }
+            .orEmpty()
         return asked.map { written(course, ui, it) } + gaps + grammar + sentence + text
     }
 
@@ -122,14 +127,22 @@ object Exam {
     }
 
     /** [typed] says which of the [n] questions are written, where the unit has something to write. */
-    private fun grammar(course: Course, units: List<Int>, n: Int, rnd: Random, typed: (Int) -> Boolean = { it % 2 == 1 }): List<ExamQuestion> {
+    private fun grammar(
+        course: Course,
+        units: List<Int>,
+        n: Int,
+        rnd: Random,
+        typed: (Int) -> Boolean = { it % 2 == 1 },
+    ): List<ExamQuestion> {
         val used = mutableSetOf<String>()
         return spread(units, n, rnd).mapIndexedNotNull { i, ui ->
             val free = course.units[ui].gram.quiz.filter { it.id !in used }
             val q = (free.filter { typed(i) && it.typed != null }.ifEmpty { free }).randomOrNull(rnd) ?: return@mapIndexedNotNull null
             used += q.id
             val task = q.typed
-            if (typed(i) && task != null) return@mapIndexedNotNull ExamQuestion(ExamSkill.GRAMMAR, task.q, task.full, key = q.id, unit = ui, grammar = task)
+            if (typed(i) && task != null) {
+                return@mapIndexedNotNull ExamQuestion(ExamSkill.GRAMMAR, task.q, task.full, key = q.id, unit = ui, grammar = task)
+            }
             ExamQuestion(ExamSkill.GRAMMAR, q.q, q.o[0], q.o.shuffled(rnd), key = q.id, unit = ui)
         }
     }
@@ -139,18 +152,37 @@ object Exam {
         val w = words.random(rnd)
         if (typed) return written(course, ui, w)
         val wrong = otherMeanings(w, words).shuffled(rnd).take(3)
-        return ExamQuestion(ExamSkill.VOCABULARY, w.text, w.translation, (wrong + w.translation).shuffled(rnd), audio = w.text, key = w.id, unit = ui)
+        return ExamQuestion(
+            ExamSkill.VOCABULARY,
+            w.text,
+            w.translation,
+            (wrong + w.translation).shuffled(rnd),
+            audio = w.text,
+            key = w.id,
+            unit = ui,
+        )
     }
 
     private fun written(course: Course, ui: Int, w: Word) =
         ExamQuestion(ExamSkill.VOCABULARY, w.translation, w.text, accepted = accepted(course, w), key = w.id, unit = ui)
 
-    private fun sentence(course: Course, ui: Int, audioOn: Boolean, rnd: Random, from: List<Sentence> = course.units[ui].sent): ExamQuestion {
+    private fun sentence(
+        course: Course,
+        ui: Int,
+        audioOn: Boolean,
+        rnd: Random,
+        from: List<Sentence> = course.units[ui].sent,
+    ): ExamQuestion {
         val s = from.random(rnd)
         val wrong = (from.shuffled(rnd) + course.units[ui].sent).map { it.translation }.filter { it != s.translation }.distinct().take(2)
         return ExamQuestion(
-            if (audioOn) ExamSkill.LISTENING else ExamSkill.READING, if (audioOn) "" else s.text, s.translation, (wrong + s.translation).shuffled(rnd),
-            audio = s.text.takeIf { audioOn }, key = s.id, unit = ui,
+            if (audioOn) ExamSkill.LISTENING else ExamSkill.READING,
+            if (audioOn) "" else s.text,
+            s.translation,
+            (wrong + s.translation).shuffled(rnd),
+            audio = s.text.takeIf { audioOn },
+            key = s.id,
+            unit = ui,
         )
     }
 
@@ -160,13 +192,19 @@ object Exam {
      */
     private fun accepted(course: Course, w: Word): List<String> {
         fun full(x: Word) = x.translation.lowercase().split(", ").toSet()
-        return (listOf(w) + course.units.flatMap { it.words }.filter { full(it).containsAll(full(w)) }).flatMap { listOf(it.text) + it.alts }.distinct()
+        return (listOf(w) + course.units.flatMap { it.words }.filter { full(it).containsAll(full(w)) })
+            .flatMap { listOf(it.text) + it.alts }
+            .distinct()
     }
 
     /** No typo tolerance; in written grammar another correct sentence counts. */
-    fun isCorrect(q: ExamQuestion, given: String, lang: LanguageProfile, checker: SentenceChecker): Boolean =
-        if (q.grammar != null) checker.check(given, q.grammar) is SentenceResult.Correct
-        else if (q.typed) q.accepted.any { normAnswer(it, lang) == normAnswer(given, lang) } else given == q.answer
+    fun isCorrect(q: ExamQuestion, given: String, lang: LanguageProfile, checker: SentenceChecker): Boolean = if (q.grammar != null) {
+        checker.check(given, q.grammar) is SentenceResult.Correct
+    } else if (q.typed) {
+        q.accepted.any { normAnswer(it, lang) == normAnswer(given, lang) }
+    } else {
+        given == q.answer
+    }
 
     fun score(results: List<Pair<ExamQuestion, Boolean>>, topic: Boolean = false): ExamScore =
         ExamScore(results.groupBy { it.first.skill }.mapValues { (_, r) -> SkillScore(r.count { it.second }, r.size) }, topic)

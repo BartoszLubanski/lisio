@@ -55,9 +55,15 @@ class FirebaseAuth(
     private class Token(val value: String, val validUntil: TimeMark)
 
     private val json = Json { ignoreUnknownKeys = true }
-    private var login by mutableStateOf(secrets.getString(LOGIN)?.let { saved ->
-        try { json.decodeFromString(Login.serializer(), saved) } catch (_: Exception) { null } // unreadable = sign in again
-    })
+    private var login by mutableStateOf(
+        secrets.getString(LOGIN)?.let { saved ->
+            try {
+                json.decodeFromString(Login.serializer(), saved)
+            } catch (_: Exception) {
+                null
+            } // unreadable = sign in again
+        },
+    )
     private var token: Token? = null
     private val refreshing = Mutex()
 
@@ -67,14 +73,21 @@ class FirebaseAuth(
     override suspend fun signIn(email: String, password: String) = enter("signInWithPassword", email, password)
 
     private suspend fun enter(action: String, email: String, password: String) {
-        val answer = account(action) { put("email", email.trim()); put("password", password); put("returnSecureToken", true) }
+        val answer = account(action) {
+            put("email", email.trim())
+            put("password", password)
+            put("returnSecureToken", true)
+        }
         token = Token(answer.text("idToken"), validFor(answer.text("expiresIn")))
         keep(Login(answer.text("localId"), answer.text("email"), answer.text("refreshToken")))
     }
 
     override suspend fun resetPassword(email: String) {
         try {
-            account("sendOobCode") { put("requestType", "PASSWORD_RESET"); put("email", email.trim()) }
+            account("sendOobCode") {
+                put("requestType", "PASSWORD_RESET")
+                put("email", email.trim())
+            }
         } catch (e: AuthException) {
             if (!e.detail.startsWith("EMAIL_NOT_FOUND")) throw e // older projects tell who has an account; the app does not
         }
@@ -99,7 +112,10 @@ class FirebaseAuth(
         val current = login ?: throw AuthException(AuthProblem.SIGNED_OUT)
         token?.takeIf { !fresh && it.validUntil.hasNotPassedNow() }?.let { return it.value }
         val answer = try {
-            call(firebase.tokens, FormDataContent(parametersOf("grant_type" to listOf("refresh_token"), "refresh_token" to listOf(current.refresh))))
+            call(
+                firebase.tokens,
+                FormDataContent(parametersOf("grant_type" to listOf("refresh_token"), "refresh_token" to listOf(current.refresh))),
+            )
         } catch (e: AuthException) {
             if (e.problem == AuthProblem.SIGNED_OUT && login == current) signOut()
             throw e
@@ -135,12 +151,19 @@ class FirebaseAuth(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            throw AuthException(AuthProblem.NO_CONNECTION, e.message.orEmpty())
+            throw AuthException(AuthProblem.NO_CONNECTION, e.message.orEmpty(), e)
         }
-        val answer = try { json.parseToJsonElement(text).jsonObject } catch (_: Exception) { null }
+        val answer = try {
+            json.parseToJsonElement(text).jsonObject
+        } catch (_: Exception) {
+            null
+        }
         if (ok && answer != null) return answer
         // for example a login page of a hotel network answers with a web page
-        val code = ((answer?.get("error") as? JsonObject)?.get("message") as? JsonPrimitive)?.contentOrNull ?: throw AuthException(AuthProblem.NO_CONNECTION, "no JSON")
+        val code = ((answer?.get("error") as? JsonObject)?.get("message") as? JsonPrimitive)?.contentOrNull ?: throw AuthException(
+            AuthProblem.NO_CONNECTION,
+            "no JSON",
+        )
         throw AuthException(problemOf(code), code)
     }
 
@@ -150,6 +173,7 @@ class FirebaseAuth(
     internal companion object {
         const val LOGIN = "login"
         private const val TIMEOUT_MS = 15_000L
+
         /** A token is replaced a bit earlier, so it does not run out on the way. */
         private val SAFETY = 5.minutes
 
@@ -160,8 +184,10 @@ class FirebaseAuth(
             "INVALID_EMAIL", "MISSING_EMAIL" -> AuthProblem.BAD_EMAIL
             "WEAK_PASSWORD", "MISSING_PASSWORD", "PASSWORD_DOES_NOT_MEET_REQUIREMENTS" -> AuthProblem.WEAK_PASSWORD
             "TOO_MANY_ATTEMPTS_TRY_LATER", "RESET_PASSWORD_EXCEED_LIMIT", "QUOTA_EXCEEDED" -> AuthProblem.TOO_MANY_ATTEMPTS
-            "TOKEN_EXPIRED", "USER_DISABLED", "USER_NOT_FOUND", "INVALID_REFRESH_TOKEN", "INVALID_ID_TOKEN", "CREDENTIAL_TOO_OLD_LOGIN_AGAIN" -> AuthProblem.SIGNED_OUT
-            "ADMIN_ONLY_OPERATION", "OPERATION_NOT_ALLOWED" -> AuthProblem.SWITCHED_OFF // in the console: creating or deleting accounts, or the password login
+            "TOKEN_EXPIRED", "USER_DISABLED", "USER_NOT_FOUND" -> AuthProblem.SIGNED_OUT
+            "INVALID_REFRESH_TOKEN", "INVALID_ID_TOKEN", "CREDENTIAL_TOO_OLD_LOGIN_AGAIN" -> AuthProblem.SIGNED_OUT
+            // in the console: creating or deleting accounts, or the password login
+            "ADMIN_ONLY_OPERATION", "OPERATION_NOT_ALLOWED" -> AuthProblem.SWITCHED_OFF
             else -> AuthProblem.UNKNOWN
         }
     }

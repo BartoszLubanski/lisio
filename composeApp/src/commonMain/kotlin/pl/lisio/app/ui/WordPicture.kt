@@ -51,8 +51,10 @@ internal fun rememberPicture(path: String?, cache: BitmapCache): Picture {
     LaunchedEffect(path) {
         if (path == null || picture.bitmap != null) return@LaunchedEffect
         runCatching { withContext(Dispatchers.Default) { Res.readBytes(path).decodeToImageBitmap() } }
-            .onSuccess { cache.put(path, it); picture.bitmap = it }
-            .onFailure { picture.missing = true }
+            .onSuccess {
+                cache.put(path, it)
+                picture.bitmap = it
+            }.onFailure { picture.missing = true }
     }
     return picture
 }
@@ -69,12 +71,31 @@ fun WordPicture(key: String, modifier: Modifier = Modifier, corner: Dp = 18.dp, 
     val line = C.Muted
     Box(modifier.aspectRatio(1f).clip(shape).background(C.Soft), contentAlignment = Alignment.Center) {
         val b = picture.bitmap
-        if (b != null) Image(b, contentDescription = null, modifier = Modifier.fillMaxSize())
-        else if (picture.missing) Box(
-            Modifier.fillMaxSize().drawBehind {
-                drawRoundRect(line, cornerRadius = CornerRadius(corner.toPx()), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))))
-            },
-            contentAlignment = Alignment.Center,
-        ) { if (debug) Text(key, Modifier.padding(4.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 10.sp, lineHeight = 12.sp, textAlign = TextAlign.Center) }
+        if (b != null) {
+            Image(b, contentDescription = null, modifier = Modifier.fillMaxSize())
+        } else if (picture.missing) {
+            Box(
+                Modifier.fillMaxSize().drawBehind {
+                    drawRoundRect(
+                        line,
+                        cornerRadius = CornerRadius(corner.toPx()),
+                        style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))),
+                    )
+                },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (debug) {
+                    Text(
+                        key,
+                        Modifier.padding(4.dp),
+                        color = C.Muted,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp,
+                        lineHeight = 12.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
     }
 }

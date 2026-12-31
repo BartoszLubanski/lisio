@@ -27,11 +27,13 @@ android {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     }
     signingConfigs {
-        if (signingData.all { it != null }) create("store") {
-            storeFile = file(signingData[0]!!)
-            storePassword = signingData[1]
-            keyAlias = signingData[2]
-            keyPassword = signingData[3]
+        if (signingData.all { it != null }) {
+            create("store") {
+                storeFile = file(signingData[0]!!)
+                storePassword = signingData[1]
+                keyAlias = signingData[2]
+                keyPassword = signingData[3]
+            }
         }
     }
     buildTypes {
@@ -57,8 +59,10 @@ android {
     }
 }
 
-for (type in listOf("release", "beta")) androidComponents.onVariants(androidComponents.selector().withBuildType(type)) { variant ->
-    variant.outputs.forEach { it.versionCode.set(commitCount) }
+for (type in listOf("release", "beta")) {
+    androidComponents.onVariants(androidComponents.selector().withBuildType(type)) { variant ->
+        variant.outputs.forEach { it.versionCode.set(commitCount) }
+    }
 }
 
 dependencies {

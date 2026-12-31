@@ -16,8 +16,13 @@ class StateStorageTest {
     private class MapStorage(vararg entries: Pair<String, String>) : KeyValueStore {
         val map = mutableMapOf(*entries)
         override fun getString(key: String) = map[key]
-        override fun putString(key: String, value: String): Boolean { map[key] = value; return true }
-        override fun remove(key: String) { map.remove(key) }
+        override fun putString(key: String, value: String): Boolean {
+            map[key] = value
+            return true
+        }
+        override fun remove(key: String) {
+            map.remove(key)
+        }
     }
 
     /** A realistic state saved before versioning (no schemaVersion field). */
@@ -111,11 +116,17 @@ class StateStorageTest {
     @Test
     fun everyCorruptedStateIsKeptWhileThereIsRoom() {
         val storage = MapStorage()
-        fun open(raw: String) { storage.map[StateStorage.KEY] = raw; StateStorage.load(storage) }
+        fun open(raw: String) {
+            storage.map[StateStorage.KEY] = raw
+            StateStorage.load(storage)
+        }
         fun copies() = StateStorage.unreadableKeys.map { storage.map[it] }
-        open("{first"); open("{first"); open("{second")
+        open("{first")
+        open("{first")
+        open("{second")
         assertEquals(listOf<String?>("{first", "{second", null), copies(), "the same data is kept once")
-        open("{third"); open("{fourth")
+        open("{third")
+        open("{fourth")
         assertEquals(listOf<String?>("{first", "{second", "{fourth"), copies(), "the oldest copies stay")
     }
 

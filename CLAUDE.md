@@ -19,13 +19,14 @@ Use JDK 17/21 (tested here and in CI), e.g. the JBR bundled with Android Studio:
 
 ```
 export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash on Windows
+./gradlew detekt                           # code style and analysis (must pass); --auto-correct, repeated until stable, repairs the formatting
 ./gradlew :composeApp:testAndroidHostTest  # unit tests (must pass)
 ./gradlew :composeApp:desktopTest          # common tests on the desktop JVM (must pass)
 ./gradlew :androidApp:assembleDebug        # debug APK (must build)
-git config core.hooksPath .githooks        # once per clone: pre-push hook runs tests, build and docs link check
+git config core.hooksPath .githooks        # once per clone: pre-push hook runs style, tests, coverage, build and docs link check
 ```
 
-GitHub CI runs on every pull request (Android, desktop, web, docs; the iOS job is started by hand for now, #160); the pre-push hook is the fast local check. Never skip it with `--no-verify`.
+GitHub CI runs on every pull request (style, Android, desktop, web, docs; the iOS job is started by hand for now, #160); the pre-push hook is the fast local check. Never skip it with `--no-verify`.
 
 GitHub CLI on this machine: `C:\Program Files\GitHub CLI\gh.exe` (may not be on PATH in agent shells).
 

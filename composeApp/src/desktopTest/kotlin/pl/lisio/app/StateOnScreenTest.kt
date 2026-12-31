@@ -8,11 +8,21 @@ import kotlin.test.*
 
 /** A screen shows what changed in the progress, although nobody tells it to draw again (#260). */
 class StateOnScreenTest : ScreenShots() {
-    private fun TestScene.texts(): List<String> { render(); return spoken().mapNotNull { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } } }
+    private fun TestScene.texts(): List<String> {
+        render()
+        return spoken().mapNotNull { n ->
+            n.config
+                .getOrNull(SemanticsProperties.Text)
+                ?.joinToString(" ") { it.text }
+        }
+    }
 
     @Test fun everyChangeIsShown() {
         val store = Store(FakeServices())
-        TestScene(300, 100) { Text("xp ${store.state.xp}"); Text("key ${store.apiKey}") }.use { scene ->
+        TestScene(300, 100) {
+            Text("xp ${store.state.xp}")
+            Text("key ${store.apiKey}")
+        }.use { scene ->
             assertEquals(listOf("xp 0", "key "), scene.texts())
             store.update { it.copy(xp = 10) }
             assertEquals(listOf("xp 10", "key "), scene.texts())
@@ -27,7 +37,10 @@ class StateOnScreenTest : ScreenShots() {
     @Test fun aScreenDrawsAgainOnlyWhenWhatItReadsChanged() {
         val store = Store(FakeServices()).also { it.update { st -> st.copy(goal = 30) } }
         var drawn = 0
-        TestScene(300, 100) { drawn++; Text("goal ${store.state.goal}") }.use { scene ->
+        TestScene(300, 100) {
+            drawn++
+            Text("goal ${store.state.goal}")
+        }.use { scene ->
             scene.texts()
             val before = drawn
             store.update { it.copy(goal = 30) }

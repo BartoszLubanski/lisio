@@ -8,8 +8,8 @@ import kotlinx.serialization.json.Json
 import pl.lisio.app.data.AppState
 import pl.lisio.app.data.StateStorage
 import pl.lisio.app.data.Store
-import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Effort
+import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.Plan
 import pl.lisio.app.model.Course
@@ -26,12 +26,20 @@ import kotlin.test.assertTrue
 class LearningLanguageTest : ScreenShots() {
     private val polish = CourseCatalog.all.first { it.id == "pl-en" }
     private val polishCourse: Course = polish.levels.first().file.let { path ->
-        val f = listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first { it.exists() }
+        val f = listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first {
+            it
+                .exists()
+        }
         Json { ignoreUnknownKeys = true }.decodeFromString(Course.serializer(), f.readText())
     }
 
     private val SemanticsNode.words: String
-        get() = (config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }).joinToString(" ")
+        get() = (
+            config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() +
+                config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+            ).joinToString(
+            " ",
+        )
 
     /** The whole app in a window, driven by the texts on the screen. */
     private inner class Phone(private val scene: TestScene, private val services: FakeServices) {
@@ -42,10 +50,16 @@ class LearningLanguageTest : ScreenShots() {
 
         /** Courses are read in the background, so this waits for [text]. */
         fun waitFor(text: String) {
-            repeat(200) { if (sees(text)) return settle(); step() }
+            repeat(200) {
+                if (sees(text)) return settle()
+                step()
+            }
             error("no \"$text\" among $texts")
         }
-        private fun step() { Thread.sleep(10); scene.render(++frame * 60_000_000L) }
+        private fun step() {
+            Thread.sleep(10)
+            scene.render(++frame * 60_000_000L)
+        }
         fun settle() = repeat(12) { step() }
         fun tap(text: String) {
             waitFor(text)
@@ -53,9 +67,14 @@ class LearningLanguageTest : ScreenShots() {
             assertTrue(assertNotNull(node.config[SemanticsActions.OnClick].action)(), text)
             settle()
         }
+
         /** Is [text] above [other]? */
-        fun above(text: String, other: String) = scene.spoken().let { all -> all.last { text in it.words }.boundsInRoot.bottom <= all.last { other in it.words }.boundsInRoot.top }
-        fun picture(name: String) = File(out, "learning-$name.png").writeBytes(assertNotNull(scene.render(++frame * 60_000_000L).encodeToData()).bytes)
+        fun above(text: String, other: String) = scene.spoken().let { all ->
+            all.last { text in it.words }.boundsInRoot.bottom <= all.last { other in it.words }.boundsInRoot.top
+        }
+        fun picture(name: String) = File(out, "learning-$name.png").writeBytes(
+            assertNotNull(scene.render(++frame * 60_000_000L).encodeToData()).bytes,
+        )
     }
 
     private fun phone(services: FakeServices = FakeServices(), device: Device = Device.S24, check: Phone.() -> kotlin.Unit) =
@@ -93,7 +112,10 @@ class LearningLanguageTest : ScreenShots() {
     }
 
     @Test fun profileChangesTheLanguageAndTheCourses() = phone {
-        tap("Zacznij"); tap("Hiszpański"); tap("Dalej"); tap("Dalej")
+        tap("Zacznij")
+        tap("Hiszpański")
+        tap("Dalej")
+        tap("Dalej")
         tap("Profil")
         assertEquals("es" to "pl", state.course to state.appLanguage)
 
@@ -121,7 +143,11 @@ class LearningLanguageTest : ScreenShots() {
         val a = app()
         a.store.update { st ->
             val start = st.copy(course = "pl-en", courseChosen = true)
-            answered(answered(answered(start, "en.w.mother", a.now() - 3000), "es.w.la-madre", a.now() - 2000), "pl-en.w.mama", a.now() - 1000)
+            answered(
+                answered(answered(start, "en.w.mother", a.now() - 3000), "es.w.la-madre", a.now() - 2000),
+                "pl-en.w.mama",
+                a.now() - 1000,
+            )
         }
         a.learnIn("pl")
         assertEquals("es" to "pl", a.st.course to a.st.appLanguage)
@@ -163,11 +189,20 @@ class LearningLanguageTest : ScreenShots() {
 
         store.update { it.copy(postponed = emptySet(), mem = emptyMap()) } // the next days, with nothing to review
         assertEquals(Plan.LevelDone, a.plan())
-        for (d in listOf(Device.SMALL, Device.S24, Device.WIDE)) device("beta-end", d, ThemeMode.LIGHT) {
-            WithLanguage("en") { a.screen = Screen.Home; a.pathFocus = polishCourse.units.lastIndex; HomeScreen(a) }
+        for (d in listOf(Device.SMALL, Device.S24, Device.WIDE)) {
+            device("beta-end", d, ThemeMode.LIGHT) {
+                WithLanguage("en") {
+                    a.screen = Screen.Home
+                    a.pathFocus = polishCourse.units.lastIndex
+                    HomeScreen(a)
+                }
+            }
         }
         TestScene(Device.S24.w, 6000) { LisTheme { WithLanguage("en") { HomeScreen(a) } } }.use { scene ->
-            repeat(25) { Thread.sleep(5); scene.render(it * 60_000_000L) }
+            repeat(25) {
+                Thread.sleep(5)
+                scene.render(it * 60_000_000L)
+            }
             val texts = scene.spoken().map { it.words }
             assertTrue(texts.any { "More units are on the way" in it }, "$texts")
             assertFalse(texts.any { "Level completed" in it || "End of level" in it || "Take a 3-minute test" in it }, "$texts")

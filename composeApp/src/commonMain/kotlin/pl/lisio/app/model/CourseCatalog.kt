@@ -5,14 +5,18 @@ data class LevelFile(val level: String, val file: String, val visible: Boolean =
 
 /**
  * A course: one target language (ADR-0012) explained in one language (ADR-0015).
- * [language] is the code of the target language, [id] the code of the course and the prefix of its content IDs (`en.w.mother`), see [courseId].
- * [from] is the language of translations, grammar cards and story questions, and of the whole app while the course is chosen (ADR-0016).
- * [visible] = false hides a course that is still being written.
+ * [language] is the code of the target language, [id] the code of the course and the prefix of its content IDs (`en.w.mother`), see
+ * [courseId]. [from] is the language of translations, grammar cards and story questions, and of the whole app while the course is chosen
+ * (ADR-0016). [visible] = false hides a course that is still being written.
  * [beta] = nobody who knows the target language has checked the texts yet; the learner is told so before choosing the course.
  * [unitsSoFar] = the course is offered before its first level is complete: how many units it has. Finishing them is not finishing a level.
  */
 data class CourseInfo(
-    val language: String, val levels: List<LevelFile>, val visible: Boolean = true, val from: String = "pl", val beta: Boolean = false,
+    val language: String,
+    val levels: List<LevelFile>,
+    val visible: Boolean = true,
+    val from: String = "pl",
+    val beta: Boolean = false,
     val unitsSoFar: Int? = null,
 ) {
     /** Its levels have all their units, so there are a placement test, an exam and "level completed". */

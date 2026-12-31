@@ -83,7 +83,7 @@ Consequences:
 | Metric | Target | Data source |
 |---|---|---|
 | CI green on `main` | always | GitHub Actions |
-| Test coverage of domain logic | ≥ 80% (not measured yet, #138) | coverage report in CI |
+| Test coverage of domain logic | ≥ 90%, checked on every pull request | coverage report in CI ([09](09-conventions-and-testing.md#test-coverage)) |
 | Platforms built in CI | Android, desktop, web (+ iOS on macOS) | CI |
 | Working demo in the browser | link in the README ✅ | GitHub Pages |
 | App on Google Play | closed testing → production | Play Console |

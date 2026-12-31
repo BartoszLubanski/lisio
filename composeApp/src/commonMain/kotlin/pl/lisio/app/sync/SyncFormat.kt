@@ -30,7 +30,8 @@ object SyncFormat {
     fun shared(st: AppState): AppState {
         val plain = AppState()
         return st.copy(
-            audio = plain.audio, sound = plain.sound, speak = plain.speak, useMic = plain.useMic, theme = plain.theme, language = plain.language,
+            audio = plain.audio, sound = plain.sound, speak = plain.speak, useMic = plain.useMic, theme = plain.theme,
+            language = plain.language,
             reminder = plain.reminder, reminderHour = plain.reminderHour, freezeUsed = plain.freezeUsed,
             dayXp = plain.dayXp, dayIdx = plain.dayIdx, voiceBannerClosed = emptySet(),
             device = "", others = Shares.all(st),
@@ -48,13 +49,16 @@ object SyncFormat {
         return buildMap {
             cut(MAIN, JsonObject(all - MEM - LOG))
             cut(LOG, all.getValue(LOG))
-            memory.entries.sortedBy { it.key }.forEach { (language, items) -> cut("$MEM-$language", JsonObject(items.associate { it.toPair() })) }
+            memory.entries.sortedBy { it.key }.forEach { (language, items) ->
+                cut("$MEM-$language", JsonObject(items.associate { it.toPair() }))
+            }
         }
     }
 
     /** Reads what [split] made. [schema] may be older than this app; a newer one has to be refused before. */
     fun join(parts: Map<String, String>): AppState {
-        val texts = parts.entries.groupBy { it.key.substringBeforeLast('.') }
+        val texts = parts.entries
+            .groupBy { it.key.substringBeforeLast('.') }
             .mapValues { (_, pieces) -> pieces.sortedBy { it.key.substringAfterLast('.').toInt() }.joinToString("") { it.value } }
         fun json(name: String): JsonElement? = texts[name]?.let(StateStorage::parse)
         val main = json(MAIN)?.jsonObject ?: throw SyncException("no $MAIN")
@@ -63,7 +67,8 @@ object SyncFormat {
     }
 
     /** Item keys start with the code of the course (ADR-0004). Only the language counts here: `firestore.rules` accept two letters. */
-    private fun languageOf(key: String): String = key.substringBefore('.').substringBefore('-').takeIf { it.length == 2 && it.all { c -> c in 'a'..'z' } } ?: "xx"
+    private fun languageOf(key: String): String =
+        key.substringBefore('.').substringBefore('-').takeIf { it.length == 2 && it.all { c -> c in 'a'..'z' } } ?: "xx"
 
     private fun MutableMap<String, String>.cut(name: String, content: JsonElement) =
         sorted(content).toString().chunked(PART_MAX).forEachIndexed { i, piece -> put("$name.$i", piece) }

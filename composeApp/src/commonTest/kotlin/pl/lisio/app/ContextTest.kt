@@ -12,13 +12,19 @@ import kotlin.test.*
 class ContextTest {
     private val base = EngineV2Test.testCourse(2)
     private val key = base.units[0].words[0].id
-    private val extra = listOf("Two foos sleep.", "The foos eat.").mapIndexed { i, en -> Sentence(en, "pl$i", "en.x.u01.0${i + 1}", words = mapOf(key to "foos")) }
+    private val extra = listOf("Two foos sleep.", "The foos eat.").mapIndexed { i, en ->
+        Sentence(en, "pl$i", "en.x.u01.0${i + 1}", words = mapOf(key to "foos"))
+    }
     private val course = base.copy(units = base.units.mapIndexed { i, u -> if (i == 0) u.copy(more = extra) else u })
     private fun state(weakest: Skill, box: Int = 3): AppState {
-        val skills = listOf(Skill.WRITE, Skill.HEAR, Skill.RECOGNISE).associate { it.code to SkillMem(if (it == weakest || it == Skill.RECOGNISE && box < 2) 1 else 3) }
+        val skills = listOf(Skill.WRITE, Skill.HEAR, Skill.RECOGNISE).associate {
+            it.code to SkillMem(if (it == weakest || (it == Skill.RECOGNISE && box < 2)) 1 else 3)
+        }
         return AppState(mem = mapOf(key to Mem(b = box, s = skills)))
     }
-    private fun review(st: AppState, seed: Int = 1) = assertNotNull(ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(seed)).adaptive(key))
+    private fun review(st: AppState, seed: Int = 1) = assertNotNull(
+        ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(seed)).adaptive(key),
+    )
 
     @Test fun strongWordIsWrittenInANewSentence() {
         val ex = review(state(Skill.WRITE)) as Ex.Type

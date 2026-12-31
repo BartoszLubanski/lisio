@@ -3,6 +3,7 @@ package pl.lisio.app
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -19,7 +20,6 @@ import pl.lisio.app.resources.already_open_close
 import pl.lisio.app.resources.already_open_text
 import pl.lisio.app.ui.AlreadyOpenScreen
 import pl.lisio.app.ui.LisFox
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 
 /** Kept for the whole run: the lock would be gone together with this object. */
 private var lock: InstanceLock? = null

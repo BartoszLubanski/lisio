@@ -9,21 +9,39 @@ import pl.lisio.app.model.TypedGrammar
 import pl.lisio.app.model.Word
 import kotlin.test.*
 
-/** Polish as the language being learned (#231). Every accepted or rejected sentence here is ordinary Polish that a native speaker can judge at once. */
+/**
+ * Polish as the language being learned (#231). Every accepted or rejected sentence here is ordinary Polish that a
+ * native speaker can judge at once.
+ */
 class PolishTest {
     private val taught = listOf(
-        "Piję kawę.", "On pije herbatę.", "To jest kawa.", "To jest mama.", "Mam książkę.", "To jest książka.", "Student czyta.", "Studentka czyta.", "Mój brat czyta.",
+        "Piję kawę.", "On pije herbatę.", "To jest kawa.", "To jest mama.", "Mam książkę.", "To jest książka.", "Student czyta.",
+        "Studentka czyta.", "Mój brat czyta.",
         "Nauczyciel mieszka tu.", "Jestem zmęczony.",
     )
     private val base = EngineV2Test.testCourse(1).let { c ->
-        c.copy(language = "pl", from = "en", units = c.units.map { u ->
-            u.copy(sent = u.sent + taught.map { Sentence(it, "x") }, words = u.words + Word("kawa", "coffee", forms = listOf("kawę", "kawy", "kawą", "kawie")))
-        })
+        c.copy(
+            language = "pl",
+            from = "en",
+            units = c.units.map { u ->
+                u.copy(
+                    sent = u.sent + taught.map { Sentence(it, "x") },
+                    words = u.words + Word("kawa", "coffee", forms = listOf("kawę", "kawy", "kawą", "kawie")),
+                )
+            },
+        )
     }
     private val checker = SentenceChecker(base)
-    private fun check(model: String, answer: String, vararg alts: String) = checker.check(answer, Sentence(model, "x", alts = alts.toList()))
+    private fun check(model: String, answer: String, vararg alts: String) = checker.check(
+        answer,
+        Sentence(model, "x", alts = alts.toList()),
+    )
     private fun right(model: String, vararg answers: String) = answers.forEach { assertIs<Correct>(check(model, it), "$model ← $it") }
-    private fun wrong(model: String, vararg answers: String) = answers.forEach { a -> check(model, a).let { assertTrue(it !is Correct && it !is Almost, "$model ← $a: $it") } }
+    private fun wrong(model: String, vararg answers: String) = answers.forEach { a ->
+        check(model, a).let {
+            assertTrue(it !is Correct && it !is Almost, "$model ← $a: $it")
+        }
+    }
 
     @Test fun aManAndAWomanAreBothRight() {
         right("Byłem w domu.", "Byłam w domu.", "Byłem w domu")
@@ -61,7 +79,10 @@ class PolishTest {
         same("Kot jest pod stołem.")
         same("Jestem z Polski.")
         same("Jestem tu pierwszy raz.")
-        assertEquals(listOf("Byłem trzy dni w Krakowie.", "Byłam trzy dni w Krakowie."), PolishSentenceRules.versions("Byłem trzy dni w Krakowie."))
+        assertEquals(
+            listOf("Byłem trzy dni w Krakowie.", "Byłam trzy dni w Krakowie."),
+            PolishSentenceRules.versions("Byłem trzy dni w Krakowie."),
+        )
         assertEquals(listOf("Jestem głodna, a ty?", "Jestem głodny, a ty?"), PolishSentenceRules.versions("Jestem głodna, a ty?"))
     }
 
@@ -93,12 +114,17 @@ class PolishTest {
 
     @Test fun contentCanAllowEveryOrder() {
         assertEquals(6, expandChoices("Lubię / kawę / rano").toSet().size)
-        assertEquals(listOf("Mama jest w domu", "w domu Mama jest", "Tata jest w domu", "w domu Tata jest"), expandChoices("(Mama|Tata) jest / w domu"))
+        assertEquals(
+            listOf("Mama jest w domu", "w domu Mama jest", "Tata jest w domu", "w domu Tata jest"),
+            expandChoices("(Mama|Tata) jest / w domu"),
+        )
         assertEquals(Correct(false), check("Mama jest w domu.", "W domu jest mama", "Mama / jest / w domu"))
         assertEquals(Close(Problem.ORDER), check("Mama jest w domu.", "W domu jest mama"))
         assertEquals(Close(Problem.ORDER), check("Mama jest w domu.", "Mama w jest domu", "Mama / jest / w domu"))
         val alts = listOf("a / b / c / d / e", "a/b")
-        val problems = ContentValidator.validate(base.copy(units = base.units.map { it.copy(sent = listOf(Sentence("Mama jest w domu.", "x", alts = alts))) }))
+        val problems = ContentValidator.validate(
+            base.copy(units = base.units.map { it.copy(sent = listOf(Sentence("Mama jest w domu.", "x", alts = alts))) }),
+        )
         assertEquals(alts.size, problems.count { "in any order" in it })
     }
 

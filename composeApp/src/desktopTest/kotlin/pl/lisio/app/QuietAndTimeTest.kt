@@ -29,12 +29,22 @@ class QuietAndTimeTest : ScreenShots() {
     /** An exam of the first section with every answer right; words of the section are already known. */
     private fun exam(a: AppController): ExamSession {
         val known = a.course!!.units.take(6).flatMap { u -> u.words.map { it.id } + u.sent.map { it.id } }
-        a.store.update { known.fold(it) { st, key -> Memory.answer(st, key, Grade.GOOD, Effort.RECOGNITION, a.now() - 9 * Memory.DAY, Skill.RECOGNISE).state } }
+        a.store.update {
+            known.fold(it) { st, key ->
+                Memory
+                    .answer(st, key, Grade.GOOD, Effort.RECOGNITION, a.now() - 9 * Memory.DAY, Skill.RECOGNISE)
+                    .state
+            }
+        }
         a.startExam(0)
         return assertNotNull(a.exam).also { it.started = true }
     }
 
-    private fun ExamSession.finish() { while (score == null) questions[idx].let { q -> answer(if (q.typed) q.accepted.first() else q.answer) } }
+    private fun ExamSession.finish() {
+        while (score == null) {
+            questions[idx].let { q -> answer(if (q.typed) q.accepted.first() else q.answer) }
+        }
+    }
 
     @Test fun onlyListeningCountsAsHearing() {
         val a = app(services = services)
@@ -58,7 +68,14 @@ class QuietAndTimeTest : ScreenShots() {
         while (e.score == null) {
             val q = e.questions[e.idx]
             val scene = TestScene(420, 900) { LisTheme(ThemeMode.LIGHT) { ExamScreen(a, e) } }
-            try { repeat(3) { scene.render(it * 16_000_000L); Thread.sleep(if (it == 1) 330 else 5) } } finally { scene.close() }
+            try {
+                repeat(3) {
+                    scene.render(it * 16_000_000L)
+                    Thread.sleep(if (it == 1) 330 else 5)
+                }
+            } finally {
+                scene.close()
+            }
             e.answer(q.answer)
         }
         assertEquals(emptyList(), services.spoken)

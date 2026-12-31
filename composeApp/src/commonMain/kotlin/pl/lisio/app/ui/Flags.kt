@@ -28,11 +28,19 @@ object Flags {
     private val Navy = Color(0xFF2C4380)
 
     private val drawings: Map<String, DrawScope.(Rect) -> kotlin.Unit> = mapOf(
-        "pl" to { a -> band(a, White, 0f, 1f); band(a, Red, .5f, 1f) },
-        "es" to { a -> band(a, Red, 0f, 1f); band(a, Yellow, .25f, .75f) },
+        "pl" to { a ->
+            band(a, White, 0f, 1f)
+            band(a, Red, .5f, 1f)
+        },
+        "es" to { a ->
+            band(a, Red, 0f, 1f)
+            band(a, Yellow, .25f, .75f)
+        },
         "en" to { a ->
             band(a, Navy, 0f, 1f)
-            fun cross(color: Color, width: Float, vararg lines: Pair<Offset, Offset>) = lines.forEach { (from, to) -> drawLine(color, from, to, a.height * width) }
+            fun cross(color: Color, width: Float, vararg lines: Pair<Offset, Offset>) = lines.forEach { (from, to) ->
+                drawLine(color, from, to, a.height * width)
+            }
             val diagonals = arrayOf(a.topLeft to a.bottomRight, a.bottomLeft to a.topRight)
             val straight = arrayOf(a.topCenter to a.bottomCenter, a.centerLeft to a.centerRight)
             cross(White, .22f, *diagonals)
@@ -70,7 +78,10 @@ fun LanguageFlag(language: String, width: Dp) {
     Canvas(Modifier.size(width, width * RATIO)) { with(Flags) { flag(language, Rect(Offset.Zero, size), edge) } }
 }
 
-/** Both languages of a course: in front the one it teaches, behind it the one it is taught in. [ground] = the colour below, it separates the two. */
+/**
+ * Both languages of a course: in front the one it teaches, behind it the one it is taught in. [ground] = the
+ * colour below, it separates the two.
+ */
 @Composable
 fun CourseFlag(info: CourseInfo, width: Dp, ground: Color) {
     val edge = flagEdge

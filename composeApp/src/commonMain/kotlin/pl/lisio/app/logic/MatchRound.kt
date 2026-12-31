@@ -23,13 +23,26 @@ class MatchRound(private val items: List<String>) {
     /** True when [item] was matched wrongly at least once (its first attempt counts as a mistake). */
     fun wasMissed(item: String) = item in missedOnce
 
-    fun pickLeft(item: String): Outcome { if (item !in matched) left = item; return resolve() }
-    fun pickRight(item: String): Outcome { if (item !in matched) right = item; return resolve() }
+    fun pickLeft(item: String): Outcome {
+        if (item !in matched) left = item
+        return resolve()
+    }
+    fun pickRight(item: String): Outcome {
+        if (item !in matched) right = item
+        return resolve()
+    }
 
     private fun resolve(): Outcome {
         val l = left ?: return Outcome.NONE
         val r = right ?: return Outcome.NONE
-        left = null; right = null
-        return if (l == r) { matched += l; Outcome.MATCH } else { missedOnce += l; Outcome.MISS }
+        left = null
+        right = null
+        return if (l == r) {
+            matched += l
+            Outcome.MATCH
+        } else {
+            missedOnce += l
+            Outcome.MISS
+        }
     }
 }

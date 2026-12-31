@@ -40,8 +40,14 @@ data class Course(
 /** A guided conversation: the other person follows a script, the learner writes or says their own lines. [name] speaks, [end] closes. */
 @Serializable
 data class Situation(
-    val id: String, val title: String, val scene: String, val name: String, val avatar: String, val pitch: Float = 1f,
-    val turns: List<Turn>, val end: String,
+    val id: String,
+    val title: String,
+    val scene: String,
+    val name: String,
+    val avatar: String,
+    val pitch: Float = 1f,
+    val turns: List<Turn>,
+    val end: String,
 )
 
 /**
@@ -57,7 +63,14 @@ data class ExamPool(val tasks: List<ExamTask>)
 
 /** [skill] is "listen" (dialogue read aloud, [who] speaks) or "read" (paragraphs, [who] is empty). */
 @Serializable
-data class ExamTask(val id: String, val skill: String, val title: String, val who: List<Speaker> = emptyList(), val lines: List<ExamLine>, val q: List<Quiz>)
+data class ExamTask(
+    val id: String,
+    val skill: String,
+    val title: String,
+    val who: List<Speaker> = emptyList(),
+    val lines: List<ExamLine>,
+    val q: List<Quiz>,
+)
 
 @Serializable
 data class ExamLine(val who: String = "", val text: String)
@@ -68,7 +81,10 @@ data class CourseUnit(
     val sec: String? = null,
     /** Scene of the section that starts here, a key from [ArtKeys.SCENES]; set together with [sec]. */
     val scene: String? = null,
-    /** Number of the section in saved test results, when it is not its place in the course: a section added before others must not take over their results. */
+    /**
+     * Number of the section in saved test results, when it is not its place in the course: a section added before others
+     * must not take over their results.
+     */
     val secId: Int? = null,
     val title: String,
     val desc: String,
@@ -97,7 +113,12 @@ data class CourseUnit(
  */
 @Serializable
 data class Reading(
-    val id: String, val title: String, val intro: String, val lines: List<ReadLine>, val words: List<NewWord> = emptyList(), val q: List<ReadQuestion>,
+    val id: String,
+    val title: String,
+    val intro: String,
+    val lines: List<ReadLine>,
+    val words: List<NewWord> = emptyList(),
+    val q: List<ReadQuestion>,
     val foreignQuestions: Boolean = false,
 )
 
@@ -115,8 +136,14 @@ data class NewWord(val text: String, val translation: String)
  */
 @Serializable
 data class ReadQuestion(
-    val id: String, val kind: String, val q: String, val o: List<String> = emptyList(), val at: Int = 0, val why: String = "",
-    val ok: List<String> = emptyList(), val key: List<List<String>> = emptyList(),
+    val id: String,
+    val kind: String,
+    val q: String,
+    val o: List<String> = emptyList(),
+    val at: Int = 0,
+    val why: String = "",
+    val ok: List<String> = emptyList(),
+    val key: List<List<String>> = emptyList(),
 ) {
     /** A "write" question is judged like a line of a conversation. */
     val turn: Turn get() = Turn(line = q, goal = "", model = o[0], hint = "", ok = ok, key = key)
@@ -136,19 +163,32 @@ data class ReadQuestion(
  */
 @Serializable
 data class Culture(
-    val kind: String, val title: String, val local: String = "", val by: String, val year: Int, val body: String, val src: List<String>,
+    val kind: String,
+    val title: String,
+    val local: String = "",
+    val by: String,
+    val year: Int,
+    val body: String,
+    val src: List<String>,
 ) {
-    companion object { val KINDS = setOf("film", "series", "book", "song") }
+    companion object {
+        val KINDS = setOf("film", "series", "book", "song")
+    }
 }
 
 @Serializable
 data class Word(
-    val text: String, val translation: String, val alts: List<String> = emptyList(), val id: String = "",
+    val text: String,
+    val translation: String,
+    val alts: List<String> = emptyList(),
+    val id: String = "",
     /** Picture key: `files/pics/<img>.webp`, described in `art/pictures.tsv`. Courses share pictures. */
     val img: String = "",
     /** Example sentence for words that need context ("because"). */
     val ex: Sentence? = null,
-    /** Other forms of the word when no rule gives them: Polish "kawa" → "kawę", "kawy", "kawą". Taught with the grammar, not with the word. */
+    /**
+     * Other forms of the word when no rule gives them: Polish "kawa" → "kawę", "kawy", "kawą". Taught with the grammar, not with the word.
+     */
     val forms: List<String> = emptyList(),
 ) {
     /** The picture shows the word itself. With [ex] it shows the example sentence, so it cannot be guessed from the picture alone. */
@@ -157,8 +197,13 @@ data class Word(
 
 @Serializable
 data class Sentence(
-    val text: String, val translation: String, val id: String = "",
-    /** Other correct versions of [text]; "(a|b)" lists choices, an empty choice may be left out, "a / b / c" may stand in any order (see `SentenceChecker`). */
+    val text: String,
+    val translation: String,
+    val id: String = "",
+    /**
+     * Other correct versions of [text]; "(a|b)" lists choices, an empty choice may be left out, "a / b / c" may stand in any
+     * order (see `SentenceChecker`).
+     */
     val alts: List<String> = emptyList(),
     /** Extra sentences only: word id → its form in [text] (written by `scripts/word_coverage.py`). */
     @SerialName("w") val words: Map<String, String> = emptyMap(),
@@ -182,7 +227,10 @@ data class Mistake(val bad: String, val good: String, val why: String)
 /** Multiple-choice question: o[0] is the correct answer. */
 @Serializable
 data class Quiz(
-    val q: String, val o: List<String>, val why: String = "", val id: String = "",
+    val q: String,
+    val o: List<String>,
+    val why: String = "",
+    val id: String = "",
     /** The same rule to be written instead of chosen; asked once the choice has been answered correctly (#114). */
     val typed: TypedGrammar? = null,
 )
@@ -193,7 +241,11 @@ data class Quiz(
  */
 @Serializable
 data class TypedGrammar(
-    val kind: String, val q: String, val a: String, val alts: List<String> = emptyList(), val translation: String = "",
+    val kind: String,
+    val q: String,
+    val a: String,
+    val alts: List<String> = emptyList(),
+    val translation: String = "",
     /** Explanation, when the one of the question does not fit. */
     val why: String = "",
 ) {
@@ -208,15 +260,10 @@ data class TypedGrammar(
 }
 
 @Serializable
-data class Story(
-    val title: String,
-    val who: List<Speaker>,
-    val lines: List<StoryLine>,
-    val q: List<StoryQuestion>,
-)
+data class Story(val title: String, val who: List<Speaker>, val lines: List<StoryLine>, val q: List<StoryQuestion>)
 
-@Serializable
 /** [avatar] is a key from [ArtKeys.AVATARS]. */
+@Serializable
 data class Speaker(val id: String, val name: String, val avatar: String, val pitch: Float = 1f)
 
 @Serializable
@@ -233,7 +280,13 @@ data class Role(val title: String, val ai: String, val start: String)
  * [ask] = questions that help to start, [min] = the fewest words, [check] = what the learner looks at afterwards.
  */
 @Serializable
-data class WriteTask(val p: String, val ex: String, val ask: List<String> = emptyList(), val min: Int = 0, val check: List<WriteCheck> = emptyList())
+data class WriteTask(
+    val p: String,
+    val ex: String,
+    val ask: List<String> = emptyList(),
+    val min: Int = 0,
+    val check: List<WriteCheck> = emptyList(),
+)
 
 /**
  * One thing to check in the learner's own text. With [find] the app looks itself: at least [n] of these phrases.

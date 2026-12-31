@@ -54,7 +54,11 @@ class LevelsTest : ScreenShots() {
         val a = onSecondLevel()
         assertEquals(0 to 0, a.firstOpen())
         a.startLesson(0, 1)
-        assertTrue(a.lesson!!.queue.mapNotNull { it.key }.filter { Memory.kindOf(it) == 'w' }.all { key -> second.units[0].words.any { it.id == key } })
+        assertTrue(
+            a.lesson!!.queue.mapNotNull { it.key }.filter { Memory.kindOf(it) == 'w' }.all { key ->
+                second.units[0].words.any { it.id == key }
+            },
+        )
         assertEquals(second.units, a.known.units.take(3)) // the same index in both
     }
 

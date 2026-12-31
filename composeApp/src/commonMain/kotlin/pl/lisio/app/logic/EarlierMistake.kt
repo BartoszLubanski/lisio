@@ -14,7 +14,10 @@ data class EarlierMistake(val answer: String?, val type: MistakeType?, val time:
         /** The last answer to the item, if it was wrong. */
         private fun lastWrong(st: AppState, key: String): Ans? = st.log.lastOrNull { it.k == key }?.takeIf { it.g == Grade.AGAIN.ordinal }
 
-        /** Null when there is nothing to compare with: self-assessment, matching, or speech, where the recogniser may be the one who was wrong. */
+        /**
+         * Null when there is nothing to compare with: self-assessment, matching, or speech, where the
+         * recogniser may be the one who was wrong.
+         */
         private fun asked(kind: ExerciseKind?, key: String): Asked? = when (kind) {
             PICK, CHOOSE, CHOOSE_SENTENCE, SPEED -> Asked.MEANING
             TYPE, DICTATION -> Asked.WORD

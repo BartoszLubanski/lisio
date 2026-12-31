@@ -1,0 +1,104 @@
+# Rules for the Kotlin code (#138), on top of the defaults of detekt: https://detekt.dev/docs/rules/style
+# Every rule that is off or loosened has its reason here. What is older than the check and still waits is in detekt-baseline.xml.
+
+complexity:
+  # A screen is one tree of elements, so its length and branches say little. Tests tell a story or walk through a whole course.
+  CyclomaticComplexMethod:
+    excludes: ["**/*Test/**"]
+    ignoreAnnotated: ["Composable"]
+    ignoreSimpleWhenEntries: true
+  LongMethod:
+    excludes: ["**/*Test/**"]
+    ignoreAnnotated: ["Composable"]
+  ComplexCondition:
+    allowedConditions: 5
+  NestedBlockDepth:
+    excludes: ["**/*Test/**"]
+  # The engine and the screens are many small functions side by side; the size of files is watched in reviews.
+  TooManyFunctions:
+    active: false
+
+empty-blocks:
+  # A platform without a feature does nothing there.
+  EmptyFunctionBlock:
+    ignoreOverridden: true
+
+exceptions:
+  # The network fails with another class on every platform. SwallowedException still asks to keep the cause.
+  TooGenericExceptionCaught:
+    active: false
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ["Composable"]
+  # Files are named after their subject, and platform files end with the platform: BackHandler.desktop.kt.
+  MatchingDeclarationName:
+    active: false
+  # expect/actual files keep the package of the shared code, also when their folder is higher.
+  InvalidPackageDeclaration:
+    active: false
+
+style:
+  MaxLineLength:
+    maxLineLength: 140
+  # Sizes in dp, points and days of the memory boxes: the name of the parameter says what the number is.
+  MagicNumber:
+    active: false
+  # Android Studio joins more than five imports of one package, and Compose needs dozens.
+  WildcardImport:
+    active: false
+  # Early exits keep the rules flat.
+  ReturnCount:
+    active: false
+  ThrowsCount:
+    active: false
+  LoopWithTooManyJumpStatements:
+    maxJumpCount: 3
+  # Short patterns next to replacements like "$1".
+  StringShouldBeRawString:
+    active: false
+
+ktlint:
+  # The same as style > MaxLineLength.
+  MaximumLineLength:
+    active: false
+  # The same as style > WildcardImport.
+  NoWildcardImports:
+    active: false
+  # The same as naming > MatchingDeclarationName.
+  Filename:
+    active: false
+  ArgumentListWrapping:
+    maxLineLength: 140
+  # The branches of a `when` read well as a table.
+  BlankLineBetweenWhenConditions:
+    active: false
+  BinaryExpressionWrapping:
+    maxLineLength: 140
+  # A chain of modifiers that does not fit in a line gets one call per line.
+  ChainMethodContinuation:
+    active: true
+    forceMultilineWhenChainOperatorCountGreaterOrEqualThan: 100
+    maxLineLength: 140
+  ClassSignature:
+    maxLineLength: 140
+  ContextParameterListWrapping:
+    maxLineLength: 140
+  FunctionExpressionBody:
+    maxLineLength: 140
+  FunctionLiteral:
+    maxLineLength: 140
+  FunctionReturnTypeSpacing:
+    maxLineLength: 140
+  FunctionSignature:
+    maxLineLength: 140
+  ParameterListSpacing:
+    maxLineLength: 140
+  ParameterListWrapping:
+    maxLineLength: 140
+  ParameterWrapping:
+    maxLineLength: 140
+  PropertyWrapping:
+    maxLineLength: 140
+  Wrapping:
+    maxLineLength: 140

@@ -17,7 +17,8 @@ class DamagedProgressTest : ScreenShots() {
         for (box in listOf(9, -1)) {
             val services = FakeServices()
             val word = course.units[0].words[0].id
-            services.saved[StateStorage.KEY] = """{"schemaVersion":5,"onboarded":true,"course":"xx","mem":{"$word":{"b":$box,"due":1,"last":1,"n":1,"s":{"h":{"b":$box}}}}}"""
+            services.saved[StateStorage.KEY] =
+                """{"schemaVersion":5,"onboarded":true,"course":"xx","mem":{"$word":{"b":$box,"due":1,"last":1,"n":1,"s":{"h":{"b":$box}}}}}"""
             val a = app(services = services)
             a.wordStrengths()
             assertEquals(1, a.dueCount())

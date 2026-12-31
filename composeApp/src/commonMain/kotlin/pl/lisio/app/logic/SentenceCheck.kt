@@ -8,8 +8,10 @@ import pl.lisio.app.model.TypedGrammar
 sealed interface SentenceResult {
     /** Right. [same] = false: another correct translation than the one the course teaches. */
     data class Correct(val same: Boolean) : SentenceResult
+
     /** Accepted with a note: the meaning is right, a detail is not. */
     data class Almost(val detail: Detail) : SentenceResult
+
     /** Close enough for a hint and a second chance. [word] = the learner's word that does not fit. */
     data class Close(val problem: Problem, val word: String? = null) : SentenceResult
     data object Wrong : SentenceResult
@@ -31,7 +33,9 @@ class SentenceChecker(course: Course) {
     /** Every word form used in the course: such a word is a different word, not a typo. */
     private val known: Set<String> by lazy {
         val texts = course.units.flatMap { u ->
-            u.words.flatMap { listOf(it.text) + it.alts + it.forms } + u.sent.flatMap { s -> listOf(s.text) + s.alts.flatMap(::expandChoices) } + u.story.lines.map { it.text }
+            u.words.flatMap { listOf(it.text) + it.alts + it.forms } + u.sent.flatMap { s ->
+                listOf(s.text) + s.alts.flatMap(::expandChoices)
+            } + u.story.lines.map { it.text }
         }
         texts.flatMapTo(HashSet()) { rules.canonical(it) }
     }
@@ -49,18 +53,29 @@ class SentenceChecker(course: Course) {
         val accents = goods.filter { g -> g.map(lang::foldAccents) == folded }
         if (accents.isNotEmpty()) {
             val otherForms = accents.map { g -> a.indices.firstOrNull { a[it] != g[it] && isOtherWord(a[it], g[it], answer) } }
-            return if (null in otherForms) SentenceResult.Almost(SentenceResult.Detail.ACCENT) else SentenceResult.Close(SentenceResult.Problem.WORD, asTyped(a[otherForms.first()!!], answer))
+            return if (null in otherForms) {
+                SentenceResult.Almost(SentenceResult.Detail.ACCENT)
+            } else {
+                SentenceResult.Close(SentenceResult.Problem.WORD, asTyped(a[otherForms.first()!!], answer))
+            }
         }
 
         val differences = goods.filter { it.size == a.size }.map { g -> a.indices.filter { a[it] != g[it] }.map { a[it] to g[it] } }
-        if (differences.any { d -> d.size == 1 && rules.sameArticle(d[0].first, d[0].second) }) return SentenceResult.Almost(SentenceResult.Detail.ARTICLE)
-        if (differences.any { d -> d.size == 1 && isTypo(d[0].first, d[0].second) }) return SentenceResult.Almost(SentenceResult.Detail.TYPO)
+        if (differences.any { d -> d.size == 1 && rules.sameArticle(d[0].first, d[0].second) }) {
+            return SentenceResult.Almost(SentenceResult.Detail.ARTICLE)
+        }
+        if (differences.any { d -> d.size == 1 && isTypo(d[0].first, d[0].second) }) {
+            return SentenceResult.Almost(SentenceResult.Detail.TYPO)
+        }
 
         return closest(a, goods, answer)
     }
 
     /** Every correct version of the sentence in the common form; the first one is the sentence of the course. */
-    private fun goods(s: Sentence): List<List<String>> = (listOf(s.text) + s.alts.flatMap(::expandChoices)).flatMap(rules::versions).map(rules::canonical).distinct()
+    private fun goods(s: Sentence): List<List<String>> = (listOf(s.text) + s.alts.flatMap(::expandChoices))
+        .flatMap(rules::versions)
+        .map(rules::canonical)
+        .distinct()
 
     /** The common form may contain words the learner did not type; show only their own. */
     private fun asTyped(word: String, answer: String): String? =
@@ -72,7 +87,10 @@ class SentenceChecker(course: Course) {
      * where the correct word has none is never such a slip.
      */
     private fun isOtherWord(word: String, good: String, answer: String): Boolean = rules.lettersMakeForms &&
-        (word.indices.any { word[it] != good[it] && word[it] in lang.extraLetters } || word in known && answer.lowercase().any { it in lang.extraLetters })
+        (
+            word.indices.any { word[it] != good[it] && word[it] in lang.extraLetters } ||
+                (word in known && answer.lowercase().any { it in lang.extraLetters })
+            )
 
     /** Checks typed grammar: a single form must be exact (accents aside), a whole sentence follows the rules of [check]. */
     fun check(answer: String, g: TypedGrammar): SentenceResult {
@@ -84,7 +102,8 @@ class SentenceChecker(course: Course) {
         fun plain(s: String) = s.lowercase().replace('’', '\'').replace(Regex("[^\\p{L}\\p{N}' ]"), " ").replace(Regex(" +"), " ").trim()
         val a = plain(answer)
         val goods = (listOf(g.a) + g.alts).map(::plain)
-        val whole = (listOf(g.a) + g.alts).flatMap { rules.versions(g.copy(a = it).full) }.map(::plain) // the learner may type the whole sentence
+        // the learner may type the whole sentence
+        val whole = (listOf(g.a) + g.alts).flatMap { rules.versions(g.copy(a = it).full) }.map(::plain)
         return when {
             a in goods || a in whole -> SentenceResult.Correct(same = a == goods[0] || a == whole[0])
             (goods + whole).any { lang.foldAccents(it) == lang.foldAccents(a) } -> SentenceResult.Almost(SentenceResult.Detail.ACCENT)
@@ -107,7 +126,8 @@ class SentenceChecker(course: Course) {
             val at = p.indexOf(OWN)
             if (at < 0) return@any p == a
             val own = a.size - (p.size - 1)
-            own in 1..3 && a.take(at) == p.take(at) && a.takeLast(p.size - at - 1) == p.drop(at + 1) && a.subList(at, at + own).none { it in lowercase }
+            own in 1..3 && a.take(at) == p.take(at) && a.takeLast(p.size - at - 1) == p.drop(at + 1) &&
+                a.subList(at, at + own).none { it in lowercase }
         }
     }
 
@@ -116,14 +136,16 @@ class SentenceChecker(course: Course) {
         val a = rules.canonical(answer)
         val m = rules.canonical(model)
         if (rules.negations.any { it in a && it !in m }) return false
-        return groups.all { g -> g.any { phrase -> rules.canonical(phrase).let { p -> p.isNotEmpty() && a.windowed(p.size).any { it == p } } } }
+        return groups.all { g ->
+            g.any { phrase -> rules.canonical(phrase).let { p -> p.isNotEmpty() && a.windowed(p.size).any { it == p } } }
+        }
     }
 
     /** Type of the mistake in a wrong answer, or null when it is not certain (#115). */
-    fun diagnose(answer: String, s: Sentence): MistakeType? =
-        Mistakes.diagnose(rules.canonical(answer), goods(s), courseId, known)
-            // "Nie, lubię książki": this "nie" is an answer and changes nothing in the sentence; the common form has no commas
-            ?.takeIf { it != MistakeType.GENITIVE || !s.text.startsWith("Nie,") }
+    fun diagnose(answer: String, s: Sentence): MistakeType? = Mistakes
+        .diagnose(rules.canonical(answer), goods(s), courseId, known)
+        // "Nie, lubię książki": this "nie" is an answer and changes nothing in the sentence; the common form has no commas
+        ?.takeIf { it != MistakeType.GENITIVE || !s.text.startsWith("Nie,") }
 
     fun diagnose(answer: String, g: TypedGrammar): MistakeType? {
         if (g.kind != TypedGrammar.GAP) return diagnose(answer, Sentence(g.a, g.translation, alts = g.alts))
@@ -150,14 +172,20 @@ class SentenceChecker(course: Course) {
                 0 -> a.indices.singleOrNull { a[it] != g[it] }?.let { i ->
                     return SentenceResult.Close(SentenceResult.Problem.WORD, asTyped(a[i], answer))
                 }
-                1 -> if (g.size > 2 && g.indices.any { i -> g.filterIndexed { j, _ -> j != i } == a }) return SentenceResult.Close(SentenceResult.Problem.MISSING)
-                -1 -> if (a.indices.any { i -> a.filterIndexed { j, _ -> j != i } == g }) return SentenceResult.Close(SentenceResult.Problem.EXTRA)
+                1 -> if (g.size > 2 && g.indices.any { i -> g.filterIndexed { j, _ -> j != i } == a }) {
+                    return SentenceResult.Close(SentenceResult.Problem.MISSING)
+                }
+                -1 -> if (a.indices.any { i -> a.filterIndexed { j, _ -> j != i } == g }) {
+                    return SentenceResult.Close(SentenceResult.Problem.EXTRA)
+                }
             }
         }
         return SentenceResult.Wrong
     }
 
-    private companion object { const val OWN = "xownx" }
+    private companion object {
+        const val OWN = "xownx"
+    }
 }
 
 private val CHOICE = Regex("""\(([^()]*\|[^()]*)\)""")
@@ -174,31 +202,51 @@ fun expandChoices(pattern: String): List<String> {
     return m.groupValues[1].split('|').flatMap { expandChoices(pattern.replaceRange(m.range, it)) }
 }
 
-private fun orders(parts: List<String>): List<List<String>> =
-    if (parts.size < 2) listOf(parts) else parts.indices.flatMap { i -> orders(parts.filterIndexed { j, _ -> j != i }).map { listOf(parts[i]) + it } }
+private fun orders(parts: List<String>): List<List<String>> = if (parts.size < 2) {
+    listOf(parts)
+} else {
+    parts.indices.flatMap { i ->
+        orders(parts.filterIndexed { j, _ -> j != i }).map {
+            listOf(parts[i]) + it
+        }
+    }
+}
 
 /** Common form of a sentence: two sentences with the same common form say the same in the same way. */
 abstract class SentenceRules {
     abstract fun canonical(s: String): List<String>
+
     /** [s] and what else it can be without a choice in the content, e.g. the same said by a woman. */
     open fun versions(s: String): List<String> = listOf(s)
+
     /** Digits → words. */
     abstract val numbers: Map<String, String>
+
     /** Both are articles that differ only in "a" / "the": Polish has no articles, so often both fit. */
     abstract fun sameArticle(a: String, b: String): Boolean
+
     /** A different grammatical form of the same word ("work" / "works") is a mistake, not a typo. */
     abstract fun isOtherForm(a: String, b: String): Boolean
-    /** Does a letter with a mark make another form of the word (Polish "pije" / "piję")? Then leaving it out is not always a spelling slip. */
+
+    /**
+     * Does a letter with a mark make another form of the word (Polish "pije" / "piję")? Then leaving it out is not always a spelling slip.
+     */
     open val lettersMakeForms: Boolean get() = false
 
     /** Words that turn the meaning round. */
     abstract val negations: Set<String>
+
     /** A form that is wrong wherever it stands, although its common form looks right ("Yes, I'm."). */
     open fun brokenForm(s: String): String? = null
 
-    protected fun words(s: String, letters: String): String = s.lowercase()
-        .replace('’', '\'').replace('`', '\'').replace('´', '\'')
-        .replace(Regex("[^a-z0-9$letters' ]"), " ").replace(Regex("\\s+"), " ").trim()
+    protected fun words(s: String, letters: String): String = s
+        .lowercase()
+        .replace('’', '\'')
+        .replace('`', '\'')
+        .replace('´', '\'')
+        .replace(Regex("[^a-z0-9$letters' ]"), " ")
+        .replace(Regex("\\s+"), " ")
+        .trim()
 
     companion object {
         fun of(language: String): SentenceRules = when (language) {
@@ -211,10 +259,12 @@ abstract class SentenceRules {
 
 object EnglishSentenceRules : SentenceRules() {
     override val numbers = mapOf(
-        "0" to "zero", "1" to "one", "2" to "two", "3" to "three", "4" to "four", "5" to "five", "6" to "six", "7" to "seven", "8" to "eight",
+        "0" to "zero", "1" to "one", "2" to "two", "3" to "three", "4" to "four", "5" to "five", "6" to "six", "7" to "seven",
+        "8" to "eight",
         "9" to "nine", "10" to "ten", "11" to "eleven", "12" to "twelve", "13" to "thirteen", "14" to "fourteen", "15" to "fifteen",
         "16" to "sixteen", "17" to "seventeen", "18" to "eighteen", "19" to "nineteen", "20" to "twenty", "30" to "thirty", "40" to "forty",
-        "50" to "fifty", "60" to "sixty", "70" to "seventy", "80" to "eighty", "90" to "ninety", "200" to "two hundred", "5000" to "five thousand",
+        "50" to "fifty", "60" to "sixty", "70" to "seventy", "80" to "eighty", "90" to "ninety", "200" to "two hundred",
+        "5000" to "five thousand",
         "1st" to "first", "3rd" to "third",
     )
 
@@ -243,21 +293,30 @@ object EnglishSentenceRules : SentenceRules() {
         "\\b($HOUR) o'clock\\b" to "$1", "\\b(\\w+) years old\\b" to "$1",
         // have got = have
         "\\b(have|has) not got\\b" to "$1 not_got", "\\bhave not_got\\b" to "do not have", "\\bhas not_got\\b" to "does not have",
-        "^((?:where|what|how many [a-z]+) )?have (\\w+(?: \\w+)?) got\\b" to "$1do $2 have", "^((?:where|what) )?has (\\w+(?: \\w+)?) got\\b" to "$1does $2 have",
+        "^((?:where|what|how many [a-z]+) )?have (\\w+(?: \\w+)?) got\\b" to "$1do $2 have",
+        "^((?:where|what) )?has (\\w+(?: \\w+)?) got\\b" to "$1does $2 have",
         "\\b(have|has) (only |also )?got\\b" to "$1 $2", " {2,}" to " ",
         "\\b(?<!not )(?<!do you )(have|has) to\\b" to "must",
-        "\\b(having) (breakfast|lunch|dinner)\\b" to "eating $2", "\\bhave (breakfast|lunch|dinner)\\b" to "eat $1", "\\bhas (breakfast|lunch|dinner)\\b" to "eats $1",
+        "\\b(having) (breakfast|lunch|dinner)\\b" to "eating $2", "\\bhave (breakfast|lunch|dinner)\\b" to "eat $1",
+        "\\bhas (breakfast|lunch|dinner)\\b" to "eats $1",
         "\\bthis evening\\b" to "tonight", "\\bright now\\b" to "now", "\\blots of\\b" to "a lot of", "\\bclose to\\b" to "near",
-        "\\bin (?:the )?(winter|spring|summer|autumn)\\b" to "in $1", "\\bin (?:the )?fall\\b" to "in autumn", "\\bat the weekends?\\b" to "at weekend",
+        "\\bin (?:the )?(winter|spring|summer|autumn)\\b" to "in $1", "\\bin (?:the )?fall\\b" to "in autumn",
+        "\\bat the weekends?\\b" to "at weekend",
     ).map { (a, b) -> Regex(a) to b }
 
     private const val DAY = "monday|tuesday|wednesday|thursday|friday|saturday|sunday"
     private const val MONTH = "january|february|march|april|may|june|july|august|september|october|november|december"
-    private const val TIME = "yesterday|today|tomorrow|now|tonight|last (?:week|summer|year|month)|two days ago|every (?:day|morning|evening|night|week|summer|year|$DAY)|" +
-        "on (?:$DAY)(?: and (?:on )?(?:$DAY))?|in (?:the morning|the afternoon|the evening|winter|spring|summer|autumn|$MONTH)|at night|after school|" +
-        "at (?:$HOUR)"
+    private const val TIME =
+        "yesterday|today|tomorrow|now|tonight|last (?:week|summer|year|month)|two days ago|" +
+            "every (?:day|morning|evening|night|week|summer|year|$DAY)|" +
+            "on (?:$DAY)(?: and (?:on )?(?:$DAY))?|" +
+            "in (?:the morning|the afternoon|the evening|winter|spring|summer|autumn|$MONTH)|" +
+            "at night|after school|at (?:$HOUR)"
+
     /** "Yesterday I was…" → "I was … yesterday"; only before a subject, so "Today is Monday" and questions stay as they are. */
-    private val TIME_FIRST = Regex("^($TIME) ((?:i|you|he|she|it|we|they|the|my|your|his|her|our|their|there|a|flowers|leaves|school|christmas) .+)$")
+    private val TIME_FIRST = Regex(
+        "^($TIME) ((?:i|you|he|she|it|we|they|the|my|your|his|her|our|their|there|a|flowers|leaves|school|christmas) .+)$",
+    )
     private val PLACE_FIRST = Regex("^((?:in|on|at) .+?) (there (?:is|are) .+)$")
     private val PLEASE_FIRST = Regex("^please (.+)$")
     private val PLEASE_INSIDE = Regex("^((?:can|could|may|will|would) (?:i|you|we)) please (.+)$")
@@ -265,14 +324,20 @@ object EnglishSentenceRules : SentenceRules() {
     override fun canonical(s: String): List<String> {
         var t = words(s.replace('é', 'e').replace('É', 'e'), "").split(' ').joinToString(" ") { WORDS[it] ?: it }
         PHRASES.forEach { (from, to) -> t = from.replace(t, to) }
-        t = t.replace(TIME_FIRST, "$2 $1").replace(PLACE_FIRST, "$2 $1").replace(PLEASE_FIRST, "$1 please").replace(PLEASE_INSIDE, "$1 $2 please")
+        t = t.replace(TIME_FIRST, "$2 $1").replace(PLACE_FIRST, "$2 $1").replace(PLEASE_FIRST, "$1 please").replace(
+            PLEASE_INSIDE,
+            "$1 $2 please",
+        )
         return t.split(' ').filter { it.isNotEmpty() }
     }
 
     override val negations = setOf("not", "no", "never")
 
     /** A short form cannot end a sentence: "Yes, I am.", never "Yes, I'm." */
-    private val STRANDED = Regex("\\b(i'm|(?:you|we|they)'re|(?:he|she|it|that|there)'s|(?:i|you|we|they)'ve)\\s*(?=[.,!?]|$)", RegexOption.IGNORE_CASE)
+    private val STRANDED = Regex(
+        "\\b(i'm|(?:you|we|they)'re|(?:he|she|it|that|there)'s|(?:i|you|we|they)'ve)\\s*(?=[.,!?]|$)",
+        RegexOption.IGNORE_CASE,
+    )
     override fun brokenForm(s: String): String? = STRANDED.find(s.replace('’', '\''))?.groupValues?.get(1)
 
     private val ARTICLES = setOf("a", "an", "the")
@@ -288,15 +353,18 @@ object EnglishSentenceRules : SentenceRules() {
 
 object SpanishSentenceRules : SentenceRules() {
     override val numbers = mapOf(
-        "1" to "uno", "2" to "dos", "3" to "tres", "4" to "cuatro", "5" to "cinco", "6" to "seis", "7" to "siete", "8" to "ocho", "9" to "nueve", "10" to "diez",
+        "1" to "uno", "2" to "dos", "3" to "tres", "4" to "cuatro", "5" to "cinco", "6" to "seis", "7" to "siete", "8" to "ocho",
+        "9" to "nueve", "10" to "diez",
         "12" to "doce", "20" to "veinte", "50" to "cincuenta", "70" to "setenta",
     )
     private val WORDS = numbers + mapOf(
-        "mamá" to "madre", "papá" to "padre", "carro" to "coche", "auto" to "coche", "jugo" to "zumo", "apartamento" to "piso", "televisión" to "tele",
+        "mamá" to "madre", "papá" to "padre", "carro" to "coche", "auto" to "coche", "jugo" to "zumo", "apartamento" to "piso",
+        "televisión" to "tele",
         "bicicleta" to "bici", "boleto" to "billete", "cabello" to "pelo", "banana" to "plátano", "sandwich" to "sándwich",
     )
     private const val DAY = "lunes|martes|miércoles|jueves|viernes|sábado|domingo|sábados|domingos"
-    private const val TIME = "hoy|mañana|(?:el|los) (?:$DAY)|(?:el|los) fin(?:es)? de semana|en (?:verano|invierno|otoño|primavera|agosto|mayo|octubre)|por la (?:mañana|tarde|noche)"
+    private const val TIME = "hoy|mañana|(?:el|los) (?:$DAY)|(?:el|los) fin(?:es)? de semana|" +
+        "en (?:verano|invierno|otoño|primavera|agosto|mayo|octubre)|por la (?:mañana|tarde|noche)"
     private val TIME_FIRST = Regex("^($TIME) (?!es |son )(\\S+ .+)$")
     private val PLACE_FIRST = Regex("^((?:en|enfrente) .+?) ((?:no )?hay .+)$")
     private val PLEASE = Regex("^(?:(.+) )?por favor (.+)$")

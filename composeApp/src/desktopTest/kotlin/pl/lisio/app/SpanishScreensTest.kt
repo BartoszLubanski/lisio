@@ -28,7 +28,10 @@ import kotlin.test.assertTrue
 class SpanishScreensTest : ScreenShots() {
     private val info = CourseCatalog.all.first { it.language == "es" }
     private val spanish = info.file("A1")!!.let { path ->
-        val f = listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first { it.exists() }
+        val f = listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first {
+            it
+                .exists()
+        }
         Json { ignoreUnknownKeys = true }.decodeFromString(Course.serializer(), f.readText())
     }
 
@@ -44,11 +47,20 @@ class SpanishScreensTest : ScreenShots() {
             val s = assertNotNull(a.situation)
             runBlocking { s.start() }
             shot("es-situation-$i", width = 360, height = 780) { WindowFrame { SituationScreen(a, s) } }
-            task.turns.forEach { turn -> runBlocking { s.answer(turn.model); assertEquals(Assessment.Good, s.result, "${task.id}: ${turn.model}"); s.advance() } }
+            task.turns.forEach { turn ->
+                runBlocking {
+                    s.answer(turn.model)
+                    assertEquals(Assessment.Good, s.result, "${task.id}: ${turn.model}")
+                    s.advance()
+                }
+            }
             assertTrue(s.finished)
             TestScene(360, 1600) { LisTheme { WindowFrame { SituationScreen(a, s) } } }.use { scene ->
                 var image = scene.render(0)
-                for (frame in 1..25) { Thread.sleep(5); image = scene.render(frame * 60_000_000L) }
+                for (frame in 1..25) {
+                    Thread.sleep(5)
+                    image = scene.render(frame * 60_000_000L)
+                }
                 File(out, "es-situation-$i-done.png").writeBytes(assertNotNull(image.encodeToData()).bytes)
                 val texts = scene.spoken().flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() }.map { it.text }
                 assertTrue(texts.any { "po hiszpańsku" in it } && texts.none { "angielsk" in it }, "$texts")

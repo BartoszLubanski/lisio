@@ -5,6 +5,7 @@ package pl.lisio.app.data
  * Never regenerate or edit it: it describes the content order that version 1 progress keys refer to.
  * Index = unit position in A1; inside: words, sentences and grammar questions in their file order.
  */
+@Suppress("MaxLineLength")
 internal object MigrationV2Map {
     class UnitIds(val unit: String, val words: List<String>, val sentences: List<String>, val grammar: List<String>)
 

@@ -5,13 +5,13 @@ package pl.lisio.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import kotlin.js.ExperimentalWasmJsInterop
 import pl.lisio.app.platform.SpeechInput
 import pl.lisio.app.platform.Tts
 import pl.lisio.app.platform.VoiceGuide
 import pl.lisio.app.platform.VoiceInfo
 import pl.lisio.app.platform.VoiceStatus
 import pl.lisio.app.platform.bestVoice
+import kotlin.js.ExperimentalWasmJsInterop
 
 /**
  * Text-to-speech of the browser (`speechSynthesis`): the voices of the system, in Chrome and Edge also their own.
@@ -21,6 +21,7 @@ internal class WebTts : Tts {
     private var tag = "en-US"
     private var voice: VoiceInfo? = null
     private var waited = false
+
     /** Number of the newest [speak] call that has not finished; 0 = silent. */
     private var active = 0
     private var calls = 0
@@ -37,16 +38,26 @@ internal class WebTts : Tts {
 
     init {
         jsOnVoicesChanged { find() }
-        jsLater(LOADING_MS) { waited = true; find() } // a browser without any voice never says that it has looked
+        jsLater(LOADING_MS) {
+            waited = true
+            find()
+        } // a browser without any voice never says that it has looked
         find()
     }
 
-    override fun setLanguage(tag: String) { this.tag = tag; find() }
+    override fun setLanguage(tag: String) {
+        this.tag = tag
+        find()
+    }
     override fun refresh() = find()
     override fun openVoiceSettings() = false
 
     private fun find() {
-        val voices = jsVoices().lines().mapNotNull { line -> line.split('\t').takeIf { it.size == 3 }?.let { VoiceInfo(it[0], it[1], it[2] == "true") } }
+        val voices = jsVoices().lines().mapNotNull { line ->
+            line.split('\t').takeIf { it.size == 3 }?.let {
+                VoiceInfo(it[0], it[1], it[2] == "true")
+            }
+        }
         voice = bestVoice(voices, tag)
         status = when {
             voice != null -> VoiceStatus.READY
@@ -63,9 +74,14 @@ internal class WebTts : Tts {
         jsSpeak(text, v.name, v.lang, if (slow) 0.6 else 0.95, pitch.toDouble()) { if (active == call) active = 0 }
     }
 
-    override fun stop() { active = 0; jsStopSpeaking() }
+    override fun stop() {
+        active = 0
+        jsStopSpeaking()
+    }
 
-    private companion object { const val LOADING_MS = 3000 }
+    private companion object {
+        const val LOADING_MS = 3000
+    }
 }
 
 /**
@@ -77,7 +93,9 @@ internal class WebSpeechInput : SpeechInput {
     override var available: Boolean = jsHasRecognition()
         private set
 
-    override fun setLanguage(tag: String) { this.tag = tag }
+    override fun setLanguage(tag: String) {
+        this.tag = tag
+    }
 
     override fun listen(onResult: (List<String>?) -> kotlin.Unit) = jsListen(tag) { heard, error ->
         if (error == "network" || error == "service-not-allowed" || error == "language-not-supported") available = false
@@ -103,11 +121,14 @@ private fun jsOnVoicesChanged(action: () -> kotlin.Unit) {
     js("{ if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => action() }")
 }
 
-private fun jsLater(ms: Int, action: () -> kotlin.Unit) { js("setTimeout(() => action(), ms)") }
+private fun jsLater(ms: Int, action: () -> kotlin.Unit) {
+    js("setTimeout(() => action(), ms)")
+}
 
 /** The utterance is kept in `window`: Chrome forgets one that nobody holds and then never says that it has ended. */
 private fun jsSpeak(text: String, name: String, lang: String, rate: Double, pitch: Double, onEnd: () -> kotlin.Unit) {
-    js("""{
+    js(
+        """{
         if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.voice = speechSynthesis.getVoices().find(v => v.name === name && v.lang === lang) || null;
@@ -118,16 +139,20 @@ private fun jsSpeak(text: String, name: String, lang: String, rate: Double, pitc
         u.onerror = () => onEnd();
         window.lisioUtterance = u;
         speechSynthesis.speak(u);
-    }""")
+    }""",
+    )
 }
 
-private fun jsStopSpeaking() { js("{ if ('speechSynthesis' in window) speechSynthesis.cancel() }") }
+private fun jsStopSpeaking() {
+    js("{ if ('speechSynthesis' in window) speechSynthesis.cancel() }")
+}
 
 private fun jsHasRecognition(): Boolean = js("'SpeechRecognition' in window || 'webkitSpeechRecognition' in window")
 
 /** Calls [onEnd] once: with the recognised texts, one in a line, or with null and the name of the error. */
 private fun jsListen(tag: String, onEnd: (heard: String?, error: String?) -> kotlin.Unit) {
-    js("""{
+    js(
+        """{
         if (window.lisioRecognition) window.lisioRecognition.abort();
         const r = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
         let done = false;
@@ -147,7 +172,10 @@ private fun jsListen(tag: String, onEnd: (heard: String?, error: String?) -> kot
         r.onend = () => end(null, null);
         window.lisioRecognition = r;
         try { r.start() } catch (e) { end(null, 'start') }
-    }""")
+    }""",
+    )
 }
 
-private fun jsStopListening() { js("{ if (window.lisioRecognition) window.lisioRecognition.abort() }") }
+private fun jsStopListening() {
+    js("{ if (window.lisioRecognition) window.lisioRecognition.abort() }")
+}

@@ -30,7 +30,9 @@ private val artPictures = BitmapCache(16)
 
 /** Multiplies every channel and adds a little light, so a daytime picture becomes the same place in the dark theme. */
 private fun tint(red: Float, green: Float, blue: Float, addRed: Float = 0f, addGreen: Float = 0f, addBlue: Float = 0f) =
-    ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(red, 0f, 0f, 0f, addRed, 0f, green, 0f, 0f, addGreen, 0f, 0f, blue, 0f, addBlue, 0f, 0f, 0f, 1f, 0f)))
+    ColorFilter.colorMatrix(
+        ColorMatrix(floatArrayOf(red, 0f, 0f, 0f, addRed, 0f, green, 0f, 0f, addGreen, 0f, 0f, blue, 0f, addBlue, 0f, 0f, 0f, 1f, 0f)),
+    )
 
 private val COVER_DARK = tint(.86f, .86f, .86f)
 private val SCENE_NIGHT = tint(.20f, .28f, .44f, 10f, 14f, 30f)
@@ -48,7 +50,16 @@ private val COVER_ALIGNMENT = BiasAlignment(0f, -.4f)
 fun TopicCover(key: String, modifier: Modifier = Modifier, corner: Dp = 14.dp) {
     val bitmap = rememberPicture("files/art/$key.webp", artPictures).bitmap
     Box(modifier.clip(RoundedCornerShape(corner)).background(C.Soft)) {
-        if (bitmap != null) Image(bitmap, null, Modifier.matchParentSize(), COVER_ALIGNMENT, ContentScale.Crop, colorFilter = if (C.IsDark) COVER_DARK else null)
+        if (bitmap != null) {
+            Image(
+                bitmap,
+                null,
+                Modifier.matchParentSize(),
+                COVER_ALIGNMENT,
+                ContentScale.Crop,
+                colorFilter = if (C.IsDark) COVER_DARK else null,
+            )
+        }
     }
 }
 
@@ -56,14 +67,23 @@ fun TopicCover(key: String, modifier: Modifier = Modifier, corner: Dp = 14.dp) {
 @Composable
 fun SectionScene(key: String, modifier: Modifier = Modifier, alignment: Alignment = Alignment.BottomCenter) {
     val bitmap = rememberPicture("files/art/scene-$key.webp", artPictures).bitmap ?: return
-    val filter = if (!C.IsDark) null else if (key == "lake") DUSK_NIGHT else SCENE_NIGHT
+    val filter = if (!C.IsDark) {
+        null
+    } else if (key == "lake") {
+        DUSK_NIGHT
+    } else {
+        SCENE_NIGHT
+    }
     Image(
-        bitmap, null,
+        bitmap,
+        null,
         modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
             drawContent()
             drawRect(Brush.verticalGradient(0.72f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
         },
-        alignment = alignment, contentScale = ContentScale.Crop, colorFilter = filter,
+        alignment = alignment,
+        contentScale = ContentScale.Crop,
+        colorFilter = filter,
     )
 }
 
@@ -71,5 +91,9 @@ fun SectionScene(key: String, modifier: Modifier = Modifier, alignment: Alignmen
 @Composable
 internal fun PathDecor(key: String, size: Dp, modifier: Modifier = Modifier) {
     val bitmap = rememberPicture("files/art/decor-$key.webp", artPictures).bitmap
-    Box(modifier.size(size)) { if (bitmap != null) Image(bitmap, null, Modifier.fillMaxSize(), colorFilter = if (C.IsDark) DECOR_NIGHT else null) }
+    Box(modifier.size(size)) {
+        if (bitmap != null) {
+            Image(bitmap, null, Modifier.fillMaxSize(), colorFilter = if (C.IsDark) DECOR_NIGHT else null)
+        }
+    }
 }

@@ -3,6 +3,9 @@ package pl.lisio.app.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
+import org.jetbrains.compose.resources.StringResource
+import pl.lisio.app.account.AuthRepository
 import pl.lisio.app.ai.ClaudeClient
 import pl.lisio.app.data.AppState
 import pl.lisio.app.data.Changed
@@ -12,31 +15,28 @@ import pl.lisio.app.logic.Achievements
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.Journal
-import pl.lisio.app.logic.ScriptedPartner
 import pl.lisio.app.logic.LanguageProfile
 import pl.lisio.app.logic.LanguageProfiles
+import pl.lisio.app.logic.Mastery
 import pl.lisio.app.logic.Memory
+import pl.lisio.app.logic.MistakeType
+import pl.lisio.app.logic.Mistakes
 import pl.lisio.app.logic.PlacementTest
 import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
+import pl.lisio.app.logic.Postponed
+import pl.lisio.app.logic.QuietSkill
+import pl.lisio.app.logic.ScriptedPartner
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.SpeedRound
 import pl.lisio.app.logic.Streak
-import pl.lisio.app.logic.Mastery
-import pl.lisio.app.logic.MistakeType
 import pl.lisio.app.logic.UnitSteps
-import pl.lisio.app.account.AuthRepository
-import pl.lisio.app.logic.Mistakes
-import pl.lisio.app.logic.Postponed
-import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.model.CourseInfo
 import pl.lisio.app.model.explainedIn
 import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.resources.*
-import org.jetbrains.compose.resources.StringResource
-import androidx.compose.ui.graphics.vector.ImageVector
 import pl.lisio.app.sync.Sync
 import pl.lisio.app.sync.SyncStatus
 
@@ -48,21 +48,27 @@ sealed class Screen {
     data class Chat(val unit: Int) : Screen()
     data class Write(val unit: Int) : Screen()
     data class WordDetail(val unit: Int, val word: Int) : Screen()
+
     /** Section test or final exam, see [AppController.exam]. */
     data object Exam : Screen()
+
     /** Real-life situation, see [AppController.situation]. */
     data object RealLife : Screen()
     data object Speed : Screen()
     data object CourseMap : Screen()
     data object Stats : Screen()
     data object Achievements : Screen()
+
     /** Create an account or sign in. */
     data class SignIn(val create: Boolean) : Screen()
 }
 
 enum class Tab(val icon: ImageVector, val label: StringResource) {
-    Learn(LisIcons.Home, Res.string.tab_learn), Train(LisIcons.Practice, Res.string.tab_train), Grammar(LisIcons.Grammar, Res.string.tab_grammar),
-    Words(LisIcons.Words, Res.string.tab_words), Profile(LisIcons.Profile, Res.string.tab_profile)
+    Learn(LisIcons.Home, Res.string.tab_learn),
+    Train(LisIcons.Practice, Res.string.tab_train),
+    Grammar(LisIcons.Grammar, Res.string.tab_grammar),
+    Words(LisIcons.Words, Res.string.tab_words),
+    Profile(LisIcons.Profile, Res.string.tab_profile),
 }
 
 /** Names and descriptions of the steps of a unit, by the numbers of [UnitSteps]. */
@@ -88,8 +94,12 @@ data class Rewards(val xp: Int, val goalHit: Boolean = false, val achievements: 
 
 data class LevelInfo(val id: String, val name: StringResource)
 val LEVELS = listOf(
-    LevelInfo("A1", Res.string.level_a1), LevelInfo("A2", Res.string.level_a2), LevelInfo("B1", Res.string.level_b1),
-    LevelInfo("B2", Res.string.level_b2), LevelInfo("C1", Res.string.level_c1), LevelInfo("C2", Res.string.level_c2),
+    LevelInfo("A1", Res.string.level_a1),
+    LevelInfo("A2", Res.string.level_a2),
+    LevelInfo("B1", Res.string.level_b1),
+    LevelInfo("B2", Res.string.level_b2),
+    LevelInfo("C1", Res.string.level_c1),
+    LevelInfo("C2", Res.string.level_c2),
 )
 
 /** Display name of a practice session. */
@@ -129,8 +139,10 @@ class AppController(
     var lesson by mutableStateOf<LessonController?>(null)
     var exam by mutableStateOf<ExamSession?>(null)
     var toast by mutableStateOf<UiText?>(null)
+
     /** A streak freeze saved the streak: shown as a full-screen moment, see [noticeSavedStreak]. */
     var streakSaved by mutableStateOf(false)
+
     /** Unit the Learn path should scroll to (set by the course map, cleared after scrolling). */
     var pathFocus by mutableStateOf<Int?>(null)
 
@@ -159,7 +171,9 @@ class AppController(
     }
 
     /** Call when the app goes to the background. */
-    fun onPause() { lesson?.pause() }
+    fun onPause() {
+        lesson?.pause()
+    }
 
     /** Only on Home, never over an unfinished lesson, and only while there is still today's lesson to do. */
     private fun noticeSavedStreak() {
@@ -169,6 +183,7 @@ class AppController(
     }
 
     val st get() = store.state
+
     /** Course for the current level (null = level not available yet). */
     val course: Course? get() = if (st.level == loaded.level) loaded else null
 
@@ -176,7 +191,11 @@ class AppController(
      * Everything taught up to this level, for reviews and practice. The units of this level come first, so a unit of [course] has the
      * same index here; the units of the levels below follow.
      */
-    val known: Course = if (earlier.isEmpty()) loaded else loaded.copy(units = loaded.units + earlier.flatMap { it.units }, pairs = loaded.pairs + earlier.flatMap { it.pairs })
+    val known: Course = if (earlier.isEmpty()) {
+        loaded
+    } else {
+        loaded.copy(units = loaded.units + earlier.flatMap { it.units }, pairs = loaded.pairs + earlier.flatMap { it.pairs })
+    }
 
     /** Levels of this course the learner can choose, and the one after the current level (null = not ready yet). */
     val levels: List<String> get() = courseInfo.ready(hidden = platform.debugBuild).map { it.level }
@@ -189,7 +208,9 @@ class AppController(
     val speaksAlone get() = audioOn && !platform.screenReader
 
     /** Says a word that was tapped; a screen reader has just said it. */
-    fun sayTapped(text: String) { if (!platform.screenReader) platform.tts.speak(text) }
+    fun sayTapped(text: String) {
+        if (!platform.screenReader) platform.tts.speak(text)
+    }
 
     /** Keyboard hints (1–4, Enter) are shown where a hardware keyboard is the norm. */
     val showKeyHints: Boolean get() = platform.hasKeyboard
@@ -234,7 +255,9 @@ class AppController(
     }
 
     /** Opens the system screen with voices, or the written steps where there is none. */
-    fun addVoice() { if (!platform.tts.openVoiceSettings()) voiceHelp = true }
+    fun addVoice() {
+        if (!platform.tts.openVoiceSettings()) voiceHelp = true
+    }
 
     /** AI features are postponed (ADR-0006): visible only in debug builds, hidden in releases. */
     val aiEnabled get() = platform.debugBuild
@@ -273,7 +296,10 @@ class AppController(
         if (st.unlockAll) {
             val path = c.units.indices.flatMap { ui -> steps(ui).map { ui to it } }
             val from = path.indexOf(lastLesson ?: lastDone(c)).coerceAtLeast(0)
-            return path.drop(from).firstOrNull { (ui, l) -> !isDone(ui, l) } ?: path.take(from).firstOrNull { (ui, l) -> l < LESSONS_PER_UNIT && !isDone(ui, l) }
+            return path.drop(from).firstOrNull { (ui, l) -> !isDone(ui, l) }
+                ?: path.take(from).firstOrNull { (ui, l) ->
+                    l < LESSONS_PER_UNIT && !isDone(ui, l)
+                }
         }
         val reached = c.units.indices.lastOrNull { ui -> (0 until LESSONS_PER_UNIT).any { isDone(ui, it) } } ?: 0
         for (ui in c.units.indices) for (l in steps(ui)) if (!isDone(ui, l) && (l < LESSONS_PER_UNIT || ui >= reached)) return ui to l
@@ -286,12 +312,23 @@ class AppController(
     /** The lesson finished last in this level: a set keeps the order in which its items came. */
     private fun lastDone(c: Course): Pair<Int, Int>? {
         val units = c.units.withIndex().associate { (ui, u) -> u.id to ui }
-        return st.done.reversed().firstNotNullOfOrNull { key -> units[key.substringBeforeLast('#')]?.let { ui -> key.substringAfterLast('#').toIntOrNull()?.let { ui to it } } }
+        return st.done.reversed().firstNotNullOfOrNull { key ->
+            units[key.substringBeforeLast('#')]?.let { ui ->
+                key
+                    .substringAfterLast('#')
+                    .toIntOrNull()
+                    ?.let {
+                        ui to it
+                    }
+            }
+        }
     }
 
     fun dueCount(): Int = Memory.dueKeys(st, known, now()).size
+
     /** Known items due within the next 24 hours (for "next review tomorrow"). */
     fun dueByTomorrow(): Int = Memory.levelKeys(st, known).count { st.mem.getValue(it).due <= now() + 86_400_000L }
+
     /** Known words of the course counted by strength: index 0 = new … 4 = strong, see [Memory.strength]. */
     fun wordStrengths(): List<Int> {
         val all = Memory.levelKeys(st, known).filter { Memory.kindOf(it) == 'w' }.map { Memory.strength(st, it, now()) }
@@ -309,7 +346,16 @@ class AppController(
     fun plan(): Plan {
         val next = firstOpen()
         if (st.unlockAll && next != null) return Plan.Lesson(next.first, next.second, warmUp = 0)
-        return Planner.recommend(dueCount(), newToday(), st.newPerDay, next, examPending(), postponedCount(), waitingCheck(), st.days[store.today()]?.reviews ?: 0)
+        return Planner.recommend(
+            dueCount(),
+            newToday(),
+            st.newPerDay,
+            next,
+            examPending(),
+            postponedCount(),
+            waitingCheck(),
+            st.days[store.today()]?.reviews ?: 0,
+        )
     }
 
     /** Unit of [known] whose mastery check is waiting (#119): also the last units of the level before. */
@@ -319,7 +365,10 @@ class AppController(
     fun postponed(skill: QuietSkill): Int = course?.let { Postponed.keys(st, it, skill).size } ?: 0
     fun postponedCount(st: AppState = this.st): Int = course?.let { Postponed.count(st, it) } ?: 0
 
-    /** The exam is passed, or (without an exam) every lesson is done and nothing is put off. Never in a course whose level is still being written. */
+    /**
+     * The exam is passed, or (without an exam) every lesson is done and nothing is put off. Never in a course
+     * whose level is still being written.
+     */
     fun levelFinished(st: AppState = this.st): Boolean {
         val c = course ?: return false
         if (!courseInfo.complete) return false
@@ -349,10 +398,16 @@ class AppController(
         }
     }
 
-    fun showToast(msg: UiText) { toast = msg }
+    fun showToast(msg: UiText) {
+        toast = msg
+    }
 
     // ---------- starting lessons / sessions ----------
-    /** [warmUp] = a few due items from other units first. Only the planner asks for it, and says so; a chosen lesson is just that lesson (#293). */
+
+    /**
+     * [warmUp] = a few due items from other units first. Only the planner asks for it, and says so; a chosen
+     * lesson is just that lesson (#293).
+     */
     fun startLesson(ui: Int, l: Int, warmUp: Boolean = false) {
         val c = course ?: return
         lastLesson = ui to l
@@ -375,7 +430,10 @@ class AppController(
     /** Opens a section test ([section] = index) or the final exam of the level (null). */
     fun startExam(section: Int?) {
         val c = course ?: return
-        if (section == null && finalExamLocked()) { showToast(text(Res.string.toast_exam_locked, postponedCount())); return }
+        if (section == null && finalExamLocked()) {
+            showToast(text(Res.string.toast_exam_locked, postponedCount()))
+            return
+        }
         val questions = if (section == null) Exam.final(c) else Exam.section(c, section, audioOn)
         exam = ExamSession(this, section, questions)
         screen = Screen.Exam
@@ -430,7 +488,10 @@ class AppController(
 
     fun startSession(kind: SessionKind) {
         val c = course ?: return
-        if (kind == SessionKind.CATCH_UP_LISTEN && !platform.tts.available) { voiceHelp = true; return }
+        if (kind == SessionKind.CATCH_UP_LISTEN && !platform.tts.available) {
+            voiceHelp = true
+            return
+        }
         // listening is the point of this session, even when it is switched off for lessons
         val f = if (kind == SessionKind.CATCH_UP_LISTEN) ExerciseFactory(known, st, audioOn = true, now = now()) else factory()
         if (kind == SessionKind.PLACEMENT) {
@@ -455,7 +516,10 @@ class AppController(
     val speedReady: Boolean get() = SpeedRound.known(st, known).size >= SpeedRound.MIN_WORDS
 
     fun startSpeedRound() {
-        if (!speedReady) { showToast(text(Res.string.toast_speed_locked, SpeedRound.MIN_WORDS)); return }
+        if (!speedReady) {
+            showToast(text(Res.string.toast_speed_locked, SpeedRound.MIN_WORDS))
+            return
+        }
         speed = SpeedSession(known, SpeedRound.known(st, known))
         screen = Screen.Speed
     }
@@ -469,10 +533,15 @@ class AppController(
 
     /** The minute is over: points, the record and the result screen. Without an answer there is nothing to reward. */
     fun finishSpeedRound(s: SpeedSession) {
-        if (s.answered == 0) { goHome(); return }
+        if (s.answered == 0) {
+            goHome()
+            return
+        }
         val before = st.progress.speedBest
-        val rewards = reward(SpeedRound.xp(s.right)) { // guessing for a minute gives no points
-            it.withProgress { copy(speedBest = maxOf(before, s.right)) }
+        val rewards = reward(SpeedRound.xp(s.right)) {
+            // guessing for a minute gives no points
+            it
+                .withProgress { copy(speedBest = maxOf(before, s.right)) }
                 .withDay(store.today()) { copy(seconds = seconds + SpeedRound.SECONDS) }
                 .copy(sessions = it.sessions + 1)
         }
@@ -503,7 +572,10 @@ class AppController(
 
     val canGoBack: Boolean get() = voiceHelp || screen != Screen.Home || tab != Tab.Learn
 
-    /** The system back button, Esc and the close button of a task: closes the sheet on top, asks before answers are lost, otherwise goes back. */
+    /**
+     * The system back button, Esc and the close button of a task: closes the sheet on top, asks before
+     * answers are lost, otherwise goes back.
+     */
     fun back() {
         when {
             voiceHelp -> voiceHelp = false
@@ -516,7 +588,9 @@ class AppController(
     }
 
     /** Closes the question from [back] and goes on with the task. */
-    fun stay() { leaving = null }
+    fun stay() {
+        leaving = null
+    }
 
     fun goHome() {
         platform.tts.stop()
@@ -535,9 +609,15 @@ class AppController(
         sync?.startedAgain()
     }
 
-    /** Schedules or cancels the daily reminder. The UI passes the resolved notification texts. Without the permission the switch goes back to off (#173). */
+    /**
+     * Schedules or cancels the daily reminder. The UI passes the resolved notification texts. Without the permission the
+     * switch goes back to off (#173).
+     */
     fun applyReminder(title: String, body: String) {
-        if (!st.reminder || !platform.reminders.available) { platform.reminders.cancel(); return }
+        if (!st.reminder || !platform.reminders.available) {
+            platform.reminders.cancel()
+            return
+        }
         platform.reminders.schedule(st.reminderHour, title, body) { allowed ->
             if (!allowed) {
                 platform.reminders.cancel()

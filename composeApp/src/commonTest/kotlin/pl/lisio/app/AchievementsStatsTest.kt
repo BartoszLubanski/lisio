@@ -64,9 +64,13 @@ class AchievementsStatsTest {
     @Test
     fun accuracyIsGroupedByExerciseType() {
         var st = AppState()
-        fun ans(x: String, g: Int, t: Long = 10) { st = st.copy(log = st.log + Ans("k", x, g, false, 0, t)) }
-        repeat(9) { ans("pick", 2) }; ans("pick", 0)
-        repeat(3) { ans("speak", 2) }; repeat(3) { ans("speak", 0) }
+        fun ans(x: String, g: Int, t: Long = 10) {
+            st = st.copy(log = st.log + Ans("k", x, g, false, 0, t))
+        }
+        repeat(9) { ans("pick", 2) }
+        ans("pick", 0)
+        repeat(3) { ans("speak", 2) }
+        repeat(3) { ans("speak", 0) }
         ans("type", 0, t = 1) // older than the period
         val rates = Stats.accuracyByCategory(st, since = 5)
         assertEquals(90, rates[Stats.Category.CHOICE]?.percent)
@@ -78,7 +82,12 @@ class AchievementsStatsTest {
     private class MapStore(vararg entries: Pair<String, String>) : pl.lisio.app.platform.KeyValueStore {
         val map = mutableMapOf(*entries)
         override fun getString(key: String) = map[key]
-        override fun putString(key: String, value: String): Boolean { map[key] = value; return true }
-        override fun remove(key: String) { map.remove(key) }
+        override fun putString(key: String, value: String): Boolean {
+            map[key] = value
+            return true
+        }
+        override fun remove(key: String) {
+            map.remove(key)
+        }
     }
 }

@@ -213,8 +213,11 @@ object SimilarPictures {
     ).flatMap(::group)
 
     /** "a b c": each looks like the others. "a: b c": only `a` looks like them. */
-    private fun group(line: String): List<Set<String>> =
-        if (':' in line) line.substringAfter(": ").split(' ').map { setOf(line.substringBefore(':'), it) } else listOf(line.split(' ').toSet())
+    private fun group(line: String): List<Set<String>> = if (':' in line) {
+        line.substringAfter(": ").split(' ').map { setOf(line.substringBefore(':'), it) }
+    } else {
+        listOf(line.split(' ').toSet())
+    }
 
     fun similar(a: String, b: String): Boolean = a == b || GROUPS.any { a in it && b in it }
 }

@@ -25,17 +25,28 @@ class AppLanguageTest {
 
     /** Draws frames until [ready]: the texts load in the background. */
     private fun TestScene.wait(ready: () -> Boolean) {
-        for (frame in 0..200) { render(frame * 1_000_000L); if (ready()) return; Thread.sleep(10) }
+        for (frame in 0..200) {
+            render(frame * 1_000_000L)
+            if (ready()) return
+            Thread.sleep(10)
+        }
     }
 
     private fun texts(setting: String): List<String> {
         var shown = emptyList<String>()
         val scene = TestScene(10, 10) {
             WithLanguage(setting) {
-                shown = listOf(1, 3, 12).map { counted(Res.array.lesson_quit_left, it, it, 2).substringBefore(',') } + listOf(1, 9, 22).map { plural(Res.array.done_due_waiting, it).resolve() }
+                shown =
+                    listOf(1, 3, 12).map { counted(Res.array.lesson_quit_left, it, it, 2).substringBefore(',') } + listOf(1, 9, 22).map {
+                        plural(Res.array.done_due_waiting, it).resolve()
+                    }
             }
         }
-        try { scene.wait { shown.none { it.isEmpty() } } } finally { scene.close() }
+        try {
+            scene.wait { shown.none { it.isEmpty() } }
+        } finally {
+            scene.close()
+        }
         return shown
     }
 
@@ -43,12 +54,20 @@ class AppLanguageTest {
     @Test
     fun formsFollowTheLanguageOfTheTexts() {
         val polish = listOf(
-            "Zostało tylko 1 zadanie", "Zostały tylko 3 zadania", "Zostało tylko 12 zadań",
-            "1 element czeka na powtórkę", "9 elementów czeka na powtórkę", "22 elementy czekają na powtórkę",
+            "Zostało tylko 1 zadanie",
+            "Zostały tylko 3 zadania",
+            "Zostało tylko 12 zadań",
+            "1 element czeka na powtórkę",
+            "9 elementów czeka na powtórkę",
+            "22 elementy czekają na powtórkę",
         )
         val english = listOf(
-            "Only 1 task left", "Only 3 tasks left", "Only 12 tasks left",
-            "1 item is waiting for a review", "9 items are waiting for a review", "22 items are waiting for a review",
+            "Only 1 task left",
+            "Only 3 tasks left",
+            "Only 12 tasks left",
+            "1 item is waiting for a review",
+            "9 items are waiting for a review",
+            "22 items are waiting for a review",
         )
         for (device in listOf("en-US", "pl-PL", "es-ES")) {
             Locale.setDefault(Locale.forLanguageTag(device))
@@ -64,7 +83,11 @@ class AppLanguageTest {
             Locale.setDefault(Locale.forLanguageTag(device))
             var shown = ""
             val scene = TestScene(10, 10) { shown = stringResource(Res.string.tab_learn) }
-            try { scene.wait { shown.isNotEmpty() } } finally { scene.close() }
+            try {
+                scene.wait { shown.isNotEmpty() }
+            } finally {
+                scene.close()
+            }
             assertEquals(word, shown, "device language $device")
         }
     }

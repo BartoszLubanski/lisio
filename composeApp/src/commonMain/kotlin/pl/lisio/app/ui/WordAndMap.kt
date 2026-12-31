@@ -1,6 +1,5 @@
 package pl.lisio.app.ui
 
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,6 +17,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -39,7 +39,13 @@ private fun BackHeader(title: String, sub: String? = null, onBack: () -> kotlin.
         IconAction(LisIcons.ChevronLeft, stringResource(Res.string.common_back), onClick = onBack)
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, Modifier.asHeading(), fontWeight = FontWeight.Black, fontSize = if (sub == null) 16.sp else 22.sp, color = if (sub == null) C.Muted else C.Text)
+            Text(
+                title,
+                Modifier.asHeading(),
+                fontWeight = FontWeight.Black,
+                fontSize = if (sub == null) 16.sp else 22.sp,
+                color = if (sub == null) C.Muted else C.Text,
+            )
             if (sub != null) Text(sub, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
     }
@@ -60,18 +66,49 @@ private fun WordHeading(w: Word, debug: Boolean) = BoxWithConstraints(Modifier.f
     val align = if (beside) TextAlign.Start else TextAlign.Center
     val texts: @Composable (Modifier) -> kotlin.Unit = { modifier ->
         Column(modifier) {
-            Text(foreign(w.text), Modifier.asHeading().fillMaxWidth(), fontWeight = FontWeight.Black, fontSize = size, lineHeight = size * 1.13f, textAlign = align)
-            if (w.alts.isNotEmpty()) Text(foreign(w.alts.joinToString(" · ")), Modifier.fillMaxWidth(), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = align)
-            Text(w.translation, Modifier.fillMaxWidth().padding(top = 4.dp), color = C.PrimaryDeep, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = align)
+            Text(
+                foreign(w.text),
+                Modifier.asHeading().fillMaxWidth(),
+                fontWeight = FontWeight.Black,
+                fontSize = size,
+                lineHeight = size * 1.13f,
+                textAlign = align,
+            )
+            if (w.alts.isNotEmpty()) {
+                Text(
+                    foreign(w.alts.joinToString(" · ")),
+                    Modifier.fillMaxWidth(),
+                    color = C.Muted,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    textAlign = align,
+                )
+            }
+            Text(
+                w.translation,
+                Modifier.fillMaxWidth().padding(top = 4.dp),
+                color = C.PrimaryDeep,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 20.sp,
+                textAlign = align,
+            )
         }
     }
-    if (beside) Row(verticalAlignment = Alignment.CenterVertically) {
-        WordPicture(w.img, Modifier.size(144.dp), corner = 26.dp, debug = debug)
-        Spacer(Modifier.width(16.dp))
-        texts(Modifier.weight(1f))
-    } else Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        WordPicture(w.img, Modifier.size(168.dp), corner = 26.dp, debug = debug)
-        texts(Modifier)
+    if (beside) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            WordPicture(w.img, Modifier.size(144.dp), corner = 26.dp, debug = debug)
+            Spacer(Modifier.width(16.dp))
+            texts(Modifier.weight(1f))
+        }
+    } else {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            WordPicture(w.img, Modifier.size(168.dp), corner = 26.dp, debug = debug)
+            texts(Modifier)
+        }
     }
 }
 
@@ -81,11 +118,17 @@ private fun SkillRow(label: String, strength: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Text(label, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            Text(stringResource(if (strength == 0) Res.string.word_skill_none else STRENGTH_NAMES[strength]),
-                color = strengthText(strength), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+            Text(
+                stringResource(if (strength == 0) Res.string.word_skill_none else STRENGTH_NAMES[strength]),
+                color = strengthText(strength),
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 12.sp,
+            )
         }
         Row(Modifier.width(72.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            repeat(4) { i -> Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(if (i < strength) strengthColor(strength) else C.Line)) }
+            repeat(4) { i ->
+                Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(if (i < strength) strengthColor(strength) else C.Line))
+            }
         }
     }
 }
@@ -93,7 +136,10 @@ private fun SkillRow(label: String, strength: Int) {
 /** Word detail (#88): the word with audio, memory strength and next review, examples from the course, words from the same unit. */
 @Composable
 fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
-    val course = app.course ?: run { app.goHome(); return }
+    val course = app.course ?: run {
+        app.goHome()
+        return
+    }
     val unit = course.units[ui]
     val w = unit.words[wi]
     val key = Memory.keyWord(course, ui, wi)
@@ -105,26 +151,52 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
     val back = { app.screen = Screen.Home }
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         BackHeader(unit.title, onBack = back)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             WordHeading(w, app.platform.debugBuild)
-            if (tts) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Btn3D(stringResource(Res.string.word_listen), Modifier.weight(1f), color = C.Ok, shadow = C.OkDark) { app.platform.tts.speak(w.text) }
-                Btn3D(stringResource(Res.string.listen_slow), Modifier.width(96.dp), color = C.OkLight, shadow = C.Line, textColor = C.OkDeep) {
-                    app.platform.tts.speak(w.text, slow = true)
+            if (tts) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Btn3D(stringResource(Res.string.word_listen), Modifier.weight(1f), color = C.Ok, shadow = C.OkDark) {
+                        app.platform.tts
+                            .speak(w.text)
+                    }
+                    Btn3D(
+                        stringResource(Res.string.listen_slow),
+                        Modifier.width(96.dp),
+                        color = C.OkLight,
+                        shadow = C.Line,
+                        textColor = C.OkDeep,
+                    ) {
+                        app.platform.tts.speak(w.text, slow = true)
+                    }
                 }
             }
             SectionCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Label(stringResource(Res.string.word_memory))
                     Spacer(Modifier.weight(1f))
-                    Text(stringResource(STRENGTH_NAMES[strength]), color = strengthText(strength), fontWeight = FontWeight.Black, fontSize = 13.sp)
+                    Text(
+                        stringResource(STRENGTH_NAMES[strength]),
+                        color = strengthText(strength),
+                        fontWeight = FontWeight.Black,
+                        fontSize = 13.sp,
+                    )
                 }
                 Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    repeat(4) { i -> Box(Modifier.weight(1f).height(10.dp).clip(CircleShape).background(if (i < strength) strengthColor(strength) else C.Line)) }
+                    repeat(4) { i ->
+                        Box(
+                            Modifier.weight(1f).height(10.dp).clip(CircleShape).background(
+                                if (i < strength) strengthColor(strength) else C.Line,
+                            ),
+                        )
+                    }
                 }
                 Text(
-                    if (mem == null) stringResource(Res.string.word_memory_new)
-                    else {
+                    if (mem == null) {
+                        stringResource(Res.string.word_memory_new)
+                    } else {
                         val days = WordInfo.daysUntil(mem.due, now)
                         val next = when (days) {
                             0 -> stringResource(Res.string.word_next_today)
@@ -133,41 +205,70 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                         }
                         stringResource(Res.string.word_memory_line, next, (mem.n - mem.bad).coerceAtLeast(0), mem.n)
                     },
-                    color = C.Text, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                    color = C.Text,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
                 )
-                if (mem != null) Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(Skill.RECOGNISE to Res.string.word_skill_recognise, Skill.WRITE to Res.string.word_skill_write, Skill.HEAR to Res.string.word_skill_hear)
-                        .forEach { (skill, label) -> SkillRow(stringResource(label), Memory.strength(app.st, key, skill, now)) }
+                if (mem != null) {
+                    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            Skill.RECOGNISE to Res.string.word_skill_recognise,
+                            Skill.WRITE to Res.string.word_skill_write,
+                            Skill.HEAR to Res.string.word_skill_hear,
+                        ).forEach { (skill, label) -> SkillRow(stringResource(label), Memory.strength(app.st, key, skill, now)) }
+                    }
                 }
             }
-            if (examples.isNotEmpty()) SectionCard {
-                Label(stringResource(Res.string.word_examples))
-                examples.forEachIndexed { i, s ->
-                    if (i > 0) Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(C.Line))
-                    Row(Modifier.fillMaxWidth().padding(top = if (i == 0) 8.dp else 0.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, enabled = tts) { app.platform.tts.speak(s.text) },
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(highlight(s.text, w.text), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                            Text(s.translation, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            if (examples.isNotEmpty()) {
+                SectionCard {
+                    Label(stringResource(Res.string.word_examples))
+                    examples.forEachIndexed { i, s ->
+                        if (i > 0) Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(C.Line))
+                        Row(
+                            Modifier.fillMaxWidth().padding(top = if (i == 0) 8.dp else 0.dp).clip(RoundedCornerShape(10.dp)).clickable(
+                                role = Role.Button,
+                                enabled = tts,
+                            ) { app.platform.tts.speak(s.text) },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(highlight(s.text, w.text), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                                Text(s.translation, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            }
+                            if (tts) LisIcon(LisIcons.Speaker, C.OkText, 20.dp, stringResource(Res.string.cd_listen))
                         }
-                        if (tts) LisIcon(LisIcons.Speaker, C.OkText, 20.dp, stringResource(Res.string.cd_listen))
                     }
                 }
             }
             val others = unit.words.indices.filter { it != wi }
-            if (others.isNotEmpty()) SectionCard {
-                Label(stringResource(Res.string.word_same_unit))
-                Spacer(Modifier.height(10.dp))
-                WordStrip(app, others.map { unit.words[it] }) { app.screen = Screen.WordDetail(ui, unit.words.indexOf(it)) }
+            if (others.isNotEmpty()) {
+                SectionCard {
+                    Label(stringResource(Res.string.word_same_unit))
+                    Spacer(Modifier.height(10.dp))
+                    WordStrip(app, others.map { unit.words[it] }) { app.screen = Screen.WordDetail(ui, unit.words.indexOf(it)) }
+                }
             }
             Spacer(Modifier.height(12.dp))
         }
     }
 }
 
-private val STRENGTH_NAMES = listOf(Res.string.strength_new, Res.string.strength_review, Res.string.strength_fading, Res.string.strength_good, Res.string.strength_strong)
+private val STRENGTH_NAMES = listOf(
+    Res.string.strength_new,
+    Res.string.strength_review,
+    Res.string.strength_fading,
+    Res.string.strength_good,
+    Res.string.strength_strong,
+)
+
 @Composable
-private fun strengthText(s: Int) = when (s) { 1 -> C.PrimaryText; 2 -> C.GoldDeep; 3 -> C.OkText; 4 -> C.OkText; else -> C.Muted }
+private fun strengthText(s: Int) = when (s) {
+    1 -> C.PrimaryText
+    2 -> C.GoldDeep
+    3 -> C.OkText
+    4 -> C.OkText
+    else -> C.Muted
+}
 
 /** The sentence with the word in bold. */
 @Composable
@@ -175,17 +276,23 @@ private fun highlight(sentence: String, word: String): androidx.compose.ui.text.
     val deep = C.PrimaryDeep
     val whole = foreign(sentence)
     return buildAnnotatedString {
-    val r = WordInfo.findWord(sentence, word.trim().lowercase())
-    if (r == null) { append(whole); return@buildAnnotatedString }
-    append(whole)
-    addStyle(SpanStyle(color = deep, fontWeight = FontWeight.Black), r.first, r.last + 1)
+        val r = WordInfo.findWord(sentence, word.trim().lowercase())
+        if (r == null) {
+            append(whole)
+            return@buildAnnotatedString
+        }
+        append(whole)
+        addStyle(SpanStyle(color = deep, fontWeight = FontWeight.Black), r.first, r.last + 1)
     }
 }
 
 /** Course map (#88): all sections and units with progress; a tap jumps to the unit on the path. */
 @Composable
 fun CourseMapScreen(app: AppController) {
-    val course = app.course ?: run { app.goHome(); return }
+    val course = app.course ?: run {
+        app.goHome()
+        return
+    }
     val n = course.units.size
     val unitsDone = course.units.indices.count { app.unitDone(it) }
     val fo = app.firstOpen()
@@ -197,9 +304,17 @@ fun CourseMapScreen(app: AppController) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             ProgressBar(unitsDone.toFloat() / maxOf(1, n), Modifier.weight(1f), height = 10.dp)
             Spacer(Modifier.width(10.dp))
-            Text(stringResource(Res.string.session_header_count, unitsDone, n), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+            Text(
+                stringResource(Res.string.session_header_count, unitsDone, n),
+                color = C.Muted,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 13.sp,
+            )
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             course.units.forEachIndexed { ui, u ->
                 u.sec?.let { sec ->
                     Row(Modifier.padding(top = if (ui == 0) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -215,9 +330,20 @@ fun CourseMapScreen(app: AppController) {
                 val stepsDone = app.stepsDone(ui)
                 val shape = RoundedCornerShape(20.dp)
                 Row(
-                    Modifier.fillMaxWidth().clip(shape).background(C.Surface).border(if (current) 2.dp else 1.dp, if (current) C.Primary else C.Line, shape)
-                        .clickable(role = Role.Button, enabled = !locked) { app.pathFocus = ui; app.tab = Tab.Learn; app.screen = Screen.Home }
-                        .padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .background(C.Surface)
+                        .border(
+                            if (current) 2.dp else 1.dp,
+                            if (current) C.Primary else C.Line,
+                            shape,
+                        ).clickable(role = Role.Button, enabled = !locked) {
+                            app.pathFocus = ui
+                            app.tab = Tab.Learn
+                            app.screen =
+                                Screen.Home
+                        }.padding(start = 9.dp, top = 9.dp, bottom = 9.dp, end = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TopicCover(u.cover, Modifier.size(84.dp, 58.dp).alpha(if (locked) 0.6f else 1f), corner = 13.dp)
@@ -230,7 +356,9 @@ fun CourseMapScreen(app: AppController) {
                                 current -> stringResource(Res.string.map_unit_now, steps.indexOf(fo?.second) + 1, steps.size)
                                 else -> stringResource(Res.string.map_unit_lessons, steps.size)
                             },
-                            color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                            color = C.Muted,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
                         )
                     }
                     when {

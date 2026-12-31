@@ -31,8 +31,11 @@ class DesktopTts : Tts {
     }
 
     @Volatile private var tag = "en-US"
+
     @Volatile private var voice: String? = null
+
     @Volatile private var current: Process? = null
+
     /** Number of the newest [speak] call that has not finished; 0 = silent. */
     @Volatile private var active = 0
     private var calls = 0
@@ -55,7 +58,9 @@ class DesktopTts : Tts {
     }
 
     /** The search starts a system program, so it runs only while a voice is missing. */
-    override fun refresh() { if (status.missing) probe() }
+    override fun refresh() {
+        if (status.missing) probe()
+    }
 
     /** No common screen to open: the learner gets the steps as text. */
     override fun openVoiceSettings() = false
@@ -84,8 +89,11 @@ class DesktopTts : Tts {
             runCatching {
                 val p = when (os) {
                     Os.WINDOWS -> ProcessBuilder(powerShell(WINDOWS_SPEAK))
-                        .also { it.environment()["LISIO_VOICE"] = v; it.environment()["LISIO_RATE"] = if (slow) "-5" else "0" }
-                        .start().also { proc -> proc.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(text) } }
+                        .also {
+                            it.environment()["LISIO_VOICE"] = v
+                            it.environment()["LISIO_RATE"] = if (slow) "-5" else "0"
+                        }.start()
+                        .also { proc -> proc.outputStream.bufferedWriter(Charsets.UTF_8).use { it.write(text) } }
                     // the space keeps a text that starts with "-" from being read as an option
                     Os.MAC -> ProcessBuilder("say", "-v", v, "-r", if (slow) "110" else "175", " $text").start()
                     Os.LINUX -> ProcessBuilder("espeak-ng", "-v", v, "-s", if (slow) "110" else "160", " $text").start()
@@ -107,13 +115,17 @@ class DesktopTts : Tts {
         val lang = tag.substringBefore('-')
         return when (os) {
             Os.WINDOWS -> run(*powerShell(WINDOWS_VOICES).toTypedArray())
-                .lines().map { it.trim().split('|') }.filter { it.size == 2 }
+                .lines()
+                .map { it.trim().split('|') }
+                .filter { it.size == 2 }
                 .let { voices -> voices.firstOrNull { it[1].equals(tag, true) } ?: voices.firstOrNull { it[1].startsWith("$lang-", true) } }
                 ?.get(0)
-            Os.MAC -> run("say", "-v", "?").lines()
+            Os.MAC -> run("say", "-v", "?")
+                .lines()
                 .mapNotNull { line -> Regex("""^(.+?)\s+([a-z]{2})[_-]([A-Z]{2})\s""").find(line)?.groupValues }
                 .let { voices -> voices.firstOrNull { "${it[2]}-${it[3]}".equals(tag, true) } ?: voices.firstOrNull { it[2] == lang } }
-                ?.get(1)?.trim()
+                ?.get(1)
+                ?.trim()
             Os.LINUX -> if (run("espeak-ng", "--voices=$lang").lines().size > 1) lang else null
         }
     }
@@ -135,7 +147,13 @@ class DesktopTts : Tts {
         /** With the full path, so no other program of this name is started. */
         fun powerShell(command: String): List<String> {
             val windows = System.getenv("SystemRoot") ?: "C:\\Windows"
-            return listOf("$windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command)
+            return listOf(
+                "$windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                command,
+            )
         }
 
         private const val WINDOWS_VOICES =
@@ -158,10 +176,11 @@ object Tones {
                 val rate = 22050f
                 val notes = if (ok) listOf(660.0, 880.0) else listOf(220.0)
                 val ms = if (ok) 90 else 220
-                val samples = notes.flatMap { f ->
-                    val n = (rate * ms / 1000).toInt()
-                    List(n) { i -> (sin(2 * PI * f * i / rate) * 0.25 * 127 * (1 - i.toDouble() / n)).toInt().toByte() }
-                }.toByteArray()
+                val samples = notes
+                    .flatMap { f ->
+                        val n = (rate * ms / 1000).toInt()
+                        List(n) { i -> (sin(2 * PI * f * i / rate) * 0.25 * 127 * (1 - i.toDouble() / n)).toInt().toByte() }
+                    }.toByteArray()
                 val format = AudioFormat(rate, 8, 1, true, false)
                 AudioSystem.getSourceDataLine(format).use { line ->
                     line.open(format)

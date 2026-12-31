@@ -18,17 +18,25 @@ import androidx.compose.ui.unit.dp
  * They replace emoji in the UI chrome; words have pictures, see [WordPicture].
  */
 object LisIcons {
-    private fun stroke(name: String, vararg paths: String, width: Float = 2f) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
-        paths.forEach {
-            addPath(
-                pathData = addPathNodes(it), fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = width,
-                strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
-            )
-        }
-    }.build()
+    private fun stroke(name: String, vararg paths: String, width: Float = 2f) = ImageVector
+        .Builder(name, 24.dp, 24.dp, 24f, 24f)
+        .apply {
+            paths.forEach {
+                addPath(
+                    pathData = addPathNodes(it),
+                    fill = null,
+                    stroke = SolidColor(Color.Black),
+                    strokeLineWidth = width,
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineJoin = StrokeJoin.Round,
+                )
+            }
+        }.build()
 
-    private fun filled(name: String, path: String) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
-        .addPath(pathData = addPathNodes(path), fill = SolidColor(Color.Black)).build()
+    private fun filled(name: String, path: String) = ImageVector
+        .Builder(name, 24.dp, 24.dp, 24f, 24f)
+        .addPath(pathData = addPathNodes(path), fill = SolidColor(Color.Black))
+        .build()
 
     val Home = stroke("Home", "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z")
     val Practice = stroke("Practice", "M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12")
@@ -52,7 +60,12 @@ object LisIcons {
     val Play = filled("Play", "M7 5l12 7-12 7z")
     val Star = filled("Star", "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z")
     val Refresh = stroke("Refresh", "M4 12a8 8 0 0 1 14-5l2-2v6h-6l2-2a5 5 0 1 0 1 6")
-    val Headphones = stroke("Headphones", "M3 14v-2a9 9 0 0 1 18 0v2", "M3 14a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2z", "M21 14a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z")
+    val Headphones = stroke(
+        "Headphones",
+        "M3 14v-2a9 9 0 0 1 18 0v2",
+        "M3 14a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2z",
+        "M21 14a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z",
+    )
     val Shuffle = stroke("Shuffle", "M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5")
     val Eye = stroke("Eye", "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z", "M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6z")
     val Chat = stroke("Chat", "M4 5h16v11H9l-5 4z")

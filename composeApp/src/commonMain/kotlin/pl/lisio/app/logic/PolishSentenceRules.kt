@@ -3,21 +3,27 @@ package pl.lisio.app.logic
 /**
  * Polish as the language being learned (#231). What English and Spanish do not have:
  * - the speaker's gender shows in verbs and adjectives, so "Byłem zmęczony" and "Byłam zmęczona" translate the same sentence ([versions]),
- * - a time expression may stand first, second or last ([canonical]); any other free order is written in the content with " / " ([expandChoices]),
+ * - a time expression may stand first, second or last ([canonical]); any other free order is written in the content with " / "
+ *   ([expandChoices]),
  * - a letter without its tail can be another form of the word: "piję" (I drink), "pije" (he drinks).
  */
 object PolishSentenceRules : SentenceRules() {
     private const val LETTERS = "ąćęłńóśźż"
 
     override val numbers = mapOf(
-        "0" to "zero", "1" to "jeden", "2" to "dwa", "3" to "trzy", "4" to "cztery", "5" to "pięć", "6" to "sześć", "7" to "siedem", "8" to "osiem", "9" to "dziewięć",
-        "10" to "dziesięć", "11" to "jedenaście", "12" to "dwanaście", "13" to "trzynaście", "14" to "czternaście", "15" to "piętnaście", "16" to "szesnaście",
-        "17" to "siedemnaście", "18" to "osiemnaście", "19" to "dziewiętnaście", "20" to "dwadzieścia", "30" to "trzydzieści", "40" to "czterdzieści",
-        "50" to "pięćdziesiąt", "60" to "sześćdziesiąt", "70" to "siedemdziesiąt", "80" to "osiemdziesiąt", "90" to "dziewięćdziesiąt", "100" to "sto",
+        "0" to "zero", "1" to "jeden", "2" to "dwa", "3" to "trzy", "4" to "cztery", "5" to "pięć", "6" to "sześć", "7" to "siedem",
+        "8" to "osiem", "9" to "dziewięć",
+        "10" to "dziesięć", "11" to "jedenaście", "12" to "dwanaście", "13" to "trzynaście", "14" to "czternaście", "15" to "piętnaście",
+        "16" to "szesnaście",
+        "17" to "siedemnaście", "18" to "osiemnaście", "19" to "dziewiętnaście", "20" to "dwadzieścia", "30" to "trzydzieści",
+        "40" to "czterdzieści",
+        "50" to "pięćdziesiąt", "60" to "sześćdziesiąt", "70" to "siedemdziesiąt", "80" to "osiemdziesiąt", "90" to "dziewięćdziesiąt",
+        "100" to "sto",
     )
     private val WORDS = numbers + mapOf("dzisiaj" to "dziś", "hej" to "cześć", "tutaj" to "tu", "także" to "też", "okej" to "ok")
 
-    internal val PREPOSITIONS = setOf("w", "we", "na", "do", "z", "ze", "od", "u", "o", "po", "pod", "nad", "przed", "za", "przez", "dla", "bez", "przy", "między")
+    internal val PREPOSITIONS =
+        setOf("w", "we", "na", "do", "z", "ze", "od", "u", "o", "po", "pod", "nad", "przed", "za", "przez", "dla", "bez", "przy", "między")
     override val negations = setOf("nie", "nigdy", "nikt", "nic", "żaden", "żadna", "żadne")
 
     override fun canonical(s: String): List<String> {
@@ -40,7 +46,8 @@ object PolishSentenceRules : SentenceRules() {
     // ---------- subject ----------
     private val ENDING = mapOf("ja" to Regex(".*[ęm]"), "ty" to Regex(".*(sz|ś|s)"), "my" to Regex(".*my"), "wy" to Regex(".*cie"))
     private val BEFORE_VERB = setOf(
-        "nie", "też", "się", "zawsze", "często", "czasem", "nigdy", "bardzo", "dobrze", "źle", "zle", "chyba", "już", "jeszcze", "tylko", "tu",
+        "nie", "też", "się", "zawsze", "często", "czasem", "nigdy", "bardzo", "dobrze", "źle", "zle", "chyba", "już", "jeszcze", "tylko",
+        "tu",
         "teraz", "dziś", "jutro", "rano", "wieczorem", "codziennie",
     )
 
@@ -51,8 +58,12 @@ object PolishSentenceRules : SentenceRules() {
         for (i in w.indices.reversed()) {
             val ending = ENDING[w[i]] ?: continue
             val at = (i + 1..w.lastIndex).firstOrNull { w[it] !in BEFORE_VERB } ?: continue
-            if (ending.matches(w[at])) out.removeAt(i)
-            else if (plain && w[i] == "ja" && w[at].endsWith('e')) { out[at] = w[at].dropLast(1) + "ę"; out.removeAt(i) }
+            if (ending.matches(w[at])) {
+                out.removeAt(i)
+            } else if (plain && w[i] == "ja" && w[at].endsWith('e')) {
+                out[at] = w[at].dropLast(1) + "ę"
+                out.removeAt(i)
+            }
         }
         return out
     }
@@ -63,16 +74,22 @@ object PolishSentenceRules : SentenceRules() {
     private val NOW = setOf("dziś", "jutro", "wczoraj", "teraz") // "Co dziś robisz?"; "co rano" means every morning
     private val TIME_IN = folded(
         "poniedziałek", "wtorek", "środę", "czwartek", "piątek", "sobotę", "niedzielę", "weekend", "nocy",
-        "styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "lipcu", "sierpniu", "wrześniu", "październiku", "listopadzie", "grudniu",
+        "styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "lipcu", "sierpniu", "wrześniu", "październiku", "listopadzie",
+        "grudniu",
     )
     private val HOURS = folded(
-        "pierwszej", "drugiej", "trzeciej", "czwartej", "piątej", "szóstej", "siódmej", "ósmej", "dziewiątej", "dziesiątej", "jedenastej", "dwunastej",
+        "pierwszej", "drugiej", "trzeciej", "czwartej", "piątej", "szóstej", "siódmej", "ósmej", "dziewiątej", "dziesiątej", "jedenastej",
+        "dwunastej",
     )
+
     /** With two clauses it is no longer clear which one the time belongs to. */
     private val CLAUSES = setOf("a", "ale", "bo", "że", "więc", "gdy", "jeśli", "żeby")
     private val QUESTIONS = setOf("czy", "kto", "co", "gdzie", "kiedy", "jak", "dlaczego", "ile", "skąd", "dokąd", "jaki", "jaka", "jakie")
+
     /** Words that belong to the next one: nothing can stand between them. */
-    private val HOLDS_NEXT = PREPOSITIONS + listOf("mój", "twój", "nasz", "wasz").flatMap { p -> listOf(p, p.replace('ó', 'o') + "a", p.replace('ó', 'o') + "e") } +
+    private val HOLDS_NEXT = PREPOSITIONS + listOf("mój", "twój", "nasz", "wasz").flatMap { p ->
+        listOf(p, p.replace('ó', 'o') + "a", p.replace('ó', 'o') + "e")
+    } +
         setOf("jego", "jej", "ich", "ten", "ta", "to", "tę", "bardzo", "nie", "co", "i", "każdy", "każda", "każde")
 
     /** How many words from [i] on are a time expression: "jutro rano", "w piątek", "o ósmej". */
@@ -83,7 +100,9 @@ object PolishSentenceRules : SentenceRules() {
             val next = w.getOrNull(i + n + 1)?.let(PolishProfile::foldAccents)
             n += when {
                 word in TIME -> 1
-                (word == "w" || word == "we") && next in TIME_IN || word == "po" && next == "poludniu" || word == "o" && next in HOURS -> 2
+                (word == "w" || word == "we") && next in TIME_IN -> 2
+                word == "po" && next == "poludniu" -> 2
+                word == "o" && next in HOURS -> 2
                 else -> return n
             }
         }
@@ -93,7 +112,13 @@ object PolishSentenceRules : SentenceRules() {
     /** "Rano piję kawę" = "Mama rano pije kawę" = "Piję kawę rano": first and second place count as the last one. */
     private fun timeInOnePlace(w: List<String>): List<String> {
         if (w.any { it in CLAUSES }) return w
-        val at = if (timeAt(w, 0) > 0) 0 else if (w.isNotEmpty() && w[0] !in HOLDS_NEXT || w.firstOrNull() == "co" && w.getOrNull(1) in NOW) 1 else return w
+        val at = if (timeAt(w, 0) > 0) {
+            0
+        } else if ((w.isNotEmpty() && w[0] !in HOLDS_NEXT) || (w.firstOrNull() == "co" && w.getOrNull(1) in NOW)) {
+            1
+        } else {
+            return w
+        }
         val n = timeAt(w, at)
         val rest = w.drop(at + n)
         if (n == 0 || rest.isEmpty()) return w
@@ -116,20 +141,34 @@ object PolishSentenceRules : SentenceRules() {
         val speaker = listOf(s, otherGender(s, 'm')).distinct()
         val all = speaker.flatMap { listOf(it, otherGender(it, 'ś')) }.distinct()
         val w = s.split(' ')
-        val pronoun = bare(w[0]) in setOf("on", "ona", "ono", "oni", "one") && w.size > 1 && bare(w[1]) !in setOf("i", "a", "to", "też", "oraz", "lub")
+        val pronoun = bare(w[0]) in setOf("on", "ona", "ono", "oni", "one") && w.size > 1 && bare(w[1]) !in setOf(
+            "i",
+            "a",
+            "to",
+            "też",
+            "oraz",
+            "lub",
+        )
         return if (pronoun) all + all.map { it.substringAfter(' ') } else all
     }
 
     private fun bare(word: String) = word.lowercase().trim { !it.isLetter() }
 
     private val BE = mapOf('m' to setOf("jestem", "byłem", "byłam", "będę"), 'ś' to setOf("jesteś", "byłeś", "byłaś", "będziesz"))
-    private val DEGREE = setOf("bardzo", "trochę", "już", "dziś", "dzisiaj", "teraz", "zawsze", "nie", "też", "tylko", "naprawdę", "zbyt", "za", "dość", "taki", "jeszcze", "wczoraj")
+    private val DEGREE =
+        setOf(
+            "bardzo", "trochę", "już", "dziś", "dzisiaj", "teraz", "zawsze", "nie", "też", "tylko", "naprawdę", "zbyt", "za", "dość",
+            "taki", "jeszcze", "wczoraj",
+        )
     private val AND = setOf("i", "ale", "oraz", "ani", "lub")
     private val NOT_ADJECTIVES = setOf("trzy", "cztery")
+
     /** Nouns that end like "byłem". */
     private val NOUNS = setOf(
-        "stołem", "kościołem", "zespołem", "krzesłem", "masłem", "mydłem", "hasłem", "szkłem", "światłem", "ciałem", "dziełem", "działem", "artykułem", "tytułem",
-        "aniołem", "kołem", "czołem", "dołem", "osłem", "orłem", "źródłem", "skrzydłem", "materiałem", "kanałem", "przemysłem", "pomysłem", "umysłem",
+        "stołem", "kościołem", "zespołem", "krzesłem", "masłem", "mydłem", "hasłem", "szkłem", "światłem", "ciałem", "dziełem", "działem",
+        "artykułem", "tytułem",
+        "aniołem", "kołem", "czołem", "dołem", "osłem", "orłem", "źródłem", "skrzydłem", "materiałem", "kanałem", "przemysłem", "pomysłem",
+        "umysłem",
     )
 
     /** [s] with the other gender of the speaker ([person] `m`: "byłem") or of the listener (`ś`: "byłeś"). */
@@ -157,9 +196,11 @@ object PolishSentenceRules : SentenceRules() {
             while (bare.getOrNull(i) in DEGREE) i++
             val word = bare.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: return out
             val future = bare[from - 1] in setOf("będę", "będziesz")
-            val isMasculine = word.last() in "yi" || future && word.endsWith('ł')
-            val fits = word.length >= (if (future) 3 else 4) && word !in NOT_ADJECTIVES && bare.getOrNull(i + 1) != "raz" && w[i].none { it.isUpperCase() } &&
-                (isMasculine || word.last() == 'a') && (masculine == null || masculine == isMasculine)
+            val isMasculine = word.last() in "yi" || (future && word.endsWith('ł'))
+            val fits =
+                word.length >= (if (future) 3 else 4) && word !in NOT_ADJECTIVES && bare.getOrNull(i + 1) != "raz" &&
+                    w[i].none { it.isUpperCase() } &&
+                    (isMasculine || word.last() == 'a') && (masculine == null || masculine == isMasculine)
             if (!fits) return out
             masculine = isMasculine
             out += i to when {
@@ -187,7 +228,9 @@ object PolishSentenceRules : SentenceRules() {
         else -> adjective.dropLast(1) + "y"
     }
 
-    /** "byłem" ↔ "byłam", "poszedłem" ↔ "poszłam", "wziąłem" ↔ "wzięłam", "chciałbym" ↔ "chciałabym"; null = not a past form of [person]. */
+    /**
+     * "byłem" ↔ "byłam", "poszedłem" ↔ "poszłam", "wziąłem" ↔ "wzięłam", "chciałbym" ↔ "chciałabym"; null = not a past form of [person].
+     */
     private fun otherVerb(word: String, person: Char): String? = when {
         word == "powinienem" || word == "powinieneś" -> "powinna$person"
         word == "powinnam" || word == "powinnaś" -> "powiniene$person"

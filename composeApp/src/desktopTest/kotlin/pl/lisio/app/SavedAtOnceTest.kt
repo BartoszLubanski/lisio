@@ -36,7 +36,10 @@ class SavedAtOnceTest : ScreenShots() {
             a.startLesson(0, lesson)
             val lc = assertNotNull(a.lesson)
             var step = 0
-            while (a.screen == Screen.Lesson) { answer(lc, step % 4 != 0); assertSaved("lesson $lesson, step ${step++}") }
+            while (a.screen == Screen.Lesson) {
+                answer(lc, step % 4 != 0)
+                assertSaved("lesson $lesson, step ${step++}")
+            }
         }
         assertEquals(6, a.st.lessons)
     }

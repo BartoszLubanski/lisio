@@ -27,22 +27,35 @@ class InstanceLockTest : ScreenShots() {
             first.close()
             assertNotNull(InstanceLock.acquire(dir)).close()
             assertEquals(listOf("lisio.lock"), dir.list()!!.toList())
-        } finally { dir.deleteRecursively(); other.deleteRecursively() }
+        } finally {
+            dir.deleteRecursively()
+            other.deleteRecursively()
+        }
     }
 
     @Test fun folderThatCannotBeLockedDoesNotStopTheApp() {
         val file = Files.createTempFile("lisio-lock", "").toFile()
-        try { assertNotNull(InstanceLock.acquire(file)).close() } finally { file.delete() }
+        try {
+            assertNotNull(InstanceLock.acquire(file)).close()
+        } finally {
+            file.delete()
+        }
     }
 
     @Test fun messageFitsItsWindow() {
-        shot("already-open", width = 440, height = 300) { AlreadyOpenScreen(stringResource(Res.string.already_open_text), stringResource(Res.string.already_open_close)) {} }
-        shot("already-open-font", ThemeMode.DARK, width = 440, height = 300, font = 1.3f) { AlreadyOpenScreen(stringResource(Res.string.already_open_text), stringResource(Res.string.already_open_close)) {} }
+        shot("already-open", width = 440, height = 300) {
+            AlreadyOpenScreen(stringResource(Res.string.already_open_text), stringResource(Res.string.already_open_close)) {}
+        }
+        shot("already-open-font", ThemeMode.DARK, width = 440, height = 300, font = 1.3f) {
+            AlreadyOpenScreen(stringResource(Res.string.already_open_text), stringResource(Res.string.already_open_close)) {}
+        }
     }
 
     @Test fun messageOfTheBrowserFitsPhonesAndBigMonitors() {
-        for (d in listOf(Device.SMALL, Device.S24, Device.BIG_MONITOR)) shot("already-open-tab-${d.w}", width = d.w, height = d.h, font = if (d == Device.BIG_MONITOR) 1f else 1.3f) {
-            AlreadyOpenScreen(stringResource(Res.string.already_open_tab_text), stringResource(Res.string.already_open_here)) {}
+        for (d in listOf(Device.SMALL, Device.S24, Device.BIG_MONITOR)) {
+            shot("already-open-tab-${d.w}", width = d.w, height = d.h, font = if (d == Device.BIG_MONITOR) 1f else 1.3f) {
+                AlreadyOpenScreen(stringResource(Res.string.already_open_tab_text), stringResource(Res.string.already_open_here)) {}
+            }
         }
     }
 }

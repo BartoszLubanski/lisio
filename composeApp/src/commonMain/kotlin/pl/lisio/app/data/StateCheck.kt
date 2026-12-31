@@ -19,7 +19,10 @@ object StateCheck {
         // the app would show the default course and save its progress under the unknown code
         course = if (CourseCatalog.find(st.course) == null) CourseCatalog.default.id else st.course,
         courses = st.courses.mapValues { (_, c) ->
-            c.copy(speedBest = count(c.speedBest), exams = c.exams.mapValues { (_, e) -> e.copy(best = e.best.coerceIn(0, 100), tries = count(e.tries)) })
+            c.copy(
+                speedBest = count(c.speedBest),
+                exams = c.exams.mapValues { (_, e) -> e.copy(best = e.best.coerceIn(0, 100), tries = count(e.tries)) },
+            )
         },
         mem = st.mem.mapValues { (_, m) ->
             m.copy(b = box(m.b), n = count(m.n), bad = count(m.bad), s = m.s.mapValues { (_, s) -> s.copy(b = box(s.b)) })
@@ -31,7 +34,8 @@ object StateCheck {
         checks = st.checks.mapValues { (_, c) -> c.copy(tries = count(c.tries)) },
         xp = count(st.xp), dayXp = count(st.dayXp), streak = count(st.streak),
         freezes = st.freezes.coerceIn(0, Streak.MAX_FREEZES), freezeUsed = count(st.freezeUsed),
-        lessons = count(st.lessons), sessions = count(st.sessions), perfectLessons = count(st.perfectLessons), levelsDone = count(st.levelsDone),
+        lessons = count(st.lessons), sessions = count(st.sessions), perfectLessons = count(st.perfectLessons),
+        levelsDone = count(st.levelsDone),
         goal = st.goal.coerceAtLeast(1), newPerDay = count(st.newPerDay), reminderHour = st.reminderHour.coerceIn(0, 23),
         resets = count(st.resets),
     )

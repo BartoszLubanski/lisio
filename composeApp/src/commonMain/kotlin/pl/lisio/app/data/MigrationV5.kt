@@ -19,18 +19,28 @@ internal object MigrationV5 {
             val skill = SKILL[a["x"]?.jsonPrimitive?.contentOrNull] ?: return@forEach
             last.getOrPut(a["k"]?.jsonPrimitive?.contentOrNull ?: return@forEach) { mutableMapOf() }[skill] = a
         }
-        return JsonObject(state + ("mem" to JsonObject(mem.mapValues { (key, value) ->
-            val m = value as? JsonObject ?: return@mapValues value
-            val box = m["b"]?.jsonPrimitive?.intOrNull ?: 0
-            val time = m["last"]?.jsonPrimitive?.longOrNull ?: 0L
-            fun skill(b: Int, at: Long, ok: Boolean) = buildJsonObject { put("b", b); put("last", at); put("ok", ok) }
-            val skills = mutableMapOf("r" to skill(box, time, true))
-            last[key]?.forEach { (s, a) ->
-                val ok = (a["g"]?.jsonPrimitive?.intOrNull ?: 0) > 0
-                skills[s] = skill(if (ok) box else box / 2, a["t"]?.jsonPrimitive?.longOrNull ?: time, ok)
-            }
-            if (skills.size == 1 && box > 2) skills["w"] = skill(box, time, true)
-            JsonObject(m + ("s" to JsonObject(skills)))
-        })))
+        return JsonObject(
+            state + (
+                "mem" to JsonObject(
+                    mem.mapValues { (key, value) ->
+                        val m = value as? JsonObject ?: return@mapValues value
+                        val box = m["b"]?.jsonPrimitive?.intOrNull ?: 0
+                        val time = m["last"]?.jsonPrimitive?.longOrNull ?: 0L
+                        fun skill(b: Int, at: Long, ok: Boolean) = buildJsonObject {
+                            put("b", b)
+                            put("last", at)
+                            put("ok", ok)
+                        }
+                        val skills = mutableMapOf("r" to skill(box, time, true))
+                        last[key]?.forEach { (s, a) ->
+                            val ok = (a["g"]?.jsonPrimitive?.intOrNull ?: 0) > 0
+                            skills[s] = skill(if (ok) box else box / 2, a["t"]?.jsonPrimitive?.longOrNull ?: time, ok)
+                        }
+                        if (skills.size == 1 && box > 2) skills["w"] = skill(box, time, true)
+                        JsonObject(m + ("s" to JsonObject(skills)))
+                    },
+                )
+                ),
+        )
     }
 }

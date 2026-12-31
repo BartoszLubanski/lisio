@@ -26,8 +26,10 @@ data class LessonState(
 ) {
     val current: Ex get() = queue[index]
     val outOfHearts: Boolean get() = heartsOn && hearts <= 0
+
     /** Tasks that were right at once. */
     val firstTry: Int get() = (total - failed.size).coerceAtLeast(0)
+
     /** Tasks against mistakes, in per cent: a task failed twice counts twice. */
     val accuracy: Int get() = total * 100 / maxOf(1, total + mistakes)
 
@@ -42,8 +44,11 @@ data class LessonState(
      */
     fun wrong(soft: Boolean = false, guess: Boolean = false): LessonState {
         val s = copy(mistakes = mistakes + 1, combo = 0, failed = failed + current)
-        return if (soft || !repeats) s.copy(done = done + 1)
-        else s.copy(queue = queue + current, hearts = if (heartsOn && !guess) hearts - 1 else hearts)
+        return if (soft || !repeats) {
+            s.copy(done = done + 1)
+        } else {
+            s.copy(queue = queue + current, hearts = if (heartsOn && !guess) hearts - 1 else hearts)
+        }
     }
 
     /** A mistake inside a task that goes on (a wrong pair). */

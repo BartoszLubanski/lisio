@@ -30,7 +30,11 @@ class ChosenLessonTest : ScreenShots() {
 
     /** The first units of A1 were learned long ago. */
     private fun AppController.due(n: Int) = store.update { st ->
-        st.copy(mem = st.mem + a1.units.flatMap { u -> u.words.map { it.id } + u.sent.map { it.id } }.take(n).associateWith { Mem(b = 1, due = 1, last = 1, n = 2) })
+        st.copy(
+            mem = st.mem + a1.units.flatMap { u -> u.words.map { it.id } + u.sent.map { it.id } }.take(n).associateWith {
+                Mem(b = 1, due = 1, last = 1, n = 2)
+            },
+        )
     }
 
     private fun AppController.finish() {
@@ -39,16 +43,21 @@ class ChosenLessonTest : ScreenShots() {
         while (lesson === lc && screen is Screen.Lesson && n++ < 80) answer(lc, true)
     }
 
-    private fun keys(ui: Int) = a2.units[ui].let { u -> u.words.map { it.id } + u.sent.map { it.id } + u.gram.quiz.map { it.id } + u.story.q.map { it.id } }.toSet()
+    private fun keys(ui: Int) = a2.units[ui]
+        .let { u ->
+            u.words.map { it.id } + u.sent.map { it.id } + u.gram.quiz.map { it.id } + u.story.q.map { it.id }
+        }.toSet()
 
     @Test fun aChosenLessonHasOnlyItsOwnTasks() {
         val a = open()
         a.due(40)
-        for (ui in listOf(airport, 5, 30)) for (l in a.steps(ui).filter { it != 9 }) {
-            a.startLesson(ui, l) // left at once, like by someone who looks around
-            val other = a.lesson!!.queue.filter { e -> e.key != null && e.key !in keys(ui) }
-            assertEquals(emptyList(), other, "${a2.units[ui].title}, lesson $l")
-            a.goHome()
+        for (ui in listOf(airport, 5, 30)) {
+            for (l in a.steps(ui).filter { it != 9 }) {
+                a.startLesson(ui, l) // left at once, like by someone who looks around
+                val other = a.lesson!!.queue.filter { e -> e.key != null && e.key !in keys(ui) }
+                assertEquals(emptyList(), other, "${a2.units[ui].title}, lesson $l")
+                a.goHome()
+            }
         }
     }
 
@@ -81,7 +90,9 @@ class ChosenLessonTest : ScreenShots() {
         a.goHome()
         assertEquals(airport to next, open(services).firstOpen(), "the app was closed in between")
         val last = a2.units.lastIndex
-        a.store.update { st -> st.copy(done = st.done + a.steps(last).filter { it != UnitSteps.STORY }.map { Memory.lessonKey(a2, last, it) }) }
+        a.store.update { st ->
+            st.copy(done = st.done + a.steps(last).filter { it != UnitSteps.STORY }.map { Memory.lessonKey(a2, last, it) })
+        }
         a.startLesson(last, UnitSteps.STORY)
         a.finish()
         assertEquals(0 to 0, a.firstOpen(), "after the end of the level comes what was left out")
@@ -101,7 +112,14 @@ class ChosenLessonTest : ScreenShots() {
 
     @Test fun earlierUnitsAreOnlyTheStartedOnes() {
         val a = open()
-        fun titles() = (1..15).flatMap { a.startLesson(airport, 4); a.lesson!!.queue }.mapNotNull { e -> (e.tag as? ExTag.FromUnit)?.unitTitle ?: (e.tag as? ExTag.GrammarFromUnit)?.unitTitle }.toSet()
+        fun titles() = (1..15)
+            .flatMap {
+                a.startLesson(airport, 4)
+                a.lesson!!.queue
+            }.mapNotNull { e ->
+                (e.tag as? ExTag.FromUnit)?.unitTitle
+                    ?: (e.tag as? ExTag.GrammarFromUnit)?.unitTitle
+            }.toSet()
         assertEquals(emptySet(), titles())
         a.store.update { it.copy(done = it.done + Memory.lessonKey(a2, 2, 1)) }
         assertEquals(setOf(a2.units[2].title), titles())
@@ -110,9 +128,19 @@ class ChosenLessonTest : ScreenShots() {
     @Test fun aLessonOfNewWordsIntroducesThem() {
         val a = open()
         val words = a2.units[airport].words.map { it.id }
-        a.store.update { st -> st.copy(mem = st.mem + words.associateWith { Mem(b = 1, due = 1, last = 1, n = 1) }) } // met in the lesson "Sentences"
+        a.store.update { st ->
+            st.copy(
+                mem = st.mem + words.associateWith {
+                    Mem(b = 1, due = 1, last = 1, n = 1)
+                },
+            )
+        } // met in the lesson "Sentences"
         fun new() = a.lesson!!.queue.count { it.tag == ExTag.NewWord }
-        for (l in 1..2) { a.startLesson(airport, l); assertTrue(new() >= 2, "lesson $l"); assertTrue(a.lesson!!.queue.filterIsInstance<Ex.Match>().single().pairs.size == 6) }
+        for (l in 1..2) {
+            a.startLesson(airport, l)
+            assertTrue(new() >= 2, "lesson $l")
+            assertTrue(a.lesson!!.queue.filterIsInstance<Ex.Match>().single().pairs.size == 6)
+        }
         a.startLesson(airport, 1)
         a.finish()
         a.startLesson(airport, 1)

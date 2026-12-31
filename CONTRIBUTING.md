@@ -112,6 +112,7 @@ Rules:
 ## Testing
 
 ```
+./gradlew detekt                            # code style, --auto-correct repairs the formatting
 ./gradlew :composeApp:testAndroidHostTest   # rules and course content
 ./gradlew :composeApp:desktopTest           # rules and screens
 ./gradlew :androidApp:assembleDebug         # debug build
@@ -124,7 +125,7 @@ See the build and release chapter of the [wiki](docs/README.md) for environment 
 ## Definition of Done
 
 A change is done when:
-- [ ] it builds (`assembleDebug`) and all tests pass (`testAndroidHostTest`, `desktopTest`),
+- [ ] it builds (`assembleDebug`), all tests pass (`testAndroidHostTest`, `desktopTest`) and `detekt` finds nothing,
 - [ ] new domain logic has tests,
 - [ ] course content changes pass content validation,
 - [ ] changes to the saved state format include a migration and a migration test,

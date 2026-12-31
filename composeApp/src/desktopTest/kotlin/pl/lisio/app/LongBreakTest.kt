@@ -22,7 +22,16 @@ class LongBreakTest : ScreenShots() {
         val a = app(theme)
         course.units.take(25).forEachIndexed { ui, u ->
             repeat(LESSONS_PER_UNIT) { a.store.update { st -> st.copy(done = st.done + Memory.lessonKey(course, ui, it)) } }
-            u.words.forEach { a.store.update { st -> st.copy(mem = st.mem + (it.id to Mem(b = 3, due = a.now() - 20 * Memory.DAY, last = a.now() - 28 * Memory.DAY, n = 4, lastOk = true))) } }
+            u.words.forEach {
+                a.store.update { st ->
+                    st.copy(
+                        mem =
+                        st.mem + (
+                            it.id to Mem(b = 3, due = a.now() - 20 * Memory.DAY, last = a.now() - 28 * Memory.DAY, n = 4, lastOk = true)
+                            ),
+                    )
+                }
+            }
         }
         a.store.change { Achievements.check(it, a.now()) } // the badges were earned before the break
         return a
@@ -32,7 +41,10 @@ class LongBreakTest : ScreenShots() {
         startPlan()
         val lc = lesson!!
         var steps = 0
-        while (screen == Screen.Lesson) { assertTrue(steps++ < 100); answer(lc, true) }
+        while (screen == Screen.Lesson) {
+            assertTrue(steps++ < 100)
+            answer(lc, true)
+        }
     }
 
     @Test fun threeReviewsThenANewLesson() {
@@ -40,7 +52,10 @@ class LongBreakTest : ScreenShots() {
         val before = a.dueCount()
         assertTrue(before > 200)
         var sessions = 0
-        while (a.plan() is Plan.Review) { assertTrue(++sessions < 10, "reviews do not end"); a.review() }
+        while (a.plan() is Plan.Review) {
+            assertTrue(++sessions < 10, "reviews do not end")
+            a.review()
+        }
         assertEquals(3, sessions)
         assertIs<Plan.Lesson>(a.plan())
         assertEquals(before - 36, a.dueCount(), "the rest still waits, nothing is dropped")

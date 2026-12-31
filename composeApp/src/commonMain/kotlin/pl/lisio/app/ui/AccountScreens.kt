@@ -49,6 +49,7 @@ import pl.lisio.app.sync.SyncException
 import pl.lisio.app.sync.SyncStatus
 
 private const val MIN_PASSWORD = 8
+
 /** Below this age a parent would have to agree (GDPR in Poland). */
 private const val MIN_AGE = 16
 
@@ -99,7 +100,12 @@ private fun rememberRequest(): Request {
 internal fun AccountCard(app: AppController, auth: AuthRepository) = SectionCard {
     val account = auth.account
     var deleting by remember { mutableStateOf(false) }
-    Text(stringResource(Res.string.account_title), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.padding(bottom = 6.dp))
+    Text(
+        stringResource(Res.string.account_title),
+        fontWeight = FontWeight.Black,
+        fontSize = 17.sp,
+        modifier = Modifier.padding(bottom = 6.dp),
+    )
     if (account == null && app.platform.accounts == Accounts.SIGN_IN) {
         Text(stringResource(Res.string.account_offer_sign_in), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Spacer(Modifier.height(12.dp))
@@ -115,7 +121,10 @@ internal fun AccountCard(app: AppController, auth: AuthRepository) = SectionCard
         Text(account.email, fontWeight = FontWeight.ExtraBold)
         app.sync?.let { SavedOnAccount(it.status, it) }
         Spacer(Modifier.height(12.dp))
-        GhostBtn(stringResource(Res.string.account_sign_out), Modifier.fillMaxWidth()) { auth.signOut(); app.showToast(text(Res.string.account_signed_out)) }
+        GhostBtn(stringResource(Res.string.account_sign_out), Modifier.fillMaxWidth()) {
+            auth.signOut()
+            app.showToast(text(Res.string.account_signed_out))
+        }
         Spacer(Modifier.height(8.dp))
         GhostBtn(stringResource(Res.string.account_delete), Modifier.fillMaxWidth()) { deleting = true }
         PlatformBackHandler(enabled = deleting) { deleting = false }
@@ -137,8 +146,12 @@ private val SyncStatus.message: StringResource get() = when (this) {
 @Composable
 internal fun SavedOnAccount(status: SyncStatus, sync: Sync) {
     Text(
-        stringResource(status.message), Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        color = if (status == SyncStatus.DONE) C.OkText else C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp,
+        stringResource(status.message),
+        Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        color = if (status == SyncStatus.DONE) C.OkText else C.Muted,
+        fontWeight = FontWeight.Bold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
     )
     if (status == SyncStatus.OFFLINE || status == SyncStatus.FAILED) {
         Spacer(Modifier.height(12.dp))
@@ -157,8 +170,15 @@ private fun DeleteAccount(app: AppController, auth: AuthRepository, onClose: () 
     var password by remember { mutableStateOf("") }
     val request = rememberRequest()
     fun delete() {
-        if (password.isEmpty()) request.error = Res.string.account_error_no_password
-        else request.run { auth.delete(password) { app.sync?.erase() }; onClose(); app.showToast(text(Res.string.account_deleted)) }
+        if (password.isEmpty()) {
+            request.error = Res.string.account_error_no_password
+        } else {
+            request.run {
+                auth.delete(password) { app.sync?.erase() }
+                onClose()
+                app.showToast(text(Res.string.account_deleted))
+            }
+        }
     }
     AlertDialog(
         onDismissRequest = { if (!request.busy) onClose() },
@@ -167,13 +187,21 @@ private fun DeleteAccount(app: AppController, auth: AuthRepository, onClose: () 
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(Res.string.account_delete_text), Modifier.padding(bottom = 12.dp))
                 PasswordField(password, { password = it }, stringResource(Res.string.account_password), ContentType.Password, ::delete)
-                Problem(request.error.let { if (it == Res.string.account_error_wrong_login) Res.string.account_error_wrong_password else it }) // the address is known here
+                Problem(
+                    request.error.let { if (it == Res.string.account_error_wrong_login) Res.string.account_error_wrong_password else it },
+                ) // the address is known here
             }
         },
         confirmButton = {
-            TextButton(::delete, enabled = !request.busy) { Text(stringResource(if (request.busy) Res.string.account_wait else Res.string.account_delete), color = C.BadText) }
+            TextButton(::delete, enabled = !request.busy) {
+                Text(stringResource(if (request.busy) Res.string.account_wait else Res.string.account_delete), color = C.BadText)
+            }
         },
-        dismissButton = { TextButton(onClose, enabled = !request.busy) { Text(stringResource(Res.string.common_cancel), color = C.PrimaryText) } },
+        dismissButton = {
+            TextButton(onClose, enabled = !request.busy) {
+                Text(stringResource(Res.string.common_cancel), color = C.PrimaryText)
+            }
+        },
     )
 }
 
@@ -190,8 +218,20 @@ fun SignInScreen(app: AppController, create: Boolean) {
 
     fun ready(problem: StringResource?) = (problem == null).also { if (!it) request.error = problem }
     fun emailProblem() = Res.string.account_error_bad_email.takeUnless { '@' in email.trim().drop(1).dropLast(1) }
-    fun change() { request.error = null; linkSent = false; app.screen = Screen.SignIn(!create) }
-    fun forgot() { if (ready(emailProblem())) request.run { linkSent = false; auth.resetPassword(email); linkSent = true } }
+    fun change() {
+        request.error = null
+        linkSent = false
+        app.screen = Screen.SignIn(!create)
+    }
+    fun forgot() {
+        if (ready(emailProblem())) {
+            request.run {
+                linkSent = false
+                auth.resetPassword(email)
+                linkSent = true
+            }
+        }
+    }
 
     fun submit() {
         linkSent = false
@@ -201,11 +241,13 @@ fun SignInScreen(app: AppController, create: Boolean) {
             create && !oldEnough -> Res.string.account_error_age
             else -> null
         }
-        if (ready(problem)) request.run {
-            if (create) auth.signUp(email, password) else auth.signIn(email, password)
-            app.sync?.request()
-            app.goHome()
-            app.showToast(text(if (create) Res.string.account_created else Res.string.account_welcome))
+        if (ready(problem)) {
+            request.run {
+                if (create) auth.signUp(email, password) else auth.signIn(email, password)
+                app.sync?.request()
+                app.goHome()
+                app.showToast(text(if (create) Res.string.account_created else Res.string.account_welcome))
+            }
         }
     }
 
@@ -213,14 +255,32 @@ fun SignInScreen(app: AppController, create: Boolean) {
         val form = SignInForm(
             title = stringResource(if (create) Res.string.account_create else Res.string.account_sign_in),
             email = stringResource(Res.string.account_email),
-            password = if (create) stringResource(Res.string.account_password_new, MIN_PASSWORD) else stringResource(Res.string.account_password),
+            password = if (create) {
+                stringResource(Res.string.account_password_new, MIN_PASSWORD)
+            } else {
+                stringResource(Res.string.account_password)
+            },
             create = create,
             showPassword = stringResource(Res.string.account_password_show),
             hidePassword = stringResource(Res.string.account_password_hide),
             age = if (create) stringResource(Res.string.account_age, MIN_AGE) else null,
             note = if (create) stringResource(Res.string.account_what_is_sent) else null,
-            submit = stringResource(if (request.busy) Res.string.account_wait else if (create) Res.string.account_create else Res.string.account_sign_in),
-            change = if (create) stringResource(Res.string.account_have_one) else if (mayCreate) stringResource(Res.string.account_have_none) else null,
+            submit = stringResource(
+                if (request.busy) {
+                    Res.string.account_wait
+                } else if (create) {
+                    Res.string.account_create
+                } else {
+                    Res.string.account_sign_in
+                },
+            ),
+            change = if (create) {
+                stringResource(Res.string.account_have_one)
+            } else if (mayCreate) {
+                stringResource(Res.string.account_have_none)
+            } else {
+                null
+            },
             forgot = stringResource(Res.string.account_forgot),
             close = stringResource(Res.string.cd_close),
             problem = request.error?.let { stringResource(it) },
@@ -228,11 +288,20 @@ fun SignInScreen(app: AppController, create: Boolean) {
             busy = request.busy,
             dark = C.IsDark,
             colors = mapOf(
-                "ground" to C.Ground, "text" to C.Text, "muted" to C.Muted, "line" to C.Line, "primary" to C.Primary, "primary-dark" to C.PrimaryDark,
+                "ground" to C.Ground, "text" to C.Text, "muted" to C.Muted, "line" to C.Line, "primary" to C.Primary,
+                "primary-dark" to C.PrimaryDark,
                 "link" to C.PrimaryText, "bad" to C.BadText, "ok" to C.OkText,
             ).mapValues { (_, color) -> color.hex() },
-            onSubmit = { e, p, old -> email = e; password = p; oldEnough = old; submit() },
-            onForgot = { email = it; forgot() },
+            onSubmit = { e, p, old ->
+                email = e
+                password = p
+                oldEnough = old
+                submit()
+            },
+            onForgot = {
+                email = it
+                forgot()
+            },
             onChange = ::change,
             onClose = { app.back() },
         )
@@ -246,39 +315,83 @@ fun SignInScreen(app: AppController, create: Boolean) {
         ScreenHeader(stringResource(if (create) Res.string.account_create else Res.string.account_sign_in)) { app.back() }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
             OutlinedTextField(
-                email, { email = it }, Modifier.fillMaxWidth().semantics { contentType = ContentType.EmailAddress + ContentType.Username },
-                label = { Text(stringResource(Res.string.account_email)) }, singleLine = true, shape = FieldShape, colors = fieldColors(),
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                email,
+                { email = it },
+                Modifier.fillMaxWidth().semantics { contentType = ContentType.EmailAddress + ContentType.Username },
+                label = { Text(stringResource(Res.string.account_email)) },
+                singleLine = true,
+                shape = FieldShape,
+                colors = fieldColors(),
+                keyboardOptions = KeyboardOptions(
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next,
+                ),
             )
             Spacer(Modifier.height(10.dp))
             PasswordField(
-                password, { password = it }, if (create) stringResource(Res.string.account_password_new, MIN_PASSWORD) else stringResource(Res.string.account_password),
-                if (create) ContentType.NewPassword else ContentType.Password, ::submit,
+                password,
+                { password = it },
+                if (create) stringResource(Res.string.account_password_new, MIN_PASSWORD) else stringResource(Res.string.account_password),
+                if (create) ContentType.NewPassword else ContentType.Password,
+                ::submit,
             )
             if (create) {
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(oldEnough, role = Role.Checkbox) { oldEnough = it },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Checkbox(oldEnough, null, Modifier.padding(end = 10.dp), colors = CheckboxDefaults.colors(checkedColor = C.Primary, uncheckedColor = C.Muted))
+                    Checkbox(
+                        oldEnough,
+                        null,
+                        Modifier.padding(end = 10.dp),
+                        colors = CheckboxDefaults.colors(checkedColor = C.Primary, uncheckedColor = C.Muted),
+                    )
                     Text(stringResource(Res.string.account_age, MIN_AGE), fontWeight = FontWeight.Bold)
                 }
-                Text(stringResource(Res.string.account_what_is_sent), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(vertical = 8.dp))
+                Text(
+                    stringResource(Res.string.account_what_is_sent),
+                    color = C.Muted,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
             }
             Problem(request.error)
-            if (linkSent) Text(
-                stringResource(Res.string.account_reset_sent), Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                color = C.OkText, fontWeight = FontWeight.Bold,
-            )
+            if (linkSent) {
+                Text(
+                    stringResource(Res.string.account_reset_sent),
+                    Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    color = C.OkText,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
             Spacer(Modifier.height(8.dp))
             Btn3D(
-                stringResource(if (request.busy) Res.string.account_wait else if (create) Res.string.account_create else Res.string.account_sign_in),
-                Modifier.fillMaxWidth(), enabled = !request.busy, onClick = ::submit,
+                stringResource(
+                    if (request.busy) {
+                        Res.string.account_wait
+                    } else if (create) {
+                        Res.string.account_create
+                    } else {
+                        Res.string.account_sign_in
+                    },
+                ),
+                Modifier.fillMaxWidth(),
+                enabled = !request.busy,
+                onClick = ::submit,
             )
             Spacer(Modifier.height(12.dp))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                if (create || mayCreate) TextButton(::change, enabled = !request.busy) {
-                    Text(stringResource(if (create) Res.string.account_have_one else Res.string.account_have_none), color = C.PrimaryText, fontWeight = FontWeight.Bold)
+                if (create || mayCreate) {
+                    TextButton(::change, enabled = !request.busy) {
+                        Text(
+                            stringResource(if (create) Res.string.account_have_one else Res.string.account_have_none),
+                            color = C.PrimaryText,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
                 TextButton(::forgot, enabled = !request.busy) {
                     Text(stringResource(Res.string.account_forgot), color = C.PrimaryText, fontWeight = FontWeight.Bold)
@@ -295,26 +408,43 @@ private val FieldShape = RoundedCornerShape(16.dp)
 
 /** An empty field has nothing but its border, so the border is as dark as the one of the checkbox. */
 @Composable
-private fun fieldColors() = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Muted, focusedLabelColor = C.PrimaryText)
+private fun fieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = C.Primary,
+    unfocusedBorderColor = C.Muted,
+    focusedLabelColor = C.PrimaryText,
+)
 
 @Composable
 private fun PasswordField(value: String, onChange: (String) -> kotlin.Unit, label: String, type: ContentType, onDone: () -> kotlin.Unit) {
     var visible by remember { mutableStateOf(false) }
     OutlinedTextField(
-        value, onChange, Modifier.fillMaxWidth().semantics { contentType = type }, label = { Text(label) }, singleLine = true, shape = FieldShape, colors = fieldColors(),
+        value, onChange,
+        Modifier.fillMaxWidth().semantics {
+            contentType = type
+        },
+        label = { Text(label) }, singleLine = true, shape = FieldShape, colors = fieldColors(),
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
     )
     TextButton({ visible = !visible }) {
-        Text(stringResource(if (visible) Res.string.account_password_hide else Res.string.account_password_show), color = C.PrimaryText, fontWeight = FontWeight.Bold)
+        Text(
+            stringResource(if (visible) Res.string.account_password_hide else Res.string.account_password_show),
+            color = C.PrimaryText,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
 /** What did not work; a screen reader reads it at once. */
 @Composable
 private fun Problem(message: StringResource?) {
-    if (message != null) Text(
-        stringResource(message), Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Assertive }, color = C.BadText, fontWeight = FontWeight.Bold,
-    )
+    if (message != null) {
+        Text(
+            stringResource(message),
+            Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Assertive },
+            color = C.BadText,
+            fontWeight = FontWeight.Bold,
+        )
+    }
 }

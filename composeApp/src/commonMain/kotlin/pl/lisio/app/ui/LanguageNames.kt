@@ -6,8 +6,9 @@ import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.*
 
 /**
- * Phrases that name the language of a course: the one it teaches (ADR-0012) or the one it is explained in (ADR-0015). Polish needs several forms, so each one is its own string:
- * name ("Angielski"), adverb ("po angielsku") and genitive ("angielskiego"). In English: "English", "in English", "English".
+ * Phrases that name the language of a course: the one it teaches (ADR-0012) or the one it is explained in (ADR-0015). Polish needs several
+ * forms, so each one is its own string: name ("Angielski"), adverb ("po angielsku") and genitive ("angielskiego"). In English: "English",
+ * "in English", "English".
  */
 object LanguageNames {
     private class Forms(val name: StringResource, val adverb: StringResource, val genitive: StringResource)
@@ -27,6 +28,8 @@ object LanguageNames {
     private fun of(code: String) = forms[code] ?: forms.getValue("en")
 
     @Composable fun name(code: String) = stringResource(of(code).name)
+
     @Composable fun adverb(code: String) = stringResource(of(code).adverb)
+
     @Composable fun genitive(code: String) = stringResource(of(code).genitive)
 }

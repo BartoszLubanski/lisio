@@ -28,4 +28,4 @@ class RemoteHead(val revision: String?, val now: Long)
 class RemoteCopy(val revision: String, val schema: Int, val parts: Map<String, String>, val now: Long)
 
 /** The server answered, but not with what was asked for. [detail] is for the log and not for the learner. */
-class SyncException(val detail: String) : Exception(detail)
+class SyncException(val detail: String, cause: Throwable? = null) : Exception(detail, cause)

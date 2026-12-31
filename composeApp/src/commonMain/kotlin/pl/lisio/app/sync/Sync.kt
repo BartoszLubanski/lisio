@@ -50,14 +50,22 @@ class Sync(
     /** The account the progress on this device belongs to; it stays after signing out. */
     private var owner: String?
         get() = platform.secrets.getString(OWNER)
-        set(value) { if (value == null) platform.secrets.remove(OWNER) else platform.secrets.putString(OWNER, value) }
+        set(value) {
+            if (value == null) platform.secrets.remove(OWNER) else platform.secrets.putString(OWNER, value)
+        }
 
     /** Starts a round. During a round one more follows, but only when the progress was already exchanged and may have changed since. */
     fun request() {
         if (auth.account == null || store.needsUpdate) return
-        if (job?.isActive == true) { again = true; return }
+        if (job?.isActive == true) {
+            again = true
+            return
+        }
         job = scope.launch {
-            do { again = false; round() } while (again)
+            do {
+                again = false
+                round()
+            } while (again)
         }
     }
 
@@ -73,7 +81,9 @@ class Sync(
     }
 
     /** After "start again": signed in, it counts on every device of the account; signed out, the account keeps its progress. */
-    fun startedAgain() { if (auth.account == null) owner = null else request() }
+    fun startedAgain() {
+        if (auth.account == null) owner = null else request()
+    }
 
     /** Removes the copy before the account is deleted. The progress on the device stays and belongs to nobody. */
     suspend fun erase() {
@@ -119,7 +129,9 @@ class Sync(
                 store.replace(StateMerge.merge(mine, theirs, copy.now, (copy.now + platform.tzOffsetMillis()) / Store.DAY_MS))
                 seen = copy.revision
                 known = copy.parts
-            } else if (head.revision == null) forget()
+            } else if (head.revision == null) {
+                forget()
+            }
             owner = account
 
             val parts = SyncFormat.split(store.state)
@@ -137,9 +149,16 @@ class Sync(
         return SyncStatus.FAILED
     }
 
-    private fun read(copy: RemoteCopy): AppState = try { SyncFormat.join(copy.parts) } catch (e: Exception) { throw SyncException("unreadable: ${e.message}") }
+    private fun read(copy: RemoteCopy): AppState = try {
+        SyncFormat.join(copy.parts)
+    } catch (e: Exception) {
+        throw SyncException("unreadable: ${e.message}", e)
+    }
 
-    private fun forget() { seen = null; known = emptyMap() }
+    private fun forget() {
+        seen = null
+        known = emptyMap()
+    }
 
     companion object {
         const val OWNER = "progress-owner"
@@ -150,8 +169,10 @@ class Sync(
          * so earlier ones on this device neither remove the progress of the account nor are removed by it.
          * Whoever has not learned here yet gets the settings of the account, not those of the first start.
          */
-        fun joining(mine: AppState, theirs: AppState): AppState =
-            mine.copy(resets = theirs.resets, onboarded = mine.onboarded && (mine.xp > 0 || mine.done.isNotEmpty() || mine.mem.isNotEmpty()))
+        fun joining(mine: AppState, theirs: AppState): AppState = mine.copy(
+            resets = theirs.resets,
+            onboarded = mine.onboarded && (mine.xp > 0 || mine.done.isNotEmpty() || mine.mem.isNotEmpty()),
+        )
 
         /** The device as it is, with nothing learned. */
         fun withoutProgress(st: AppState) = AppState(

@@ -65,7 +65,10 @@ class FileKeyValueStore(private val dir: File) : KeyValueStore {
         dir.mkdirs()
         val target = fileFor(key)
         val tmp = File(dir, target.name + ".tmp")
-        FileOutputStream(tmp).use { it.write(value.encodeToByteArray()); it.fd.sync() } // on the disk before it replaces the good file
+        FileOutputStream(tmp).use {
+            it.write(value.encodeToByteArray())
+            it.fd.sync()
+        } // on the disk before it replaces the good file
         replace(tmp.toPath(), target.toPath())
         true
     } catch (_: IOException) {
@@ -90,5 +93,7 @@ class FileKeyValueStore(private val dir: File) : KeyValueStore {
         }
     }
 
-    private companion object { const val ATTEMPTS = 3 }
+    private companion object {
+        const val ATTEMPTS = 3
+    }
 }

@@ -16,7 +16,10 @@ class OnboardingTest : ScreenShots() {
         a.store.update { it.copy(onboarded = false) }
         TestScene(Device.S24.w, Device.S24.h) { OnboardingScreen(a) }.use { scene ->
             fun texts() = scene.spoken().associateBy { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } }
-            fun settle() = repeat(5) { scene.render(it * 100_000_000L); Thread.sleep(20) }
+            fun settle() = repeat(5) {
+                scene.render(it * 100_000_000L)
+                Thread.sleep(20)
+            }
             settle()
             for (b in buttons) {
                 val node = texts()[b] ?: error("no button \"$b\" among ${texts().keys}")

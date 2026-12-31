@@ -24,28 +24,42 @@ import kotlin.math.sin
 internal class LandscapeColors(
     /** The first one is the ground; the others are the hills crossing it. */
     val hills: List<Color>,
-    val road: Color, val roadEdge: Color,
-    val locked: Color, val lockedShadow: Color, val lockedIcon: Color,
+    val road: Color,
+    val roadEdge: Color,
+    val locked: Color,
+    val lockedShadow: Color,
+    val lockedIcon: Color,
     /** Ring around the lesson to do now. */
     val ring: Color,
 )
 
 private val DayLandscape = LandscapeColors(
     hills = listOf(Color(0xFFDCE4C9), Color(0xFFE4EAD4), Color(0xFFD1DCBB)),
-    road = Color(0xFFF3DFB5), roadEdge = Color(0xFFE6C78E),
-    locked = Color(0xFFFFFDF8), lockedShadow = Color(0xFFD9CBB0), lockedIcon = Color(0xFF746C7C), ring = Color(0xFFFFFDF8),
+    road = Color(0xFFF3DFB5),
+    roadEdge = Color(0xFFE6C78E),
+    locked = Color(0xFFFFFDF8),
+    lockedShadow = Color(0xFFD9CBB0),
+    lockedIcon = Color(0xFF746C7C),
+    ring = Color(0xFFFFFDF8),
 )
 private val NightLandscape = LandscapeColors(
     hills = listOf(Color(0xFF232F3D), Color(0xFF293747), Color(0xFF1F2935)),
-    road = Color(0xFF646779), roadEdge = Color(0xFF4C5163),
-    locked = Color(0xFF4A4560), lockedShadow = Color(0xFF383350), lockedIcon = Color(0xFFBDB7CE), ring = Color(0xFF5A3220),
+    road = Color(0xFF646779),
+    roadEdge = Color(0xFF4C5163),
+    locked = Color(0xFF4A4560),
+    lockedShadow = Color(0xFF383350),
+    lockedIcon = Color(0xFFBDB7CE),
+    ring = Color(0xFF5A3220),
 )
 
-internal val landscape: LandscapeColors @Composable @ReadOnlyComposable get() = if (C.IsDark) NightLandscape else DayLandscape
+internal val landscape: LandscapeColors
+    @Composable @ReadOnlyComposable
+    get() = if (C.IsDark) NightLandscape else DayLandscape
 
 /** Sizes of one stretch of road with the steps of a topic, measured from the top of the stretch. */
 internal object Road {
     val STEP = 84.dp
+
     /** Centre of the first lesson, below the sign of the topic. */
     val FIRST = 70.dp
     fun height(steps: Int): Dp = FIRST + STEP * (steps - 1) + 62.dp
@@ -71,7 +85,9 @@ internal fun Modifier.hills(colors: LandscapeColors): Modifier = drawBehind {
         val hill = Path().apply {
             moveTo(0f, y + k * swing)
             cubicTo(size.width * .28f, y - k * swing * 1.7f, size.width * .7f, y + k * swing * 2f, size.width, y - k * swing * .9f)
-            lineTo(size.width, size.height); lineTo(0f, size.height); close()
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height)
+            close()
         }
         drawPath(hill, colors.hills[(bands - 1 - i) % 3])
     }
@@ -81,7 +97,10 @@ internal fun Modifier.hills(colors: LandscapeColors): Modifier = drawBehind {
 internal fun DrawScope.road(points: List<Offset>, colors: LandscapeColors) {
     val path = Path().apply {
         moveTo(points[0].x, points[0].y)
-        for ((a, b) in points.zipWithNext()) { val m = (a.y + b.y) / 2; cubicTo(a.x, m, b.x, m, b.x, b.y) }
+        for ((a, b) in points.zipWithNext()) {
+            val m = (a.y + b.y) / 2
+            cubicTo(a.x, m, b.x, m, b.x, b.y)
+        }
     }
     drawPath(path, colors.roadEdge, style = Stroke(42.dp.toPx()))
     drawPath(path, colors.road, style = Stroke(32.dp.toPx()))
@@ -103,7 +122,10 @@ private val DECOR: Map<String, Pair<List<String>, List<String>>> = mapOf(
 /** Keys of the cut-outs by the road: `files/art/decor-<key>.webp`. */
 internal val DECOR_KEYS: Set<String> get() = DECOR.values.flatMap { it.first + it.second }.toSet()
 
-/** Decorations of one topic with its number of [steps]: large ones inside the bends, small ones at the edges and more of them on wide screens. */
+/**
+ * Decorations of one topic with its number of [steps]: large ones inside the bends, small ones at the edges
+ * and more of them on wide screens.
+ */
 internal fun decorations(unit: Int, scene: String, side: Int, width: Dp, steps: Int): List<Decor> {
     val (large, small) = DECOR[scene] ?: DECOR.getValue("town")
     val middle = width / 2
@@ -118,17 +140,31 @@ internal fun decorations(unit: Int, scene: String, side: Int, width: Dp, steps: 
         for (bend in 0 until steps / 3) {
             val out = if (bend % 2 == 0) side else -side
             add(beside(large[(unit + bend) % large.size], -out, 14.dp, Road.y(1 + 3 * bend) + Road.STEP * .5f, big))
-            add(beside(small[(unit + bend) % small.size], out, swing + (if (bend % 2 == 0) 22.dp else 14.dp), Road.y(3 * bend) - 14.dp, if (bend % 2 == 0) 54.dp else 58.dp))
+            add(
+                beside(
+                    small[(unit + bend) % small.size],
+                    out,
+                    swing + (if (bend % 2 == 0) 22.dp else 14.dp),
+                    Road.y(3 * bend) - 14.dp,
+                    if (bend % 2 == 0) 54.dp else 58.dp,
+                ),
+            )
         }
         // tablets and desktop: a loose row of trees and houses further from the road, every second one shifted
         var gap = swing + 86.dp
         var column = 0
         while (gap + 90.dp < middle) {
-            for (dir in listOf(-1, 1)) for (row in 0..(steps - 1) / 2) {
-                val other = if (dir > 0) 1 else 0 // not the same thing on both sides, nor the one inside the bend next to it
-                val key = if ((row + column) % 2 == 0) large[(unit + row / 2 + column + 1 + other) % large.size] else small[(unit + row + other) % small.size]
-                val size = if ((row + column) % 2 == 0) 118.dp else 66.dp
-                add(beside(key, dir, gap, Road.y(row * 2) + 22.dp + (if ((column + dir) % 2 == 0) 0.dp else 40.dp), size))
+            for (dir in listOf(-1, 1)) {
+                for (row in 0..(steps - 1) / 2) {
+                    val other = if (dir > 0) 1 else 0 // not the same thing on both sides, nor the one inside the bend next to it
+                    val key = if ((row + column) % 2 == 0) {
+                        large[(unit + row / 2 + column + 1 + other) % large.size]
+                    } else {
+                        small[(unit + row + other) % small.size]
+                    }
+                    val size = if ((row + column) % 2 == 0) 118.dp else 66.dp
+                    add(beside(key, dir, gap, Road.y(row * 2) + 22.dp + (if ((column + dir) % 2 == 0) 0.dp else 40.dp), size))
+                }
             }
             gap += 150.dp
             column++

@@ -41,6 +41,7 @@ Internal testing on Google Play can start any time after stage 1, regardless of 
 | Pre-push hook with tests, build and link check (#27) | S | ✅ |
 | Repository public; CI for Android, desktop, web and docs; Dependabot (#134) | S | ✅; the iOS job is started by hand for now (#161) |
 | Security features, dependency graph, code scanning, license and community files ([10 §4](10-build-and-release.md#security-features-of-github-143), #143) | S | ✅, only secret scanning is still off |
+| Code style, static analysis and test coverage checked in CI ([09](09-conventions-and-testing.md#1-code-style), #138) | S | ✅ |
 | Branch protection: pull request and the "All checks" job required on `main` (#143) | S | ✅ |
 | GitHub Project board (needs the `project` token scope) | S | ⬜ |
 | Content validation test ([03 §4.4](03-course-content.md#44-validation)): `ContentValidator` on the real content (#21) | M | ✅ |

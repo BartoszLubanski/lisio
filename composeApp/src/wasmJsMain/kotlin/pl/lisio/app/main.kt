@@ -11,7 +11,6 @@ import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.window.ComposeViewport
-import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.preloadFont
@@ -27,6 +26,7 @@ import pl.lisio.app.ui.AlreadyOpenScreen
 import pl.lisio.app.ui.AppLanguage
 import pl.lisio.app.ui.WithLanguage
 import pl.lisio.app.ui.windowScale
+import kotlin.js.ExperimentalWasmJsInterop
 
 private val services by lazy { WebServices() }
 
@@ -41,17 +41,22 @@ fun main() {
         ScreenReaderScale()
         // the messages outside the app follow the language chosen in it
         WithLanguage(remember { jsSavedLanguage() } ?: AppLanguage.SYSTEM) {
-        val textFont by preloadFont(Res.font.nunito)
-        val text = stringResource(Res.string.already_open_here) // empty until the texts are loaded
-        if (OneTab.state != OneTab.State.CHECKING && textFont != null && text.isNotEmpty()) LaunchedEffect(Unit) {
-            delay(250) // the texts of the first screen arrive one by one, the message covers it until then
-            jsRemoveStart()
-        }
-        when (OneTab.state) {
-            OneTab.State.CHECKING -> {}
-            OneTab.State.MINE -> App(services)
-            OneTab.State.ELSEWHERE -> AlreadyOpenScreen(stringResource(Res.string.already_open_tab_text), stringResource(Res.string.already_open_here)) { OneTab.takeOver() }
-        }
+            val textFont by preloadFont(Res.font.nunito)
+            val text = stringResource(Res.string.already_open_here) // empty until the texts are loaded
+            if (OneTab.state != OneTab.State.CHECKING && textFont != null && text.isNotEmpty()) {
+                LaunchedEffect(Unit) {
+                    delay(250) // the texts of the first screen arrive one by one, the message covers it until then
+                    jsRemoveStart()
+                }
+            }
+            when (OneTab.state) {
+                OneTab.State.CHECKING -> {}
+                OneTab.State.MINE -> App(services)
+                OneTab.State.ELSEWHERE -> AlreadyOpenScreen(
+                    stringResource(Res.string.already_open_tab_text),
+                    stringResource(Res.string.already_open_here),
+                ) { OneTab.takeOver() }
+            }
         }
     }
 }
@@ -77,15 +82,19 @@ private fun ScreenReaderScale() {
 
 /** `cmp_a11y_root` is an internal name of Compose 1.13; when it changes, only the frames of screen readers are off. */
 private fun jsScaleScreenReaderCopy(scale: Double) {
-    js("""{
+    js(
+        """{
         const page = Array.from(document.querySelectorAll('#app *')).find(e => e.shadowRoot);
         const copy = page && page.shadowRoot.getElementById('cmp_a11y_root');
         if (copy) { copy.style.transformOrigin = '0 0'; copy.style.transform = scale === 1 ? '' : 'scale(' + scale + ')' }
-    }""")
+    }""",
+    )
 }
 
 /** The message "Loading Lisio…" from `index.html`. */
-private fun jsRemoveStart() { js("{ const start = document.getElementById('start'); if (start) start.remove() }") }
+private fun jsRemoveStart() {
+    js("{ const start = document.getElementById('start'); if (start) start.remove() }")
+}
 
 /**
  * Two repairs of the text fields of Compose 1.13; check after an upgrade whether they are still needed.
@@ -95,11 +104,13 @@ private fun jsRemoveStart() { js("{ const start = document.getElementById('start
  *   The browser answers with an exception that stops the whole app.
  */
 private fun jsRepairTextFields() {
-    js("""{
+    js(
+        """{
         const set = Element.prototype.setAttribute;
         Element.prototype.setAttribute = function (name, value) { set.call(this, name, name === 'autocorrect' ? 'off' : value) };
         const select = Selection.prototype.setBaseAndExtent;
         const inside = (node, offset) => Math.min(offset, node.nodeType === Node.TEXT_NODE ? node.length : node.childNodes.length);
         Selection.prototype.setBaseAndExtent = function (from, start, to, end) { select.call(this, from, inside(from, start), to, inside(to, end)) };
-    }""")
+    }""",
+    )
 }

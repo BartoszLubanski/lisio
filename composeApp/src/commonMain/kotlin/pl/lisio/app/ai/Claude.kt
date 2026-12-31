@@ -8,6 +8,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.content.TextContent
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -18,7 +19,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import pl.lisio.app.model.CourseUnit
 
-class AiException(message: String) : Exception(message)
+class AiException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 data class ChatMsg(val role: String, val text: String) // role: "user" | "assistant"
 
@@ -43,7 +44,12 @@ class ClaudeClient(private val apiKey: () -> String) {
             put("max_tokens", maxTokens)
             put("system", system)
             putJsonArray("messages") {
-                messages.forEach { m -> addJsonObject { put("role", m.role); put("content", m.text) } }
+                messages.forEach { m ->
+                    addJsonObject {
+                        put("role", m.role)
+                        put("content", m.text)
+                    }
+                }
             }
         }
         val resp = try {
@@ -52,21 +58,27 @@ class ClaudeClient(private val apiKey: () -> String) {
                 header("anthropic-version", "2023-06-01")
                 setBody(TextContent(body.toString(), ContentType.Application.Json))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            throw AiException("Brak połączenia z internetem.")
+            throw AiException("Brak połączenia z internetem.", e)
         }
         val text = resp.bodyAsText()
         if (!resp.status.isSuccess()) {
             val msg = try {
                 json.parseToJsonElement(text).jsonObject["error"]?.jsonObject?.get("message")?.jsonPrimitive?.content
-            } catch (_: Exception) { null }
+            } catch (_: Exception) {
+                null
+            }
             throw AiException("Błąd API (${resp.status.value}): ${msg ?: "nieznany"}")
         }
         val content = json.parseToJsonElement(text).jsonObject["content"]?.jsonArray ?: throw AiException("Pusta odpowiedź.")
-        return content.mapNotNull { el ->
-            val o = el.jsonObject
-            if (o["type"]?.jsonPrimitive?.content == "text") o["text"]?.jsonPrimitive?.content else null
-        }.joinToString("").trim()
+        return content
+            .mapNotNull { el ->
+                val o = el.jsonObject
+                if (o["type"]?.jsonPrimitive?.content == "text") o["text"]?.jsonPrimitive?.content else null
+            }.joinToString("")
+            .trim()
     }
 
     companion object {

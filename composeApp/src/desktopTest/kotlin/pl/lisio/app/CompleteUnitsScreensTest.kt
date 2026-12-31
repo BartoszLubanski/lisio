@@ -27,9 +27,12 @@ import kotlin.test.assertTrue
 class CompleteUnitsScreensTest : ScreenShots() {
     private val unit = course.units.indexOfFirst { it.id == "en.u15.moj-dzien" }
 
-    private fun AppController.finish(ui: Int, steps: Iterable<Int> = 0 until LESSONS_PER_UNIT) = store.update { st -> st.copy(done = st.done + steps.map { Memory.lessonKey(course!!, ui, it) }) }
+    private fun AppController.finish(ui: Int, steps: Iterable<Int> = 0 until LESSONS_PER_UNIT) = store.update { st ->
+        st.copy(done = st.done + steps.map { Memory.lessonKey(course!!, ui, it) })
+    }
+
     /** Everything before the unit is done, also the texts and tests: only then is the unit next (#301). */
-    private fun before(theme: String = ThemeMode.LIGHT) = app(theme).also { a -> (0 until unit).forEach { a.finish(it, a.steps(it)) } }
+    private fun before(theme: String = ThemeMode.LIGHT) = app(theme).also { a -> repeat(unit) { a.finish(it, a.steps(it)) } }
 
     @Test fun newStepsStandInTheWayOfNobody() {
         val a = before()
@@ -75,7 +78,8 @@ class CompleteUnitsScreensTest : ScreenShots() {
 
     /** The list next to the learner's text: what the app found, what is missing, what is wrong and what only the learner can tell. */
     @Test fun ownTextIsComparedWithTheModel() {
-        val text = "I get up at seven. I drink tea and I eat breakfast. My brother don't eat breakfast. He don't work. In the evening we watch TV and read books together. I sleep eight hours."
+        val text = "I get up at seven. I drink tea and I eat breakfast. My brother don't eat breakfast. He don't work. " +
+            "In the evening we watch TV and read books together. I sleep eight hours."
         for ((theme, height) in listOf(ThemeMode.LIGHT to 1500, ThemeMode.DARK to 780)) {
             val a = before(theme)
             a.store.update { it.copy(writes = it.writes + (course.units[unit].id to text)) }
@@ -90,12 +94,19 @@ class CompleteUnitsScreensTest : ScreenShots() {
             val c = course(level)
             val ui = c.units.indices.filter { c.units[it].read != null }.maxBy { i -> c.units[i].read!!.lines.sumOf { it.text.length } }
             val services = FakeServices()
-            val a = AppController(services, Store(services).apply { update { it.copy(onboarded = true).withLevel(level) } }, CourseCatalog.default, c)
+            val a = AppController(
+                services,
+                Store(services).apply { update { it.copy(onboarded = true).withLevel(level) } },
+                CourseCatalog.default,
+                c,
+            )
             a.startLesson(ui, UnitSteps.READING)
             val lc = assertNotNull(a.lesson)
             while (a.screen == Screen.Lesson) {
                 val ex = lc.current
-                shot("complete-longest-$level-${(ex as? Ex.TextQuestion)?.q?.kind ?: ex::class.simpleName}", width = 360, height = 780) { LessonScreen(a, lc) }
+                shot("complete-longest-$level-${(ex as? Ex.TextQuestion)?.q?.kind ?: ex::class.simpleName}", width = 360, height = 780) {
+                    LessonScreen(a, lc)
+                }
                 answer(lc, true)
             }
         }
@@ -121,7 +132,13 @@ class CompleteUnitsScreensTest : ScreenShots() {
     }
 
     @Test fun screens() {
-        for ((d, theme, font) in listOf(Triple(Device.SMALL, ThemeMode.LIGHT, 1f), Triple(Device.S24, ThemeMode.LIGHT, 1f), Triple(Device.S24, ThemeMode.DARK, 1f), Triple(Device.WIDE, ThemeMode.LIGHT, 1f), Triple(Device.SMALL, ThemeMode.LIGHT, 1.5f))) {
+        for ((d, theme, font) in listOf(
+            Triple(Device.SMALL, ThemeMode.LIGHT, 1f),
+            Triple(Device.S24, ThemeMode.LIGHT, 1f),
+            Triple(Device.S24, ThemeMode.DARK, 1f),
+            Triple(Device.WIDE, ThemeMode.LIGHT, 1f),
+            Triple(Device.SMALL, ThemeMode.LIGHT, 1.5f),
+        )) {
             val a = before(theme)
             a.finish(unit, listOf(0, 1, 2, 3))
             a.pathFocus = unit
@@ -130,13 +147,19 @@ class CompleteUnitsScreensTest : ScreenShots() {
             val lc = assertNotNull(a.lesson)
             while (a.screen == Screen.Lesson) {
                 val ex = lc.current
-                val name = when (ex) { is Ex.TextQuestion -> ex.q.kind; is Ex.Tip -> "culture"; else -> "text" }
+                val name = when (ex) {
+                    is Ex.TextQuestion -> ex.q.kind
+                    is Ex.Tip -> "culture"
+                    else -> "text"
+                }
                 device("complete-$name", d, theme, font) { LessonScreen(a, lc) }
                 if (ex is Ex.TextQuestion && ex.q.kind == ReadQuestion.TRUE_FALSE) {
                     lc.submit(true, soft = true)
                     device("complete-$name-after", d, theme, font) { LessonScreen(a, lc) }
                     lc.next()
-                } else answer(lc, true)
+                } else {
+                    answer(lc, true)
+                }
             }
             a.startLesson(unit, UnitSteps.WRITING)
             device("complete-write", d, theme, font) { LessonScreen(a, a.lesson!!) }
@@ -149,7 +172,13 @@ class CompleteUnitsScreensTest : ScreenShots() {
                 s.answer(if (s.idx % 3 == 0) "x" else s.questions[s.idx].answer)
             }
             // the same answers again: the first time the goal of the day covers the result
-            val again = ExamSession(a, null, s.questions, topic = unit).also { r -> r.started = true; s.answers.forEach { r.answer(it.given) } }
+            val again = ExamSession(a, null, s.questions, topic = unit).also { r ->
+                r.started = true
+                s.answers.forEach {
+                    r
+                        .answer(it.given)
+                }
+            }
             device("complete-test-result", d, theme, font) { ExamScreen(a, again) }
         }
     }

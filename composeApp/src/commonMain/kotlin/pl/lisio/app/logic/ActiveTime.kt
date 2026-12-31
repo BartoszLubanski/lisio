@@ -19,7 +19,9 @@ class ActiveTime(now: Long) {
         from = null
     }
 
-    fun resume(now: Long) { if (from == null) from = now }
+    fun resume(now: Long) {
+        if (from == null) from = now
+    }
 
     /** Whole seconds up to [now]. */
     fun seconds(now: Long): Int {
@@ -27,5 +29,7 @@ class ActiveTime(now: Long) {
         return (sum / 1000).toInt()
     }
 
-    companion object { const val STEP_MAX = 2 * 60 * 1000L }
+    companion object {
+        const val STEP_MAX = 2 * 60 * 1000L
+    }
 }

@@ -25,12 +25,28 @@ class ThemeContentColorTest {
 
     /** WCAG AA: 4.5 : 1 for every text color on the backgrounds it is used on (#187). */
     @Test fun textIsEasyToRead() {
-        fun contrast(a: Color, b: Color): Float { val (x, y) = listOf(a.luminance(), b.luminance()).sortedDescending(); return (x + 0.05f) / (y + 0.05f) }
+        fun contrast(a: Color, b: Color): Float {
+            val (x, y) = listOf(a.luminance(), b.luminance()).sortedDescending()
+            return (x + 0.05f) / (y + 0.05f)
+        }
         for (c in listOf(LightColors, DarkColors)) {
             val grounds = listOf(c.ground, c.surface)
             val pairs = listOf(c.text, c.muted, c.primaryText, c.okText, c.badText, c.blueText).flatMap { t -> grounds.map { t to it } } +
-                listOf(c.text to c.soft, c.muted to c.soft) + listOf(c.okLight, c.badLight, c.primaryLight, c.blueLight, c.goldLight, c.funBg).map { c.text to it } +
-                listOf(c.primaryDeep to c.primaryLight, c.okDeep to c.okLight, c.badDeep to c.badLight, c.blueDeep to c.blueLight, c.goldDeep to c.goldLight) +
+                listOf(c.text to c.soft, c.muted to c.soft) + listOf(
+                    c.okLight,
+                    c.badLight,
+                    c.primaryLight,
+                    c.blueLight,
+                    c.goldLight,
+                    c.funBg,
+                ).map { c.text to it } +
+                listOf(
+                    c.primaryDeep to c.primaryLight,
+                    c.okDeep to c.okLight,
+                    c.badDeep to c.badLight,
+                    c.blueDeep to c.blueLight,
+                    c.goldDeep to c.goldLight,
+                ) +
                 listOf(c.primary, c.ok, c.bad, c.blue).map { Color.White to it }
             for ((text, ground) in pairs) assertTrue(contrast(text, ground) >= 4.5f, "$text on $ground: ${contrast(text, ground)}")
         }

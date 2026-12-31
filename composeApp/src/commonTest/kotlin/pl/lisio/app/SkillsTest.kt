@@ -18,7 +18,10 @@ class SkillsTest {
     @Test fun everySkillHasItsOwnBox() {
         var st = AppState()
         var t = 0L
-        repeat(3) { st = Memory.answer(st, sent, Grade.GOOD, Effort.RECALL, t, Skill.HEAR).state; t += 40 * day }
+        repeat(3) {
+            st = Memory.answer(st, sent, Grade.GOOD, Effort.RECALL, t, Skill.HEAR).state
+            t += 40 * day
+        }
         assertEquals(3, box(st, sent, Skill.HEAR))
         assertEquals(0, box(st, sent, Skill.RECOGNISE), "writing down sounds does not prove the meaning")
         st = Memory.answer(st, sent, Grade.GOOD, Effort.RECALL, t, Skill.WRITE).state
@@ -39,7 +42,9 @@ class SkillsTest {
     }
 
     private fun review(st: AppState, key: String, audio: Boolean = true) =
-        ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(3)).let { f -> assertNotNull(f.adaptive(key)).kind to f.replaced.toList() }
+        ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(3)).let { f ->
+            assertNotNull(f.adaptive(key)).kind to f.replaced.toList()
+        }
 
     @Test fun reviewTrainsTheWeakestSkill() {
         var st = AppState()
@@ -74,7 +79,11 @@ class SkillsTest {
     }
 
     @Test fun sentenceIsRepeatedAfterTheSpeakerFirst() {
-        fun speak(st: AppState, audio: Boolean) = ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(1)).sentence(ExerciseKind.SPEAK, 0, course.units[0].sent[0]) as Ex.Speak
+        fun speak(st: AppState, audio: Boolean) = ExerciseFactory(course, st, audioOn = audio, now = 0, rnd = Random(1)).sentence(
+            ExerciseKind.SPEAK,
+            0,
+            course.units[0].sent[0],
+        ) as Ex.Speak
         var st = AppState()
         val first = speak(st, true)
         assertTrue(first.shadow && first.needsSpeaking() && first.effort == Effort.RECOGNITION)
@@ -88,7 +97,9 @@ class SkillsTest {
     }
 
     @Test fun wordsNotCaughtByRecognitionAreMarked() {
-        fun missed(target: String, heard: String, lang: LanguageProfile = EnglishProfile) = recognisedWords(target, heard, lang).filter { !it.second }.map { it.first }
+        fun missed(target: String, heard: String, lang: LanguageProfile = EnglishProfile) = recognisedWords(target, heard, lang)
+            .filter { !it.second }
+            .map { it.first }
         assertEquals(emptyList(), missed("I'm from Poland.", "I am from poland"))
         assertEquals(listOf("Poland."), missed("I'm from Poland.", "I'm from Holland tomorrow"))
         assertEquals(listOf("two"), missed("I have two brothers.", "I have too brothers"))

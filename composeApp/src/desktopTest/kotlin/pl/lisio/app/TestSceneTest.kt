@@ -24,9 +24,18 @@ class TestSceneTest {
         var x by mutableIntStateOf(0)
         TestScene(100, 100) {
             SideEffect { drawing += Thread.currentThread() }
-            Box(Modifier.offset(x.dp).size(10.dp).onLayoutRectChanged(throttleMillis = 0, debounceMillis = 20) { late += Thread.currentThread() })
+            Box(
+                Modifier.offset(x.dp).size(10.dp).onLayoutRectChanged(throttleMillis = 0, debounceMillis = 20) {
+                    late +=
+                        Thread.currentThread()
+                },
+            )
         }.use { scene ->
-            repeat(5) { x++; scene.render(it * 60_000_000L); Thread.sleep(60) }
+            repeat(5) {
+                x++
+                scene.render(it * 60_000_000L)
+                Thread.sleep(60)
+            }
         }
         assertTrue(late.isNotEmpty(), "there was late work")
         assertEquals(drawing.toSet(), late.toSet())

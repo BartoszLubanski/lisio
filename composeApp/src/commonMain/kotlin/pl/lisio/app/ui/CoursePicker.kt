@@ -1,15 +1,15 @@
 package pl.lisio.app.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -21,7 +21,10 @@ import pl.lisio.app.model.CourseInfo
 import pl.lisio.app.model.explainedIn
 import pl.lisio.app.resources.*
 
-/** Choice of a course when none is chosen: after the first start of an old version, or in a language without a course used before (ADR-0016). */
+/**
+ * Choice of a course when none is chosen: after the first start of an old version, or in a language without a
+ * course used before (ADR-0016).
+ */
 @Composable
 fun CoursePickerScreen(app: AppController) {
     PicturePage("countries", buttons = {}) {
@@ -40,17 +43,24 @@ fun SpokenLanguageChoice(app: AppController, onPick: (String) -> kotlin.Unit) {
     val shown = stringResource(Res.string.app_language)
     val option = @Composable { language: String, modifier: Modifier ->
         OptionCard(modifier, selected = shown == language, radius = 14.dp, onClick = { onPick(language) }) {
-            Row(Modifier.fillMaxHeight().heightIn(min = 48.dp).padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxHeight().heightIn(min = 48.dp).padding(horizontal = 9.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 LanguageFlag(language, 24.dp)
                 Spacer(Modifier.width(7.dp))
                 Text(LanguageNames.iSpeak(language), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 17.sp)
             }
         }
     }
-    if (LocalDensity.current.fontScale >= LARGE_FONT) Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-        app.learningLanguages.forEach { option(it, Modifier.fillMaxWidth().height(IntrinsicSize.Min)) }
-    } else Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(8.dp)) {
-        app.learningLanguages.forEach { option(it, Modifier.weight(1f).fillMaxHeight()) }
+    if (LocalDensity.current.fontScale >= LARGE_FONT) {
+        Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            app.learningLanguages.forEach { option(it, Modifier.fillMaxWidth().height(IntrinsicSize.Min)) }
+        }
+    } else {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(8.dp)) {
+            app.learningLanguages.forEach { option(it, Modifier.weight(1f).fillMaxHeight()) }
+        }
     }
 }
 
@@ -62,7 +72,12 @@ fun coursesToChoose(app: AppController): List<CourseInfo> = app.availableCourses
 @Composable
 fun CourseChoices(app: AppController) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        coursesToChoose(app).forEach { info -> CourseCard(app, info, selected = info.id == app.courseInfo.id && app.st.courseChosen) { app.switchCourse(info.id) } }
+        coursesToChoose(app).forEach { info ->
+            CourseCard(app, info, selected = info.id == app.courseInfo.id && app.st.courseChosen) {
+                app
+                    .switchCourse(info.id)
+            }
+        }
     }
 }
 
@@ -78,17 +93,37 @@ fun CourseCard(app: AppController, info: CourseInfo, selected: Boolean, onClick:
                     Text(LanguageNames.name(info.language), fontWeight = FontWeight.Black, autoSize = WholeWords(18.sp), fontSize = 18.sp)
                     if (info.beta || !info.visible) Pill(stringResource(Res.string.course_beta), C.PrimaryLight, C.PrimaryDeep)
                 }
-                Text(stringResource(Res.string.course_taught, LanguageNames.adverb(info.from)), color = C.Text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(
+                    stringResource(Res.string.course_taught, LanguageNames.adverb(info.from)),
+                    color = C.Text,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                )
                 Text(
                     info.unitsSoFar?.let { counted(Res.array.course_beta_units, it, it) }
                         ?: stringResource(Res.string.course_levels, info.ready(app.platform.debugBuild).joinToString(", ") { it.level }),
-                    color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                    color = C.Muted,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
                 )
-                if (info.beta) Text(stringResource(Res.string.course_beta_why), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp)
+                if (info.beta) {
+                    Text(
+                        stringResource(Res.string.course_beta_why),
+                        color = C.Muted,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        lineHeight = 17.sp,
+                    )
+                }
             }
             Spacer(Modifier.width(8.dp))
-            if (selected) Box(Modifier.size(28.dp).clip(CircleShape).background(C.Primary), contentAlignment = Alignment.Center) { LisIcon(LisIcons.Check, Color.White, 16.dp) }
-            else Box(Modifier.size(28.dp).clip(CircleShape).border(2.dp, C.Line, CircleShape))
+            if (selected) {
+                Box(Modifier.size(28.dp).clip(CircleShape).background(C.Primary), contentAlignment = Alignment.Center) {
+                    LisIcon(LisIcons.Check, Color.White, 16.dp)
+                }
+            } else {
+                Box(Modifier.size(28.dp).clip(CircleShape).border(2.dp, C.Line, CircleShape))
+            }
         }
     }
 }

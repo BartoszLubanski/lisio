@@ -21,7 +21,8 @@ class MatchRoundTest {
         val round = MatchRound(listOf("hello", "yes"))
         round.pickLeft("hello")
         assertEquals(Outcome.MISS, round.pickRight("yes"))
-        assertNull(round.left); assertNull(round.right)
+        assertNull(round.left)
+        assertNull(round.right)
         assertTrue(round.wasMissed("hello"))
         assertFalse(round.done)
         // pick order does not matter: right first, then left
@@ -33,7 +34,8 @@ class MatchRoundTest {
     @Test
     fun matchedItemsCannotBePickedAgain() {
         val round = MatchRound(listOf("hello", "yes"))
-        round.pickLeft("hello"); round.pickRight("hello")
+        round.pickLeft("hello")
+        round.pickRight("hello")
         assertEquals(Outcome.NONE, round.pickLeft("hello"))
         assertNull(round.left)
         assertEquals(1, round.matchedCount)

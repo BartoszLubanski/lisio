@@ -125,6 +125,7 @@ See the build and release chapter of the [wiki](docs/README.md) for environment 
 ## Definition of Done
 
 A change is done when:
+- [ ] a changed screen is intended, and its new reference picture is accepted (`python scripts/accept_screens.py`),
 - [ ] it builds (`assembleDebug`), all tests pass (`testAndroidHostTest`, `desktopTest`) and `detekt` finds nothing,
 - [ ] new domain logic has tests,
 - [ ] course content changes pass content validation,

@@ -113,4 +113,9 @@ tasks.withType<Test>().configureEach {
     maxHeapSize = "1g" // at the end every process joins its coverage with that of the others; with the default 512 MB it got lost
     // Screens are tested with the Polish texts. -PuiLanguage=en draws them in English, to look at the pictures in build/screens.
     systemProperty("user.language", providers.gradleProperty("uiLanguage").getOrElse("pl"))
+    // new reference pictures, or a comparison that was off before, make the tests run again (ReferenceScreensTest)
+    if (name == "desktopTest") {
+        inputs.files(fileTree("src/desktopTest/references")).withPropertyName("references").withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.property("comparesScreens", providers.environmentVariable("LISIO_REFERENCES").isPresent)
+    }
 }

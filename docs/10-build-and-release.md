@@ -89,7 +89,7 @@ Checks run in two places (#134):
 |---|---|---|---|
 | Code style and analysis | ubuntu-latest | `detekt` ([09](09-conventions-and-testing.md#1-code-style)); the findings are on the page of the run | ✅ |
 | Android tests and build | ubuntu-latest | `testAndroidHostTest` (includes content validation) → `assembleDebug` → debug APK as an artifact | ✅ |
-| Desktop tests and screenshots | ubuntu-latest | `desktopTest` with coverage: table on the page of the run, at least 90% of the domain ([09](09-conventions-and-testing.md#test-coverage)) → pictures of the app screens as the `screenshots` artifact, the report as `coverage` | ✅ |
+| Desktop tests and screenshots | ubuntu-latest | `desktopTest` with coverage: table on the page of the run, at least 90% of the domain ([09](09-conventions-and-testing.md#test-coverage)) → 30 screens compared with their [reference pictures](09-conventions-and-testing.md#reference-pictures-of-the-screens) → pictures of the app screens as the `screenshots` artifact, the report as `coverage` | ✅ |
 | Web build | ubuntu-latest | `wasmJsDevelopmentExecutableCompileSync`: finds compilation and linking errors of the web version | ✅ |
 | iOS tests and framework | macos-latest | `iosSimulatorArm64Test` → `linkDebugFrameworkIosSimulatorArm64` (the Xcode build follows once the project is in the repository) | off, started by hand |
 | Docs link check | ubuntu-latest | `python scripts/check_links.py` (relative links and anchors) | ✅ |

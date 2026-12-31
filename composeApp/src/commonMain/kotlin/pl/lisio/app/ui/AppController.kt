@@ -39,6 +39,7 @@ import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.resources.*
 import pl.lisio.app.sync.Sync
 import pl.lisio.app.sync.SyncStatus
+import kotlin.random.Random
 
 sealed class Screen {
     data object Home : Screen()
@@ -131,6 +132,8 @@ class AppController(
     val sync: Sync? = null,
     /** The levels below [loaded]. */
     earlier: List<Course> = emptyList(),
+    /** Every choice made by chance; a test gives a fixed one and gets the same tasks each time. */
+    val rnd: Random = Random.Default,
 ) {
     val ai = ClaudeClient { store.apiKey }
 
@@ -262,7 +265,7 @@ class AppController(
     /** AI features are postponed (ADR-0006): visible only in debug builds, hidden in releases. */
     val aiEnabled get() = platform.debugBuild
 
-    fun factory() = ExerciseFactory(known, st, audioOn, now())
+    fun factory() = ExerciseFactory(known, st, audioOn, now(), rnd)
 
     // ---------- progress ----------
     // [st] is the state in the middle of a change, see [reward]
@@ -434,7 +437,7 @@ class AppController(
             showToast(text(Res.string.toast_exam_locked, postponedCount()))
             return
         }
-        val questions = if (section == null) Exam.final(c) else Exam.section(c, section, audioOn)
+        val questions = if (section == null) Exam.final(c, rnd) else Exam.section(c, section, audioOn, rnd)
         exam = ExamSession(this, section, questions)
         screen = Screen.Exam
     }
@@ -442,7 +445,7 @@ class AppController(
     /** The test after a topic (#290). It counts as done whatever the result is: nothing waits for it. */
     private fun startTopicTest(ui: Int) {
         val c = course ?: return
-        exam = ExamSession(this, null, Exam.topic(c, ui, audioOn), topic = ui)
+        exam = ExamSession(this, null, Exam.topic(c, ui, audioOn, rnd), topic = ui)
         screen = Screen.Exam
     }
 
@@ -493,7 +496,7 @@ class AppController(
             return
         }
         // listening is the point of this session, even when it is switched off for lessons
-        val f = if (kind == SessionKind.CATCH_UP_LISTEN) ExerciseFactory(known, st, audioOn = true, now = now()) else factory()
+        val f = if (kind == SessionKind.CATCH_UP_LISTEN) ExerciseFactory(known, st, audioOn = true, now = now(), rnd = rnd) else factory()
         if (kind == SessionKind.PLACEMENT) {
             val test = PlacementTest(c.units.size)
             val first = f.placementQuestion(test.currentUnit, test.step)
@@ -520,7 +523,7 @@ class AppController(
             showToast(text(Res.string.toast_speed_locked, SpeedRound.MIN_WORDS))
             return
         }
-        speed = SpeedSession(known, SpeedRound.known(st, known))
+        speed = SpeedSession(known, SpeedRound.known(st, known), rnd)
         screen = Screen.Speed
     }
 

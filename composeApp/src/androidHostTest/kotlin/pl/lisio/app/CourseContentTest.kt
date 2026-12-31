@@ -404,8 +404,9 @@ class CourseContentTest {
                                 "bad options: $q",
                             )
                         }
-                        if (q.grammar?.kind == TypedGrammar.GAP) {
-                            assertTrue(q.grammar.a !in q.prompt.split(' ', '.', '?', ','), "'${q.prompt}' gives the answer away")
+                        val grammar = q.grammar
+                        if (grammar?.kind == TypedGrammar.GAP) {
+                            assertTrue(grammar.a !in q.prompt.split(' ', '.', '?', ','), "'${q.prompt}' gives the answer away")
                         }
                     }
                 }

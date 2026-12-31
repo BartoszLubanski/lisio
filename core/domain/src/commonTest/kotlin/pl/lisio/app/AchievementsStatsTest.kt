@@ -79,7 +79,7 @@ class AchievementsStatsTest {
         assertEquals(Stats.Category.SPEAKING, Stats.weakest(rates))
     }
 
-    private class MapStore(vararg entries: Pair<String, String>) : pl.lisio.app.platform.KeyValueStore {
+    private class MapStore(vararg entries: Pair<String, String>) : pl.lisio.app.data.KeyValueStore {
         val map = mutableMapOf(*entries)
         override fun getString(key: String) = map[key]
         override fun putString(key: String, value: String): Boolean {

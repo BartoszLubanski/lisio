@@ -22,7 +22,7 @@ Course content is app content, so it stays in the language the course is explain
 - Code of a course: the target language (`en`, `es`), and for a course not explained in Polish also the explanation language (`pl-en`), see `courseId()`. Content IDs, file names and keys of the progress start with it
 - Names of the fields say nothing about the language (#230): `text` is in the target language, `translation` in the explanation language
 - Loading: `App.kt` reads the chosen level and the levels below it (`CourseInfo.ready`) → `Json { ignoreUnknownKeys = true }` → `Course`
-- Models: [`model/Course.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/model/Course.kt)
+- Models: [`model/Course.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/model/Course.kt)
 - Levels: `CourseInfo.levels`. A level with `visible = false` is still being written and opens only in debug builds. How to add one: [11](11-guides.md#new-level-eg-a2)
 
 `ignoreUnknownKeys = true` means **new JSON fields do not break older app versions**. Content backward compatibility relies on this.
@@ -96,7 +96,7 @@ Course
 
 ### Allowed HTML in content fields
 
-The `body`, `mist.why`, `fun` and `tip` fields are rendered by `parseRich` ([`logic/Text.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Text.kt)). Only these are supported:
+The `body`, `mist.why`, `fun` and `tip` fields are rendered by `parseRich` ([`logic/Text.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/Text.kt)). Only these are supported:
 
 | Tag | Effect |
 |---|---|

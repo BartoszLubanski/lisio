@@ -5,11 +5,11 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import pl.lisio.app.data.AppState
+import pl.lisio.app.data.KeyValueStore
 import pl.lisio.app.data.LoadProblem
 import pl.lisio.app.data.SkillMem
 import pl.lisio.app.data.StateMigrations
 import pl.lisio.app.data.StateStorage
-import pl.lisio.app.platform.KeyValueStore
 import kotlin.test.*
 
 class StateStorageTest {

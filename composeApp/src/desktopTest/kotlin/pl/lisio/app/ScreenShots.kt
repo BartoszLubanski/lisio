@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Density
 import kotlinx.serialization.json.Json
 import org.jetbrains.skia.EncodedImageFormat
 import pl.lisio.app.account.AuthRepository
+import pl.lisio.app.data.KeyValueStore
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Effort
 import pl.lisio.app.logic.Ex

@@ -115,7 +115,7 @@ class EngineV2Test {
     @Test fun stateSavedBeforeV2StillLoads() {
         val old = """{"level":"A1","done":["A1|0|0"],""" +
             """"mem":{"w|A1|0|0":{"b":3,"due":5,"last":1,"n":4,"bad":1,"lastOk":true}},"xp":40,"streak":2}"""
-        val storage = object : pl.lisio.app.platform.KeyValueStore {
+        val storage = object : pl.lisio.app.data.KeyValueStore {
             override fun getString(key: String) = if (key == pl.lisio.app.data.StateStorage.KEY) old else null
             override fun putString(key: String, value: String) = true
             override fun remove(key: String) {}

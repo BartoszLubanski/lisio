@@ -4,15 +4,15 @@ This document describes **how the app turns content into lessons** and **how it 
 The current version is **engine v2** (2026-11-21). Rationale: [13](13-research.md), decision: [ADR-0009](adr/0009-learning-engine-v2.md).
 
 Code:
-- [`logic/Exercises.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Exercises.kt): steps and the lesson generator
-- [`logic/Memory.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Memory.kt): item memory and grades
-- [`logic/Journal.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Journal.kt): answer log and metrics
-- [`logic/Planner.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Planner.kt): daily planner
-- [`logic/Placement.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Placement.kt): placement test
-- [`logic/Streak.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/Streak.kt): streak, goal, streak freezes
-- [`logic/LessonState.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt): rules of a lesson (queue, hearts, repeats, end)
+- [`logic/Exercises.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/Exercises.kt): steps and the lesson generator
+- [`logic/Memory.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/Memory.kt): item memory and grades
+- [`logic/Journal.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/Journal.kt): answer log and metrics
+- [`logic/Planner.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/Planner.kt): daily planner
+- [`logic/Placement.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/Placement.kt): placement test
+- [`logic/Streak.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/Streak.kt): streak, goal, streak freezes
+- [`logic/LessonState.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt): rules of a lesson (queue, hearts, repeats, end)
 - [`ui/LessonController.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt): connects a lesson with memory, sounds and screens
-- Tests: [`EngineV2Test.kt`](../composeApp/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt), [`CourseContentTest.kt`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app/CourseContentTest.kt)
+- Tests: [`EngineV2Test.kt`](../core/domain/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt), [`CourseContentTest.kt`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app/CourseContentTest.kt)
   and one class per rule in `commonTest` ([09 §4](09-conventions-and-testing.md#4-testing))
 
 UI labels below are quoted in English; in the app they are Polish (e.g. "Learn" is „Ucz się”).

@@ -146,7 +146,8 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 |---|---|---|
 | Rules of a lesson as a pure state (`LessonState`), out of `LessonController`, + tests (#245) | M | ✅ |
 | Immutable state, observed instead of the `Store.version` counter (#254, #256, #258, #260) | L | ✅ |
-| ViewModels per screen; screens without `AppController`; `Navigator` | L | ⬜ |
+| Learning rules, course model and saved state in a module of their own, `:core:domain` ([ADR-0017](adr/0017-gradle-modules.md), #322) | M | ✅ |
+| ViewModels per screen; screens without `AppController`; `Navigator` (#321) | L | ⬜ |
 | SQLDelight (Android, iOS, JVM, web) behind asynchronous repositories; answer log in a `review_log` table ([ADR-0008](adr/0008-data-persistence.md)) | L | ⬜ |
 | `enum ExerciseKind` instead of strings (#247) | S | ✅ |
 | `kotlinx-datetime` + `Clock` | S | ⬜ |

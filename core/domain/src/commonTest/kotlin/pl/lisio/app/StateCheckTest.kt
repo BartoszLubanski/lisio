@@ -1,8 +1,8 @@
 package pl.lisio.app
 
 import pl.lisio.app.data.*
+import pl.lisio.app.data.KeyValueStore
 import pl.lisio.app.logic.Memory
-import pl.lisio.app.platform.KeyValueStore
 import kotlin.test.*
 
 /** Saved values out of range must never crash the app (#171). */

@@ -40,14 +40,15 @@ internal fun TypeEx(app: AppController, lc: LessonController, ex: Ex.Type, foote
     var input by remember { mutableStateOf(TextFieldValue("")) }
     val text = input.text
     var hint by remember { mutableStateOf<UiText?>(null) } // second chance: hint for an almost correct answer
+    val context = ex.context
     if (ex.dictation) {
         Tag(stringResource(Res.string.tag_listening), C.BlueText)
         Title(stringResource(Res.string.ex_dictation_title))
         ListenButtons(app, ex.w.text)
-    } else if (ex.context != null) {
+    } else if (context != null) {
         Title(stringResource(Res.string.ex_context_title))
-        FoxBubble(ex.context.translation)
-        val sentence = gapped(ex.context.text, ex.w.text)
+        FoxBubble(context.translation)
+        val sentence = gapped(context.text, ex.w.text)
         Text(
             sentence,
             fontSize = 21.sp,

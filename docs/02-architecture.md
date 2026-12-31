@@ -27,14 +27,24 @@ Versions live in [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
 
 ### Structure
 
-Two Gradle modules (#151):
+Three Gradle modules (#151, #322):
 
-- `:composeApp`: all the code, shared by Android, iOS, desktop and web. For Android it is a library (namespace `pl.lisio.app.shared`).
+- `:core:domain`: how the app teaches: the model of a course, the learning rules, the saved progress with its migrations. Pure Kotlin for all
+  platforms. It has no dependency on Compose, Ktor or a platform, so code that needs them does not compile there.
+- `:composeApp`: the rest of the shared code: screens, account, sync, and the platforms. For Android it is a library (namespace `pl.lisio.app.shared`).
 - `:androidApp`: the Android application and nothing else: `MainActivity`, launcher icon, theme, `applicationId` and version.
   AGP 9 does not allow the application plugin in a multiplatform module. The other platforms do not need such a module.
 
 ```
 androidApp/src/main/            MainActivity, launcher icon, theme, application manifest
+core/domain/src/
+├─ commonMain/kotlin/pl/lisio/app/
+│  ├─ model/                    content models, course catalog, content IDs and the content validator
+│  ├─ data/                     AppState (all progress), migrations, merging of two devices, KeyValueStore (what the storage has to offer)
+│  └─ logic/                    the learning engine:
+│                               Exercises (steps, lesson generator), LessonState (rules of a lesson), Memory, Skill, Planner,
+│                               Journal, Placement, Exam, Mastery, Streak, SentenceCheck, Mistakes, OwnText, Situations…
+└─ commonTest/                  rules: memory, planner, answer checking, migrations, merging…
 composeApp/src/
 ├─ commonMain/
 │  ├─ composeResources/files/   courses (en-a1.json, en-a2.json, es-a1.json, pl-en-a1.json; 35–600 KB each),
@@ -42,13 +52,9 @@ composeApp/src/
 │  ├─ composeResources/values/, values-pl/   UI strings in English and Polish
 │  └─ kotlin/pl/lisio/app/
 │     ├─ App.kt                 entry point: course loading, main screen switch, toast
-│     ├─ model/                 content models, course catalog, content IDs and the content validator
-│     ├─ data/                  AppState (all progress), Store (saving), migrations, merging of two devices
+│     ├─ data/                  Store: the newest progress as Compose state, and saving it
 │     ├─ account/               AuthRepository (optional account) and its Firebase implementation
 │     ├─ sync/                  Sync, SyncRepository and its Firestore implementation
-│     ├─ logic/                 the learning engine, without UI and platform:
-│     │                         Exercises (steps, lesson generator), LessonState (rules of a lesson), Memory, Skill, Planner,
-│     │                         Journal, Placement, Exam, Mastery, Streak, SentenceCheck, Mistakes, OwnText, Situations…
 │     ├─ ai/                    Claude API client and prompts (postponed)
 │     ├─ platform/              platform service interfaces (PlatformServices, Tts, …)
 │     └─ ui/                    AppController, LessonController, screens, components, theme
@@ -56,7 +62,7 @@ composeApp/src/
 ├─ iosMain/                     MainViewController, IosServices
 ├─ desktopMain/                 window, DesktopServices, system voices, one-window lock
 ├─ wasmJsMain/                  main.kt, WebServices, sign-in form of the page, index.html
-├─ commonTest/                  rules: memory, planner, answer checking, migrations, merging… (run on two JVMs)
+├─ commonTest/                  the course of a speed round and a conversation, contrast of the theme, voices, page history
 ├─ androidHostTest/             the real courses, pictures and strings; Android voices and reminders
 └─ desktopTest/                 screens drawn off-screen, accessibility, account and sync against a fake server
 iosApp/iosApp/                  Swift files (no Xcode project)
@@ -86,7 +92,7 @@ flowchart TD
 ```
 
 - **`AppController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/AppController.kt)) ties everything together: the course, `Store`, the AI client, platform services, navigation (`Screen`, `Tab`), toast, progress counters and lesson start.
-- **`LessonState`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt)) holds the rules of a single lesson: step queue, hearts, repeating failed tasks, skipping, the end. It is immutable, and every rule is a function that returns the next state.
+- **`LessonState`** ([file](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt)) holds the rules of a single lesson: step queue, hearts, repeating failed tasks, skipping, the end. It is immutable, and every rule is a function that returns the next state.
 - **`LessonController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt)) connects it with memory, the answer log, sounds, XP and the result screen.
 - **Compose state** is `mutableStateOf` fields in the controllers. `Store.state` is one too, so Compose draws a screen again when the progress changes (#260). `AppState` and the records inside it are immutable: a screen changes a setting with `store.update { it.copy(goal = 30) }`, and every rule (`Memory`, `Streak`, `Exam`…) returns the next state, or `Changed(state, result)` when it has more to say. A state in a local variable is a snapshot: read `app.st` again after a change.
 - **Long lists** are lazy (`ListTab` in `HomeScreen.kt`), because a decoded picture takes about 1 MB. Filter the data before the list is built. Never leave a composable loop early (`return@forEach`) for hidden rows: the state of the rows gets mixed up and the app crashes (#216).
@@ -102,7 +108,7 @@ flowchart TD
 
 - ✅ **All code is common**, and platform differences are hidden behind a single `PlatformServices` interface ([ADR-0003](adr/0003-platform-services.md)).
 - ✅ **Content as data** (JSON), so a new level needs no new code ([ADR-0002](adr/0002-content-as-bundled-json.md)).
-- ✅ **Pure logic in `logic/`**: `Memory`, `Text` and mostly `ExerciseFactory` do not depend on the UI and are testable.
+- ✅ **Pure rules in `:core:domain`**: they do not know the UI, the network or the platform, and the compiler guards it.
 - ✅ **Injected time** (`nowMillis()`, `tzOffsetMillis()`) and randomness (`Random` in `ExerciseFactory`), so tests can be deterministic.
 - ✅ **Simplicity**: no frameworks you need to learn to understand the code.
 
@@ -249,11 +255,11 @@ class AppGraph(platform: PlatformServices) {
 }
 ```
 
-We consider Koin only when `AppGraph` exceeds about 30 dependencies or Gradle modules appear ([ADR-0007](adr/0007-state-and-presentation.md)).
+We consider Koin only when `AppGraph` exceeds about 30 dependencies ([ADR-0007](adr/0007-state-and-presentation.md), [ADR-0017](adr/0017-gradle-modules.md)).
 
-### Dependency rules (checked in code review, later with a Konsist test)
+### Dependency rules (the first one is checked by the compiler, the others in code review)
 
-1. `domain` imports nothing outside `kotlin.*`, `kotlinx.coroutines.*`, `kotlinx.serialization.*` and `kotlinx.datetime.*`.
+1. `:core:domain` imports nothing outside `kotlin.*`, `kotlinx.coroutines.*`, `kotlinx.serialization.*` and `kotlinx.datetime.*`.
 2. `feature.a` does not import `feature.b`. Shared things go to `domain` or `designsystem`.
 3. Composables do not call repositories or platform services directly, only through the ViewModel.
 4. Nothing outside `data` knows the content JSON format or the state storage format.
@@ -264,28 +270,20 @@ We consider Koin only when `AppGraph` exceeds about 30 dependencies or Gradle mo
 
 ---
 
-## 3. Gradle modules: when to split
+## 3. Gradle modules
 
-**For now the shared code stays in a single module** organized into packages as above (`:androidApp` holds no logic). Splitting costs configuration and build time.
+The split goes layer by layer ([ADR-0017](adr/0017-gradle-modules.md), plan in #321). Desktop and web need no modules of their own: they are targets of `:composeApp`.
 
-We split when **any** of these happens: the code exceeds about 15k lines; an incremental build takes more than 30 s; a second consumer of the code appears (content tool, AI server).
-The first limit is almost reached (14,600 lines). The packages do not have the boundaries of the target split yet, so look at it together with step 8 of the plan below, not before.
-Desktop and web do not need separate modules: they are additional targets of the same `:composeApp` module.
+| Module | Contains | State |
+|---|---|---|
+| `:androidApp` | the Android application | ✅ |
+| `:composeApp` | screens, `AppGraph`, the four platforms | ✅ |
+| `:core:domain` | course model, learning rules, saved state with migrations; no Compose, no network | ✅ #322 |
+| `:core:data` | progress as a repository, account, sync | planned |
+| `:core:designsystem` | theme and components | planned |
+| `:server`, `:core:ai-contract` | AI proxy server and what it shares with the app | only when AI comes back ([06](06-ai.md)) |
 
-Target split:
-
-```
-:androidApp            Android application (exists)
-:composeApp            app assembly (Android, iOS, desktop, web), AppGraph
-:core:domain           pure Kotlin (KMP, no Compose)
-:core:data             repositories, persistence, migrations
-:core:designsystem     theme and components
-:core:content-model    content DTOs, shared with the validation tool
-:core:ai-contract      AI request/response DTOs, shared with the server
-:feature:home  :feature:lesson  :feature:practice  :feature:ai  :feature:profile
-:server                AI proxy server (future; or the backend's server functions)
-:tools:content         CLI: content validation, merging, reports
-```
+A module per feature, or for a tool that checks courses outside the app, comes only when something needs it.
 
 ---
 
@@ -302,6 +300,7 @@ Every step leaves a working app. Details and status are in [12](12-roadmap-and-t
 | 5 | ✅ Desktop target + `DesktopServices` + wide window layout | — | 2 |
 | 6 | ✅ Rules of a lesson (`LessonState`) out of `LessonController` + tests (#245) | A3 | 3 |
 | 7 | ✅ Immutable state: the records in it (#254), every change through `Store.update` (#256), `AppState` itself (#258), observed instead of a counter (#260) | A4 | 3 |
+| 7a | ✅ The domain as a module, `:core:domain` (#322) | — | 3 |
 | 8 | ViewModels per screen with a `StateFlow<UiState>`; screens without `AppController`; `Navigator` | A2, A10 | 3 |
 | 9 | SQLDelight + answer log ([ADR-0008](adr/0008-data-persistence.md)) behind **asynchronous** repositories (`suspend` / `Flow`) | A5, A11 | 3 |
 | 10 | ✅ Exercise kinds as an enum (#247); UI strings in resources (#6) | A8, A9 | 3 |

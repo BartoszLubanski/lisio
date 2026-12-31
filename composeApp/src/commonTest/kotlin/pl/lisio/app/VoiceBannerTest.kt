@@ -1,8 +1,8 @@
 package pl.lisio.app
 
 import pl.lisio.app.data.AppState
-import pl.lisio.app.logic.showVoiceBanner
 import pl.lisio.app.platform.VoiceStatus
+import pl.lisio.app.ui.showVoiceBanner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

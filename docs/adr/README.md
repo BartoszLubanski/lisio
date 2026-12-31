@@ -36,3 +36,4 @@ Six months later it explains **why** something is done the way it is.
 | [0014](0014-minimum-system-versions.md) | Minimum system versions: few and recent | Accepted |
 | [0015](0015-interface-languages.md) | Interface languages, and courses for speakers of other languages | Accepted, partly replaced by 0016 |
 | [0016](0016-language-to-learn-in.md) | The language you learn in decides the interface and the courses | Accepted |
+| [0017](0017-gradle-modules.md) | Gradle modules: the domain first, features stay packages | Accepted |

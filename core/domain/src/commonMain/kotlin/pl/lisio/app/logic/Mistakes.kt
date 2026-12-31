@@ -48,7 +48,7 @@ enum class MistakeType(val code: String) {
  * Only one difference at a time and only patterns that leave no doubt: everything else stays unknown (null),
  * because a wrong explanation is worse than none.
  */
-internal object Mistakes {
+object Mistakes {
     /** From this many mistakes of one type among the last [WINDOW] answers on, the app suggests practising it. */
     const val REPEATS = 3
     const val WINDOW = 150

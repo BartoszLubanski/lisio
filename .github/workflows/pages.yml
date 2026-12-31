@@ -40,7 +40,7 @@ jobs:
           cache-provider: basic
 
       - name: Compile
-        run: ./gradlew :composeApp:desktopTestClasses --stacktrace
+        run: ./gradlew desktopTestClasses --stacktrace
 
       # The compilers keep several GB for the next build. The tests need them: a machine without memory is shut down by GitHub.
       - name: Free the memory of the compilers

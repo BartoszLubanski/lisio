@@ -12,7 +12,7 @@ is platform-independent. The UI consists mostly of custom components (3D buttons
 
 - Kotlin Multiplatform for all logic **and** Compose Multiplatform for all UI (`commonMain`).
 - Platform code limited to system services ([ADR-0003](0003-platform-services.md)) and entry points (`MainActivity`, `MainViewController`).
-- One Gradle module until the conditions for splitting are met ([02 §3](../02-architecture.md#3-gradle-modules-when-to-split)).
+- One Gradle module until the conditions for splitting are met ([02 §3](../02-architecture.md#3-gradle-modules)).
 
 ## Consequences
 

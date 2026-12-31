@@ -16,7 +16,7 @@ plugins {
 detekt {
     source.setFrom(
         fileTree(rootDir) {
-            include("composeApp/src/**/*.kt", "androidApp/src/**/*.kt", "**/*.gradle.kts")
+            include("composeApp/src/**/*.kt", "androidApp/src/**/*.kt", "core/*/src/**/*.kt", "**/*.gradle.kts")
             exclude("**/build/**")
         },
     )

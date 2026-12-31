@@ -40,6 +40,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.domain)
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
@@ -92,7 +93,9 @@ compose.resources {
 }
 
 // Test coverage (#138), measured on the desktop, where both the shared tests and those of the screens run.
-// "domain" is the code without screens and platforms: at least 90% of its lines have to be covered (96.8% in December 2026).
+// "domain" is the code without screens and platforms, here and in :core:domain: at least 90% of its lines have to be covered
+// (96.8% in December 2026).
+dependencies { kover(projects.core.domain) }
 kover {
     currentProject {
         instrumentation { disabledForTestTasks.add("testAndroidHostTest") }

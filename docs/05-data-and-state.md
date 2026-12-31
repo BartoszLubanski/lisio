@@ -2,7 +2,7 @@
 
 ## 1. What we store today
 
-All progress and settings form a single `AppState` object ([`data/AppState.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/data/AppState.kt)),
+All progress and settings form a single `AppState` object ([`data/AppState.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/data/AppState.kt)),
 saved as JSON under the key **`lisio-state-v1`** in the platform's key-value store:
 
 | Platform | Store | File / domain |

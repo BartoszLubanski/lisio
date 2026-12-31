@@ -208,14 +208,15 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
                 if (t.skill == Exam.LISTEN) DialoguePlayer(app, s, t) else ReadingText(t)
                 Spacer(Modifier.height(18.dp))
             }
+            val grammar = q.grammar
             when {
-                q.grammar != null -> {
+                grammar != null -> {
                     Title(
-                        stringResource(if (q.skill == ExamSkill.VOCABULARY) Res.string.exam_missing_word else grammarTitle(q.grammar.kind)),
+                        stringResource(if (q.skill == ExamSkill.VOCABULARY) Res.string.exam_missing_word else grammarTitle(grammar.kind)),
                     )
                     BigPrompt(q.prompt, isSpeakableQuestion(q.prompt, app.lang))
-                    if (q.grammar.translation.isNotEmpty()) {
-                        Text(q.grammar.translation, Modifier.padding(bottom = 16.dp), color = C.Muted, fontWeight = FontWeight.Bold)
+                    if (grammar.translation.isNotEmpty()) {
+                        Text(grammar.translation, Modifier.padding(bottom = 16.dp), color = C.Muted, fontWeight = FontWeight.Bold)
                     }
                 }
                 q.task != null || q.skill == ExamSkill.GRAMMAR -> Title(
@@ -285,9 +286,10 @@ private fun ExamQuestionView(app: AppController, s: ExamSession, onClose: () -> 
     }
     LaunchedEffect(s.idx) {
         // reading aloud can be switched off, a question that can only be heard still plays
-        if (q.audio != null && !app.platform.screenReader && (app.audioOn || (q.byEar && app.platform.tts.available))) {
+        val audio = q.audio
+        if (audio != null && !app.platform.screenReader && (app.audioOn || (q.byEar && app.platform.tts.available))) {
             delay(300)
-            app.platform.tts.speak(q.audio)
+            app.platform.tts.speak(audio)
         }
     }
 }

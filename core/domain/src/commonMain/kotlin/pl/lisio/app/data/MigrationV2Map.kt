@@ -6,7 +6,7 @@ package pl.lisio.app.data
  * Index = unit position in A1; inside: words, sentences and grammar questions in their file order.
  */
 @Suppress("MaxLineLength")
-internal object MigrationV2Map {
+object MigrationV2Map {
     class UnitIds(val unit: String, val words: List<String>, val sentences: List<String>, val grammar: List<String>)
 
     val A1: List<UnitIds> = listOf(

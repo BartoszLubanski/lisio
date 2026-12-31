@@ -37,6 +37,17 @@ object CourseCatalog {
         CourseInfo("pl", listOf(LevelFile("A1", "files/pl-en-a1.json")), from = "en", beta = true, unitsSoFar = 3), // a pilot (#232)
     )
 
+    /** Levels that are not written yet, in the order of the list (ADR-0018). A finished one moves to [all] and its plan is deleted. */
+    val planned: List<PlannedLevel> = listOf(
+        PlannedLevel("en", "B1"),
+        PlannedLevel("de", "A1"),
+        PlannedLevel("fr", "A1"),
+        PlannedLevel("pl", "A1", from = "en", ready = 3),
+        PlannedLevel("es", "A1", from = "en"),
+        PlannedLevel("de", "A1", from = "en"),
+        PlannedLevel("fr", "A1", from = "en"),
+    )
+
     val default: CourseInfo get() = all.first()
     val visible: List<CourseInfo> get() = all.filter { it.visible }
 

@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import pl.lisio.app.model.CourseInfo
 
 // Flags of languages, drawn here because Windows has no flag emoji (#286). They only decorate: the text next to them says the same.
 
@@ -26,6 +25,7 @@ object Flags {
     private val White = Color(0xFFFDFBF6)
     private val Yellow = Color(0xFFF2BE3B)
     private val Navy = Color(0xFF2C4380)
+    private val Black = Color(0xFF2B2733)
 
     private val drawings: Map<String, DrawScope.(Rect) -> kotlin.Unit> = mapOf(
         "pl" to { a ->
@@ -35,6 +35,16 @@ object Flags {
         "es" to { a ->
             band(a, Red, 0f, 1f)
             band(a, Yellow, .25f, .75f)
+        },
+        "de" to { a ->
+            band(a, Black, 0f, 1f)
+            band(a, Red, 1 / 3f, 1f)
+            band(a, Yellow, 2 / 3f, 1f)
+        },
+        "fr" to { a ->
+            band(a, White, 0f, 1f)
+            drawRect(Navy, a.topLeft, Size(a.width / 3, a.height))
+            drawRect(Red, Offset(a.left + a.width * 2 / 3, a.top), Size(a.width / 3, a.height))
         },
         "en" to { a ->
             band(a, Navy, 0f, 1f)
@@ -83,15 +93,15 @@ fun LanguageFlag(language: String, width: Dp) {
  * colour below, it separates the two.
  */
 @Composable
-fun CourseFlag(info: CourseInfo, width: Dp, ground: Color) {
+fun CourseFlag(language: String, from: String, width: Dp, ground: Color) {
     val edge = flagEdge
     Canvas(Modifier.size(width, width * .86f)) {
         val one = Size(size.width * .73f, size.width * .73f * RATIO)
         val front = Rect(Offset(size.width - one.width, size.height - one.height), one)
         with(Flags) {
-            flag(info.from, Rect(Offset.Zero, one), edge)
+            flag(from, Rect(Offset.Zero, one), edge)
             drawPath(outline(front), ground, style = Stroke(size.width * .08f))
-            flag(info.language, front, edge)
+            flag(language, front, edge)
         }
     }
 }

@@ -24,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import pl.lisio.app.model.CourseCatalog
+import pl.lisio.app.model.PlannedLevel
 import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.resources.*
 
@@ -187,6 +189,10 @@ fun LevelSheet(app: AppController, onClose: () -> kotlin.Unit) = Sheet(onClose) 
 
 @Composable
 internal fun ColumnScope.LevelCard(app: AppController, onClose: () -> kotlin.Unit) {
+    fun openPlan(plan: PlannedLevel) {
+        onClose()
+        app.nav.open(Screen.Plan(plan))
+    }
     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(20.dp)) {
         if (app.availableCourses.size > 1) {
             Text(
@@ -196,6 +202,7 @@ internal fun ColumnScope.LevelCard(app: AppController, onClose: () -> kotlin.Uni
                 modifier = Modifier.asHeading().padding(bottom = 10.dp),
             )
             CourseChoices(app)
+            PlannedCourses { openPlan(it) }
             Spacer(Modifier.height(18.dp))
         }
         Text(
@@ -207,13 +214,15 @@ internal fun ColumnScope.LevelCard(app: AppController, onClose: () -> kotlin.Uni
         LEVELS.forEach { level ->
             val on = level.id == app.st.level
             val ready = level.id in app.levels
+            val plan = CourseCatalog.planned.firstOrNull { !ready && it.course == app.courseInfo.id && it.level == level.id }
             Row(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp)
                     .clip(RoundedCornerShape(14.dp))
                     .background(if (on) C.PrimaryLight else Color.Transparent)
-                    .clickable(enabled = ready, role = Role.RadioButton) {
+                    .clickable(enabled = ready || plan != null, role = if (plan == null) Role.RadioButton else Role.Button) {
+                        if (plan != null) return@clickable openPlan(plan)
                         app.store.update { it.withLevel(level.id) }
                         onClose()
                     }.semantics {
@@ -246,6 +255,7 @@ internal fun ColumnScope.LevelCard(app: AppController, onClose: () -> kotlin.Uni
                     LisIcon(LisIcons.Check, C.OkText, 22.dp)
                 } else if (!ready) {
                     Text(stringResource(Res.string.level_soon), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    if (plan != null) LisIcon(LisIcons.ChevronRight, C.Muted, 20.dp)
                 }
             }
         }

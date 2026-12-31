@@ -68,7 +68,7 @@ Consequences:
 - English A1 and A2 in depth, what is left: common words still missing, a check against public requirements (#288).
 - The account for everybody, after the privacy policy (#221); usage statistics with consent (#295, proposed).
 - The release on Google Play, the Xcode project for iOS ([12](12-roadmap-and-tech-debt.md)).
-- English B1, the rest of Polish A1 for English speakers, more languages.
+- Eight courses: English up to B1 for Polish speakers; Spanish, German and French at A1 for Polish and for English speakers; Polish A1 for English speakers. The app already shows the topics of those not written yet ([ADR-0018](adr/0018-planned-courses.md)).
 - Downloadable content packs ([03](03-course-content.md#46-word-pictures)).
 
 ### Not doing (for now)

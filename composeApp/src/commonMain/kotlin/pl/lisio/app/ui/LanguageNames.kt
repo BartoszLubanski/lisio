@@ -16,6 +16,8 @@ object LanguageNames {
     private val forms = mapOf(
         "en" to Forms(Res.string.lang_en_name, Res.string.lang_en_adverb, Res.string.lang_en_genitive),
         "es" to Forms(Res.string.lang_es_name, Res.string.lang_es_adverb, Res.string.lang_es_genitive),
+        "de" to Forms(Res.string.lang_de_name, Res.string.lang_de_adverb, Res.string.lang_de_genitive),
+        "fr" to Forms(Res.string.lang_fr_name, Res.string.lang_fr_adverb, Res.string.lang_fr_genitive),
         "pl" to Forms(Res.string.lang_pl_name, Res.string.lang_pl_adverb, Res.string.lang_pl_genitive),
     )
 

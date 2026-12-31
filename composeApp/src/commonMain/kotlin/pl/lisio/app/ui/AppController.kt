@@ -36,6 +36,7 @@ import pl.lisio.app.logic.UnitSteps
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.model.CourseInfo
+import pl.lisio.app.model.PlannedLevel
 import pl.lisio.app.model.explainedIn
 import pl.lisio.app.platform.PlatformServices
 import pl.lisio.app.resources.*
@@ -59,6 +60,9 @@ sealed class Screen {
     data object RealLife : Screen()
     data object Speed : Screen()
     data object CourseMap : Screen()
+
+    /** What a course that is not written yet will teach. */
+    data class Plan(val level: PlannedLevel) : Screen()
     data object Stats : Screen()
     data object Achievements : Screen()
 

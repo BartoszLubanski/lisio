@@ -123,6 +123,7 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | Polish A1 for English speakers, plan and pilot of three units (#232) | L | ✅ as beta |
 | One choice of the language to learn in, for the interface and the courses; the pilot offered as beta (#284) | M | ✅ |
 | One screen to choose a course, with flags of both its languages (#286) | S | ✅ |
+| Planned courses shown as plans, without lessons ([ADR-0018](adr/0018-planned-courses.md), #335) | S | ✅ |
 | Polish A1 for English speakers, units 4–48 ([plan](03-course-content.md#polish-a1-for-english-speakers)) | L | ⬜ paused, English comes first (#288) |
 
 ## Stage 2: Desktop

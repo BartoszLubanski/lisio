@@ -1,0 +1,62 @@
+{"sections": [
+  {"title": "A1.1 · First steps", "units": [
+    {"title": "Greetings", "topic": "Bonjour, salut, au revoir, and tu or vous", "cover": "greetings"},
+    {"title": "About me", "topic": "je suis, je m'appelle: the first verbs", "cover": "about-me"},
+    {"title": "Numbers", "topic": "0 to 20, and j'ai vingt ans", "cover": "numbers"},
+    {"title": "In class", "topic": "Rescue phrases, and how French is read", "cover": "in-class"},
+    {"title": "Countries and languages", "topic": "français, française: masculine and feminine", "cover": "countries"},
+    {"title": "Family", "topic": "le, la, les: every noun has a gender", "cover": "family"},
+    {"title": "My relatives", "topic": "mon, ma, mes: three words for “my”", "cover": "relatives"},
+    {"title": "Colours", "topic": "une voiture rouge: the colour comes after", "cover": "colours"}
+  ]},
+  {"title": "A1.2 · My world", "units": [
+    {"title": "At home", "topic": "il y a: there is and there are", "cover": "home"},
+    {"title": "In the flat", "topic": "un, une, des, and pas de", "cover": "flat"},
+    {"title": "Animals", "topic": "Plurals you see but do not hear", "cover": "animals"},
+    {"title": "Food and drink", "topic": "du, de la, des: some of it", "cover": "food"},
+    {"title": "In a café", "topic": "je voudrais: ordering politely", "cover": "cafe"},
+    {"title": "Clothes", "topic": "ce, cette, ces: this and these", "cover": "clothes"},
+    {"title": "The body", "topic": "J'ai mal à la tête: what hurts", "cover": "body"},
+    {"title": "Numbers up to a thousand", "topic": "soixante-dix is sixty-ten", "cover": "big-numbers"}
+  ]},
+  {"title": "A1.3 · Every day", "units": [
+    {"title": "Telling the time", "topic": "Quelle heure est-il ? What time is it?", "cover": "time"},
+    {"title": "My day", "topic": "je me lève: reflexive verbs", "cover": "my-day"},
+    {"title": "Important verbs", "topic": "aller, faire, prendre, venir", "cover": "verbs"},
+    {"title": "Days and months", "topic": "le lundi, en mai, à huit heures", "cover": "days"},
+    {"title": "My week", "topic": "toujours, souvent, ne… jamais", "cover": "my-week"},
+    {"title": "Chores", "topic": "je dois, il faut: having to", "cover": "chores"},
+    {"title": "Hobbies and sport", "topic": "jouer au football, faire du vélo", "cover": "hobbies"},
+    {"title": "The weather", "topic": "il fait beau, il pleut", "cover": "weather"}
+  ]},
+  {"title": "A1.4 · Among people", "units": [
+    {"title": "Friends", "topic": "le, la, les: him, her, them", "cover": "friends"},
+    {"title": "Making plans", "topic": "pouvoir and vouloir: can and want", "cover": "plans"},
+    {"title": "Phone and internet", "topic": "Three ways to ask a question", "cover": "phone-internet"},
+    {"title": "Joining sentences", "topic": "et, mais, parce que, donc", "cover": "joining"},
+    {"title": "Shopping", "topic": "C'est combien ? Prices and paying", "cover": "shopping"},
+    {"title": "At the grocery shop", "topic": "un kilo de, une bouteille de, beaucoup de", "cover": "grocery"},
+    {"title": "In a restaurant", "topic": "je vais prendre…: ordering", "cover": "restaurant"},
+    {"title": "Birthdays", "topic": "son, sa, ses: “his” and “her” are the same", "cover": "birthday"}
+  ]},
+  {"title": "A1.5 · Out and about", "units": [
+    {"title": "Finding the way", "topic": "Tournez à gauche: telling somebody what to do", "cover": "directions"},
+    {"title": "In the city", "topic": "au, à la, du, de la: to and from", "cover": "city"},
+    {"title": "Travel", "topic": "en France, au Portugal, à Paris", "cover": "travel"},
+    {"title": "Holidays", "topic": "je vais partir: the near future", "cover": "holiday-plans"},
+    {"title": "In a hotel", "topic": "Booking, questions and problems", "cover": "hotel"},
+    {"title": "Jobs", "topic": "Je suis professeur: no article before a job", "cover": "jobs"},
+    {"title": "At work", "topic": "savoir or connaître? Two verbs for “know”", "cover": "at-work"},
+    {"title": "At the doctor's", "topic": "depuis: since when and how long", "cover": "at-the-doctor"}
+  ]},
+  {"title": "A1.6 · Stories", "units": [
+    {"title": "Feelings", "topic": "avoir faim, avoir peur: feelings you “have”", "cover": "feelings"},
+    {"title": "Nature", "topic": "plus grand que, aussi grand que: comparing", "cover": "nature"},
+    {"title": "Yesterday", "topic": "j'ai mangé: the past with avoir", "cover": "yesterday"},
+    {"title": "What did you do?", "topic": "je suis allé, je suis allée: the past with être", "cover": "what-you-did"},
+    {"title": "Memories", "topic": "vu, fait, pris: irregular forms", "cover": "memories"},
+    {"title": "Childhood", "topic": "c'était, il y avait: how things were", "cover": "childhood"},
+    {"title": "My story", "topic": "d'abord, puis, enfin: telling it in order", "cover": "my-story"},
+    {"title": "Dreams and plans", "topic": "j'aimerais, j'espère: I would like, I hope", "cover": "future"}
+  ]}
+]}

@@ -37,3 +37,4 @@ Six months later it explains **why** something is done the way it is.
 | [0015](0015-interface-languages.md) | Interface languages, and courses for speakers of other languages | Accepted, partly replaced by 0016 |
 | [0016](0016-language-to-learn-in.md) | The language you learn in decides the interface and the courses | Accepted |
 | [0017](0017-gradle-modules.md) | Gradle modules: the domain first, features stay packages | Accepted |
+| [0018](0018-planned-courses.md) | Planned courses are shown as plans, without lessons | Accepted |

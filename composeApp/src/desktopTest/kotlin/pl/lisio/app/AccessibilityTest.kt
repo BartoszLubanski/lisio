@@ -47,6 +47,7 @@ class AccessibilityTest : ScreenShots() {
         look("levels", 780) { LevelSheet(a) {} }
         look("welcome", 780) { OnboardingScreen(app()) }
         look("courses", 780) { CoursePickerScreen(a) }
+        look("plan", 780) { planned().let { CoursePlanScreen(it, plan(it)) {} } }
         look("statistics", 2000) { StatsScreen(a) }
         look("achievements", 2000) { AchievementsScreen(a) }
         look("word", 1600) { WordDetailScreen(a, 3, 0) }

@@ -1,0 +1,62 @@
+{"sections": [
+  {"title": "A1.1 · First steps", "units": [
+    {"title": "Greetings", "topic": "Hola, buenos días, and tú or usted", "cover": "greetings"},
+    {"title": "About me", "topic": "soy, me llamo: the first verbs", "cover": "about-me"},
+    {"title": "Numbers", "topic": "0 to 20, and tengo veinte años", "cover": "numbers"},
+    {"title": "Countries and languages", "topic": "soy inglés, soy inglesa, hablo español", "cover": "countries"},
+    {"title": "In class", "topic": "Rescue phrases and questions: qué, cómo, dónde", "cover": "in-class"},
+    {"title": "Family", "topic": "el and la: every noun has a gender", "cover": "family"},
+    {"title": "My relatives", "topic": "mi, tu, su, nuestro", "cover": "relatives"},
+    {"title": "Colours", "topic": "una casa blanca: adjectives agree with the noun", "cover": "colours"}
+  ]},
+  {"title": "A1.2 · My world", "units": [
+    {"title": "Food and drink", "topic": "como, bebo, tomo: regular verbs", "cover": "food"},
+    {"title": "In a café", "topic": "Quiero…, ¿me pone…?: ordering", "cover": "cafe"},
+    {"title": "Animals", "topic": "gatos, animales: plurals", "cover": "animals"},
+    {"title": "At home", "topic": "hay: there is and there are", "cover": "home"},
+    {"title": "In the flat", "topic": "está: where things are", "cover": "flat"},
+    {"title": "Clothes", "topic": "este, ese: this and that", "cover": "clothes"},
+    {"title": "The body", "topic": "Me duele la cabeza: what hurts", "cover": "body"},
+    {"title": "What are they like?", "topic": "ser: looks and character", "cover": "describing"}
+  ]},
+  {"title": "A1.3 · Every day", "units": [
+    {"title": "Telling the time", "topic": "es la una, son las tres", "cover": "time"},
+    {"title": "My day", "topic": "me levanto: reflexive verbs", "cover": "my-day"},
+    {"title": "Important verbs", "topic": "quiero, puedo, duermo: the stem changes", "cover": "verbs"},
+    {"title": "Days and dates", "topic": "el lunes, el 5 de mayo", "cover": "days"},
+    {"title": "My week", "topic": "siempre, a veces, nunca", "cover": "my-week"},
+    {"title": "Chores", "topic": "tengo que, hay que: having to", "cover": "chores"},
+    {"title": "Hobbies and sport", "topic": "me gusta, me gustan: what you like", "cover": "hobbies"},
+    {"title": "The weather", "topic": "hace sol, llueve", "cover": "weather"}
+  ]},
+  {"title": "A1.4 · Among people", "units": [
+    {"title": "Friends", "topic": "lo, la, los, las: him, her, them", "cover": "friends"},
+    {"title": "Making plans", "topic": "¿Vamos…? ¿Quieres…?: suggesting", "cover": "plans"},
+    {"title": "Phone and internet", "topic": "¿Puedo…? ¿Puedes…?: polite requests", "cover": "phone-internet"},
+    {"title": "Joining sentences", "topic": "porque, pero, así que, también", "cover": "joining"},
+    {"title": "Shopping", "topic": "¿Cuánto cuesta? Numbers up to a thousand", "cover": "shopping"},
+    {"title": "At the grocery shop", "topic": "un kilo de, una botella de", "cover": "grocery"},
+    {"title": "In a restaurant", "topic": "De primero…, la cuenta, por favor", "cover": "restaurant"},
+    {"title": "Birthdays", "topic": "mío, tuyo, suyo: whose is it?", "cover": "birthday"}
+  ]},
+  {"title": "A1.5 · Out and about", "units": [
+    {"title": "Finding the way", "topic": "Sigue recto, gira a la derecha: telling somebody what to do", "cover": "directions"},
+    {"title": "In the city", "topic": "cerca de, al lado de, enfrente de", "cover": "city"},
+    {"title": "Places in town", "topic": "a, en, de: to, in, from", "cover": "town-places"},
+    {"title": "Travel", "topic": "voy a viajar: plans", "cover": "travel"},
+    {"title": "In a hotel", "topic": "Booking, keys and problems", "cover": "hotel"},
+    {"title": "Jobs", "topic": "Soy profesora: no article before a job", "cover": "jobs"},
+    {"title": "At work", "topic": "por or para? The first differences", "cover": "at-work"},
+    {"title": "Health", "topic": "tienes que, puedes: giving advice", "cover": "health"}
+  ]},
+  {"title": "A1.6 · Stories", "units": [
+    {"title": "Feelings", "topic": "ser or estar? estoy cansado", "cover": "feelings"},
+    {"title": "Right now", "topic": "estoy leyendo: what is happening now", "cover": "free-time"},
+    {"title": "Nature", "topic": "más grande que, tan grande como: comparing", "cover": "nature"},
+    {"title": "What have you done today?", "topic": "he hablado: the past that is still today", "cover": "what-you-did"},
+    {"title": "Yesterday", "topic": "hablé, comí: the finished past", "cover": "yesterday"},
+    {"title": "A trip to remember", "topic": "fui, hice, tuve: irregular verbs", "cover": "memories"},
+    {"title": "Childhood", "topic": "era, tenía: how things used to be", "cover": "childhood"},
+    {"title": "My story", "topic": "primero, luego, al final: telling it in order", "cover": "my-story"}
+  ]}
+]}

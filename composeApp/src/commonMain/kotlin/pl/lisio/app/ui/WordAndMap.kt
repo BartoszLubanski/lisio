@@ -34,7 +34,7 @@ import pl.lisio.app.resources.*
 
 /** Back arrow, title and optional subtitle at the top of a secondary screen. */
 @Composable
-private fun BackHeader(title: String, sub: String? = null, onBack: () -> kotlin.Unit) {
+internal fun BackHeader(title: String, sub: String? = null, onBack: () -> kotlin.Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         IconAction(LisIcons.ChevronLeft, stringResource(Res.string.common_back), onClick = onBack)
         Spacer(Modifier.width(6.dp))
@@ -318,6 +318,16 @@ fun CourseMapScreen(app: AppController) {
     )
 }
 
+/** Name of a section above its units. */
+@Composable
+internal fun MapSection(title: String, first: Boolean) {
+    Row(Modifier.padding(top = if (first) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Label(title)
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.weight(1f).height(1.dp).background(C.Line))
+    }
+}
+
 @Composable
 fun CourseMapScreen(state: CourseMapUiState, language: String, onBack: () -> kotlin.Unit, onUnit: (Int) -> kotlin.Unit) {
     val n = state.units.size
@@ -344,11 +354,7 @@ fun CourseMapScreen(state: CourseMapUiState, language: String, onBack: () -> kot
         ) {
             state.units.forEachIndexed { ui, u ->
                 u.section?.let { sec ->
-                    Row(Modifier.padding(top = if (ui == 0) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Label(sec)
-                        Spacer(Modifier.width(8.dp))
-                        Box(Modifier.weight(1f).height(1.dp).background(C.Line))
-                    }
+                    MapSection(sec, first = ui == 0)
                 }
                 val current = u.now != null
                 val shape = RoundedCornerShape(20.dp)

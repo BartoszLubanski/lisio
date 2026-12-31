@@ -120,6 +120,7 @@ class DeviceScreensTest : ScreenShots() {
         }
         everywhere("welcome") { OnboardingScreen(it) }
         everywhere("courses") { CoursePickerScreen(it) }
+        everywhere("plan") { planned("en", "B1").let { level -> CoursePlanScreen(level, plan(level)) {} } }
         everywhere("stats") { StatsScreen(it) }
         everywhere("achievements") { a ->
             a.store.update { st -> st.copy(achievements = st.achievements + ("first_lesson" to 1L)) }

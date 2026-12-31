@@ -181,7 +181,7 @@ private fun TopBar(app: AppController, onLevels: () -> kotlin.Unit) {
         ) {
             Box(Modifier.weight(1f)) {
                 Chip(Modifier.clickable(onClickLabel = change, role = Role.Button, onClick = onLevels)) {
-                    CourseFlag(app.courseInfo, 34.dp, C.Surface)
+                    CourseFlag(app.courseInfo.language, app.courseInfo.from, 34.dp, C.Surface)
                     Text(
                         "$name${st.level}",
                         Modifier.weight(1f, fill = false).says("$full ${st.level}"),
@@ -614,6 +614,7 @@ private fun ProfileTab(app: AppController) {
         SpokenLanguageChoice(app) { app.learnIn(it) }
         Spacer(Modifier.height(10.dp))
         CourseChoices(app)
+        PlannedCourses { app.nav.open(Screen.Plan(it)) }
     }
     SectionCard {
         ChoiceRow(stringResource(Res.string.profile_goal), null, listOf(10, 20, 30, 50), st.goal) { g ->

@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import pl.lisio.app.data.Mem
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.logic.UnitSteps
@@ -276,7 +277,7 @@ class ScreensTest : ScreenShots() {
         val lc = pl.lisio.app.ui.LessonController(
             a,
             listOf(Ex.Speak(0, sentence, key = sentence.id), Ex.Speak(0, sentence, key = sentence.id)),
-            pl.lisio.app.ui.LessonMode.Lesson(0, 3, replay = false),
+            LessonMode.Lesson(0, 3, replay = false),
         )
         TestScene(Device.S24.w, Device.S24.h) { LessonScreen(a, lc) }.use { scene ->
             fun settle() = repeat(8) {

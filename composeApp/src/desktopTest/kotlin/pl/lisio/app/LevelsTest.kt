@@ -3,12 +3,12 @@ package pl.lisio.app
 import pl.lisio.app.data.Mem
 import pl.lisio.app.data.Store
 import pl.lisio.app.data.UnitCheck
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.model.CourseInfo
 import pl.lisio.app.model.LevelFile
 import pl.lisio.app.ui.AppController
-import pl.lisio.app.ui.LessonMode
 import pl.lisio.app.ui.PathTab
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,11 +1,11 @@
 package pl.lisio.app
 
 import pl.lisio.app.data.Store
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.ui.AppController
 import pl.lisio.app.ui.LESSONS_PER_UNIT
-import pl.lisio.app.ui.LessonMode
 import pl.lisio.app.ui.Screen
 import kotlin.test.Test
 import kotlin.test.assertEquals

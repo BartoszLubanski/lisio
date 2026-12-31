@@ -11,6 +11,7 @@ Code:
 - [`logic/Placement.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/Placement.kt): placement test
 - [`logic/Streak.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/Streak.kt): streak, goal, streak freezes
 - [`logic/LessonState.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt): rules of a lesson (queue, hearts, repeats, end)
+- [`logic/LessonEnd.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/LessonEnd.kt): points for a finished lesson and what it changes in the progress
 - [`ui/LessonController.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt): connects a lesson with memory, sounds and screens
 - Tests: [`EngineV2Test.kt`](../core/domain/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt), [`CourseContentTest.kt`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app/CourseContentTest.kt)
   and one class per rule in `commonTest` ([09 §4](09-conventions-and-testing.md#4-testing))
@@ -390,7 +391,7 @@ In lessons one wrong letter is accepted as a typo only when the answer is not an
 
 | Element | Rule | Code |
 |---|---|---|
-| XP for a lesson | 10 (replaying a completed one: 5) + 5 for no mistakes | `LessonController.finish` |
+| XP for a lesson | 10 (replaying a completed one: 5) + 5 for no mistakes | `FinishedLesson.xp` |
 | XP for a session | 10 + 5 for no mistakes | same |
 | XP for the placement test | 10 | same |
 | Daily goal | 20 XP by default; message when reached | `Streak.addXp` |

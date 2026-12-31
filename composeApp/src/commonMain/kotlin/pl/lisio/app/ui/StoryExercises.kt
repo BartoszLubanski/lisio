@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.resources.*
 
 /** The first [n] lines of the story; lines after [shown] can only be heard. */

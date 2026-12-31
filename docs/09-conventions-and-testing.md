@@ -65,7 +65,7 @@ pl.lisio.app
 
 | Level | What | Where | Tools | Coverage goal |
 |---|---|---|---|---|
-| Domain unit tests | `Memory`, answer checking, `ExerciseFactory`, `LessonState`, `CoursePath`, `Planner`, `Streak`, exams | `commonTest` of `:core:domain` | `kotlin.test` | ≥ 90% of domain lines, checked in CI ([below](#test-coverage)) |
+| Domain unit tests | `Memory`, answer checking, `ExerciseFactory`, `LessonState`, `LessonEnd`, `CoursePath`, `Planner`, `Streak`, exams | `commonTest` of `:core:domain` | `kotlin.test` | ≥ 90% of domain lines, checked in CI ([below](#test-coverage)) |
 | Content | validation of every package ([03](03-course-content.md#44-validation)) | `commonTest` of `:core:domain` / `androidHostTest` | `kotlin.test` + JSON loading | 100% of packages |
 | Migrations | saved JSON of an old version → new | `commonTest` of `:core:domain` | `kotlin.test` | every migration |
 | Account and sync | sign-in, exchange of progress, access errors | `desktopTest` | `FakeFirestore`: a small HTTP server on localhost | every answer the app handles |

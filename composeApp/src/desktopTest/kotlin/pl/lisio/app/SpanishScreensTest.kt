@@ -8,12 +8,12 @@ import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Assessment
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.ExamSkill
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.ui.AppController
 import pl.lisio.app.ui.ExamScreen
 import pl.lisio.app.ui.LessonController
-import pl.lisio.app.ui.LessonMode
 import pl.lisio.app.ui.LessonScreen
 import pl.lisio.app.ui.LisTheme
 import pl.lisio.app.ui.SituationScreen

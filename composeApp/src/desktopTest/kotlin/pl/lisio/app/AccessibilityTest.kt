@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.Density
 import org.jetbrains.skia.Bitmap
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Grade
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.SessionKind
 import pl.lisio.app.logic.SpeedRound
 import pl.lisio.app.logic.UnitSteps

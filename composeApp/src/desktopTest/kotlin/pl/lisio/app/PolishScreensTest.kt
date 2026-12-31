@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Ex
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.PolishProfile
 import pl.lisio.app.logic.tokens
 import pl.lisio.app.model.CourseInfo
@@ -14,7 +15,6 @@ import pl.lisio.app.model.LevelFile
 import pl.lisio.app.model.Sentence
 import pl.lisio.app.ui.AppController
 import pl.lisio.app.ui.LessonController
-import pl.lisio.app.ui.LessonMode
 import pl.lisio.app.ui.LessonScreen
 import pl.lisio.app.ui.LisTheme
 import pl.lisio.app.ui.WindowFrame

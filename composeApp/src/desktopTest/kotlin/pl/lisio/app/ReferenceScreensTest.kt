@@ -75,7 +75,7 @@ class ReferenceScreensTest : ScreenShots() {
         ui: Int,
         step: Int,
         theme: String = ThemeMode.LIGHT,
-        then: (LessonController) -> kotlin.Unit = {},
+        then: (LessonViewModel) -> kotlin.Unit = {},
         wanted: (Ex) -> Boolean,
     ): @Composable () -> kotlin.Unit {
         val a = learner(theme)

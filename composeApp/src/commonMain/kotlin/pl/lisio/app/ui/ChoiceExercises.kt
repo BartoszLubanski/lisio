@@ -30,7 +30,7 @@ import pl.lisio.app.resources.*
  * The options are pictures only, so the task cannot be solved without understanding the word.
  */
 @Composable
-internal fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, footer: FooterState, locked: Boolean) {
+internal fun PickEx(app: AppController, on: LessonActions, ex: Ex.Pick, footer: FooterState, locked: Boolean) {
     var sel by remember { mutableStateOf(-1) }
     if (ex.tag == null) Tag(stringResource(Res.string.tag_word))
     Title(stringResource(Res.string.ex_pick_title))
@@ -83,7 +83,7 @@ internal fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, foote
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
     footer.onCheck = {
-        lc.submit(
+        on.submit(
             ex.opts[sel] == ex.w,
             answer = ex.w.text + " – " + ex.w.translation,
             mnemonicWord = ex.w,
@@ -95,7 +95,6 @@ internal fun PickEx(app: AppController, lc: LessonController, ex: Ex.Pick, foote
 @Composable
 internal fun ChoiceEx(
     app: AppController,
-    lc: LessonController,
     title: String,
     text: String,
     opts: List<String>,
@@ -118,7 +117,7 @@ internal fun ChoiceEx(
 }
 
 @Composable
-internal fun GqEx(app: AppController, lc: LessonController, ex: Ex.Gq, footer: FooterState, locked: Boolean) {
+internal fun GqEx(app: AppController, on: LessonActions, ex: Ex.Gq, footer: FooterState, locked: Boolean) {
     var sel by remember { mutableStateOf(-1) }
     if (ex.tag == null) Tag(stringResource(Res.string.tag_check_yourself))
     val shown = if (sel >= 0 && "___" in ex.q) ex.q.replace("___", "[ ${ex.opts[sel]} ]") else ex.q
@@ -129,12 +128,12 @@ internal fun GqEx(app: AppController, lc: LessonController, ex: Ex.Gq, footer: F
     val full = if ("___" in ex.q) ex.q.replace("___", ex.ans) else ex.ans
     footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
     footer.onCheck = {
-        lc.submit(ex.opts[sel] == ex.ans, answer = full, why = raw(ex.why), speakOnOk = if (english) full else null, given = ex.opts[sel])
+        on.submit(ex.opts[sel] == ex.ans, answer = full, why = raw(ex.why), speakOnOk = if (english) full else null, given = ex.opts[sel])
     }
 }
 
 @Composable
-internal fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx, footer: FooterState, locked: Boolean) {
+internal fun PairExView(app: AppController, lesson: LessonUiState, on: LessonActions, ex: Ex.PairEx, footer: FooterState, locked: Boolean) {
     var sel by remember { mutableStateOf(-1) }
     Tag(stringResource(Res.string.tag_pronunciation, ex.group.sound), C.BlueText)
     Title(stringResource(Res.string.ex_pair_title))
@@ -152,12 +151,12 @@ internal fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx,
             }
         }
     }
-    CantListen(lc, locked)
+    CantListen(lesson, on, locked)
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in 0..1) sel = i }
     footer.onCheck = {
         val ok = (sel == 0) == ex.targetIsA
-        lc.submit(
+        on.submit(
             ok,
             answer = "${ex.target} (${if (ex.targetIsA) ex.pair.aTranslation else ex.pair.bTranslation})",
             why = raw(stripTags(ex.group.tip)),
@@ -167,14 +166,14 @@ internal fun PairExView(app: AppController, lc: LessonController, ex: Ex.PairEx,
 }
 
 @Composable
-internal fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, footer: FooterState) {
+internal fun MatchEx(app: AppController, lesson: LessonUiState, on: LessonActions, ex: Ex.Match, footer: FooterState) {
     val left = remember { ex.pairs.shuffled(app.rnd) }
     val right = remember { ex.pairs.shuffled(app.rnd) }
     val round = remember { MatchRound(ex.pairs.map { it.text }) }
     var version by remember { mutableStateOf(0) } // bumps after every pick, so the round's state is re-read
     var wrong by remember { mutableStateOf<Pair<String, String>?>(null) }
     var lastWrong by remember { mutableStateOf<Pair<Word, Word>?>(null) } // explained until the next correct pair
-    footer.hidden = lc.feedback == null
+    footer.hidden = lesson.feedback == null
     val unit = app.known.units[ex.ui]
     fun keyOf(text: String) = unit.words.first { it.text == text }.id
 
@@ -183,14 +182,14 @@ internal fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foo
         version++
         when (outcome) {
             MatchRound.Outcome.MATCH -> {
-                if (!missedBefore) lc.markMatch(keyOf(l!!), true)
+                if (!missedBefore) on.markMatch(keyOf(l!!), true)
                 lastWrong = null
             }
             MatchRound.Outcome.MISS -> {
                 val wl = l!!
                 val wr = r!!
-                if (!missedBefore) lc.markMatch(keyOf(wl), false)
-                lc.matchMistake()
+                if (!missedBefore) on.markMatch(keyOf(wl), false)
+                on.matchMistake()
                 wrong = wl to wr
                 lastWrong = ex.pairs.first { it.text == l } to ex.pairs.first { it.text == r }
             }
@@ -199,9 +198,9 @@ internal fun MatchEx(app: AppController, lc: LessonController, ex: Ex.Match, foo
     }
     // timing lives in effects keyed on what they wait for, so a new pick never cancels them (#105)
     LaunchedEffect(round.done) {
-        if (round.done && lc.feedback == null) {
+        if (round.done && lesson.feedback == null) {
             delay(350)
-            lc.submit(true, markKey = false)
+            on.submit(true, markKey = false)
         }
     }
     LaunchedEffect(wrong) {

@@ -218,11 +218,11 @@ fun CourseCompleteScreen(app: AppController, onContinue: () -> kotlin.Unit) {
 }
 
 @Composable
-fun OutOfHeartsScreen(app: AppController, lc: LessonController) {
+fun OutOfHeartsScreen(art: String, on: LessonActions, onLeave: () -> kotlin.Unit) {
     PicturePage(
-        ScreenArt.of(app, lc.mode),
+        art,
         mark = { PageMark(LisIcons.Heart, C.Bad) },
-        buttons = { GhostBtn(stringResource(Res.string.lesson_quit_confirm), Modifier.fillMaxWidth()) { app.goHome() } },
+        buttons = { GhostBtn(stringResource(Res.string.lesson_quit_confirm), Modifier.fillMaxWidth(), onClick = onLeave) },
     ) {
         PageHeading(stringResource(Res.string.lesson_no_hearts_title), stringResource(Res.string.lesson_no_hearts_text))
         HeartOption(
@@ -230,14 +230,14 @@ fun OutOfHeartsScreen(app: AppController, lc: LessonController) {
             stringResource(Res.string.lesson_retry),
             stringResource(Res.string.hearts_retry_sub),
             highlighted = true,
-        ) {
-            lc.outOfHearts = false
-            lc.restart()
-        }
-        HeartOption(LisIcons.Heart, stringResource(Res.string.hearts_turn_off), stringResource(Res.string.hearts_turn_off_sub)) {
-            lc
-                .continueWithoutHearts()
-        }
+            onClick = on::restart,
+        )
+        HeartOption(
+            LisIcons.Heart,
+            stringResource(Res.string.hearts_turn_off),
+            stringResource(Res.string.hearts_turn_off_sub),
+            onClick = on::continueWithoutHearts,
+        )
         Text(
             stringResource(Res.string.hearts_next_lesson),
             color = C.Muted,
@@ -288,8 +288,8 @@ fun LeaveSheet(app: AppController) {
     val goOn: StringResource
     val leave: StringResource
     when (task) {
-        is LessonController -> {
-            val remaining = task.total - task.correct
+        is LessonViewModel -> {
+            val remaining = task.state.value.lesson.left
             val minutes = maxOf(1, (remaining * 15 + 59) / 60)
             text = if (remaining > 0) {
                 counted(Res.array.lesson_quit_left, remaining, remaining, minutes)
@@ -358,7 +358,7 @@ fun LeaveSheet(app: AppController) {
 
 /** Header of the review and mistakes sessions: the name of the session and how far it is. */
 @Composable
-fun SessionHeader(kind: SessionKind, lc: LessonController, onClose: () -> kotlin.Unit) {
+fun SessionHeader(kind: SessionKind, lesson: LessonUiState, onClose: () -> kotlin.Unit) {
     val mistakes = kind == SessionKind.MISTAKES
     Column(
         Modifier.inTheMiddle(LESSON_WIDTH).padding(horizontal = 16.dp, vertical = 10.dp),
@@ -374,18 +374,18 @@ fun SessionHeader(kind: SessionKind, lc: LessonController, onClose: () -> kotlin
                 fontWeight = FontWeight.Black,
             )
             Text(
-                stringResource(Res.string.session_header_count, minOf(lc.correct + 1, lc.total), lc.total),
+                stringResource(Res.string.session_header_count, minOf(lesson.correct + 1, lesson.total), lesson.total),
                 color = C.Muted,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold,
             )
-            if (lc.heartsOn) {
+            if (lesson.heartsOn) {
                 Spacer(Modifier.width(12.dp))
-                Hearts(lc.hearts)
+                Hearts(lesson.hearts)
             }
         }
         ProgressBar(
-            lc.progress,
+            lesson.progress,
             Modifier.fillMaxWidth(),
             color = if (mistakes) C.BadText else C.OkText,
             name = stringResource(Res.string.a11y_progress),

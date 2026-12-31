@@ -27,6 +27,9 @@ data class LessonState(
     val current: Ex get() = queue[index]
     val outOfHearts: Boolean get() = heartsOn && hearts <= 0
 
+    /** Tasks still to do. */
+    val left: Int get() = total - done
+
     /** Tasks that were right at once. */
     val firstTry: Int get() = (total - failed.size).coerceAtLeast(0)
 

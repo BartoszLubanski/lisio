@@ -81,12 +81,12 @@ private fun ChatBubbles(app: AppController, ui: Int, n: Int, dim: Boolean, shown
 }
 
 @Composable
-internal fun StoryLineEx(app: AppController, lc: LessonController, ex: Ex.SLine, footer: FooterState) {
+internal fun StoryLineEx(app: AppController, lesson: LessonUiState, on: LessonActions, ex: Ex.SLine, footer: FooterState) {
     val story = app.known.units[ex.ui].story
     footer.cardLabel = Res.string.common_next
     Tag(stringResource(Res.string.tag_story, story.title), C.OkText, Modifier.taskStart().asHeading())
     Spacer(Modifier.height(10.dp))
-    val shown = if (lc.storyText) ex.n else ex.shown
+    val shown = if (lesson.storyText) ex.n else ex.shown
     ChatBubbles(app, ex.ui, ex.n, dim = false, shown = shown)
     Text(
         stringResource(if (shown < ex.n) Res.string.ex_story_listen_hint else Res.string.ex_story_tap_hint),
@@ -96,7 +96,7 @@ internal fun StoryLineEx(app: AppController, lc: LessonController, ex: Ex.SLine,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
     )
-    if (shown < ex.n) SkipLink(Res.string.ex_story_show_text) { lc.showStoryText() }
+    if (shown < ex.n) SkipLink(Res.string.ex_story_show_text) { on.showStoryText() }
     LaunchedEffect(ex) {
         delay(250)
         val ln = story.lines[ex.n - 1]
@@ -106,16 +106,23 @@ internal fun StoryLineEx(app: AppController, lc: LessonController, ex: Ex.SLine,
 }
 
 @Composable
-internal fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq, footer: FooterState, locked: Boolean) {
+internal fun StoryQuestionEx(
+    app: AppController,
+    lesson: LessonUiState,
+    on: LessonActions,
+    ex: Ex.Sq,
+    footer: FooterState,
+    locked: Boolean,
+) {
     var sel by remember { mutableStateOf(-1) }
     Tag(stringResource(Res.string.tag_story_question), C.OkText, Modifier.taskStart())
     Spacer(Modifier.height(10.dp))
-    val shown = if (lc.storyText || (locked && ex.reveal)) ex.n else ex.shown
+    val shown = if (lesson.storyText || (locked && ex.reveal)) ex.n else ex.shown
     ChatBubbles(app, ex.ui, ex.n, dim = true, shown = shown)
-    if (ex.byEar && !lc.storyText) {
+    if (ex.byEar && !lesson.storyText) {
         val story = app.known.units[ex.ui].story
         // on its own (catching up) the question has not been preceded by the lines, so they play at once
-        var plays by remember(ex) { mutableStateOf(if (lc.mode is LessonMode.Session) 1 else 0) }
+        var plays by remember(ex) { mutableStateOf(if (lesson.mode is LessonMode.Session) 1 else 0) }
         LaunchedEffect(ex, plays) {
             if (plays > 0) {
                 playLines(app.platform.tts, story.lines.subList(ex.shown, ex.n).map { it.who to it.text }, story.who)
@@ -123,11 +130,11 @@ internal fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq
         }
         Spacer(Modifier.height(12.dp))
         GhostBtn(stringResource(Res.string.ex_story_play), Modifier.fillMaxWidth()) { plays++ }
-        if (lc.mode is LessonMode.Session) {
-            CantListen(lc, locked)
+        if (lesson.mode is LessonMode.Session) {
+            CantListen(lesson, on, locked)
         } else if (!locked) {
             SkipLink(Res.string.ex_story_show_text) {
-                lc
+                on
                     .showStoryText()
             }
         }
@@ -137,5 +144,5 @@ internal fun StoryQuestionEx(app: AppController, lc: LessonController, ex: Ex.Sq
     OptionList(ex.opts, sel, locked, app.showKeyHints, ex.opts.indexOf(ex.ans)) { sel = it }
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
-    footer.onCheck = { lc.submit(ex.opts[sel] == ex.ans, answer = ex.ans, soft = true) }
+    footer.onCheck = { on.submit(ex.opts[sel] == ex.ans, answer = ex.ans, soft = true) }
 }

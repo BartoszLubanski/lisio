@@ -15,9 +15,11 @@ import org.jetbrains.skia.EncodedImageFormat
 import pl.lisio.app.account.AuthRepository
 import pl.lisio.app.data.KeyValueStore
 import pl.lisio.app.data.Store
+import pl.lisio.app.logic.EarlierMistake
 import pl.lisio.app.logic.Effort
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Grade
+import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.Postponed
 import pl.lisio.app.logic.QuietSkill
@@ -27,6 +29,9 @@ import pl.lisio.app.model.CourseInfo
 import pl.lisio.app.platform.*
 import pl.lisio.app.sync.Sync
 import pl.lisio.app.ui.*
+import pl.lisio.app.ui.Feedback
+import pl.lisio.app.ui.LessonStart
+import pl.lisio.app.ui.LessonViewModel
 import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
@@ -250,8 +255,14 @@ abstract class ScreenShots(private val info: CourseInfo = CourseCatalog.default)
         device(name, Device.SMALL, ThemeMode.LIGHT, font = 1.5f) { content(light) }
     }
 
+    /** A lesson with chosen tasks, not on the path of [app]. */
+    protected fun lessonOf(app: AppController, steps: List<Ex>, mode: LessonMode): LessonViewModel = app.graph.lesson(
+        LessonStart(steps, mode),
+        app,
+    )
+
     /** Answers the current step the way the screens do. */
-    protected fun answer(lc: LessonController, ok: Boolean) {
+    protected fun answer(lc: LessonViewModel, ok: Boolean) {
         val ex = lc.current
         when {
             ex is Ex.Match -> {
@@ -267,3 +278,15 @@ abstract class ScreenShots(private val info: CourseInfo = CourseCatalog.default)
         }
     }
 }
+
+// what the tests ask a lesson about most often
+val LessonViewModel.stepId: Int get() = state.value.stepId
+val LessonViewModel.current: Ex get() = state.value.current
+val LessonViewModel.queue: List<Ex> get() = state.value.lesson.queue
+val LessonViewModel.mode: LessonMode get() = state.value.mode
+val LessonViewModel.correct: Int get() = state.value.correct
+val LessonViewModel.hearts: Int get() = state.value.hearts
+val LessonViewModel.heartsOn: Boolean get() = state.value.heartsOn
+val LessonViewModel.outOfHearts: Boolean get() = state.value.outOfHearts
+val LessonViewModel.feedback: Feedback? get() = state.value.feedback
+val LessonViewModel.earlierMistake: EarlierMistake? get() = state.value.earlierMistake

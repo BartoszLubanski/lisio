@@ -8,8 +8,6 @@
     <ID>CyclomaticComplexMethod:Exercises.kt:ExerciseFactory$fun session: List&lt;Ex&gt;</ID>
     <ID>CyclomaticComplexMethod:Exercises.kt:ExerciseFactory$private fun wordLesson: List&lt;Ex&gt;</ID>
     <ID>CyclomaticComplexMethod:Landscape.kt:internal fun decorations: List&lt;Decor&gt;</ID>
-    <ID>CyclomaticComplexMethod:LessonController.kt:LessonController$fun submit</ID>
-    <ID>CyclomaticComplexMethod:LessonController.kt:LessonController$private fun show</ID>
     <ID>CyclomaticComplexMethod:MigrationV5.kt:MigrationV5$fun migrate: JsonObject</ID>
     <ID>CyclomaticComplexMethod:Mistakes.kt:Mistakes$private fun english: MistakeType?</ID>
     <ID>CyclomaticComplexMethod:Mistakes.kt:Mistakes$private fun polish: MistakeType?</ID>
@@ -19,7 +17,6 @@
     <ID>CyclomaticComplexMethod:Text.kt:fun parseInline: List&lt;Span&gt;</ID>
     <ID>LongMethod:ContentValidator.kt:ContentValidator$private fun conventions: List&lt;String&gt;</ID>
     <ID>LongMethod:Exercises.kt:ExerciseFactory$fun session: List&lt;Ex&gt;</ID>
-    <ID>LongMethod:LessonController.kt:LessonController$private fun show</ID>
     <ID>LongMethod:Text.kt:fun parseInline: List&lt;Span&gt;</ID>
   </CurrentIssues>
 </SmellBaseline>

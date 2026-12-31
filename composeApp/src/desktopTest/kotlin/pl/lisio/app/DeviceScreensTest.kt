@@ -182,7 +182,7 @@ class DeviceScreensTest : ScreenShots() {
     }
 
     /** Answers right until the task [wanted] is on the screen. */
-    private fun until(lc: LessonController, wanted: (Ex) -> Boolean) {
+    private fun until(lc: LessonViewModel, wanted: (Ex) -> Boolean) {
         repeat(30) {
             if (wanted(lc.current)) return
             if (lc.current is Ex.Flash) {
@@ -197,7 +197,7 @@ class DeviceScreensTest : ScreenShots() {
 
     /** Review with flashcards (#96): the card, the answer with ratings, an honest "no" that costs no heart, the result. */
     @Test fun flashcards() {
-        fun review(a: AppController): LessonController {
+        fun review(a: AppController): LessonViewModel {
             a.store.update { st -> st.copy(log = emptyList(), mem = st.mem.mapValues { it.value.copy(due = a.now() + 9 * Memory.DAY) }) }
             course.units[2].words.forEach {
                 a.store.update { st ->
@@ -234,7 +234,7 @@ class DeviceScreensTest : ScreenShots() {
 
     /** Mistakes session (#96): the earlier answer above the task, only until it is answered. */
     @Test fun earlierMistake() {
-        fun mistakes(a: AppController): LessonController {
+        fun mistakes(a: AppController): LessonViewModel {
             a.store.update { st -> st.copy(mem = st.mem.mapValues { it.value.copy(lastOk = true) }) }
             val s = course.units[8].sent[0]
             a.store.update { st -> st.copy(mem = st.mem + (s.id to Mem(b = 1, last = a.now(), lastOk = false))) }

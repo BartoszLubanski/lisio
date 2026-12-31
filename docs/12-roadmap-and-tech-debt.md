@@ -144,7 +144,7 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 
 | Task | Size | Status |
 |---|---|---|
-| Rules of a lesson as a pure state (`LessonState`), out of `LessonController`, + tests (#245) | M | ✅ |
+| Rules of a lesson as a pure state (`LessonState`) + tests (#245) | M | ✅ |
 | Immutable state, observed instead of the `Store.version` counter (#254, #256, #258, #260) | L | ✅ |
 | Learning rules, course model and saved state in a module of their own, `:core:domain` ([ADR-0017](adr/0017-gradle-modules.md), #322) | M | ✅ |
 | `Navigator` with a stack of screens (#321) | S | ✅ |
@@ -276,7 +276,7 @@ Every item has an owner stage in the roadmap. New debt is added here (or as a `t
 | D4 | No `stop_reason` handling; small `max_tokens` with the model's default thinking | `ai/Claude.kt` (`send`) | 🟡 (AI postponed) | 9 |
 | D22 | AI XP can be farmed by repeating ("Check with AI", role-play summary) | `ui/AiScreens.kt` | 🟡 (AI postponed) | 9 |
 | D7 | `AppController` as a god object; screens depend on it | `ui/AppController.kt`, all `ui/*Screen.kt` | 🟠 cost of change | 3 |
-| D8 | ~~Lesson logic mixed with UI and navigation~~ the rules are in `LessonState` since #245 | `ui/LessonController.kt` | ✅ paid | 3 |
+| D8 | ~~Lesson logic mixed with UI and navigation~~ the rules are in `LessonState` since #245 | `logic/LessonState.kt` | ✅ paid | 3 |
 | D9 | ~~Mutable state + `version` counter~~ immutable and observed since #260 | `data/AppState.kt` | ✅ paid | 3 |
 | D21 | Synchronous data access. The web version works with localStorage; SQLDelight in the browser needs asynchronous access | `data/AppState.kt` (`Store`) | 🟡 blocks the database, not the web | 3 |
 | D10 | ~~Exercise types as strings~~ an enum since #247 | `logic/ExerciseKind.kt` | ✅ paid | 3 |

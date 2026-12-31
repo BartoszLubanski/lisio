@@ -236,8 +236,8 @@ internal fun SkipLink(label: StringResource, onClick: () -> kotlin.Unit) {
 }
 
 @Composable
-internal fun CantListen(lc: LessonController, locked: Boolean) {
-    if (!locked && !lc.isPlacementTest) SkipLink(Res.string.ex_cant_listen) { lc.skipSteps { it.needsListening() } }
+internal fun CantListen(lesson: LessonUiState, on: LessonActions, locked: Boolean) {
+    if (!locked && !lesson.isPlacementTest) SkipLink(Res.string.ex_cant_listen) { on.skipSteps { it.needsListening() } }
 }
 
 @Composable

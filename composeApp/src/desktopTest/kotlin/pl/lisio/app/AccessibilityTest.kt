@@ -189,7 +189,7 @@ class AccessibilityTest : ScreenShots() {
                 c.units.map { it.gram.funFact }.sortedByDescending(::longestWord).take(4).map { Ex.GFun(it) }
         }
         val faults = tasks.flatMap { ex ->
-            val lc = LessonController(a, listOf(ex), LessonMode.Lesson(0, 1, replay = false))
+            val lc = lessonOf(a, listOf(ex), LessonMode.Lesson(0, 1, replay = false))
             TestScene(360, 780, Density(1f, 2f)) { LisTheme { WindowFrame { LessonScreen(a, lc) } } }.use { scene ->
                 repeat(20) {
                     Thread.sleep(5)

@@ -15,8 +15,8 @@ import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.Memory
 import pl.lisio.app.ui.AppController
 import pl.lisio.app.ui.LESSONS_PER_UNIT
-import pl.lisio.app.ui.LessonController
 import pl.lisio.app.ui.LessonScreen
+import pl.lisio.app.ui.LessonViewModel
 import pl.lisio.app.ui.LisTheme
 import pl.lisio.app.ui.LocalCourseLanguage
 import pl.lisio.app.ui.Screen
@@ -50,7 +50,7 @@ class ScreenReaderTest : ScreenShots() {
     private fun TestScene.options() = spoken().filter { it[SemanticsProperties.Role] == Role.RadioButton }
     private fun SemanticsNode.click() = assertTrue(assertNotNull(config[SemanticsActions.OnClick].action)())
 
-    private fun lessonAt(wanted: (Ex) -> Boolean): Pair<AppController, LessonController> {
+    private fun lessonAt(wanted: (Ex) -> Boolean): Pair<AppController, LessonViewModel> {
         val a = app()
         a.startLesson(0, 1)
         val lc = assertNotNull(a.lesson)
@@ -134,7 +134,7 @@ class ScreenReaderTest : ScreenShots() {
         services: FakeServices = FakeServices(),
         lessons: IntRange = 0..5,
         wanted: (Ex) -> Boolean,
-    ): Pair<AppController, LessonController> {
+    ): Pair<AppController, LessonViewModel> {
         for (unit in listOf(3, 20, 0)) {
             for (lesson in lessons) {
                 val a = app(services = services)
@@ -200,7 +200,7 @@ class ScreenReaderTest : ScreenShots() {
         )
         for (ex in tasks) {
             val a = app()
-            val lc = LessonController(a, listOf(ex), LessonMode.Lesson(0, 1, replay = false))
+            val lc = lessonOf(a, listOf(ex), LessonMode.Lesson(0, 1, replay = false))
             read({ LessonScreen(a, lc) }) { scene ->
                 assertTrue("__" !in scene.all(), scene.all())
                 assertTrue("luka" in scene.all(), scene.all())

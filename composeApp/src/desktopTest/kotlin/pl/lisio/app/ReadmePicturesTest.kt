@@ -144,12 +144,12 @@ class ReadmePicturesTest : ScreenShots() {
         a.pathFocus = unit
     }
 
-    private fun until(lc: LessonController, wanted: (Ex) -> Boolean) {
+    private fun until(lc: LessonViewModel, wanted: (Ex) -> Boolean) {
         repeat(30) { if (wanted(lc.current)) return else answer(lc, true) }
         error("the task did not come up")
     }
 
-    private fun lesson(a: AppController, ui: Int, step: Int, wanted: (Ex) -> Boolean = { true }): LessonController {
+    private fun lesson(a: AppController, ui: Int, step: Int, wanted: (Ex) -> Boolean = { true }): LessonViewModel {
         a.startLesson(ui, step)
         return assertNotNull(a.lesson).also { lc -> until(lc, wanted) }
     }
@@ -206,7 +206,7 @@ class ReadmePicturesTest : ScreenShots() {
         val a = learner()
         val s = course.units[unit].sent.first { it.text == "He watches TV every evening." }
         a.store.update { st -> st.copy(mem = st.mem + (s.id to Mem(b = 2, last = 1, lastOk = true))) }
-        val lc = LessonController(a, List(4) { Ex.Write(unit, s, key = s.id) }, LessonMode.Lesson(unit, 3, replay = false))
+        val lc = lessonOf(a, List(4) { Ex.Write(unit, s, key = s.id) }, LessonMode.Lesson(unit, 3, replay = false))
         picture("write", then = {
             type("He watch TV every evening")
             tap("Sprawdź")
@@ -226,7 +226,7 @@ class ReadmePicturesTest : ScreenShots() {
         picture("conversation") { SituationScreen(a, talk) }
 
         val speaker = app(heard = "he watches TV")
-        val say = LessonController(
+        val say = lessonOf(
             speaker,
             List(4) { Ex.Speak(unit, s, key = s.id, shadow = true) },
             LessonMode.Lesson(unit, 3, replay = false),

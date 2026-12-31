@@ -14,8 +14,8 @@ import pl.lisio.app.model.CourseInfo
 import pl.lisio.app.model.LevelFile
 import pl.lisio.app.model.Sentence
 import pl.lisio.app.ui.AppController
-import pl.lisio.app.ui.LessonController
 import pl.lisio.app.ui.LessonScreen
+import pl.lisio.app.ui.LessonViewModel
 import pl.lisio.app.ui.LisTheme
 import pl.lisio.app.ui.WindowFrame
 import java.io.File
@@ -64,7 +64,7 @@ class PolishScreensTest : ScreenShots() {
         for ((width, font) in listOf(320 to 1f, 320 to 2f, 360 to 1f, 360 to 2f, 800 to 1f)) {
             val height = if (font > 1f) 1100 else 568 // a large font moves the letters down the page
             val a = polishApp()
-            val lc = LessonController(a, listOf(Ex.Write(0, home, home.id)), LessonMode.Lesson(0, 1, replay = false))
+            val lc = lessonOf(a, listOf(Ex.Write(0, home, home.id)), LessonMode.Lesson(0, 1, replay = false))
             TestScene(width, height, Density(1f, font)) { LisTheme { WindowFrame { LessonScreen(a, lc) } } }.use { scene ->
                 scene.settle()
                 val keys = scene.spoken().filter { it.words.length == 1 && it.words[0] in PolishProfile.typingExtras }
@@ -84,10 +84,10 @@ class PolishScreensTest : ScreenShots() {
         }
     }
 
-    private fun build(vararg words: String, check: (TestScene, LessonController) -> kotlin.Unit) {
+    private fun build(vararg words: String, check: (TestScene, LessonViewModel) -> kotlin.Unit) {
         val a = polishApp()
         val toks = tokens(home.text, PolishProfile)
-        val lc = LessonController(
+        val lc = lessonOf(
             a,
             listOf(Ex.Build(0, home, toks, toks + "kot", listen = false, key = home.id, tag = null)),
             LessonMode.Lesson(0, 1, replay = false),

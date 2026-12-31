@@ -1,6 +1,7 @@
 name: Web page
 
 # Builds the production version of the web app and publishes it at https://bartoszlubanski.github.io/lisio/
+# Next to it, under /coverage/, stand the test coverage of the domain and its badge for the README (#138).
 # Needs Settings → Pages → Source: GitHub Actions. A pull request that changes this file only builds, it never publishes.
 # Actions are pinned to commit hashes; Dependabot updates them (.github/dependabot.yml).
 on:
@@ -39,6 +40,13 @@ jobs:
 
       - name: Production build
         run: ./gradlew :composeApp:wasmJsBrowserDistribution --stacktrace
+
+      - name: Test coverage of the domain
+        run: |
+          ./gradlew :composeApp:koverHtmlReportDomain :composeApp:koverXmlReportDomain --stacktrace
+          page=composeApp/build/dist/wasmJs/productionExecutable
+          cp -r composeApp/build/reports/kover/htmlDomain "$page/coverage"
+          python3 scripts/coverage.py composeApp/build/reports/kover/reportDomain.xml --badge "$page/coverage/badge.svg"
 
       - name: Pack the page
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

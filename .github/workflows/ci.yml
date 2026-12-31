@@ -17,6 +17,30 @@ permissions:
   contents: read
 
 jobs:
+  style:
+    name: Code style and analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use the JDK 17 of the runner image
+        run: |
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+
+      - name: detekt with the rules of ktlint
+        run: ./gradlew detekt --stacktrace
+
+      - name: Findings on the page of the run
+        if: failure()
+        run: cat build/reports/detekt/detekt.md >> "$GITHUB_STEP_SUMMARY"
+
   android:
     name: Android tests and build
     runs-on: ubuntu-latest
@@ -70,8 +94,24 @@ jobs:
         with:
           cache-provider: basic
 
-      - name: Desktop tests
-        run: ./gradlew :composeApp:desktopTest --stacktrace
+      # The tests, the report and the lower limit for the domain (composeApp/build.gradle.kts). --continue: the report comes also below the limit.
+      - name: Desktop tests with coverage
+        run: ./gradlew :composeApp:koverVerifyDomain :composeApp:koverXmlReportDesktop :composeApp:koverHtmlReportDesktop --continue --stacktrace
+
+      - name: Coverage on the page of the run
+        if: always() && hashFiles('composeApp/build/reports/kover/reportDesktop.xml') != ''
+        run: |
+          echo "### Test coverage" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/coverage.py composeApp/build/reports/kover/reportDesktop.xml >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: composeApp/build/reports/kover/htmlDesktop/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload screenshots of the app screens
         if: always()
@@ -166,13 +206,13 @@ jobs:
   all-checks:
     name: All checks
     if: always()
-    needs: [android, desktop, web, ios, docs]
+    needs: [style, android, desktop, web, ios, docs]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Fail unless every job succeeded
         env:
-          RESULTS: ${{ needs.android.result }} ${{ needs.desktop.result }} ${{ needs.web.result }} ${{ needs.docs.result }}
+          RESULTS: ${{ needs.style.result }} ${{ needs.android.result }} ${{ needs.desktop.result }} ${{ needs.web.result }} ${{ needs.docs.result }}
           IOS: ${{ needs.ios.result }}
         run: |
           echo "Results: $RESULTS, iOS: $IOS"

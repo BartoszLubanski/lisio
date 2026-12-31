@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.kover)
 }
 
 kotlin {
@@ -90,9 +91,26 @@ compose.resources {
     generateResClass = always
 }
 
+// Test coverage (#138), measured on the desktop, where both the shared tests and those of the screens run.
+// "domain" is the code without screens and platforms: at least 90% of its lines have to be covered (96.8% in December 2026).
+kover {
+    currentProject {
+        instrumentation { disabledForTestTasks.add("testAndroidHostTest") }
+        createVariant("domain") { add("desktop") }
+    }
+    reports {
+        filters.excludes { classes("pl.lisio.app.resources.*", "*ComposableSingletons*", "*${'$'}${'$'}serializer") }
+        variant("domain") {
+            filtersAppend { includes { packages(listOf("model", "logic", "data", "account", "sync").map { "pl.lisio.app.$it" }) } }
+            verify { rule { minBound(90) } }
+        }
+    }
+}
+
 // test classes run side by side; drawing the screens takes most of the time
 tasks.withType<Test>().configureEach {
     maxParallelForks = 2
+    maxHeapSize = "1536m" // at the end every process joins its coverage with that of the others; with the default 512 MB it got lost
     // Screens are tested with the Polish texts. -PuiLanguage=en draws them in English, to look at the pictures in build/screens.
     systemProperty("user.language", providers.gradleProperty("uiLanguage").getOrElse("pl"))
 }

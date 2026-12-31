@@ -80,21 +80,22 @@ Desktop and web task names come from the Kotlin and Compose plugins; `./gradlew 
 
 Checks run in two places (#134):
 
-- **On your machine:** [`.githooks/pre-push`](../.githooks/pre-push) runs before every push: the docs link check, then unit tests, desktop tests and
+- **On your machine:** [`.githooks/pre-push`](../.githooks/pre-push) runs before every push: the docs link check, the code style, then unit tests, desktop tests with their coverage,
   `assembleDebug` and the compilation of the web version (skipped for docs-only changes). A failure blocks the push. Enable it once per clone with `git config core.hooksPath .githooks`.
 - **On GitHub:** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request and every push to `main`.
   Standard runners, macOS included, are free for public repositories.
 
 | Job | Runner | Steps | Status |
 |---|---|---|---|
+| Code style and analysis | ubuntu-latest | `detekt` ([09](09-conventions-and-testing.md#1-code-style)); the findings are on the page of the run | ✅ |
 | Android tests and build | ubuntu-latest | `testAndroidHostTest` (includes content validation) → `assembleDebug` → debug APK as an artifact | ✅ |
-| Desktop tests and screenshots | ubuntu-latest | `desktopTest` → pictures of the app screens as the `screenshots` artifact | ✅ |
+| Desktop tests and screenshots | ubuntu-latest | `desktopTest` with coverage: table on the page of the run, at least 90% of the domain ([09](09-conventions-and-testing.md#test-coverage)) → pictures of the app screens as the `screenshots` artifact, the report as `coverage` | ✅ |
 | Web build | ubuntu-latest | `wasmJsDevelopmentExecutableCompileSync`: finds compilation and linking errors of the web version | ✅ |
 | iOS tests and framework | macos-latest | `iosSimulatorArm64Test` → `linkDebugFrameworkIosSimulatorArm64` (the Xcode build follows once the project is in the repository) | off, started by hand |
 | Docs link check | ubuntu-latest | `python scripts/check_links.py` (relative links and anchors) | ✅ |
 | All checks | ubuntu-latest | green only when every job above succeeded (iOS may be skipped); **the one check to require in branch protection** | ✅ |
 | PR title | ubuntu-latest | `#<issue> <type>(<scope>): <summary>`, separate workflow | ✅ |
-| Web page | ubuntu-latest | separate workflow [`pages.yml`](../.github/workflows/pages.yml), on a push to `main`: `wasmJsBrowserDistribution` → GitHub Pages | ✅ |
+| Web page | ubuntu-latest | separate workflow [`pages.yml`](../.github/workflows/pages.yml), on a push to `main`: `wasmJsBrowserDistribution`, the coverage report and its badge → GitHub Pages | ✅ |
 | CodeQL | ubuntu-latest | separate workflow [`codeql.yml`](../.github/workflows/codeql.yml), when a workflow, a script or the web page changes, and every Monday: GitHub's code scanner | ✅, without the Kotlin code (below) |
 | Dependency graph | ubuntu-latest | separate workflow [`dependency-graph.yml`](../.github/workflows/dependency-graph.yml), on a push to `main` that changes the build files: tells GitHub which libraries are inside the app | ✅ |
 | Desktop installers | Windows, macOS, Linux | on a version tag: installers → GitHub Releases | planned (#25) |
@@ -120,7 +121,7 @@ The files are in the repository, the switches are in the settings and only the m
 | Dependency graph | Settings → Advanced Security | the list of libraries; GitHub does not read Gradle files, so `dependency-graph.yml` sends it. Without the switch that workflow fails |
 | Dependabot alerts and security updates | Settings → Advanced Security | a warning and a pull request when a library has a known vulnerability. Only libraries inside the app are on the list. The tools of the build and the tests are left out on purpose (#318): they come with AGP and Kotlin, Dependabot cannot update them one by one, and their alerts would hide the important ones. A new version of a plugin brings newer ones |
 | Secret scanning and push protection | Settings → Advanced Security | stops a push that contains a password or a private key. The Firebase web key in `account/Firebase.kt` is public on purpose (it only names the project): close such an alert |
-| Code scanning | `codeql.yml` | reads workflows, scripts and the web page. **Not the app:** CodeQL supports Kotlin up to 2.4.2x, the app uses 2.5 (December 2026). Check again when CodeQL is updated |
+| Code scanning | `codeql.yml` | reads workflows, scripts and the web page. **Not the app:** CodeQL supports Kotlin up to 2.4.2x, the app uses 2.5 (December 2026); its code is read by detekt. Check again when CodeQL is updated |
 | Rules for `main` | Settings → Rules → Rulesets → New ruleset → Import a ruleset → [`main.json`](../.github/rulesets/main.json) | changes only through a pull request with green "All checks", squash merge, no force push, no deletion. After a change in the settings export the file again |
 
 ## 5. Signing and publishing

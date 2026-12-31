@@ -48,6 +48,9 @@ if [ -z "$major" ] || [ "$major" -lt 17 ] || [ "$major" -gt 21 ]; then
     exit 1
 fi
 
-echo "pre-push: unit tests, debug build and the code of the web version"
-./gradlew -q :composeApp:testAndroidHostTest :composeApp:desktopTest :androidApp:assembleDebug :composeApp:compileKotlinWasmJs
+echo "pre-push: code style"
+./gradlew -q detekt || { echo "pre-push: ./gradlew detekt --auto-correct repairs the formatting" >&2; exit 1; }
+
+echo "pre-push: unit tests, coverage, debug build and the code of the web version"
+./gradlew -q :composeApp:testAndroidHostTest :composeApp:koverVerifyDomain :androidApp:assembleDebug :composeApp:compileKotlinWasmJs
 echo "pre-push: all checks passed"

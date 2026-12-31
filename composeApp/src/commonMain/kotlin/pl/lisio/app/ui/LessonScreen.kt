@@ -65,27 +65,33 @@ class FooterState {
 internal val LocalExerciseHeight = staticCompositionLocalOf { Dp.Infinity }
 
 @Composable
-fun LessonScreen(app: AppController, lc: LessonController) {
-    if (lc.outOfHearts) {
-        OutOfHeartsScreen(app, lc)
+fun LessonScreen(app: AppController, model: LessonViewModel) {
+    val lesson by model.state.collectAsState()
+    LessonScreen(app, lesson, model)
+}
+
+@Composable
+private fun LessonScreen(app: AppController, lesson: LessonUiState, on: LessonActions) {
+    if (lesson.outOfHearts) {
+        OutOfHeartsScreen(ScreenArt.of(app.known, lesson.mode), on) { app.goHome() }
         return
     }
-    val session = (lc.mode as? LessonMode.Session)?.kind?.takeIf { it == SessionKind.REVIEW || it == SessionKind.MISTAKES }
+    val session = (lesson.mode as? LessonMode.Session)?.kind?.takeIf { it == SessionKind.REVIEW || it == SessionKind.MISTAKES }
     Box(Modifier.fillMaxSize()) {
-        val footer = remember(lc.stepId) { FooterState() }
+        val footer = remember(lesson.stepId) { FooterState() }
         // The focus starts at the title of each task. When what had it goes away (an answer that can no longer be changed), it goes back
         // there, or the keys would stop working.
         // Not while a screen reader reads the result: moving the focus would interrupt it.
-        val start = remember(lc.stepId) { TaskStart() }
+        val start = remember(lesson.stepId) { TaskStart() }
         val byKeyboard = LocalKeyboardUse.current
         var inside by remember { mutableStateOf(false) }
-        LaunchedEffect(lc.stepId) {
+        LaunchedEffect(lesson.stepId) {
             // a screen reader first goes through the new screen and would move its own focus to the first
             // element, which is the progress bar
             if (app.platform.screenReader) delay(READER_LOOKS_AROUND)
             runCatching { start.focus.requestFocus() }
         }
-        LaunchedEffect(lc.stepId, lc.feedback) {
+        LaunchedEffect(lesson.stepId, lesson.feedback) {
             withFrameNanos { }
             if (!inside && !app.platform.screenReader) {
                 runCatching { start.focus.requestFocus() }
@@ -100,14 +106,15 @@ fun LessonScreen(app: AppController, lc: LessonController) {
                     .onPreviewKeyEvent { e ->
                         e.type == KeyEventType.KeyDown && app.leaveQuestion == null && handleLessonKey(
                             e.key,
-                            lc,
+                            lesson,
+                            on,
                             footer,
                             enter = start.waiting || !byKeyboard.value,
                         )
                     }.onFocusChanged { inside = it.hasFocus },
             ) {
                 if (session != null) {
-                    SessionHeader(session, lc) { app.back() }
+                    SessionHeader(session, lesson) { app.back() }
                 } else {
                     Row(
                         Modifier.inTheMiddle(LESSON_WIDTH).padding(horizontal = 16.dp, vertical = 12.dp),
@@ -115,9 +122,9 @@ fun LessonScreen(app: AppController, lc: LessonController) {
                     ) {
                         IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { app.back() }
                         Spacer(Modifier.width(12.dp))
-                        ProgressBar(lc.progress, Modifier.weight(1f), name = stringResource(Res.string.a11y_progress))
+                        ProgressBar(lesson.progress, Modifier.weight(1f), name = stringResource(Res.string.a11y_progress))
                         Spacer(Modifier.width(12.dp))
-                        if (lc.heartsOn) Hearts(lc.hearts)
+                        if (lesson.heartsOn) Hearts(lesson.hearts)
                     }
                 }
                 val wide = LocalWide.current
@@ -125,30 +132,30 @@ fun LessonScreen(app: AppController, lc: LessonController) {
                     BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
                         val room = maxHeight
                         // the text stays where it is between questions about it
-                        val text = (lc.current as? Ex.TextQuestion)?.takeIf { it.q.kind != ReadQuestion.FIND }?.ui
-                        val scroll = remember(text?.let { "text $it" } ?: lc.stepId) { ScrollState(0) }
-                        key(lc.stepId) {
+                        val text = (lesson.current as? Ex.TextQuestion)?.takeIf { it.q.kind != ReadQuestion.FIND }?.ui
+                        val scroll = remember(text?.let { "text $it" } ?: lesson.stepId) { ScrollState(0) }
+                        key(lesson.stepId) {
                             Column(
                                 Modifier.widthIn(max = PAGE_WIDTH).fillMaxSize().verticalScroll(scroll).padding(
                                     horizontal = if (wide) 32.dp else 18.dp,
                                     vertical = 6.dp,
                                 ),
                             ) {
-                                lc.current.tag?.let {
+                                lesson.current.tag?.let {
                                     Tag(it.label())
                                     Spacer(Modifier.height(4.dp))
                                 }
-                                lc.earlierMistake?.let { EarlierMistakeNote(app, it) }
+                                lesson.earlierMistake?.let { EarlierMistakeNote(app, it) }
                                 CompositionLocalProvider(LocalExerciseHeight provides room) {
-                                    ExerciseView(app, lc, lc.current, footer, locked = lc.feedback != null)
+                                    ExerciseView(app, lesson, on, lesson.current, footer, locked = lesson.feedback != null)
                                 }
                                 Spacer(Modifier.height(20.dp))
                             }
                         }
                     }
-                    if (wide) LessonSidePanel(app, lc)
+                    if (wide) LessonSidePanel(app, lesson)
                 }
-                Footer(app, lc, footer)
+                Footer(app, lesson, on, footer)
             }
         }
     }
@@ -173,12 +180,12 @@ internal fun Hearts(count: Int) = Row(
  * 1–4 = pick an option in choice exercises. Returns true when the key was used.
  * [enter] = false when Enter belongs to a button or an answer that has the focus.
  */
-private fun handleLessonKey(key: Key, lc: LessonController, footer: FooterState, enter: Boolean): Boolean {
+private fun handleLessonKey(key: Key, lesson: LessonUiState, on: LessonActions, footer: FooterState, enter: Boolean): Boolean {
     if (key == Key.Enter || key == Key.NumPadEnter) {
         if (!enter || footer.enterIsNewLine) return false
         when {
-            lc.feedback != null -> lc.next()
-            footer.cardLabel != null -> lc.cardNext()
+            lesson.feedback != null -> on.next()
+            footer.cardLabel != null -> on.cardNext()
             footer.ready && !footer.hidden && footer.content == null -> footer.onCheck?.invoke()
             else -> return false
         }
@@ -186,14 +193,14 @@ private fun handleLessonKey(key: Key, lc: LessonController, footer: FooterState,
     }
     val option = optionOf(key)
     val select = footer.onOption
-    if (option == null || select == null || lc.feedback != null) return false
+    if (option == null || select == null || lesson.feedback != null) return false
     select(option)
     return true
 }
 
 @Composable
-private fun Footer(app: AppController, lc: LessonController, footer: FooterState) {
-    val fb = lc.feedback
+private fun Footer(app: AppController, lesson: LessonUiState, on: LessonActions, footer: FooterState) {
+    val fb = lesson.feedback
     // first encounter with an item: a mistake is a guess, so the feedback is neutral (not red)
     val learnNew = fb != null && !fb.ok && fb.firstTime
     val bg by animateColorAsState(
@@ -205,8 +212,8 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
         },
     )
     val scope = rememberCoroutineScope()
-    var mnemonic by remember(lc.stepId, fb) { mutableStateOf<String?>(null) }
-    var loading by remember(lc.stepId, fb) { mutableStateOf(false) }
+    var mnemonic by remember(lesson.stepId, fb) { mutableStateOf<String?>(null) }
+    var loading by remember(lesson.stepId, fb) { mutableStateOf(false) }
     if (fb == null && footer.hidden) {
         Spacer(Modifier.aboveSystemBar())
         return
@@ -334,13 +341,13 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
                     learnNew -> C.PrimaryDark
                     else -> C.BadDark
                 },
-            ) { lc.next() }
+            ) { on.next() }
         } else if (footer.cardLabel != null) {
-            Btn3D(stringResource(footer.cardLabel!!), Modifier.fillMaxWidth()) { lc.cardNext() }
+            Btn3D(stringResource(footer.cardLabel!!), Modifier.fillMaxWidth()) { on.cardNext() }
         } else {
-            if (lc.isPlacementTest) {
+            if (lesson.isPlacementTest) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GhostBtn(stringResource(Res.string.placement_dont_know), Modifier.weight(1f)) { lc.dontKnow() }
+                    GhostBtn(stringResource(Res.string.placement_dont_know), Modifier.weight(1f)) { on.dontKnow() }
                     Btn3D(stringResource(Res.string.common_check), Modifier.weight(1.6f), enabled = footer.ready) {
                         footer.onCheck
                             ?.invoke()
@@ -357,16 +364,20 @@ private fun Footer(app: AppController, lc: LessonController, footer: FooterState
 }
 
 @Composable
-private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, footer: FooterState, locked: Boolean) {
+private fun ExerciseView(app: AppController, lesson: LessonUiState, on: LessonActions, ex: Ex, footer: FooterState, locked: Boolean) {
     val tts = app.platform.tts
     when (ex) {
-        is Ex.Pick -> PickEx(app, lc, ex, footer, locked)
+        is Ex.Pick -> PickEx(app, on, ex, footer, locked)
         is Ex.Mc -> ChoiceEx(
-            app, lc, stringResource(Res.string.ex_mc_title), ex.w.text, ex.opts.map { it.translation },
+            app,
+            stringResource(Res.string.ex_mc_title),
+            ex.w.text,
+            ex.opts.map { it.translation },
             ex.opts.indexOf(ex.w),
-            footer, locked,
+            footer,
+            locked,
             onResult = { i ->
-                lc.submit(
+                on.submit(
                     ex.opts[i] == ex.w,
                     answer = ex.w.text + " – " + ex.w.translation,
                     mnemonicWord = ex.w,
@@ -375,20 +386,24 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             },
         )
         is Ex.Mcs -> ChoiceEx(
-            app, lc, stringResource(Res.string.ex_mcs_title), ex.s.text, ex.opts.map { it.translation },
+            app,
+            stringResource(Res.string.ex_mcs_title),
+            ex.s.text,
+            ex.opts.map { it.translation },
             ex.opts.indexOf(ex.s),
-            footer, locked,
-            onResult = { i -> lc.submit(ex.opts[i] == ex.s, answer = ex.s.translation, given = ex.opts[i].translation) },
+            footer,
+            locked,
+            onResult = { i -> on.submit(ex.opts[i] == ex.s, answer = ex.s.translation, given = ex.opts[i].translation) },
         )
-        is Ex.Type -> TypeEx(app, lc, ex, footer, locked)
-        is Ex.Fill -> FillEx(app, lc, ex, footer, locked)
-        is Ex.Build -> BuildEx(app, lc, ex, footer, locked)
-        is Ex.Write -> WriteEx(app, lc, ex, footer, locked)
-        is Ex.Speak -> SpeakEx(app, lc, ex, footer)
-        is Ex.Flash -> FlashEx(app, lc, ex, footer)
-        is Ex.Match -> MatchEx(app, lc, ex, footer)
-        is Ex.Gq -> GqEx(app, lc, ex, footer, locked)
-        is Ex.Gw -> GwEx(app, lc, ex, footer, locked)
+        is Ex.Type -> TypeEx(app, lesson, on, ex, footer, locked)
+        is Ex.Fill -> FillEx(app, on, ex, footer, locked)
+        is Ex.Build -> BuildEx(app, lesson, on, ex, footer, locked)
+        is Ex.Write -> WriteEx(app, on, ex, footer, locked)
+        is Ex.Speak -> SpeakEx(app, lesson, on, ex, footer)
+        is Ex.Flash -> FlashEx(app, lesson, on, ex, footer)
+        is Ex.Match -> MatchEx(app, lesson, on, ex, footer)
+        is Ex.Gq -> GqEx(app, on, ex, footer, locked)
+        is Ex.Gw -> GwEx(app, on, ex, footer, locked)
         is Ex.GCard -> {
             footer.cardLabel = Res.string.common_next
             Tag("${ex.topic} · ${ex.n}/${ex.of}")
@@ -402,7 +417,7 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             var sel by remember { mutableStateOf(-1) }
             footer.ready = sel >= 0
             footer.onOption = { i -> if (!locked && i in ex.opts.indices) sel = i }
-            footer.onCheck = { (ex.opts[sel] == ex.m.good).let { ok -> lc.submit(ok, answer = ex.m.good, soft = true) } }
+            footer.onCheck = { (ex.opts[sel] == ex.m.good).let { ok -> on.submit(ok, answer = ex.m.good, soft = true) } }
             Title(stringResource(if (locked) Res.string.ex_mistake_title else Res.string.ex_mistake_pick))
             if (!locked) {
                 OptionList(ex.opts, sel, locked, app.showKeyHints) { sel = it }
@@ -440,16 +455,16 @@ private fun ExerciseView(app: AppController, lc: LessonController, ex: Ex, foote
             Title(stringResource(Res.string.ex_fun_title))
             FunBox(ex.text)
         }
-        is Ex.SLine -> StoryLineEx(app, lc, ex, footer)
-        is Ex.Sq -> StoryQuestionEx(app, lc, ex, footer, locked)
+        is Ex.SLine -> StoryLineEx(app, lesson, on, ex, footer)
+        is Ex.Sq -> StoryQuestionEx(app, lesson, on, ex, footer, locked)
         is Ex.Text -> TextEx(app, ex, footer)
-        is Ex.TextQuestion -> TextQuestionEx(app, lc, ex, footer, locked)
-        is Ex.OwnWords -> OwnWordsEx(app, lc, ex, footer)
+        is Ex.TextQuestion -> TextQuestionEx(app, on, ex, footer, locked)
+        is Ex.OwnWords -> OwnWordsEx(app, on, ex, footer)
         is Ex.Tip -> CultureEx(ex, footer)
-        is Ex.PairEx -> PairExView(app, lc, ex, footer, locked)
+        is Ex.PairEx -> PairExView(app, lesson, on, ex, footer, locked)
     }
     // autoplay for tasks with target-language text
-    LaunchedEffect(lc.stepId) {
+    LaunchedEffect(lesson.stepId) {
         delay(300)
         if (!app.speaksAlone) return@LaunchedEffect
         when (ex) {

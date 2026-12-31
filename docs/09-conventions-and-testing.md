@@ -71,7 +71,7 @@ pl.lisio.app
 | Account and sync | sign-in, exchange of progress, access errors | `desktopTest` | `FakeFirestore`: a small HTTP server on localhost | every answer the app handles |
 | Look of the screens | 30 pictures compared with their references ([below](#reference-pictures-of-the-screens)) | `desktopTest` | `ReferenceScreensTest` | every kind of screen |
 | Screens | real screens drawn off-screen in 8 sizes, clicked and typed into, also in dark theme and with a large font | `desktopTest` | `TestScene`, `ScreenShots` | every screen |
-| ViewModels | event → state | `desktopTest` (`ViewModelsTest`), it has a main thread | fake progress | every ViewModel |
+| ViewModels | event → state | `desktopTest` (`ViewModelsTest`, `LessonViewModelTest`), it has a main thread | fake progress | every ViewModel |
 | Manual | iOS, microphone, notifications, TTS | devices | checklist in [10](10-build-and-release.md#6-release-checklist) | before every release |
 
 Today there are 527 tests (2026-12-27). The pre-push hook runs them before every push and CI on every pull request:

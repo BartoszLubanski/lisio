@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.SessionKind
+import pl.lisio.app.model.Course
 import pl.lisio.app.model.Word
 import pl.lisio.app.resources.*
 
@@ -61,14 +62,14 @@ object ScreenArt {
     }
 
     /** The cover of the lesson's topic, or the picture of the practice kind. */
-    fun of(app: AppController, mode: LessonMode): String {
+    fun of(known: Course, mode: LessonMode): String {
         val unit = when (mode) {
             is LessonMode.Lesson -> mode.unit
             is LessonMode.Check -> mode.unit
             is LessonMode.Session -> return of(mode.kind)
             is LessonMode.Placement -> return EXAM
         }
-        return app.known.units.getOrNull(unit)?.cover ?: REVIEW
+        return known.units.getOrNull(unit)?.cover ?: REVIEW
     }
 
     /** The place the learner is in on the path. */

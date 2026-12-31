@@ -183,7 +183,7 @@ internal val SIDE_PANEL = 320.dp
 
 /** Right column of a lesson: this lesson's numbers and the keyboard shortcuts. */
 @Composable
-fun LessonSidePanel(app: AppController, lc: LessonController) {
+fun LessonSidePanel(app: AppController, lesson: LessonUiState) {
     Column(
         Modifier.width(SIDE_PANEL).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 6.dp, end = 24.dp, bottom = 16.dp),
     ) {
@@ -196,17 +196,17 @@ fun LessonSidePanel(app: AppController, lc: LessonController) {
             )
             StatLine(
                 stringResource(Res.string.wide_task),
-                stringResource(Res.string.session_header_count, minOf(lc.correct + 1, lc.total), lc.total),
+                stringResource(Res.string.session_header_count, minOf(lesson.correct + 1, lesson.total), lesson.total),
             )
-            val answered = lc.correct + lc.mistakes
+            val answered = lesson.correct + lesson.mistakes
             if (answered > 0) {
                 StatLine(
                     stringResource(Res.string.done_stat_accuracy).replaceFirstChar { it.uppercase() },
-                    "${lc.correct * 100 / answered}%",
+                    "${lesson.correct * 100 / answered}%",
                     C.OkDeep,
                 )
             }
-            if (lc.heartsOn) StatLine(stringResource(Res.string.wide_hearts), "${lc.hearts}", C.BadText)
+            if (lesson.heartsOn) StatLine(stringResource(Res.string.wide_hearts), "${lesson.hearts}", C.BadText)
         }
         if (app.showKeyHints) ShortcutsCard()
     }

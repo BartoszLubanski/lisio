@@ -32,7 +32,7 @@ import pl.lisio.app.resources.*
  * Stages: mic → listening → (retry with what was heard | nothing heard) → self → revealed.
  */
 @Composable
-internal fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, footer: FooterState) {
+internal fun SpeakEx(app: AppController, lesson: LessonUiState, on: LessonActions, ex: Ex.Speak, footer: FooterState) {
     var stage by remember { mutableStateOf(if (app.micOn) "mic" else "self") } // mic | listening | nothing | self | revealed
     var heard by remember { mutableStateOf<String?>(null) }
     val alive = remember { booleanArrayOf(true) } // a late recognition result must not answer the next step
@@ -47,7 +47,7 @@ internal fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foo
     if (ex.shadow) {
         Title(stringResource(Res.string.ex_shadow_title))
         ListenButtons(app, ex.s.text)
-        ShadowText(app, ex.s, heard, open = stage == "revealed" || lc.feedback != null)
+        ShadowText(app, ex.s, heard, open = stage == "revealed" || lesson.feedback != null)
     } else {
         Title(stringResource(Res.string.ex_speak_title, LanguageNames.adverb(app.courseInfo.language)))
         FoxBubble(ex.s.translation)
@@ -65,20 +65,20 @@ internal fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foo
             val again = heard != null
             heard = best
             when {
-                speechScore(ex.s.text, best, app.lang) >= 0.8 -> lc.submit(
+                speechScore(ex.s.text, best, app.lang) >= 0.8 -> on.submit(
                     true,
                     note = text(Res.string.feedback_heard, best),
                     speakOnOk = null,
                 )
                 // second failed attempt: show the model answer and record a mistake
-                again -> lc.submit(false, answer = ex.s.text, yours = best, soft = true)
+                again -> on.submit(false, answer = ex.s.text, yours = best, soft = true)
                 else -> stage = "mic"
             }
         }
     }
     when (stage) {
         "mic", "listening" -> {
-            val listening = stage == "listening" && lc.feedback == null
+            val listening = stage == "listening" && lesson.feedback == null
             Text(
                 stringResource(if (listening) Res.string.ex_speak_listening else Res.string.ex_speak_press_mic),
                 color = if (listening) C.PrimaryText else C.Muted,
@@ -87,7 +87,7 @@ internal fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foo
                 modifier = Modifier.fillMaxWidth(),
             )
             MicButton(listening) { listen() }
-            heard?.takeIf { lc.feedback == null }?.let {
+            heard?.takeIf { lesson.feedback == null }?.let {
                 HintLine(stringResource(Res.string.ex_speak_heard_retry, it), Modifier.padding(bottom = 12.dp))
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -168,22 +168,22 @@ internal fun SpeakEx(app: AppController, lc: LessonController, ex: Ex.Speak, foo
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Btn3D(stringResource(Res.string.ex_speak_wrong), Modifier.weight(1f), color = C.Bad, shadow = C.BadDark) {
                     footer.hidden = false
-                    lc.submit(false, answer = ex.s.text, soft = true, why = text(Res.string.feedback_say_again))
+                    on.submit(false, answer = ex.s.text, soft = true, why = text(Res.string.feedback_say_again))
                 }
                 Btn3D(stringResource(Res.string.ex_speak_right), Modifier.weight(1f), color = C.Ok, shadow = C.OkDark) {
                     footer.hidden = false
-                    lc.submit(true)
+                    on.submit(true)
                 }
             }
         }
     }
-    if (lc.feedback == null && stage != "revealed" && !lc.isPlacementTest) {
+    if (lesson.feedback == null && stage != "revealed" && !lesson.isPlacementTest) {
         SkipLink(Res.string.ex_cant_speak) {
             app.platform.stt.cancel()
-            lc.skipSteps { it.needsSpeaking() }
+            on.skipSteps { it.needsSpeaking() }
         }
     }
-    if (lc.feedback != null) footer.hidden = false
+    if (lesson.feedback != null) footer.hidden = false
 }
 
 /**

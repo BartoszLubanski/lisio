@@ -184,7 +184,7 @@ internal fun TextEx(app: AppController, ex: Ex.Text, footer: FooterState) {
 }
 
 @Composable
-internal fun TextQuestionEx(app: AppController, lc: LessonController, ex: Ex.TextQuestion, footer: FooterState, locked: Boolean) {
+internal fun TextQuestionEx(app: AppController, on: LessonActions, ex: Ex.TextQuestion, footer: FooterState, locked: Boolean) {
     val r = app.known.units[ex.ui].read ?: return
     val q = ex.q
     val asked = foreign(q.q).takeIf { r.foreignQuestions }
@@ -192,7 +192,7 @@ internal fun TextQuestionEx(app: AppController, lc: LessonController, ex: Ex.Tex
         // here the question comes first: the answer is in the text
         Tag(stringResource(Res.string.reading_find), C.OkText)
         Title(q.q, spoken = asked)
-        FindSentence(lc, r, q, footer, locked)
+        FindSentence(on, r, q, footer, locked)
         return
     }
     TextToRead(app, r, marked = if (locked) q.at else 0)
@@ -202,12 +202,12 @@ internal fun TextQuestionEx(app: AppController, lc: LessonController, ex: Ex.Tex
         if (q.kind == ReadQuestion.TRUE_FALSE) Tag(stringResource(Res.string.reading_true_or_false), C.OkText)
         Title(q.q, spoken = asked)
         when (q.kind) {
-            ReadQuestion.PICK -> PickAnswer(app, lc, ex.opts, q.o[0], q, footer, locked, foreign = r.foreignQuestions)
+            ReadQuestion.PICK -> PickAnswer(app, on, ex.opts, q.o[0], q, footer, locked, foreign = r.foreignQuestions)
             ReadQuestion.TRUE_FALSE -> {
                 val options = listOf(stringResource(Res.string.reading_true), stringResource(Res.string.reading_false))
-                PickAnswer(app, lc, options, options[if (q.o[0] == "yes") 0 else 1], q, footer, locked, foreign = false)
+                PickAnswer(app, on, options, options[if (q.o[0] == "yes") 0 else 1], q, footer, locked, foreign = false)
             }
-            else -> WriteAnswer(app, lc, q, footer, locked)
+            else -> WriteAnswer(app, on, q, footer, locked)
         }
     }
     LaunchedEffect(Unit) {
@@ -219,7 +219,7 @@ internal fun TextQuestionEx(app: AppController, lc: LessonController, ex: Ex.Tex
 @Composable
 private fun PickAnswer(
     app: AppController,
-    lc: LessonController,
+    on: LessonActions,
     options: List<String>,
     right: String,
     q: ReadQuestion,
@@ -231,12 +231,12 @@ private fun PickAnswer(
     OptionList(options, sel, locked, app.showKeyHints, options.indexOf(right), foreign) { sel = it }
     footer.ready = sel >= 0
     footer.onOption = { i -> if (!locked && i in options.indices) sel = i }
-    footer.onCheck = { lc.submit(options[sel] == right, answer = right, why = raw(q.why), soft = true) }
+    footer.onCheck = { on.submit(options[sel] == right, answer = right, why = raw(q.why), soft = true) }
 }
 
 /** The text as separate sentences, large enough to be touched one by one. */
 @Composable
-private fun FindSentence(lc: LessonController, r: Reading, q: ReadQuestion, footer: FooterState, locked: Boolean) {
+private fun FindSentence(on: LessonActions, r: Reading, q: ReadQuestion, footer: FooterState, locked: Boolean) {
     var sel by remember { mutableStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         r.lines.forEachIndexed { i, line ->
@@ -259,21 +259,21 @@ private fun FindSentence(lc: LessonController, r: Reading, q: ReadQuestion, foot
         }
     }
     footer.ready = sel > 0
-    footer.onCheck = { lc.submit(sel == q.at, answer = r.lines[q.at - 1].text, why = raw(q.why), soft = true) }
+    footer.onCheck = { on.submit(sel == q.at, answer = r.lines[q.at - 1].text, why = raw(q.why), soft = true) }
 }
 
 /** An answer in the learner's own words. A script cannot know every correct one, so the model answer always stands next to it. */
 @Composable
-private fun WriteAnswer(app: AppController, lc: LessonController, q: ReadQuestion, footer: FooterState, locked: Boolean) {
+private fun WriteAnswer(app: AppController, on: LessonActions, q: ReadQuestion, footer: FooterState, locked: Boolean) {
     var input by remember { mutableStateOf(TextFieldValue("")) }
     val judge = remember(app.known) { FreeAnswer(app.known) }
     val model = q.o[0]
     val check: () -> kotlin.Unit = {
         when (val a = judge.assess(q.turn, input.text)) {
-            Assessment.Good -> lc.submit(true, note = text(Res.string.reading_model, model), soft = true)
-            is Assessment.Almost -> lc.submit(true, note = almostNote(a.detail, model), soft = true)
-            Assessment.Understood -> lc.submit(true, note = text(Res.string.reading_compare, model), soft = true)
-            Assessment.Unknown -> lc.submit(false, answer = model, yours = input.text.trim(), why = raw(q.why), soft = true)
+            Assessment.Good -> on.submit(true, note = text(Res.string.reading_model, model), soft = true)
+            is Assessment.Almost -> on.submit(true, note = almostNote(a.detail, model), soft = true)
+            Assessment.Understood -> on.submit(true, note = text(Res.string.reading_compare, model), soft = true)
+            Assessment.Unknown -> on.submit(false, answer = model, yours = input.text.trim(), why = raw(q.why), soft = true)
         }
     }
     AnswerField(

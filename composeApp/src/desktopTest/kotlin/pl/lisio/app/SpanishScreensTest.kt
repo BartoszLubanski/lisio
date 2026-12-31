@@ -13,7 +13,6 @@ import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.ui.AppController
 import pl.lisio.app.ui.ExamScreen
-import pl.lisio.app.ui.LessonController
 import pl.lisio.app.ui.LessonScreen
 import pl.lisio.app.ui.LisTheme
 import pl.lisio.app.ui.SituationScreen
@@ -74,7 +73,7 @@ class SpanishScreensTest : ScreenShots() {
         val pair = group.pairs.maxBy { it.bTranslation.length }
         for (font in listOf(1f, 1.5f)) {
             val a = spanishApp()
-            val lc = LessonController(a, listOf(Ex.PairEx(group, pair, targetIsA = true)), LessonMode.Lesson(0, 1, replay = false))
+            val lc = lessonOf(a, listOf(Ex.PairEx(group, pair, targetIsA = true)), LessonMode.Lesson(0, 1, replay = false))
             shot("es-pair-$font", width = 320, height = 640, font = font) { WindowFrame { LessonScreen(a, lc) } }
         }
     }

@@ -29,13 +29,13 @@ import pl.lisio.app.resources.*
 
 /** Flashcard (#96): the Polish word, then the answer with an example, then the learner's own rating. */
 @Composable
-internal fun FlashEx(app: AppController, lc: LessonController, ex: Ex.Flash, footer: FooterState) {
-    val turned = lc.turned
+internal fun FlashEx(app: AppController, lesson: LessonUiState, on: LessonActions, ex: Ex.Flash, footer: FooterState) {
+    val turned = lesson.turned
     val example = remember(ex) { WordInfo.examples(app.known, ex.ui, ex.w.text, max = 1).firstOrNull() }
     Title(
         stringResource(if (turned) Res.string.flash_rate_title else Res.string.flash_title, LanguageNames.adverb(app.courseInfo.language)),
     )
-    OptionCard(Modifier.fillMaxWidth(), radius = 24.dp, onClick = if (turned) null else lc::turnCard) {
+    OptionCard(Modifier.fillMaxWidth(), radius = 24.dp, onClick = if (turned) null else on::turnCard) {
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             // the answer matters more than the picture when they do not fit together above the ratings
             val cramped = turned && LocalExerciseHeight.current / LocalDensity.current.fontScale < 380.dp
@@ -98,9 +98,9 @@ internal fun FlashEx(app: AppController, lc: LessonController, ex: Ex.Flash, foo
     val ratings = remember(ex) { Flashcards.ratings(app.st, ex.key, app.now()) }
     footer.checkLabel = Res.string.flash_show
     footer.ready = true
-    footer.onCheck = lc::turnCard
-    footer.onOption = if (turned) ({ i -> ratings.getOrNull(i)?.let { lc.rate(it.grade) } }) else null
-    footer.content = if (turned) ({ Ratings(ratings) { lc.rate(it) } }) else null
+    footer.onCheck = on::turnCard
+    footer.onOption = if (turned) ({ i -> ratings.getOrNull(i)?.let { on.rate(it.grade) } }) else null
+    footer.content = if (turned) ({ Ratings(ratings) { on.rate(it) } }) else null
 }
 
 private val Grade.label: StringResource get() = when (this) {

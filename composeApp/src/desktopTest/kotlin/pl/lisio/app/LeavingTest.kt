@@ -54,7 +54,9 @@ class LeavingTest : ScreenShots() {
         asks(a, lc)
         // without hearts the lesson can still be continued, so its answers count as well
         val noHearts = lesson(a)
-        noHearts.outOfHearts = true
+        var steps = 0
+        while (!noHearts.outOfHearts && steps++ < 200) answer(noHearts, false)
+        assertTrue(noHearts.outOfHearts)
         asks(a, noHearts)
     }
 

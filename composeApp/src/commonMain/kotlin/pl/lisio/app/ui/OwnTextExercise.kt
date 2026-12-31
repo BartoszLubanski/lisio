@@ -32,7 +32,7 @@ import pl.lisio.app.resources.*
  * whole text, so it says only what it knows for sure and leaves the rest to the learner. The text is kept on the device ("writes").
  */
 @Composable
-internal fun OwnWordsEx(app: AppController, lc: LessonController, ex: Ex.OwnWords, footer: FooterState) {
+internal fun OwnWordsEx(app: AppController, on: LessonActions, ex: Ex.OwnWords, footer: FooterState) {
     val unit = app.known.units[ex.ui].id
     val task = ex.task
     var text by remember { mutableStateOf(app.st.writes[unit].orEmpty()) }
@@ -53,7 +53,7 @@ internal fun OwnWordsEx(app: AppController, lc: LessonController, ex: Ex.OwnWord
             {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GhostBtn(stringResource(Res.string.own_fix), Modifier.weight(1f)) { comparing = false }
-                    Btn3D(stringResource(Res.string.own_ready), Modifier.weight(1f)) { lc.cardNext() }
+                    Btn3D(stringResource(Res.string.own_ready), Modifier.weight(1f)) { on.cardNext() }
                 }
             }
             )

@@ -9,16 +9,15 @@ import pl.lisio.app.account.AuthRepository
 import pl.lisio.app.ai.ClaudeClient
 import pl.lisio.app.data.AppState
 import pl.lisio.app.data.Changed
+import pl.lisio.app.data.LevelProgress
 import pl.lisio.app.data.LoadProblem
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.Achievements
-import pl.lisio.app.logic.CoursePath
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExerciseFactory
 import pl.lisio.app.logic.Journal
 import pl.lisio.app.logic.LanguageProfile
 import pl.lisio.app.logic.LanguageProfiles
-import pl.lisio.app.logic.LessonEnd
 import pl.lisio.app.logic.LessonMode
 import pl.lisio.app.logic.Mastery
 import pl.lisio.app.logic.Memory
@@ -131,7 +130,7 @@ class AppController(
     val platform: PlatformServices,
     val store: Store,
     val courseInfo: CourseInfo,
-    private val loaded: Course,
+    loaded: Course,
     /** Null = the account is not offered in this build. */
     val auth: AuthRepository? = null,
     /** Exchanges the progress with the account; null together with [auth]. */
@@ -140,14 +139,17 @@ class AppController(
     earlier: List<Course> = emptyList(),
     /** Every choice made by chance; a test gives a fixed one and gets the same tasks each time. */
     val rnd: Random = Random.Default,
-) {
+) : LessonHost {
     val ai = ClaudeClient { store.apiKey }
 
-    val graph = AppGraph(platform, store)
+    val level = LevelProgress(store, courseInfo, loaded, earlier, ::now)
+    val sounds = Sounds(platform, store)
+    val graph = AppGraph(platform, store, level, sounds, rnd)
     val nav = Navigator()
     val screen: Screen get() = nav.screen
     val tab: Tab get() = nav.tab
-    var lesson by mutableStateOf<LessonController?>(null)
+    var lesson by mutableStateOf<LessonViewModel?>(null)
+        private set
     var exam by mutableStateOf<ExamSession?>(null)
     var toast by mutableStateOf<UiText?>(null)
 
@@ -196,27 +198,19 @@ class AppController(
     val st get() = store.state
 
     /** Course for the current level (null = level not available yet). */
-    val course: Course? get() = if (st.level == loaded.level) loaded else null
+    val course: Course? get() = level.course
 
-    /**
-     * Everything taught up to this level, for reviews and practice. The units of this level come first, so a unit of [course] has the
-     * same index here; the units of the levels below follow.
-     */
-    val known: Course = if (earlier.isEmpty()) {
-        loaded
-    } else {
-        loaded.copy(units = loaded.units + earlier.flatMap { it.units }, pairs = loaded.pairs + earlier.flatMap { it.pairs })
-    }
+    /** Everything taught up to this level, see [LevelProgress.known]. */
+    val known: Course get() = level.known
 
     /** Levels of this course the learner can choose, and the one after the current level (null = not ready yet). */
     val levels: List<String> get() = courseInfo.ready(hidden = platform.debugBuild).map { it.level }
     val nextLevel: String? get() = levels.getOrNull(levels.indexOf(st.level) + 1)
     fun now() = platform.nowMillis()
-    val audioOn get() = platform.tts.available && st.audio
+    val audioOn get() = sounds.audioOn
     val micOn get() = platform.stt.available && st.useMic
 
-    /** Words are read out without being asked for. Never while a screen reader talks: it reads the same text itself. */
-    val speaksAlone get() = audioOn && !platform.screenReader
+    val speaksAlone get() = sounds.speaksAlone
 
     /** Says a word that was tapped; a screen reader has just said it. */
     fun sayTapped(text: String) {
@@ -276,8 +270,7 @@ class AppController(
     fun factory() = ExerciseFactory(known, st, audioOn, now(), rnd)
 
     // ---------- progress ----------
-    // [st] is the state in the middle of a change, see [reward]
-    private fun path(st: AppState = this.st): CoursePath? = course?.let { CoursePath(it, st) }
+    private fun path(st: AppState = this.st) = level.path(st)
 
     fun isDone(ui: Int, l: Int, st: AppState = this.st) = path(st)?.isDone(ui, l) == true
     fun steps(ui: Int): List<Int> = path()?.steps(ui).orEmpty()
@@ -291,16 +284,12 @@ class AppController(
     var lastLesson: Pair<Int, Int>? = null
         private set
 
-    fun dueCount(): Int = Memory.dueKeys(st, known, now()).size
+    fun dueCount(): Int = level.dueCount()
 
     /** Known items due within the next 24 hours (for "next review tomorrow"). */
     fun dueByTomorrow(): Int = Memory.levelKeys(st, known).count { st.mem.getValue(it).due <= now() + 86_400_000L }
 
-    /** Known words of the course counted by strength: index 0 = new … 4 = strong, see [Memory.strength]. */
-    fun wordStrengths(): List<Int> {
-        val all = Memory.levelKeys(st, known).filter { Memory.kindOf(it) == 'w' }.map { Memory.strength(st, it, now()) }
-        return List(5) { s -> all.count { it == s } }
-    }
+    fun wordStrengths(): List<Int> = level.wordStrengths()
     fun mistakeCount(): Int = Memory.mistakeKeys(st, known).size
     fun learnedCount(): Int = Memory.levelKeys(st, known).size
     fun newToday(): Int = Journal.newToday(st, store.today())
@@ -330,11 +319,10 @@ class AppController(
 
     /** Listening / speaking tasks put off in this level. */
     fun postponed(skill: QuietSkill): Int = course?.let { Postponed.keys(st, it, skill).size } ?: 0
-    fun postponedCount(): Int = path()?.postponed ?: 0
+    fun postponedCount(): Int = level.postponed
 
     /** Never true in a course whose level is still being written. */
-    fun levelFinished(st: AppState = this.st): Boolean = courseInfo.complete && path(st)?.finished == true
-    internal fun lessonEnd() = LessonEnd(course ?: loaded, known, courseInfo.complete, store.today(), now())
+    fun levelFinished(): Boolean = level.finished
     fun finalExamLocked(): Boolean = path()?.examLocked == true
 
     /** Mistake type that keeps coming back, if any (#115). */
@@ -356,7 +344,7 @@ class AppController(
         }
     }
 
-    fun showToast(msg: UiText) {
+    override fun showToast(msg: UiText) {
         toast = msg
     }
 
@@ -374,15 +362,29 @@ class AppController(
         var steps = f.lesson(ui, l)
         val replaced = f.replaced.toList() // before the warm-up adds its own
         if (warmUp) steps = f.warmUp(ui) + steps
-        lesson = LessonController(this, steps, LessonMode.Lesson(ui, l, replay = isDone(ui, l)), replaced)
-        nav.start(Screen.Lesson)
+        begin(LessonStart(steps, LessonMode.Lesson(ui, l, replay = isDone(ui, l)), replaced))
     }
+
+    private fun begin(start: LessonStart) {
+        nav.start(Screen.Lesson)
+        lesson = nav.modelNow { graph.lesson(start, this) }
+    }
+
+    override fun repeatLesson(mode: LessonMode) = when (mode) {
+        is LessonMode.Lesson -> startLesson(mode.unit, mode.lesson)
+        is LessonMode.Session -> startSession(mode.kind)
+        is LessonMode.Check -> startUnitCheck(mode.unit)
+        is LessonMode.Placement -> startSession(SessionKind.PLACEMENT)
+    }
+
+    override fun placementQuestion(test: PlacementTest) = factory().placementQuestion(test.currentUnit, test.step)
+    override fun showResult(result: LessonResult) = nav.start(Screen.Done(result))
+    override fun leaveEmptyLesson() = goHome()
 
     /** Mastery check of a finished unit (#119); [ui] = index in [known]. */
     fun startUnitCheck(ui: Int) {
         store.update { Mastery.open(it, known.units[ui].id, now()) }
-        lesson = LessonController(this, factory().unitCheck(ui), LessonMode.Check(ui))
-        nav.start(Screen.Lesson)
+        begin(LessonStart(factory().unitCheck(ui), LessonMode.Check(ui)))
     }
 
     /** Opens a section test ([section] = index) or the final exam of the level (null). */
@@ -432,7 +434,7 @@ class AppController(
      * The end of a task: saves what it changed ([change]) together with its points and the achievements they unlock.
      * An earned freeze is told at once, the rest is shown by [Celebrate].
      */
-    fun reward(xp: Int, change: (AppState) -> AppState = { it }): Rewards {
+    override fun reward(xp: Int, change: (AppState) -> AppState): Rewards {
         val (r, unlocked) = store.change {
             val done = change(it)
             val points = if (xp > 0) Streak.addXp(done, store.today(), xp) else null // a task without points does not keep the streak
@@ -454,9 +456,7 @@ class AppController(
         val f = if (kind == SessionKind.CATCH_UP_LISTEN) ExerciseFactory(known, st, audioOn = true, now = now(), rnd = rnd) else factory()
         if (kind == SessionKind.PLACEMENT) {
             val test = PlacementTest(c.units.size)
-            val first = f.placementQuestion(test.currentUnit, test.step)
-            lesson = LessonController(this, listOf(first), LessonMode.Placement(test))
-            nav.start(Screen.Lesson)
+            begin(LessonStart(listOf(placementQuestion(test)), LessonMode.Placement(test)))
             return
         }
         val steps = f.session(kind)
@@ -464,8 +464,7 @@ class AppController(
             showToast(text(if (kind == SessionKind.MISTAKES) Res.string.toast_no_mistakes else Res.string.toast_no_reviews))
             return
         }
-        lesson = LessonController(this, steps, LessonMode.Session(kind))
-        nav.start(Screen.Lesson)
+        begin(LessonStart(steps, LessonMode.Session(kind)))
     }
 
     var speed by mutableStateOf<SpeedSession?>(null)

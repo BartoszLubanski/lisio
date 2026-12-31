@@ -12,7 +12,7 @@ Code:
 - [`logic/Streak.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/Streak.kt): streak, goal, streak freezes
 - [`logic/LessonState.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt): rules of a lesson (queue, hearts, repeats, end)
 - [`logic/LessonEnd.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/LessonEnd.kt): points for a finished lesson and what it changes in the progress
-- [`ui/LessonController.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt): connects a lesson with memory, sounds and screens
+- [`ui/LessonViewModel.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonViewModel.kt): connects a lesson with memory, the answer log and sounds
 - Tests: [`EngineV2Test.kt`](../core/domain/src/commonTest/kotlin/pl/lisio/app/EngineV2Test.kt), [`CourseContentTest.kt`](../composeApp/src/androidHostTest/kotlin/pl/lisio/app/CourseContentTest.kt)
   and one class per rule in `commonTest` ([09 §4](09-conventions-and-testing.md#4-testing))
 
@@ -170,7 +170,7 @@ ones are stored when the lesson is finished. The lesson counts as done and nothi
 Levels finished before stay finished: they neither lock again nor collect new tasks. Without speech recognition, speaking uses
 self-assessment, so the list can always be emptied; listening needs a voice on the device.
 
-## 4. Lesson flow (`LessonState`, `LessonController`)
+## 4. Lesson flow (`LessonState`, `LessonViewModel`)
 
 ```mermaid
 stateDiagram-v2

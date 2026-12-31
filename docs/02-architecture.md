@@ -57,7 +57,7 @@ composeApp/src/
 │     ├─ sync/                  Sync, SyncRepository and its Firestore implementation
 │     ├─ ai/                    Claude API client and prompts (postponed)
 │     ├─ platform/              platform service interfaces (PlatformServices, Tts, …)
-│     └─ ui/                    AppController, LessonController, screens, components, theme
+│     └─ ui/                    AppController, Navigator, screens, ViewModels, components, theme
 ├─ androidMain/                 AndroidServices, reminder receivers, permissions
 ├─ iosMain/                     MainViewController, IosServices
 ├─ desktopMain/                 window, DesktopServices, system voices, one-window lock
@@ -84,7 +84,7 @@ flowchart TD
     AC --> AI[ClaudeClient]
     AC -->|startLesson / startSession| EF[ExerciseFactory]
     EF --> Mem[Memory]
-    AC --> LC[LessonController]
+    AC --> LC[LessonViewModel]
     LC -->|mark| Mem
     LC -->|update| Store
     Screens[Compose screens] -->|read and call| AC
@@ -93,12 +93,13 @@ flowchart TD
 
 - **`AppController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/AppController.kt)) ties everything together: the course, `Store`, the AI client, platform services, toast, progress counters and lesson start.
 - **`LessonState`** ([file](../core/domain/src/commonMain/kotlin/pl/lisio/app/logic/LessonState.kt)) holds the rules of a single lesson: step queue, hearts, repeating failed tasks, skipping, the end. It is immutable, and every rule is a function that returns the next state.
-- **`LessonController`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonController.kt)) connects it with memory, the answer log, sounds, XP and the result screen.
+- **`LessonViewModel`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/LessonViewModel.kt)) connects it with memory, the answer log and sounds. The screen gets a `LessonUiState` and `LessonActions`. What it needs from the app around it (points, the result screen, the same lesson again) is the interface `LessonHost`.
+- **`LevelProgress`** ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/data/LevelProgress.kt)) is the chosen course at its level with what the learner did in it: the questions that more than one screen asks.
 - **Compose state** is `mutableStateOf` fields in the controllers. `Store.state` is one too, so Compose draws a screen again when the progress changes (#260). `AppState` and the records inside it are immutable: a screen changes a setting with `store.update { it.copy(goal = 30) }`, and every rule (`Memory`, `Streak`, `Exam`…) returns the next state, or `Changed(state, result)` when it has more to say. A state in a local variable is a snapshot: read `app.st` again after a change.
 - **Long lists** are lazy (`ListTab` in `HomeScreen.kt`), because a decoded picture takes about 1 MB. Filter the data before the list is built. Never leave a composable loop early (`return@forEach`) for hidden rows: the state of the rows gets mixed up and the app crashes (#216).
 - **Navigation**: `Navigator` ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Navigator.kt)) holds the open tab and the stack of screens over it, `App.kt` draws the top one. A page (a word, the statistics) goes on the stack with `open`,
   and a task or its result replaces the whole stack with `start`, because nobody goes back into a finished lesson. `AppController.back()` is the one way back for the button, the gesture, Esc and the browser: it asks first when answers would be lost.
-- **ViewModels** (step 8, in progress): the statistics, the achievements, a word and the course map have one. It turns the progress (`Store.progress`, a `StateFlow`) into an `XxxUiState`,
+- **ViewModels** (step 8, in progress): the lesson, the statistics, the achievements, a word and the course map have one. It turns the progress (`Store.progress`, a `StateFlow`) into an `XxxUiState`,
   and the screen gets only that state and functions. It lives as long as its screen is on the stack of `Navigator`. The other screens still get `AppController`.
 - **DI** is manual: the platform passes `PlatformServices` to `App()`, `AppGraph` creates the ViewModels and `AppController` the rest.
 - **Account** (#212): screens know only `AuthRepository`. `FirebaseAuth` implements it with the web API of Firebase Authentication and Ktor
@@ -121,7 +122,7 @@ flowchart TD
 |---|---|---|---|
 | A1 | ~~**Progress keys based on position**~~ fixed in #18: keys are stable content IDs ([ADR-0004](adr/0004-stable-content-ids.md)) | — | — |
 | A2 | **`AppController` does everything** | Every screen depends on the whole app. Hard to test and to preview (`@Preview`) | `ui/AppController.kt` |
-| A3 | ~~**Lesson engine mixed with UI and navigation**~~ the rules of a lesson are in `logic/LessonState.kt` since #245. `LessonController` still opens the result screen itself, until screens have ViewModels (step 8) | — | `ui/LessonController.kt` |
+| A3 | ~~**Lesson engine mixed with UI and navigation**~~ the rules of a lesson are in `logic/LessonState.kt` since #245, and the lesson has a ViewModel that does not know the app | — | — |
 | A4 | ~~**Mutable `AppState` + `version` counter**~~ fixed in #254, #256, #258 and #260: an immutable state that changes only through `Store.update` and is observed directly | — | `data/AppState.kt` |
 | A5 | **Saving the whole state as one JSON on every answer** | At C1–C2 (thousands of items) saving gets slow. Limited answer history | `Store.save()` |
 | A6 | ~~**No state versioning or migrations**~~ fixed in #16: `schemaVersion`, tested migrations, copies of a state that cannot be read ([05 §4](05-data-and-state.md#4-migrations)) | — | — |
@@ -230,7 +231,7 @@ data class LessonState(val queue: List<Ex>, val repeats: Boolean, val heartsOn: 
 
 What a finished lesson changes in the progress is in `logic/LessonEnd.kt`: it gets a `FinishedLesson` and returns the next progress with a `LessonOutcome` (the unit is done, the level is done, the check passed).
 
-Still in `LessonController`: grading and saving a single answer, the texts of the feedback and of the result screen.
+`LessonViewModel` saves a single answer and chooses the texts of the feedback and of the result. Still in the screens of the tasks: judging what the learner has typed or said.
 
 ### Navigation
 
@@ -295,7 +296,7 @@ Every step leaves a working app. Details and status are in [12](12-roadmap-and-t
 | 3 | ✅ **Stable content IDs + progress key migration** ([ADR-0004](adr/0004-stable-content-ids.md)) | A1 | 1 |
 | 4 | ✅ `schemaVersion` in saved state + migrations | A6 | 1 |
 | 5 | ✅ Desktop target + `DesktopServices` + wide window layout | — | 2 |
-| 6 | ✅ Rules of a lesson (`LessonState`) out of `LessonController` + tests (#245) | A3 | 3 |
+| 6 | ✅ Rules of a lesson (`LessonState`) + tests (#245) | A3 | 3 |
 | 7 | ✅ Immutable state: the records in it (#254), every change through `Store.update` (#256), `AppState` itself (#258), observed instead of a counter (#260) | A4 | 3 |
 | 7a | ✅ The domain as a module, `:core:domain` (#322) | — | 3 |
 | 7b | ✅ `Navigator` with a stack of screens, out of `AppController` | A2 | 3 |

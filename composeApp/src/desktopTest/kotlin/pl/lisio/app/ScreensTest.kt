@@ -254,7 +254,7 @@ class ScreensTest : ScreenShots() {
 
     /** Repeating after the speaker: hidden text, the words the recognition missed, and self-assessment without a microphone. */
     @Test fun shadowingScreens() {
-        fun open(a: AppController): pl.lisio.app.ui.LessonController {
+        fun open(a: AppController): pl.lisio.app.ui.LessonViewModel {
             a.startLesson(6, 3)
             val lc = assertNotNull(a.lesson)
             while (lc.current !is Ex.Speak) answer(lc, true)
@@ -274,7 +274,7 @@ class ScreensTest : ScreenShots() {
     @Test fun recognisedSentenceIsNotAskedForAgain() {
         val sentence = course.units[0].sent.first()
         val a = app(heard = sentence.text)
-        val lc = pl.lisio.app.ui.LessonController(
+        val lc = lessonOf(
             a,
             listOf(Ex.Speak(0, sentence, key = sentence.id), Ex.Speak(0, sentence, key = sentence.id)),
             LessonMode.Lesson(0, 3, replay = false),

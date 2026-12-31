@@ -27,6 +27,7 @@ import pl.lisio.app.platform.*
 import pl.lisio.app.sync.Sync
 import pl.lisio.app.ui.*
 import java.io.File
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 
@@ -112,7 +113,10 @@ abstract class ScreenShots(private val info: CourseInfo = CourseCatalog.default)
 
         /** Moves the clock, e.g. to the next day. */
         var clockShift = 0L
-        override fun nowMillis() = System.currentTimeMillis() + clockShift
+
+        /** Stops the clock at this time, so that a screen looks the same on every day. */
+        var stoppedAt: Long? = null
+        override fun nowMillis() = (stoppedAt ?: System.currentTimeMillis()) + clockShift
         override fun tzOffsetMillis() = 0L
     }
 
@@ -134,10 +138,11 @@ abstract class ScreenShots(private val info: CourseInfo = CourseCatalog.default)
         services: FakeServices = FakeServices(heard),
         auth: AuthRepository? = null,
         sync: ((Store) -> Sync)? = null,
+        rnd: Random = Random.Default,
     ): AppController {
         val store = Store(services)
         store.update { it.copy(onboarded = true, theme = theme) }
-        return AppController(services, store, info, course, auth, sync?.invoke(store))
+        return AppController(services, store, info, course, auth, sync?.invoke(store), rnd = rnd)
     }
 
     /** Renders [content] until resources and entry animations settle and saves the picture. */
@@ -201,7 +206,9 @@ abstract class ScreenShots(private val info: CourseInfo = CourseCatalog.default)
         }
 
     /** A learner in the middle of the course: some words are strong, some fade, some tasks were put off. */
-    protected fun busy(theme: String): AppController = app(theme).also { a ->
+    protected fun busy(theme: String): AppController = busy(app(theme))
+
+    protected fun busy(learner: AppController): AppController = learner.also { a ->
         val now = minOf(19, course.units.lastIndex) // a course in beta has only a few units
         val lessons = (0 until now).flatMap { ui -> (0 until LESSONS_PER_UNIT).map { ui to it } } + (0..2).map { now to it }
         a.store.update { st ->

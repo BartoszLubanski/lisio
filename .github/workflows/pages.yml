@@ -21,8 +21,39 @@ permissions:
   contents: read
 
 jobs:
+  # On a machine of its own: right after the production build the tests were cut off, because GitHub shut the machine down.
+  coverage:
+    name: Test coverage of the domain
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use the JDK 17 of the runner image
+        run: |
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+
+      - name: Report and badge
+        run: |
+          ./gradlew :composeApp:koverHtmlReportDomain :composeApp:koverXmlReportDomain --stacktrace
+          cd composeApp/build/reports/kover
+          python3 "$GITHUB_WORKSPACE/scripts/coverage.py" reportDomain.xml --badge htmlDomain/badge.svg
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-page
+          path: composeApp/build/reports/kover/htmlDomain/
+          retention-days: 7
+
   build:
     name: Build the web page
+    needs: coverage
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -41,12 +72,11 @@ jobs:
       - name: Production build
         run: ./gradlew :composeApp:wasmJsBrowserDistribution --stacktrace
 
-      - name: Test coverage of the domain
-        run: |
-          ./gradlew :composeApp:koverHtmlReportDomain :composeApp:koverXmlReportDomain --stacktrace
-          page=composeApp/build/dist/wasmJs/productionExecutable
-          cp -r composeApp/build/reports/kover/htmlDomain "$page/coverage"
-          python3 scripts/coverage.py composeApp/build/reports/kover/reportDomain.xml --badge "$page/coverage/badge.svg"
+      - name: Add the coverage report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-page
+          path: composeApp/build/dist/wasmJs/productionExecutable/coverage
 
       - name: Pack the page
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

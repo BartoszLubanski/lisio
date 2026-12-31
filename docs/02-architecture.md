@@ -98,7 +98,9 @@ flowchart TD
 - **Long lists** are lazy (`ListTab` in `HomeScreen.kt`), because a decoded picture takes about 1 MB. Filter the data before the list is built. Never leave a composable loop early (`return@forEach`) for hidden rows: the state of the rows gets mixed up and the app crashes (#216).
 - **Navigation**: `Navigator` ([file](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/Navigator.kt)) holds the open tab and the stack of screens over it, `App.kt` draws the top one. A page (a word, the statistics) goes on the stack with `open`,
   and a task or its result replaces the whole stack with `start`, because nobody goes back into a finished lesson. `AppController.back()` is the one way back for the button, the gesture, Esc and the browser: it asks first when answers would be lost.
-- **DI** is manual: the platform passes `PlatformServices` to `App()`, and `AppController` creates the rest.
+- **ViewModels** (step 8, in progress): the statistics, the achievements and a word have one. It turns the progress (`Store.progress`, a `StateFlow`) into an `XxxUiState`,
+  and the screen gets only that state and functions. It lives as long as its screen is on the stack of `Navigator`. The other screens still get `AppController`.
+- **DI** is manual: the platform passes `PlatformServices` to `App()`, `AppGraph` creates the ViewModels and `AppController` the rest.
 - **Account** (#212): screens know only `AuthRepository`. `FirebaseAuth` implements it with the web API of Firebase Authentication and Ktor
   ([ADR-0011](adr/0011-backend-accounts-and-sync.md)). `App` creates it once, next to `Store`, because it outlives a change of the course. The address of the
   project is in `account/Firebase.kt` and nowhere else. What a build offers around the account
@@ -209,7 +211,7 @@ fun LessonScreen(state: LessonUiState, onEvent: (LessonEvent) -> Unit) { ... }  
 
 - **State is immutable** (`data class` + `copy`). The source of truth is a `StateFlow` in the ViewModel or a `Flow` from a repository.
 - **Composables receive state and a lambda**, not a controller. This makes `@Preview` and UI tests on fake state possible.
-- **ViewModel** from `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose` (the KMP version by JetBrains) survives configuration changes. After process death, state is restored from `SavedStateHandle` or the repository.
+- **ViewModel** from `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel` (the KMP version by JetBrains) belongs to its screen on the stack of `Navigator`. After process death, state is restored from the repository; the stack itself is not saved yet (A10).
 - **One-off effects** (toast, navigation after a lesson) go through a `Channel`/`SharedFlow`, not a state field.
 
 ### Lesson engine as a pure state machine

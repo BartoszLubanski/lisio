@@ -10,7 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -25,8 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
-import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.Skill
 import pl.lisio.app.logic.WordInfo
 import pl.lisio.app.model.Word
@@ -140,27 +140,42 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
         app.goHome()
         return
     }
-    val unit = course.units[ui]
-    val w = unit.words[wi]
-    val key = Memory.keyWord(course, ui, wi)
-    val now = app.now()
-    val mem = app.st.mem[key]
-    val strength = Memory.strength(app.st, key, now)
-    val examples = remember(ui, wi) { WordInfo.examples(course, ui, w.text) }
-    val tts = app.platform.tts.available
-    val back = { app.leavePage() }
+    val model = app.nav.model("$ui-$wi") { app.graph.word(course, ui, wi) }
+    val state by model.state.collectAsStateWithLifecycle()
+    WordDetailScreen(
+        state,
+        audio = app.platform.tts.available,
+        debug = app.platform.debugBuild,
+        onBack = app::leavePage,
+        onSay = model::say,
+        onWord = { app.nav.open(Screen.WordDetail(ui, it)) },
+    )
+}
+
+/** [debug] shows on a placeholder which picture is missing. [onSay] gets the text and whether to say it slowly. */
+@Composable
+fun WordDetailScreen(
+    state: WordUiState,
+    audio: Boolean,
+    debug: Boolean,
+    onBack: () -> kotlin.Unit,
+    onSay: (String, Boolean) -> kotlin.Unit,
+    onWord: (Int) -> kotlin.Unit,
+) {
+    val w = state.word
+    val strength = state.strength
+    val memory = state.memory
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
-        BackHeader(unit.title, onBack = back)
+        BackHeader(state.unit, onBack = onBack)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 20.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            WordHeading(w, app.platform.debugBuild)
-            if (tts) {
+            WordHeading(w, debug)
+            if (audio) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Btn3D(stringResource(Res.string.word_listen), Modifier.weight(1f), color = C.Ok, shadow = C.OkDark) {
-                        app.platform.tts
-                            .speak(w.text)
+                        onSay(w.text, false)
                     }
                     Btn3D(
                         stringResource(Res.string.listen_slow),
@@ -169,7 +184,7 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                         shadow = C.Line,
                         textColor = C.OkDeep,
                     ) {
-                        app.platform.tts.speak(w.text, slow = true)
+                        onSay(w.text, true)
                     }
                 }
             }
@@ -194,58 +209,56 @@ fun WordDetailScreen(app: AppController, ui: Int, wi: Int) {
                     }
                 }
                 Text(
-                    if (mem == null) {
+                    if (memory == null) {
                         stringResource(Res.string.word_memory_new)
                     } else {
-                        val days = WordInfo.daysUntil(mem.due, now)
-                        val next = when (days) {
+                        val next = when (memory.days) {
                             0 -> stringResource(Res.string.word_next_today)
                             1 -> stringResource(Res.string.word_next_tomorrow)
-                            else -> counted(Res.array.word_next_days, days, days)
+                            else -> counted(Res.array.word_next_days, memory.days, memory.days)
                         }
-                        stringResource(Res.string.word_memory_line, next, (mem.n - mem.bad).coerceAtLeast(0), mem.n)
+                        stringResource(Res.string.word_memory_line, next, memory.right, memory.answers)
                     },
                     color = C.Text,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
                 )
-                if (mem != null) {
+                if (memory != null) {
                     Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
                             Skill.RECOGNISE to Res.string.word_skill_recognise,
                             Skill.WRITE to Res.string.word_skill_write,
                             Skill.HEAR to Res.string.word_skill_hear,
-                        ).forEach { (skill, label) -> SkillRow(stringResource(label), Memory.strength(app.st, key, skill, now)) }
+                        ).forEach { (skill, label) -> SkillRow(stringResource(label), memory.skills.getValue(skill)) }
                     }
                 }
             }
-            if (examples.isNotEmpty()) {
+            if (state.examples.isNotEmpty()) {
                 SectionCard {
                     Label(stringResource(Res.string.word_examples))
-                    examples.forEachIndexed { i, s ->
+                    state.examples.forEachIndexed { i, s ->
                         if (i > 0) Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(C.Line))
                         Row(
                             Modifier.fillMaxWidth().padding(top = if (i == 0) 8.dp else 0.dp).clip(RoundedCornerShape(10.dp)).clickable(
                                 role = Role.Button,
-                                enabled = tts,
-                            ) { app.platform.tts.speak(s.text) },
+                                enabled = audio,
+                            ) { onSay(s.text, false) },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(highlight(s.text, w.text), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                                 Text(s.translation, color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
-                            if (tts) LisIcon(LisIcons.Speaker, C.OkText, 20.dp, stringResource(Res.string.cd_listen))
+                            if (audio) LisIcon(LisIcons.Speaker, C.OkText, 20.dp, stringResource(Res.string.cd_listen))
                         }
                     }
                 }
             }
-            val others = unit.words.indices.filter { it != wi }
-            if (others.isNotEmpty()) {
+            if (state.others.isNotEmpty()) {
                 SectionCard {
                     Label(stringResource(Res.string.word_same_unit))
                     Spacer(Modifier.height(10.dp))
-                    WordStrip(app, others.map { unit.words[it] }) { app.nav.open(Screen.WordDetail(ui, unit.words.indexOf(it))) }
+                    WordStrip(state.others.map { it.value }, debug) { onWord(state.others[it].index) }
                 }
             }
             Spacer(Modifier.height(12.dp))

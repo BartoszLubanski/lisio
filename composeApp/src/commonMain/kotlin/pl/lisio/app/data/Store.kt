@@ -3,6 +3,9 @@ package pl.lisio.app.data
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import pl.lisio.app.logic.Streak
 import pl.lisio.app.platform.PlatformServices
 import kotlin.uuid.Uuid
@@ -17,9 +20,19 @@ class Store(private val platform: PlatformServices) {
     // everything is unlocked from the start only for people who work on the app; saved progress keeps its setting (#236)
     private val loaded = StateStorage.load(platform.storage, fresh = { AppState(unlockAll = platform.debugBuild) })
 
+    private val changes = MutableStateFlow(Shares.moveTo(loaded.state, deviceId()))
+    private var shown by mutableStateOf(changes.value)
+
+    /** The progress for ViewModels, which know nothing about Compose. */
+    val progress: StateFlow<AppState> = changes.asStateFlow()
+
     /** The progress as it is now. It does not change: after an [update] read it again. */
-    var state: AppState by mutableStateOf(Shares.moveTo(loaded.state, deviceId()))
-        private set
+    var state: AppState
+        get() = shown
+        private set(value) {
+            shown = value
+            changes.value = value
+        }
     private var saved = Changes.facts(state)
 
     /** Set when saved progress could not be read; the raw data was kept (see [StateStorage]). Reported once. */

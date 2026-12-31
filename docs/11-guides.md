@@ -69,8 +69,11 @@ Example: "Pick what is missing in the picture".
 3. Create `XxxScreen` in a new file in `ui/`. Show it with `app.nav.open(Screen.Xxx(...))`, go back with `app.leavePage()`.
 4. The Android back button works automatically: `AppController.back()` returns to the screen before. A task (something with a result) is shown with `nav.start` and ends with `app.goHome()`; add it to `Screen.isTask`,
    and to `AppController.unfinished` when leaving it loses answers, so back asks first.
-5. **Recommended already** (preparing for [02 §2](02-architecture.md#2-target-architecture)): let `XxxScreen` take state and lambdas, not `AppController`.
-   Wrap it in a thin `XxxRoute(app)` that maps `app` to state. Then `@Preview` works.
+5. Give it a ViewModel, like the statistics have ([`StatsViewModel.kt`](../composeApp/src/commonMain/kotlin/pl/lisio/app/ui/StatsViewModel.kt)):
+   - `XxxUiState`: an immutable `data class` with everything the screen shows, already computed.
+   - `XxxViewModel`: gets the progress as a flow and exposes `state: StateFlow<XxxUiState>` and a function for each thing the learner can do. `AppGraph` creates it.
+   - `XxxScreen(state, onBack, …)`: gets the state and functions, never `AppController`. The short `XxxScreen(app)` next to it connects the two with `app.nav.model { … }`.
+   - Test the ViewModel without the screen (`ViewModelsTest`).
 
 ## New platform service
 

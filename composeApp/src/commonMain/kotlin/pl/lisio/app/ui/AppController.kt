@@ -140,6 +140,7 @@ class AppController(
 ) {
     val ai = ClaudeClient { store.apiKey }
 
+    val graph = AppGraph(platform, store)
     val nav = Navigator()
     val screen: Screen get() = nav.screen
     val tab: Tab get() = nav.tab

@@ -36,7 +36,8 @@ internal object OneTab {
  * Browsers without locks, and pages without https, work without the protection.
  */
 private fun jsLock(take: Boolean, onChange: (mine: Boolean) -> kotlin.Unit) {
-    js("""{
+    js(
+        """{
         if (!navigator.locks) { onChange(true); return }
         const ask = triesLeft => navigator.locks.request('lisio-progress', take ? { steal: true } : { ifAvailable: true }, lock => {
             if (lock) {
@@ -48,10 +49,13 @@ private fun jsLock(take: Boolean, onChange: (mine: Boolean) -> kotlin.Unit) {
             if (triesLeft > 0) setTimeout(() => ask(triesLeft - 1), 400); else onChange(false);
         }).catch(() => onChange(false));
         ask(1);
-    }""")
+    }""",
+    )
 }
 
-private fun jsOwnsProgress(): Boolean = js("""{
+private fun jsOwnsProgress(): Boolean = js(
+    """{
     if (!window.lisioTab) return true;
     try { return [null, window.lisioTab].includes(localStorage.getItem('lisio-tab')) } catch (e) { return true }
-}""")
+}""",
+)

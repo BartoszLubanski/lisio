@@ -12,7 +12,9 @@ class FileKeyValueStoreTest {
             FileKeyValueStore(dir).putString("lisio-state-v1", """{"xp":12}""")
             assertEquals("""{"xp":12}""", FileKeyValueStore(dir).getString("lisio-state-v1"))
             assertNull(FileKeyValueStore(dir).getString("missing"))
-        } finally { dir.deleteRecursively() }
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test fun overwriteLeavesNoTemporaryFile() {
@@ -23,7 +25,9 @@ class FileKeyValueStoreTest {
             store.putString("k", "two")
             assertEquals("two", store.getString("k"))
             assertEquals(listOf("k.json"), dir.list()!!.toList())
-        } finally { dir.deleteRecursively() }
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test fun removedKeyLeavesNoFile() {
@@ -36,7 +40,9 @@ class FileKeyValueStoreTest {
             store.remove("missing")
             assertNull(store.getString("k"))
             assertEquals(0, dir.list()!!.size)
-        } finally { dir.deleteRecursively() }
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test fun failedWriteIsReportedAndTheNextOneWorks() {
@@ -48,7 +54,9 @@ class FileKeyValueStoreTest {
             inTheWay.parentFile.deleteRecursively()
             assertTrue(store.putString("k", "two"))
             assertEquals("two", store.getString("k"))
-        } finally { dir.deleteRecursively() }
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     /** Only Windows refuses to replace a file that another program reads (antivirus, backup). */
@@ -62,7 +70,9 @@ class FileKeyValueStoreTest {
             assertEquals("one", store.getString("k"))
             assertTrue(store.putString("k", "three"))
             assertEquals("three", store.getString("k"))
-        } finally { dir.deleteRecursively() }
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test fun unsafeCharactersInKeysAreReplaced() {
@@ -70,6 +80,8 @@ class FileKeyValueStoreTest {
         try {
             FileKeyValueStore(dir).putString("../evil key", "x")
             assertEquals(listOf(".._evil_key.json"), dir.list()!!.toList())
-        } finally { dir.deleteRecursively() }
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 }

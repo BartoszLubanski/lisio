@@ -2,6 +2,12 @@
 # Every rule switched off here has a reason; findings older than the check are in detekt-baseline.xml.
 
 complexity:
+  # A screen is one tree of elements, so its length and branches say little.
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ["Composable"]
+    ignoreSimpleWhenEntries: true
+  LongMethod:
+    ignoreAnnotated: ["Composable"]
   # Screens and the rules of the course are many small functions side by side; the size of files is watched in reviews.
   TooManyFunctions:
     active: false
@@ -41,7 +47,15 @@ ktlint:
     active: false
   ArgumentListWrapping:
     maxLineLength: 140
+  # The branches of a `when` read well as a table.
+  BlankLineBetweenWhenConditions:
+    active: false
   BinaryExpressionWrapping:
+    maxLineLength: 140
+  # A chain of modifiers that does not fit in a line gets one call per line.
+  ChainMethodContinuation:
+    active: true
+    forceMultilineWhenChainOperatorCountGreaterOrEqualThan: 100
     maxLineLength: 140
   ClassSignature:
     maxLineLength: 140

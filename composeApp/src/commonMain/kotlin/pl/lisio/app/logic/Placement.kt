@@ -39,13 +39,23 @@ class PlacementTest(val unitCount: Int, val maxProbes: Int = probesFor(unitCount
 
     fun answer(ok: Boolean) {
         if (finished) return
-        if (!ok) { hi = currentUnit; endProbe(); return }
-        if (step == 0) { step = 1; return }
+        if (!ok) {
+            hi = currentUnit
+            endProbe()
+            return
+        }
+        if (step == 0) {
+            step = 1
+            return
+        }
         lo = currentUnit + 1
         endProbe()
     }
 
-    private fun endProbe() { step = 0; probes++ }
+    private fun endProbe() {
+        step = 0
+        probes++
+    }
 
     companion object {
         fun probesFor(n: Int): Int = if (n <= 0) 0 else ceil(ln(n + 1.0) / ln(2.0)).toInt()

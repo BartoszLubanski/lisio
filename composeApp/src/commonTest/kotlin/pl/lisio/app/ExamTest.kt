@@ -1,7 +1,6 @@
 package pl.lisio.app
 
 import pl.lisio.app.data.AppState
-import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.EnglishProfile
 import pl.lisio.app.logic.Exam
 import pl.lisio.app.logic.ExamQuestion
@@ -9,6 +8,7 @@ import pl.lisio.app.logic.ExamScore
 import pl.lisio.app.logic.ExamSkill
 import pl.lisio.app.logic.Plan
 import pl.lisio.app.logic.Planner
+import pl.lisio.app.logic.SentenceChecker
 import pl.lisio.app.logic.SkillScore
 import pl.lisio.app.logic.isTypo
 import pl.lisio.app.model.*
@@ -16,7 +16,13 @@ import kotlin.random.Random
 import kotlin.test.*
 
 class ExamTest {
-    private fun task(kind: String, n: Int) = ExamTask("en.x.$kind$n", kind, "T", lines = listOf(ExamLine(text = "Text.")), q = List(3) { Quiz("Q$n$it", listOf("a", "b", "c"), id = "en.x.$kind$n.$it") })
+    private fun task(kind: String, n: Int) = ExamTask(
+        "en.x.$kind$n",
+        kind,
+        "T",
+        lines = listOf(ExamLine(text = "Text.")),
+        q = List(3) { Quiz("Q$n$it", listOf("a", "b", "c"), id = "en.x.$kind$n.$it") },
+    )
     private val course = EngineV2Test.testCourse(20).let { c ->
         c.copy(
             units = c.units.mapIndexed { i, u -> if (i % 5 == 0) u.copy(sec = "A1.${i / 5 + 1}") else u },
@@ -26,14 +32,22 @@ class ExamTest {
 
     private fun withWords(vararg words: Word) = course.copy(units = listOf(course.units[0].copy(words = words.toList())))
     private fun score(v: Int, g: Int, l: Int, r: Int) = ExamScore(
-        mapOf(ExamSkill.VOCABULARY to SkillScore(v, 12), ExamSkill.GRAMMAR to SkillScore(g, 10), ExamSkill.LISTENING to SkillScore(l, 9), ExamSkill.READING to SkillScore(r, 9)),
+        mapOf(
+            ExamSkill.VOCABULARY to SkillScore(v, 12),
+            ExamSkill.GRAMMAR to SkillScore(g, 10),
+            ExamSkill.LISTENING to SkillScore(l, 9),
+            ExamSkill.READING to SkillScore(r, 9),
+        ),
     )
 
     @Test fun sectionsStartAtUnitsWithAHeader() = assertEquals(listOf(0..4, 5..9, 10..14, 15..19), course.sections)
 
     @Test fun finalExamHasAllSkillsAndNoRepeats() = repeat(30) { seed ->
         val qs = Exam.final(course, Random(seed))
-        assertEquals(mapOf(ExamSkill.VOCABULARY to 12, ExamSkill.GRAMMAR to 10, ExamSkill.LISTENING to 9, ExamSkill.READING to 9), qs.groupingBy { it.skill }.eachCount())
+        assertEquals(
+            mapOf(ExamSkill.VOCABULARY to 12, ExamSkill.GRAMMAR to 10, ExamSkill.LISTENING to 9, ExamSkill.READING to 9),
+            qs.groupingBy { it.skill }.eachCount(),
+        )
         val keys = qs.mapNotNull { it.key }
         assertEquals(keys.size, keys.toSet().size)
         qs.filter { !it.typed }.forEach { assertTrue(it.answer in it.options && it.options.toSet().size == it.options.size) }
@@ -60,7 +74,11 @@ class ExamTest {
 
     @Test fun typedAnswersAreExactButSynonymsCount() {
         val c = withWords(Word("angry", "zły", id = "1"), Word("bad", "zły, kiepski", alts = listOf("poor"), id = "2"))
-        fun question(en: String) = (0..200).firstNotNullOf { s -> Exam.section(c, 0, false, Random(s)).firstOrNull { it.typed && it.answer == en } }
+        fun question(en: String) = (0..200).firstNotNullOf { s ->
+            Exam.section(c, 0, false, Random(s)).firstOrNull {
+                it.typed && it.answer == en
+            }
+        }
         fun ok(q: ExamQuestion, a: String) = Exam.isCorrect(q, a, EnglishProfile, SentenceChecker(EngineV2Test.testCourse(1)))
         assertTrue(ok(question("angry"), " Angry ") && ok(question("angry"), "bad"))
         assertFalse(ok(question("bad"), "angry"), "angry does not mean kiepski")

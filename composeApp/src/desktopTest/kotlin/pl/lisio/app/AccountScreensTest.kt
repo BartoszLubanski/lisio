@@ -17,13 +17,13 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import pl.lisio.app.account.*
 import pl.lisio.app.platform.Accounts
 import pl.lisio.app.platform.SignInForm
 import pl.lisio.app.platform.SignInPage
 import pl.lisio.app.sync.*
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import pl.lisio.app.ui.*
 import kotlin.test.*
 
@@ -32,15 +32,33 @@ class AccountScreensTest : ScreenShots() {
     private class FakeAuth(signedIn: Boolean = false) : AuthRepository {
         override var account by mutableStateOf(if (signedIn) Account("1", "ewa.kowalska@example.com") else null)
         var problem: AuthProblem? = null
+
         /** Requests wait here, like on a slow connection. */
         var gate = CompletableDeferred(kotlin.Unit)
         val calls = mutableListOf<String>()
-        private suspend fun request(name: String) { calls += name; gate.await(); problem?.let { throw AuthException(it) } }
-        override suspend fun signUp(email: String, password: String) { request("signUp $email $password"); account = Account("1", email) }
-        override suspend fun signIn(email: String, password: String) { request("signIn $email $password"); account = Account("1", email) }
+        private suspend fun request(name: String) {
+            calls += name
+            gate.await()
+            problem?.let { throw AuthException(it) }
+        }
+        override suspend fun signUp(email: String, password: String) {
+            request("signUp $email $password")
+            account = Account("1", email)
+        }
+        override suspend fun signIn(email: String, password: String) {
+            request("signIn $email $password")
+            account = Account("1", email)
+        }
         override suspend fun resetPassword(email: String) = request("reset $email")
-        override fun signOut() { account = null }
-        override suspend fun delete(password: String, before: suspend () -> kotlin.Unit) { request("delete $password"); before(); account = null }
+        override fun signOut() {
+            account = null
+        }
+        override suspend fun delete(password: String, before: suspend () -> kotlin.Unit) {
+            request("delete $password")
+            before()
+            account =
+                null
+        }
         override suspend fun token(fresh: Boolean) = "token"
     }
 
@@ -48,16 +66,35 @@ class AccountScreensTest : ScreenShots() {
     private inner class Screen(val app: AppController) : AutoCloseable {
         private var frame = 0L
         val scene = TestScene(400, 900) { LisTheme { Root(app) } }
-        init { settle() }
+        init {
+            settle()
+        }
 
-        fun settle() = repeat(15) { Thread.sleep(5); scene.render(++frame * 60_000_000L) }
+        fun settle() = repeat(15) {
+            Thread.sleep(5)
+            scene.render(++frame * 60_000_000L)
+        }
         private fun SemanticsNode.words() = config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty() +
             config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
         private fun node(text: String, action: (SemanticsNode) -> Boolean) = scene.spoken().last { text in it.words() && action(it) }
         operator fun contains(text: String) = scene.spoken().any { text in it.words() }
 
-        fun click(text: String) { node(text) { SemanticsActions.OnClick in it.config }.config[SemanticsActions.OnClick].let { onMainThread { it.action!!() } }; settle() }
-        fun type(label: String, value: String) { node(label) { SemanticsActions.SetText in it.config }.config[SemanticsActions.SetText].let { onMainThread { it.action!!(AnnotatedString(value)) } }; settle() }
+        fun click(text: String) {
+            node(text) { SemanticsActions.OnClick in it.config }.config[SemanticsActions.OnClick].let {
+                onMainThread { it.action!!() }
+            }
+            settle()
+        }
+        fun type(label: String, value: String) {
+            node(label) { SemanticsActions.SetText in it.config }
+                .config[SemanticsActions.SetText]
+                .let {
+                    onMainThread {
+                        it.action!!(AnnotatedString(value))
+                    }
+                }
+            settle()
+        }
         override fun close() = scene.close()
     }
 
@@ -94,7 +131,9 @@ class AccountScreensTest : ScreenShots() {
     @Test fun mistakesAreShownAndTheFieldsStay() {
         val auth = FakeAuth().apply { problem = AuthProblem.EMAIL_TAKEN }
         open(auth, create = true) {
-            type("Adres e-mail", "ewa@example.com"); type("Hasło", "dlugie-haslo"); click("Mam co najmniej 16 lat")
+            type("Adres e-mail", "ewa@example.com")
+            type("Hasło", "dlugie-haslo")
+            click("Mam co najmniej 16 lat")
             click("Załóż konto")
             assertTrue("Ten adres ma już konto" in this)
             click("Mam już konto")
@@ -109,12 +148,14 @@ class AccountScreensTest : ScreenShots() {
     @Test fun aSlowConnectionSendsOneRequest() {
         val auth = FakeAuth().apply { gate = CompletableDeferred() }
         open(auth, create = false) {
-            type("Adres e-mail", "ewa@example.com"); type("Hasło", "haslo")
+            type("Adres e-mail", "ewa@example.com")
+            type("Hasło", "haslo")
             click("Zaloguj się")
             assertTrue("Chwileczkę" in this)
             assertFailsWith<NoSuchElementException>("the button is off") { click("Zaloguj się") }
             assertEquals(1, auth.calls.size)
-            auth.gate.complete(kotlin.Unit); settle()
+            auth.gate.complete(kotlin.Unit)
+            settle()
             assertNotNull(auth.account)
         }
     }
@@ -135,8 +176,12 @@ class AccountScreensTest : ScreenShots() {
     @Test fun theFormOfAWebPageFollowsTheSameRules() {
         val page = object : SignInPage {
             var form: SignInForm? = null
-            override fun show(form: SignInForm) { this.form = form }
-            override fun hide() { form = null }
+            override fun show(form: SignInForm) {
+                this.form = form
+            }
+            override fun hide() {
+                form = null
+            }
         }
         val auth = FakeAuth()
         val a = app(auth = auth)
@@ -149,24 +194,33 @@ class AccountScreensTest : ScreenShots() {
             assertEquals("Mam co najmniej 16 lat", form().age)
             assertTrue(form().create && "Google Firebase" in form().note!!)
             assertFalse("Adres e-mail" in s, "the app draws no second form")
-            form().onSubmit("jan@example.com", "dlugie-haslo", false); s.settle()
+            form().onSubmit("jan@example.com", "dlugie-haslo", false)
+            s.settle()
             assertTrue(form().problem!!.startsWith("Zaznacz pole z wiekiem"))
             assertTrue(auth.calls.isEmpty())
 
-            form().onChange(); s.settle()
+            form().onChange()
+            s.settle()
             assertEquals("Zaloguj się", form().title)
-            assertNull(form().problem); assertNull(form().age); assertNull(form().note)
-            form().onForgot("jan@example.com"); s.settle()
+            assertNull(form().problem)
+            assertNull(form().age)
+            assertNull(form().note)
+            form().onForgot("jan@example.com")
+            s.settle()
             assertTrue(form().notice!!.startsWith("Jeśli ten adres ma konto"))
             auth.gate = CompletableDeferred()
-            form().onSubmit("jan@example.com", "haslo", false); s.settle()
+            form().onSubmit("jan@example.com", "haslo", false)
+            s.settle()
             assertTrue(form().busy)
-            auth.gate.complete(kotlin.Unit); s.settle()
+            auth.gate.complete(kotlin.Unit)
+            s.settle()
             assertEquals(listOf("reset jan@example.com", "signIn jan@example.com haslo"), auth.calls)
             assertNull(page.form, "the form is gone with the screen")
 
-            a.screen = pl.lisio.app.ui.Screen.SignIn(create = false); s.settle()
-            form().onClose(); s.settle()
+            a.screen = pl.lisio.app.ui.Screen.SignIn(create = false)
+            s.settle()
+            form().onClose()
+            s.settle()
             assertNull(page.form)
             assertEquals(pl.lisio.app.ui.Screen.Home, a.screen)
         }
@@ -183,7 +237,9 @@ class AccountScreensTest : ScreenShots() {
             assertFalse("Załóż konto" in s)
             s.click("Zaloguj się")
             assertFalse("Nie mam jeszcze konta" in s)
-            s.type("Adres e-mail", "ewa@example.com"); s.type("Hasło", "haslo"); s.click("Zaloguj się")
+            s.type("Adres e-mail", "ewa@example.com")
+            s.type("Hasło", "haslo")
+            s.click("Zaloguj się")
             assertEquals(listOf("signIn ewa@example.com haslo"), auth.calls)
             assertTrue("Wyloguj się" in s && "Usuń konto" in s)
         }
@@ -192,7 +248,10 @@ class AccountScreensTest : ScreenShots() {
     @Test fun switchedOffInTheConsole() {
         val auth = FakeAuth().apply { problem = AuthProblem.SWITCHED_OFF }
         open(auth, create = true) {
-            type("Adres e-mail", "jan@example.com"); type("Hasło", "dlugie-haslo"); click("Mam co najmniej 16 lat"); click("Załóż konto")
+            type("Adres e-mail", "jan@example.com")
+            type("Hasło", "dlugie-haslo")
+            click("Mam co najmniej 16 lat")
+            click("Załóż konto")
             assertTrue("Ta opcja jest teraz wyłączona." in this)
         }
     }
@@ -211,11 +270,13 @@ class AccountScreensTest : ScreenShots() {
             s.click("Usuń konto")
             assertTrue("Wpisz hasło." in s)
             auth.problem = AuthProblem.WRONG_LOGIN
-            s.type("Hasło", "zle"); s.click("Usuń konto")
+            s.type("Hasło", "zle")
+            s.click("Usuń konto")
             assertTrue("To hasło się nie zgadza." in s)
             assertNotNull(auth.account)
             auth.problem = null
-            s.type("Hasło", "dobre"); s.click("Usuń konto")
+            s.type("Hasło", "dobre")
+            s.click("Usuń konto")
             assertEquals("delete dobre", auth.calls.last())
             assertTrue("Konto jest dobrowolne" in s)
         }
@@ -224,19 +285,42 @@ class AccountScreensTest : ScreenShots() {
     /** A copy on the server that holds nothing, or answers with [answer]. */
     private class FakeCopy(var answer: () -> RemoteHead = { RemoteHead(null, System.currentTimeMillis()) }) : SyncRepository {
         val calls = mutableListOf<String>()
+
         /** Reading or writing waits here, like on a slow connection. */
         var reading = CompletableDeferred(kotlin.Unit)
         var writing = CompletableDeferred(kotlin.Unit)
-        override suspend fun head(): RemoteHead { calls += "head"; reading.await(); return answer() }
+        override suspend fun head(): RemoteHead {
+            calls += "head"
+            reading.await()
+            return answer()
+        }
         override suspend fun load(): RemoteCopy? = null
-        override suspend fun save(expected: String?, schema: Int, parts: Set<String>, changed: Map<String, String>, removed: Set<String>): String { calls += "save"; writing.await(); return "1" }
-        override suspend fun erase() { calls += "erase" }
+        override suspend fun save(
+            expected: String?,
+            schema: Int,
+            parts: Set<String>,
+            changed: Map<String, String>,
+            removed: Set<String>,
+        ): String {
+            calls +=
+                "save"
+            writing.await()
+            return "1"
+        }
+        override suspend fun erase() {
+            calls += "erase"
+        }
     }
 
     private fun appWith(auth: FakeAuth, copy: FakeCopy, theme: String = ThemeMode.LIGHT): AppController {
         val services = FakeServices()
         // answers at once, so every request is finished when the next line of the test runs
-        return app(theme, services = services, auth = auth, sync = { Sync(it, services, auth, copy, CoroutineScope(Dispatchers.Unconfined)) }).also { it.tab = Tab.Profile }
+        return app(
+            theme,
+            services = services,
+            auth = auth,
+            sync = { Sync(it, services, auth, copy, CoroutineScope(Dispatchers.Unconfined)) },
+        ).also { it.tab = Tab.Profile }
     }
 
     @Test fun signingInSavesTheProgress() {
@@ -244,10 +328,14 @@ class AccountScreensTest : ScreenShots() {
         val a = appWith(FakeAuth(), copy)
         a.screen = pl.lisio.app.ui.Screen.SignIn(create = false)
         Screen(a).use { s ->
-            s.type("Adres e-mail", "ewa@example.com"); s.type("Hasło", "haslo"); s.click("Zaloguj się")
+            s.type("Adres e-mail", "ewa@example.com")
+            s.type("Hasło", "haslo")
+            s.click("Zaloguj się")
             assertTrue("Postępy są zapisane na koncie." in s)
             assertEquals(listOf("head", "save"), copy.calls)
-            s.click("Usuń konto"); s.type("Hasło", "haslo"); s.click("Usuń konto")
+            s.click("Usuń konto")
+            s.type("Hasło", "haslo")
+            s.click("Usuń konto")
             assertEquals("erase", copy.calls.last(), "the copy goes together with the account")
         }
     }
@@ -278,7 +366,10 @@ class AccountScreensTest : ScreenShots() {
     }
 
     @Test fun oneRoundIsEnoughUntilTheProgressIsSent() {
-        val copy = FakeCopy().apply { reading = CompletableDeferred(); writing = CompletableDeferred() }
+        val copy = FakeCopy().apply {
+            reading = CompletableDeferred()
+            writing = CompletableDeferred()
+        }
         val a = appWith(FakeAuth(signedIn = true), copy)
         repeat(3) { a.onResume() }
         a.reward(10)
@@ -299,11 +390,13 @@ class AccountScreensTest : ScreenShots() {
     }
 
     @Test fun statesOfTheCopy() {
-        for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) shot("account-sync-$theme", theme, 360, 1900) {
-            Column {
-                for (status in SyncStatus.entries) {
-                    val a = appWith(FakeAuth(signedIn = true), FakeCopy(), theme)
-                    SectionCard { SavedOnAccount(status, a.sync!!) }
+        for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) {
+            shot("account-sync-$theme", theme, 360, 1900) {
+                Column {
+                    for (status in SyncStatus.entries) {
+                        val a = appWith(FakeAuth(signedIn = true), FakeCopy(), theme)
+                        SectionCard { SavedOnAccount(status, a.sync!!) }
+                    }
                 }
             }
         }
@@ -319,13 +412,25 @@ class AccountScreensTest : ScreenShots() {
         for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) {
             val out = app(theme, auth = FakeAuth()).also { it.tab = Tab.Profile }
             val inside = app(theme, auth = FakeAuth(signedIn = true)).also { it.tab = Tab.Profile }
-            for (d in if (theme == ThemeMode.LIGHT) listOf(Device.SMALL, Device.S24, Device.BIG_TABLET, Device.WIDE, Device.BIG_MONITOR) else listOf(Device.S24)) {
-                for (create in listOf(true, false)) device(if (create) "account-create" else "account-signin", d, theme) {
-                    Box(Modifier.widthIn(max = 640.dp)) { SignInScreen(out, create) } // App keeps text screens this narrow
+            for (d in if (theme == ThemeMode.LIGHT) {
+                listOf(Device.SMALL, Device.S24, Device.BIG_TABLET, Device.WIDE, Device.BIG_MONITOR)
+            } else {
+                listOf(Device.S24)
+            }) {
+                for (create in listOf(true, false)) {
+                    device(if (create) "account-create" else "account-signin", d, theme) {
+                        Box(Modifier.widthIn(max = 640.dp)) { SignInScreen(out, create) } // App keeps text screens this narrow
+                    }
                 }
                 device("account-offer", d, theme) { HomeScreen(out) }
             }
-            shot("account-cards-$theme", theme, 360, 520) { Column { AccountCard(out, out.auth!!); Spacer(Modifier.height(16.dp)); AccountCard(inside, inside.auth!!) } }
+            shot("account-cards-$theme", theme, 360, 520) {
+                Column {
+                    AccountCard(out, out.auth!!)
+                    Spacer(Modifier.height(16.dp))
+                    AccountCard(inside, inside.auth!!)
+                }
+            }
             shot("account-delete-$theme", theme, 360, 780, click = Offset(180f, 192f)) { AccountCard(inside, inside.auth!!) }
         }
         device("account-create", Device.SMALL, ThemeMode.LIGHT, font = 1.5f) { SignInScreen(app(auth = FakeAuth()), create = true) }

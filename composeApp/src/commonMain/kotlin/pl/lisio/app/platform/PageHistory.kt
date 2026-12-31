@@ -10,7 +10,11 @@ package pl.lisio.app.platform
  *
  * [push] adds an entry with its number, [go] moves in the history. The base entry of the page has the number 0.
  */
-internal class PageHistory(private var depth: Int = 0, private val push: (depth: Int) -> kotlin.Unit, private val go: (steps: Int) -> kotlin.Unit) {
+internal class PageHistory(
+    private var depth: Int = 0,
+    private val push: (depth: Int) -> kotlin.Unit,
+    private val go: (steps: Int) -> kotlin.Unit,
+) {
     private val handlers = mutableListOf<() -> kotlin.Unit>()
 
     /** The newest handler gets "back". It is registered right after the touch that opened its screen. */
@@ -19,10 +23,14 @@ internal class PageHistory(private var depth: Int = 0, private val push: (depth:
         if (depth == 0) add()
     }
 
-    fun unregister(handler: () -> kotlin.Unit) { handlers -= handler }
+    fun unregister(handler: () -> kotlin.Unit) {
+        handlers -= handler
+    }
 
     /** A touch or a key press: the only moment when an added entry counts. */
-    fun onTouch() { if (handlers.isNotEmpty() && depth < RESERVE) add() }
+    fun onTouch() {
+        if (handlers.isNotEmpty() && depth < RESERVE) add()
+    }
 
     /** The browser now shows the entry number [to]. */
     fun onMoved(to: Int) {
@@ -38,9 +46,17 @@ internal class PageHistory(private var depth: Int = 0, private val push: (depth:
     }
 
     /** "Back" from the browser or from Esc. False when there is nothing to close. */
-    fun dispatch(): Boolean = handlers.lastOrNull()?.let { it(); true } ?: false
+    fun dispatch(): Boolean = handlers.lastOrNull()?.let {
+        it()
+        true
+    } ?: false
 
-    private fun add() { depth++; push(depth) }
+    private fun add() {
+        depth++
+        push(depth)
+    }
 
-    companion object { const val RESERVE = 3 }
+    companion object {
+        const val RESERVE = 3
+    }
 }

@@ -10,7 +10,8 @@ object Stats {
         CHOICE(PICK, CHOOSE, CHOOSE_SENTENCE, FILL, RULE, STORY, MATCH, SPEED),
         LISTENING(DICTATION, LISTEN, PAIR),
         TYPING(TYPE, BUILD, WRITE, WRITE_RULE),
-        SPEAKING(SPEAK);
+        SPEAKING(SPEAK),
+        ;
 
         /** Codes in the answer log. */
         val codes: Set<String> = kinds.map { it.code }.toSet()

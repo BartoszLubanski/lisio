@@ -22,7 +22,8 @@ class SecretsTest : ScreenShots() {
     }
 
     @Test fun noCopyHasTheKey() {
-        services.saved[StateStorage.KEY] = """{"schemaVersion":4,"xp":-3,"apiKey":"sk-old"}""" // migrated and corrected, so two copies are made
+        // migrated and corrected, so two copies are made
+        services.saved[StateStorage.KEY] = """{"schemaVersion":4,"xp":-3,"apiKey":"sk-old"}"""
         Store(services)
         assertTrue(services.saved.size >= 3, services.saved.keys.toString())
         assertFalse(services.saved.values.any { "sk-old" in it })

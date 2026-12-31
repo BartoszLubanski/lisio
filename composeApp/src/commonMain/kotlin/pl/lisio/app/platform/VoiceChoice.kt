@@ -24,7 +24,8 @@ fun bestVoice(voices: List<VoiceInfo>, tag: String): VoiceInfo? {
         v.default -> 2
         else -> 1
     }
-    return voices.filter { it.lang.replace('_', '-').substringBefore('-').lowercase() == language }
+    return voices
+        .filter { it.lang.replace('_', '-').substringBefore('-').lowercase() == language }
         .maxWithOrNull(compareBy<VoiceInfo> { if (quality(it) == 0) 0 else 1 }.thenBy(::country).thenBy(::quality))
 }
 
@@ -33,6 +34,7 @@ private val GOOD_MARKS = listOf("Natural", "Google", "Premium", "Enhanced", "Sir
 
 /** Voices of macOS and iOS that sing, whisper or sound like a robot. */
 private val ODD_VOICES = listOf(
-    "Albert", "Bad News", "Bahh", "Bells", "Boing", "Bubbles", "Cellos", "Good News", "Jester", "Organ", "Superstar", "Trinoids", "Whisper", "Wobble", "Zarvox",
+    "Albert", "Bad News", "Bahh", "Bells", "Boing", "Bubbles", "Cellos", "Good News", "Jester", "Organ", "Superstar", "Trinoids", "Whisper",
+    "Wobble", "Zarvox",
     "Fred", "Junior", "Kathy", "Ralph", "Eddy", "Flo", "Grandma", "Grandpa", "Reed", "Rocko", "Sandy", "Shelley",
 )

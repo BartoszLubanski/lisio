@@ -7,19 +7,25 @@ package pl.lisio.app.logic
 interface LanguageProfile {
     /** Language code, the same as `Course.language`. */
     val code: String
+
     /** BCP 47 tag for text-to-speech and speech recognition. */
     val speechLocale: String
+
     /** Letters (besides a–z) that belong to the language; used to tell target-language text from the explanations. */
     val extraLetters: String
 
     /** Typed answer → comparable form: lowercase, no punctuation, no leading article. */
     fun normalize(s: String): String
+
     /** Words of a sentence without punctuation (tiles in "build the sentence"). */
     fun tokens(s: String): List<String>
+
     /** Closing mark → opening mark that must precede it (Spanish `?` → `¿`, `!` → `¡`); empty for English. */
     val pairedMarks: Map<Char, Char> get() = emptyMap()
+
     /** Opening marks that may come before the first letter of a sentence. */
     val openingMarks: String get() = pairedMarks.values.joinToString("")
+
     /** Characters offered in the typing bar (missing on many keyboards): Spanish á é í ó ú ü ñ ¿ ¡, Polish ą ć ę ł ń ó ś ź ż. */
     val typingExtras: String get() = extraLetters + openingMarks
 
@@ -46,8 +52,10 @@ open class SimpleLanguageProfile(
     private val punct = Regex("[${Regex.escape(punctuation)}]")
 
     override fun normalize(s: String): String {
-        val cleaned = s.lowercase()
-            .replace('’', '\'').replace('`', '\'')
+        val cleaned = s
+            .lowercase()
+            .replace('’', '\'')
+            .replace('`', '\'')
             .replace(notLetter, " ")
             .replace(Regex("\\s+"), " ")
             .trim()
@@ -60,16 +68,22 @@ open class SimpleLanguageProfile(
 }
 
 object EnglishProfile : SimpleLanguageProfile(
-    code = "en", speechLocale = "en-US", extraLetters = "",
-    leadingArticles = listOf("a", "an", "the", "to"), punctuation = ".,!?",
+    code = "en",
+    speechLocale = "en-US",
+    extraLetters = "",
+    leadingArticles = listOf("a", "an", "the", "to"),
+    punctuation = ".,!?",
 ) {
     private val day = Regex("^[A-Z][a-z]+day$")
     override fun keepsCapital(token: String) = token == "I" || day.matches(token)
 }
 
 object SpanishProfile : SimpleLanguageProfile(
-    code = "es", speechLocale = "es-ES", extraLetters = "áéíóúüñ",
-    leadingArticles = listOf("el", "la", "los", "las", "un", "una", "unos", "unas"), punctuation = ".,!?¿¡",
+    code = "es",
+    speechLocale = "es-ES",
+    extraLetters = "áéíóúüñ",
+    leadingArticles = listOf("el", "la", "los", "las", "un", "una", "unos", "unas"),
+    punctuation = ".,!?¿¡",
 ) {
     override val pairedMarks = mapOf('?' to '¿', '!' to '¡')
 
@@ -78,7 +92,11 @@ object SpanishProfile : SimpleLanguageProfile(
 }
 
 object PolishProfile : SimpleLanguageProfile(
-    code = "pl", speechLocale = "pl-PL", extraLetters = "ąćęłńóśźż", leadingArticles = emptyList(), punctuation = ".,!?",
+    code = "pl",
+    speechLocale = "pl-PL",
+    extraLetters = "ąćęłńóśźż",
+    leadingArticles = emptyList(),
+    punctuation = ".,!?",
 ) {
     override val freeWordOrder get() = true
 

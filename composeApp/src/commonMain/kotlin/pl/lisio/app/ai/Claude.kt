@@ -43,7 +43,12 @@ class ClaudeClient(private val apiKey: () -> String) {
             put("max_tokens", maxTokens)
             put("system", system)
             putJsonArray("messages") {
-                messages.forEach { m -> addJsonObject { put("role", m.role); put("content", m.text) } }
+                messages.forEach { m ->
+                    addJsonObject {
+                        put("role", m.role)
+                        put("content", m.text)
+                    }
+                }
             }
         }
         val resp = try {
@@ -59,14 +64,18 @@ class ClaudeClient(private val apiKey: () -> String) {
         if (!resp.status.isSuccess()) {
             val msg = try {
                 json.parseToJsonElement(text).jsonObject["error"]?.jsonObject?.get("message")?.jsonPrimitive?.content
-            } catch (_: Exception) { null }
+            } catch (_: Exception) {
+                null
+            }
             throw AiException("Błąd API (${resp.status.value}): ${msg ?: "nieznany"}")
         }
         val content = json.parseToJsonElement(text).jsonObject["content"]?.jsonArray ?: throw AiException("Pusta odpowiedź.")
-        return content.mapNotNull { el ->
-            val o = el.jsonObject
-            if (o["type"]?.jsonPrimitive?.content == "text") o["text"]?.jsonPrimitive?.content else null
-        }.joinToString("").trim()
+        return content
+            .mapNotNull { el ->
+                val o = el.jsonObject
+                if (o["type"]?.jsonPrimitive?.content == "text") o["text"]?.jsonPrimitive?.content else null
+            }.joinToString("")
+            .trim()
     }
 
     companion object {

@@ -23,7 +23,10 @@ class ExerciseKindTest {
     @Test
     fun everyKindTrainsTheSkillItNeeds() {
         val by = ExerciseKind.entries.groupBy { it.skill }
-        assertEquals(setOf(ExerciseKind.TYPE, ExerciseKind.BUILD, ExerciseKind.WRITE, ExerciseKind.WRITE_RULE), by.getValue(Skill.WRITE).toSet())
+        assertEquals(
+            setOf(ExerciseKind.TYPE, ExerciseKind.BUILD, ExerciseKind.WRITE, ExerciseKind.WRITE_RULE),
+            by.getValue(Skill.WRITE).toSet(),
+        )
         assertEquals(setOf(ExerciseKind.DICTATION, ExerciseKind.LISTEN), by.getValue(Skill.HEAR).toSet())
         assertEquals(setOf(ExerciseKind.SPEAK, ExerciseKind.SHADOW), by.getValue(Skill.SAY).toSet())
     }

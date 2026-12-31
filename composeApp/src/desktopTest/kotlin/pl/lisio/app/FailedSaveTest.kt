@@ -62,7 +62,10 @@ class FailedSaveTest : ScreenShots() {
         val a = app(services = services)
         val scene = TestScene(360, 780, Density(1f)) { LisTheme(ThemeMode.LIGHT) { Root(a) } }
         try {
-            fun frames(n: Int) = repeat(n) { Thread.sleep(5); scene.render(it * 16_000_000L) }
+            fun frames(n: Int) = repeat(n) {
+                Thread.sleep(5)
+                scene.render(it * 16_000_000L)
+            }
             frames(5)
             assertNull(a.toast)
             services.diskFull = true
@@ -70,13 +73,18 @@ class FailedSaveTest : ScreenShots() {
             frames(5)
             assertNotNull(a.toast)
             a.toast = null
-            repeat(3) { a.store.update { it }; frames(3) }
+            repeat(3) {
+                a.store.update { it }
+                frames(3)
+            }
             assertNull(a.toast, "said once is enough")
             services.diskFull = false
             a.store.update { it }
             frames(3)
             assertNull(a.toast)
-        } finally { scene.close() }
+        } finally {
+            scene.close()
+        }
         services.diskFull = true
         a.store.update { it }
         shot("app-save-failed", width = 360, height = 780) { Root(a) }

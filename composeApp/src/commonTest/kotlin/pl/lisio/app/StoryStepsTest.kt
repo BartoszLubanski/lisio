@@ -8,13 +8,22 @@ import kotlin.test.*
 
 class StoryStepsTest {
     private val base = EngineV2Test.testCourse(1)
-    private val course = base.copy(units = base.units.map { u ->
-        u.copy(story = Story("S", listOf(Speaker("A", "Tom", "boy")), List(6) { StoryLine("A", "Line $it here.", "Linia $it.") }, listOf(
-            StoryQuestion(2, "q1", listOf("a", "b"), "en.q.u01.01"),
-            StoryQuestion(5, "q2", listOf("a", "b"), "en.q.u01.02"),
-            StoryQuestion(5, "q3", listOf("a", "b"), "en.q.u01.03"),
-        )))
-    })
+    private val course = base.copy(
+        units = base.units.map { u ->
+            u.copy(
+                story = Story(
+                    "S",
+                    listOf(Speaker("A", "Tom", "boy")),
+                    List(6) { StoryLine("A", "Line $it here.", "Linia $it.") },
+                    listOf(
+                        StoryQuestion(2, "q1", listOf("a", "b"), "en.q.u01.01"),
+                        StoryQuestion(5, "q2", listOf("a", "b"), "en.q.u01.02"),
+                        StoryQuestion(5, "q3", listOf("a", "b"), "en.q.u01.03"),
+                    ),
+                ),
+            )
+        },
+    )
     private fun factory(audio: Boolean) = ExerciseFactory(course, AppState(), audioOn = audio, now = 0, rnd = Random(1))
 
     @Test fun linesStayHiddenUntilTheirQuestionIsAnswered() {

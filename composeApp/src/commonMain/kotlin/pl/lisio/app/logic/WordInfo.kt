@@ -14,11 +14,13 @@ object WordInfo {
         if (needle.isEmpty()) return emptyList()
         val own = course.units.getOrNull(unitIndex)?.words?.firstOrNull { it.text.equals(word, ignoreCase = true) }?.ex
         val order = listOf(unitIndex) + course.units.indices.filter { it != unitIndex }
-        return (sequenceOf(own).filterNotNull() + order.asSequence()
-            .mapNotNull { course.units.getOrNull(it) }
-            .flatMap { it.sent.asSequence() + it.more.asSequence() }
-            .filter { findWord(it.text, needle) != null })
-            .distinctBy { it.text }
+        return (
+            sequenceOf(own).filterNotNull() + order
+                .asSequence()
+                .mapNotNull { course.units.getOrNull(it) }
+                .flatMap { it.sent.asSequence() + it.more.asSequence() }
+                .filter { findWord(it.text, needle) != null }
+            ).distinctBy { it.text }
             .take(max)
             .toList()
     }

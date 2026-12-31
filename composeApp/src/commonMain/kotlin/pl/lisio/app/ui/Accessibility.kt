@@ -73,7 +73,10 @@ fun foreign(text: String): AnnotatedString = LocalCourseLanguage.current.let { l
 
 private fun spoken(language: String) = SpanStyle(localeList = LocaleList(language))
 
-/** A sentence with "___" in it: a screen reader says "gap" there instead of "underscore, underscore, underscore". [foreign] = the sentence is in the language of the course. */
+/**
+ * A sentence with "___" in it: a screen reader says "gap" there instead of "underscore, underscore, underscore". [foreign] = the sentence
+ * is in the language of the course.
+ */
 @Composable
 fun spokenGap(sentence: String, foreign: Boolean): AnnotatedString {
     val gap = stringResource(Res.string.a11y_gap)
@@ -119,9 +122,11 @@ val LocalCalm = staticCompositionLocalOf { false }
 
 /** Goes from [from] to [to] and back as long as it is on the screen; stands still when less motion is asked for. */
 @Composable
-internal fun pulse(from: Float, to: Float): State<Float> =
-    if (LocalCalm.current) rememberUpdatedState(to)
-    else rememberInfiniteTransition().animateFloat(from, to, infiniteRepeatable(tween(800), RepeatMode.Reverse))
+internal fun pulse(from: Float, to: Float): State<Float> = if (LocalCalm.current) {
+    rememberUpdatedState(to)
+} else {
+    rememberInfiniteTransition().animateFloat(from, to, infiniteRepeatable(tween(800), RepeatMode.Reverse))
+}
 
 // ---------------------------- Large system font ----------------------------
 
@@ -147,8 +152,17 @@ internal val LocalKeyboardUse = staticCompositionLocalOf { mutableStateOf(true) 
 @Composable
 fun Modifier.watchKeyboard(): Modifier {
     val use = LocalKeyboardUse.current
-    return onPreviewKeyEvent { if (it.type == KeyEventType.KeyDown && it.key in MOVING) use.value = true; false }.pointerInput(use) {
-        awaitPointerEventScope { while (true) if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) use.value = false }
+    return onPreviewKeyEvent {
+        if (it.type == KeyEventType.KeyDown && it.key in MOVING) use.value = true
+        false
+    }.pointerInput(use) {
+        awaitPointerEventScope {
+            while (true) {
+                if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) {
+                    use.value = false
+                }
+            }
+        }
     }
 }
 
@@ -159,12 +173,17 @@ private val MOVING = setOf(Key.Tab, Key.DirectionDown, Key.DirectionUp, Key.Dire
  * so that it stands out from every background. Material only darkens the element by a tenth, which can hardly be seen.
  */
 internal data class TapIndication(private val press: IndicationNodeFactory?) : IndicationNodeFactory {
-    override fun create(interactionSource: InteractionSource): DelegatableNode = PressOrRing(interactionSource, press?.create(interactionSource))
+    override fun create(interactionSource: InteractionSource): DelegatableNode = PressOrRing(
+        interactionSource,
+        press?.create(interactionSource),
+    )
 }
 
 /** Shows one of the two at a time: two drawing nodes in one place would draw the content twice. */
 private class PressOrRing(private val source: InteractionSource, private val press: DelegatableNode?) :
-    DelegatingNode(), CompositionLocalConsumerModifierNode, ObserverModifierNode {
+    DelegatingNode(),
+    CompositionLocalConsumerModifierNode,
+    ObserverModifierNode {
     private val ring = FocusRing()
     private var shown: DelegatableNode? = null
     private var focused = 0
@@ -173,20 +192,29 @@ private class PressOrRing(private val source: InteractionSource, private val pre
         update()
         coroutineScope.launch {
             source.interactions.collect {
-                when (it) { is FocusInteraction.Focus -> focused++; is FocusInteraction.Unfocus -> focused--; else -> return@collect }
+                when (it) {
+                    is FocusInteraction.Focus -> focused++;
+                    is FocusInteraction.Unfocus -> focused--;
+                    else -> return@collect
+                }
                 update()
             }
         }
     }
 
-    override fun onDetach() { focused = 0 }
+    override fun onDetach() {
+        focused = 0
+    }
     override fun onObservedReadsChanged() = update()
 
     private fun update() {
         var keyboard = false
         observeReads {
             keyboard = currentValueOf(LocalKeyboardUse).value
-            currentValueOf(LocalLisColors).let { ring.dark = it.text; ring.light = it.surface }
+            currentValueOf(LocalLisColors).let {
+                ring.dark = it.text
+                ring.light = it.surface
+            }
         }
         val next = if (focused > 0 && keyboard) ring else press
         if (next === shown) return
@@ -195,7 +223,9 @@ private class PressOrRing(private val source: InteractionSource, private val pre
     }
 }
 
-private class FocusRing : Modifier.Node(), DrawModifierNode {
+private class FocusRing :
+    Modifier.Node(),
+    DrawModifierNode {
     var dark = Color.Unspecified
     var light = Color.Unspecified
 
@@ -211,8 +241,11 @@ private class FocusRing : Modifier.Node(), DrawModifierNode {
     private fun ContentDrawScope.ring(color: Color, from: Float, width: Float, corner: Float) {
         val inset = from + width / 2
         drawRoundRect(
-            color, Offset(inset, inset), Size(size.width - 2 * inset, size.height - 2 * inset),
-            CornerRadius((corner - inset).coerceAtLeast(0f)), Stroke(width),
+            color,
+            Offset(inset, inset),
+            Size(size.width - 2 * inset, size.height - 2 * inset),
+            CornerRadius((corner - inset).coerceAtLeast(0f)),
+            Stroke(width),
         )
     }
 }

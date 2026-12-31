@@ -26,12 +26,20 @@ import kotlin.test.assertTrue
 /** Rules that every screen has to keep (#238): names, kinds, sizes and headings for screen readers, a large font, a keyboard. */
 class AccessibilityTest : ScreenShots() {
     private val SemanticsNode.words: String
-        get() = (config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }).joinToString(" ")
+        get() = (
+            config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() +
+                config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+            ).joinToString(
+            " ",
+        )
 
     /** Every screen and every kind of task; tall windows show the whole page. */
     private fun screens(look: (name: String, height: Int, content: @Composable () -> kotlin.Unit) -> kotlin.Unit) {
         val a = busy(ThemeMode.LIGHT)
-        for (tab in Tab.entries) { a.tab = tab; look("tab $tab", if (tab == Tab.Learn) 780 else 2600) { HomeScreen(a) } }
+        for (tab in Tab.entries) {
+            a.tab = tab
+            look("tab $tab", if (tab == Tab.Learn) 780 else 2600) { HomeScreen(a) }
+        }
         val sheet = app().also { it.topic = 0 to null }
         look("topic", 780) { HomeScreen(sheet) }
         look("map", 780) { CourseMapScreen(a) }
@@ -44,9 +52,26 @@ class AccessibilityTest : ScreenShots() {
         a.screen = Screen.Reader(3)
         look("grammar", 2600) { Root(a) }
         a.screen = Screen.Home
-        val done = LessonResult(raw("Bezbłędnie!"), raw("Seria: 23 dni"), 15, 100, 252, art = "greetings", words = course.units[0].words.take(6))
+        val done = LessonResult(
+            raw("Bezbłędnie!"),
+            raw("Seria: 23 dni"),
+            15,
+            100,
+            252,
+            art = "greetings",
+            words = course.units[0].words.take(6),
+        )
         look("result", 780) { DoneScreen(a, done) }
-        look("result of a part", 780) { DoneScreen(a, done.copy(words = emptyList(), cando = listOf("Potrafię się przywitać i pożegnać o każdej porze dnia"), candoConfirmed = true)) }
+        look("result of a part", 780) {
+            DoneScreen(
+                a,
+                done.copy(
+                    words = emptyList(),
+                    cando = listOf("Potrafię się przywitać i pożegnać o każdej porze dnia"),
+                    candoConfirmed = true,
+                ),
+            )
+        }
         look("goal", 780) { GoalReachedScreen(a) {} }
         look("badge", 780) { AchievementUnlockedScreen(a, "streak_7") {} }
         val fast = busy(ThemeMode.LIGHT)
@@ -56,7 +81,9 @@ class AccessibilityTest : ScreenShots() {
         look("speed round", 780) { SpeedRoundScreen(fast, round) }
         val seen = mutableSetOf<String>()
         val complete = course.units.indexOfFirst { it.read != null }
-        val steps = (0 until LESSONS_PER_UNIT).flatMap { listOf(3 to it, 20 to it) } + listOf(UnitSteps.READING, UnitSteps.WRITING).map { complete to it }
+        val steps =
+            (0 until LESSONS_PER_UNIT).flatMap { listOf(3 to it, 20 to it) } +
+                listOf(UnitSteps.READING, UnitSteps.WRITING).map { complete to it }
         for ((unit, lesson) in steps) {
             val x = busy(ThemeMode.LIGHT).also { it.startLesson(unit, lesson) }
             val lc = x.lesson ?: continue
@@ -64,7 +91,12 @@ class AccessibilityTest : ScreenShots() {
             while (x.screen is Screen.Lesson && n++ < 60) {
                 val kind = lc.current::class.simpleName!! + ((lc.current as? Ex.TextQuestion)?.q?.kind ?: "")
                 if (seen.add(kind)) look("task $kind", 780) { LessonScreen(x, lc) }
-                if (lc.current is Ex.Flash) { lc.turnCard(); lc.rate(Grade.GOOD) } else answer(lc, true)
+                if (lc.current is Ex.Flash) {
+                    lc.turnCard()
+                    lc.rate(Grade.GOOD)
+                } else {
+                    answer(lc, true)
+                }
             }
         }
         for (kind in listOf(SessionKind.REVIEW, SessionKind.GRAMMAR, SessionKind.LISTEN, SessionKind.SPEAK)) {
@@ -74,7 +106,12 @@ class AccessibilityTest : ScreenShots() {
             while (x.screen is Screen.Lesson && n++ < 60) {
                 val task = lc.current::class.simpleName!!
                 if (seen.add(task)) look("task $task", 780) { LessonScreen(x, lc) }
-                if (lc.current is Ex.Flash) { lc.turnCard(); lc.rate(Grade.GOOD) } else answer(lc, true)
+                if (lc.current is Ex.Flash) {
+                    lc.turnCard()
+                    lc.rate(Grade.GOOD)
+                } else {
+                    answer(lc, true)
+                }
             }
         }
         assertTrue(seen.size >= 14, "kinds of tasks: $seen")
@@ -83,7 +120,10 @@ class AccessibilityTest : ScreenShots() {
     private fun faults(font: Float, find: (name: String, TestScene) -> List<String>): List<String> = buildList {
         screens { name, height, content ->
             TestScene(360, height, Density(1f, font)) { LisTheme { WindowFrame { content() } } }.use { scene ->
-                repeat(20) { Thread.sleep(5); scene.render((it + 1) * 60_000_000L) }
+                repeat(20) {
+                    Thread.sleep(5)
+                    scene.render((it + 1) * 60_000_000L)
+                }
                 addAll(find(name, scene).distinct().map { "$name: $it" })
             }
         }
@@ -96,12 +136,20 @@ class AccessibilityTest : ScreenShots() {
             val tappable = nodes.filter { it.config.contains(SemanticsActions.OnClick) && it.words != sheetEdge }
             buildList {
                 if (nodes.none { it.config.contains(SemanticsProperties.Heading) }) add("no heading")
-                if (name.startsWith("task") && nodes.none { it.config.getOrNull(SemanticsProperties.Focused) == true && it.words.isNotBlank() }) add("nothing has the focus, so a screen reader does not notice the new task")
+                if (name.startsWith("task") &&
+                    nodes.none { it.config.getOrNull(SemanticsProperties.Focused) == true && it.words.isNotBlank() }
+                ) {
+                    add("nothing has the focus, so a screen reader does not notice the new task")
+                }
                 for (n in tappable) {
                     if (n.words.isBlank()) add("no name at ${n.boundsInRoot}")
-                    if (n.config.getOrNull(SemanticsProperties.Role) == null && !n.config.contains(SemanticsActions.SetText)) add("no kind: ${n.words}")
+                    if (n.config.getOrNull(SemanticsProperties.Role) == null && !n.config.contains(SemanticsActions.SetText)) {
+                        add("no kind: ${n.words}")
+                    }
                     val target = n.touchBoundsInRoot
-                    if (target.width > 0f && (target.width < 47.5f || target.height < 47.5f)) add("${target.width} x ${target.height}: ${n.words}")
+                    if (target.width > 0f && (target.width < 47.5f || target.height < 47.5f)) {
+                        add("${target.width} x ${target.height}: ${n.words}")
+                    }
                 }
             }
         }
@@ -114,11 +162,18 @@ class AccessibilityTest : ScreenShots() {
     /** Which words are asked is a matter of chance, so the longest meanings of the course are checked one by one (#249). */
     @Test fun aFontTwiceAsLargeBreaksNoLongAnswerOfASpeedRound() {
         val a = busy(ThemeMode.LIGHT)
-        val longest = levels().flatMap { c -> c.units.flatMap { it.words }.sortedByDescending { longestWord(it.translation) }.take(8).map { c to it } }
+        val longest = levels().flatMap { c ->
+            c.units.flatMap { it.words }.sortedByDescending { longestWord(it.translation) }.take(8).map {
+                c to it
+            }
+        }
         val faults = longest.flatMap { (c, w) ->
             val round = SpeedSession(c, listOf(w.id), Random(1)).apply { started = true }
             TestScene(360, 780, Density(1f, 2f)) { LisTheme { WindowFrame { SpeedRoundScreen(a, round) } } }.use { scene ->
-                repeat(20) { Thread.sleep(5); scene.render((it + 1) * 1_000_000L) }
+                repeat(20) {
+                    Thread.sleep(5)
+                    scene.render((it + 1) * 1_000_000L)
+                }
                 assertTrue(scene.spoken().any { w.translation in it.words }, "${w.translation} is on the screen")
                 brokenWords(scene)
             }
@@ -135,7 +190,10 @@ class AccessibilityTest : ScreenShots() {
         val faults = tasks.flatMap { ex ->
             val lc = LessonController(a, listOf(ex), LessonMode.Lesson(0, 1, replay = false))
             TestScene(360, 780, Density(1f, 2f)) { LisTheme { WindowFrame { LessonScreen(a, lc) } } }.use { scene ->
-                repeat(20) { Thread.sleep(5); scene.render((it + 1) * 60_000_000L) }
+                repeat(20) {
+                    Thread.sleep(5)
+                    scene.render((it + 1) * 60_000_000L)
+                }
                 brokenWords(scene)
             }
         }
@@ -150,7 +208,9 @@ class AccessibilityTest : ScreenShots() {
         n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
         layouts.flatMap { l ->
             val text = l.layoutInput.text.text
-            val broken = (0 until l.lineCount - 1).map { l.getLineEnd(it) }.filter { it in 1 until text.length && text[it - 1].isLetter() && text[it].isLetter() }
+            val broken = (0 until l.lineCount - 1).map { l.getLineEnd(it) }.filter {
+                it in 1 until text.length && text[it - 1].isLetter() && text[it].isLetter()
+            }
             val wide = l.lineCount == 1 && l.multiParagraph.maxIntrinsicWidth > l.size.width + 3 && l.layoutInput.softWrap && ' ' in text
             broken.map { "'${text.take(it)}|${text.drop(it)}'" } + if (wide) listOf("cut: '$text'") else emptyList()
         }
@@ -158,22 +218,40 @@ class AccessibilityTest : ScreenShots() {
 
     private class Walk(val scene: TestScene) {
         private var frame = 0L
-        fun settle(): Bitmap = Bitmap.makeFromImage((1..12).map { Thread.sleep(4); scene.render(++frame * 60_000_000L) }.last())
+        fun settle(): Bitmap = Bitmap.makeFromImage(
+            (1..12)
+                .map {
+                    Thread.sleep(4)
+                    scene.render(++frame * 60_000_000L)
+                }.last(),
+        )
         fun focused(): SemanticsNode? = scene.spoken().lastOrNull { it.config.getOrNull(SemanticsProperties.Focused) == true }
-        fun press(key: Key): Bitmap { scene.press(key); return settle() }
+        fun press(key: Key): Bitmap {
+            scene.press(key)
+            return settle()
+        }
     }
 
     private fun walk(content: @Composable () -> kotlin.Unit, check: Walk.() -> kotlin.Unit) =
-        TestScene(360, 780) { LisTheme { WindowFrame { content() } } }.use { Walk(it).apply { settle(); settle(); check() } }
+        TestScene(360, 780) { LisTheme { WindowFrame { content() } } }.use {
+            Walk(it).apply {
+                settle()
+                settle()
+                check()
+            }
+        }
 
     /** Strongest change of a colour inside [n], 0–255. */
     private fun change(before: Bitmap, after: Bitmap, n: SemanticsNode): Int {
         val b = n.boundsInRoot
         var strongest = 0
-        for (x in b.left.toInt().coerceAtLeast(0) until b.right.toInt().coerceAtMost(360)) for (y in b.top.toInt().coerceAtLeast(0) until b.bottom.toInt().coerceAtMost(780)) {
-            val p = before.getColor(x, y)
-            val q = after.getColor(x, y)
-            strongest = maxOf(strongest, listOf(0, 8, 16).maxOf { abs((p shr it and 255) - (q shr it and 255)) })
+        for (x in b.left.toInt().coerceAtLeast(0) until b.right.toInt().coerceAtMost(360)) {
+            for (y in b.top.toInt().coerceAtLeast(0) until
+                b.bottom.toInt().coerceAtMost(780)) {
+                val p = before.getColor(x, y)
+                val q = after.getColor(x, y)
+                strongest = maxOf(strongest, listOf(0, 8, 16).maxOf { abs((p shr it and 255) - (q shr it and 255)) })
+            }
         }
         return strongest
     }
@@ -182,13 +260,19 @@ class AccessibilityTest : ScreenShots() {
         val a = busy(ThemeMode.LIGHT)
         a.tab = Tab.Profile
         // how often Tab moves to another element: the welcome screen has only its button
-        for ((times, content) in listOf<Pair<Int, @Composable () -> kotlin.Unit>>(8 to { HomeScreen(a) }, 1 to { OnboardingScreen(app()) }, 4 to { CoursePickerScreen(app()) })) walk(content) {
-            var before = settle()
-            repeat(times) {
-                val after = press(Key.Tab)
-                val n = assertNotNull(focused(), "Tab goes to something")
-                assertTrue(change(before, after, n) > 100, "'${n.words}' looks nearly the same with the focus")
-                before = after
+        for ((times, content) in listOf<Pair<Int, @Composable () -> kotlin.Unit>>(
+            8 to { HomeScreen(a) },
+            1 to { OnboardingScreen(app()) },
+            4 to { CoursePickerScreen(app()) },
+        )) {
+            walk(content) {
+                var before = settle()
+                repeat(times) {
+                    val after = press(Key.Tab)
+                    val n = assertNotNull(focused(), "Tab goes to something")
+                    assertTrue(change(before, after, n) > 100, "'${n.words}' looks nearly the same with the focus")
+                    before = after
+                }
             }
         }
     }
@@ -197,7 +281,10 @@ class AccessibilityTest : ScreenShots() {
     @Test fun theTabsAreReachedBeforeThePath() {
         val a = busy(ThemeMode.LIGHT)
         walk({ HomeScreen(a) }) {
-            val order = (1..7).map { press(Key.Tab); focused()?.words.orEmpty() }
+            val order = (1..7).map {
+                press(Key.Tab)
+                focused()?.words.orEmpty()
+            }
             assertTrue(order.any { "Profil" in it }, "$order")
         }
     }
@@ -220,7 +307,10 @@ class AccessibilityTest : ScreenShots() {
         val options = (lc.current as Ex.Pick).opts.map { it.translation }
         walk({ LessonScreen(a, lc) }) {
             var n = 0
-            while (focused()?.words !in options) { press(Key.Tab); assertTrue(n++ < 10, "Tab gets to the answers") }
+            while (focused()?.words !in options) {
+                press(Key.Tab)
+                assertTrue(n++ < 10, "Tab gets to the answers")
+            }
             press(Key.Enter)
             assertEquals(null, lc.feedback, "Enter on an answer picks it")
             assertEquals(true, focused()?.config?.getOrNull(SemanticsProperties.Selected))

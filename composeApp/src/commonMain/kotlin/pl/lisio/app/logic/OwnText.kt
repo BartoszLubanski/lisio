@@ -8,15 +8,19 @@ object OwnText {
     sealed interface Result {
         /** The app found what it was looking for. */
         data object Found : Result
+
         /** There is less of it than there should be. */
         data object Missing : Result
+
         /** [phrase] is a mistake for sure. */
         data class Mistake(val phrase: String) : Result
+
         /** Only the learner can tell. */
         data object Ask : Result
     }
 
     private val WORD = Regex("""[\p{L}\p{N}]+(?:'\p{L}+)?""")
+
     /** A hyphenated word is one word, and every other mark is a piece of its own, so no phrase reaches over a comma (#308). */
     private val PIECE = Regex("""[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}]""")
     private val SENTENCE_END = Regex("""[.!?\n]+""")
@@ -30,10 +34,11 @@ object OwnText {
     fun check(text: String, c: WriteCheck): Result {
         val sentences = text.split(SENTENCE_END)
         val pieces = sentences.map { split(it, PIECE) }
-        c.bad.firstOrNull { phrase ->
-            val p = split(phrase.removePrefix("^").removeSuffix("$"), PIECE)
-            pieces.any { has(it, p, first = phrase.startsWith("^"), last = phrase.endsWith("$")) }
-        }?.let { return Result.Mistake(it.removePrefix("^").removeSuffix("$")) }
+        c.bad
+            .firstOrNull { phrase ->
+                val p = split(phrase.removePrefix("^").removeSuffix("$"), PIECE)
+                pieces.any { has(it, p, first = phrase.startsWith("^"), last = phrase.endsWith("$")) }
+            }?.let { return Result.Mistake(it.removePrefix("^").removeSuffix("$")) }
         if (c.find.isEmpty()) return Result.Ask
         val said = sentences.map(::words)
         val found = c.find.sumOf { phrase -> words(phrase).let { p -> said.sumOf { s -> s.windowed(p.size).count { it == p } } } }

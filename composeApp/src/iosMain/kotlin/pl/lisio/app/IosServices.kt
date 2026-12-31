@@ -3,6 +3,7 @@ package pl.lisio.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import pl.lisio.app.platform.*
 import platform.AVFAudio.AVSpeechBoundary
 import platform.AVFAudio.AVSpeechSynthesisVoice
 import platform.AVFAudio.AVSpeechSynthesizer
@@ -25,7 +26,6 @@ import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNUserNotificationCenter
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
-import pl.lisio.app.platform.*
 
 /**
  * iOS implementation of the platform services.
@@ -35,9 +35,15 @@ import pl.lisio.app.platform.*
 private class DefaultsStore(private val prefix: String = "") : KeyValueStore {
     private val d = NSUserDefaults.standardUserDefaults
     override fun getString(key: String): String? = d.stringForKey(prefix + key)
+
     /** `NSUserDefaults` does not report a failed write. */
-    override fun putString(key: String, value: String): Boolean { d.setObject(value, forKey = prefix + key); return true }
-    override fun remove(key: String) { d.removeObjectForKey(prefix + key) }
+    override fun putString(key: String, value: String): Boolean {
+        d.setObject(value, forKey = prefix + key)
+        return true
+    }
+    override fun remove(key: String) {
+        d.removeObjectForKey(prefix + key)
+    }
 }
 
 class IosServices : PlatformServices {
@@ -50,6 +56,7 @@ class IosServices : PlatformServices {
         override fun cancel() {}
     }
     override val storage: KeyValueStore = DefaultsStore()
+
     /** Still in the backup of the phone: move it to the Keychain before AI is shown in releases (#185). */
     override val secrets: KeyValueStore = DefaultsStore("secret-")
     override val reminders: Reminders = IosReminders()
@@ -60,7 +67,9 @@ class IosServices : PlatformServices {
     override val screenReader: Boolean get() = UIAccessibilityIsVoiceOverRunning()
     override val reducedMotion: Boolean get() = UIAccessibilityIsReduceMotionEnabled()
 
-    override fun beep(ok: Boolean) { AudioServicesPlaySystemSound(if (ok) 1057u else 1053u) }
+    override fun beep(ok: Boolean) {
+        AudioServicesPlaySystemSound(if (ok) 1057u else 1053u)
+    }
     override fun nowMillis(): Long = (NSDate().timeIntervalSince1970 * 1000.0).toLong()
     override fun tzOffsetMillis(): Long = NSTimeZone.localTimeZone.secondsFromGMT * 1000L
 }
@@ -95,7 +104,9 @@ private class IosTts : Tts {
 
     override val speaking: Boolean get() = synth.speaking
 
-    override fun stop() { synth.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate) }
+    override fun stop() {
+        synth.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
+    }
 }
 
 private class IosReminders : Reminders {
@@ -119,7 +130,11 @@ private class IosReminders : Reminders {
         }
     }
 
-    override fun cancel() { center.removePendingNotificationRequestsWithIdentifiers(listOf(ID)) }
+    override fun cancel() {
+        center.removePendingNotificationRequestsWithIdentifiers(listOf(ID))
+    }
 
-    companion object { const val ID = "daily-reminder" }
+    companion object {
+        const val ID = "daily-reminder"
+    }
 }

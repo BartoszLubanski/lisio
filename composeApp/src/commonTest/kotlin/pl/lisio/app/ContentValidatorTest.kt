@@ -26,7 +26,17 @@ class ContentValidatorTest {
     }
 
     @Test fun sentenceFormat() {
-        fun withFirst(text: String) = { u: CourseUnit -> u.copy(sent = u.sent.mapIndexed { i, s -> if (i == 0) s.copy(text = text) else s }) }
+        fun withFirst(text: String) = { u: CourseUnit ->
+            u.copy(
+                sent = u.sent.mapIndexed { i, s ->
+                    if (i == 0) {
+                        s.copy(text = text)
+                    } else {
+                        s
+                    }
+                },
+            )
+        }
         assertReported("does not start with a capital letter", withFirst("i see a cat."))
         assertReported("punctuation other than", withFirst("I see: a cat."))
         assertReported("fewer than 2 words", withFirst("Yes."))
@@ -42,7 +52,9 @@ class ContentValidatorTest {
         assertReported("more than one gap", withQuiz(Quiz("I ___ a ___.", listOf("a", "b"))))
     }
 
-    @Test fun noQuestionTwice() = assertReported("asked twice") { it.copy(gram = it.gram.copy(quiz = it.gram.quiz + it.gram.quiz[0].copy(id = "en.g.x.99"))) }
+    @Test fun noQuestionTwice() = assertReported("asked twice") {
+        it.copy(gram = it.gram.copy(quiz = it.gram.quiz + it.gram.quiz[0].copy(id = "en.g.x.99")))
+    }
 
     @Test fun artKeys() {
         assertReported("unknown cover 'rocket'") { it.copy(cover = "rocket") }
@@ -54,7 +66,11 @@ class ContentValidatorTest {
 
     /** The second section took the number of the first one: a passed test would count for both. */
     @Test fun sectionsHaveDifferentNumbersInSavedResults() {
-        fun course(second: Int?) = EngineV2Test.testCourse(2).let { c -> c.copy(units = c.units.mapIndexed { i, u -> u.copy(sec = "A1.${i + 1}", scene = "town", secId = if (i == 1) second else null) }) }
+        fun course(second: Int?) = EngineV2Test.testCourse(2).let { c ->
+            c.copy(
+                units = c.units.mapIndexed { i, u -> u.copy(sec = "A1.${i + 1}", scene = "town", secId = if (i == 1) second else null) },
+            )
+        }
         fun reported(second: Int?) = ContentValidator.validate(course(second)).any { "same number in saved results" in it }
         assertTrue(reported(0))
         assertFalse(reported(null) || reported(5))
@@ -83,13 +99,24 @@ class ContentValidatorTest {
 
     @Test fun spanishNeedsOpeningMarks() {
         // the same course with the IDs of a Spanish one
-        val es = Json.decodeFromString(Course.serializer(), Json.encodeToString(Course.serializer(), base).replace("\"en.", "\"es.")).copy(language = "es")
-        fun spanish(text: String) = es.copy(units = es.units.map { u -> u.copy(sent = u.sent.mapIndexed { i, s -> if (i == 0) s.copy(text = text) else s }) })
+        val es = Json.decodeFromString(Course.serializer(), Json.encodeToString(Course.serializer(), base).replace("\"en.", "\"es.")).copy(
+            language = "es",
+        )
+        fun spanish(text: String) = es.copy(
+            units = es.units.map { u -> u.copy(sent = u.sent.mapIndexed { i, s -> if (i == 0) s.copy(text = text) else s }) },
+        )
         assertEquals(emptyList(), ContentValidator.validate(spanish("¿Cómo estás?")))
         assertEquals(emptyList(), ContentValidator.validate(spanish("¡Hola, Ana!")))
         assertTrue(ContentValidator.validate(spanish("Cómo estás?")).any { "'?' without a matching '¿'" in it })
         assertTrue(ContentValidator.validate(spanish("¿cómo estás?")).any { "capital letter" in it })
         // English has no opening marks
-        assertEquals(emptyList(), ContentValidator.validate(base.copy(units = listOf(unit.copy(sent = unit.sent.mapIndexed { i, s -> if (i == 0) s.copy(text = "How are you?") else s })))))
+        assertEquals(
+            emptyList(),
+            ContentValidator.validate(
+                base.copy(
+                    units = listOf(unit.copy(sent = unit.sent.mapIndexed { i, s -> if (i == 0) s.copy(text = "How are you?") else s })),
+                ),
+            ),
+        )
     }
 }

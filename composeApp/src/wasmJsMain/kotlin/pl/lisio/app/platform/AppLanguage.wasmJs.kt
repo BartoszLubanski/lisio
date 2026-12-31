@@ -13,13 +13,15 @@ actual fun PlatformLanguage(tag: String?) {
 
 /** The choice is also kept for the texts of `index.html`, which are shown before the saved state is read. */
 private fun jsSetLanguage(tag: String?) {
-    js("""{
+    js(
+        """{
         if (tag) Object.defineProperty(navigator, 'languages', { get: () => [tag], configurable: true });
         else delete navigator.languages;
         window.dispatchEvent(new Event('languagechange'));
         document.documentElement.lang = /^pl/i.test(navigator.languages[0] || '') ? 'pl' : 'en';
         try { if (tag) localStorage.setItem('lisio-language', tag); else localStorage.removeItem('lisio-language') } catch (e) { }
-    }""")
+    }""",
+    )
 }
 
 /** The language chosen in the app, null = the language of the browser. */

@@ -29,22 +29,38 @@ import kotlin.test.assertTrue
 
 /** Two devices and one account, through a local server that answers like Firestore (#213). */
 class SyncTest : ScreenShots() {
-    private val server = FakeFirestore().apply { now = System.currentTimeMillis(); tokens += mapOf("t-ewa" to "ewa", "t-jan" to "jan") }
+    private val server = FakeFirestore().apply {
+        now = System.currentTimeMillis()
+        tokens += mapOf("t-ewa" to "ewa", "t-jan" to "jan")
+    }
     private val thread = Executors.newSingleThreadExecutor()
     private val scope = CoroutineScope(Job() + thread.asCoroutineDispatcher())
 
-    @AfterTest fun stop() { server.close(); thread.shutdownNow() }
+    @AfterTest fun stop() {
+        server.close()
+        thread.shutdownNow()
+    }
 
     private inner class FakeAuth(id: String?) : AuthRepository {
         override var account: Account? = id?.let { Account(it, "$it@example.com") }
         override suspend fun signUp(email: String, password: String) = error("not used")
         override suspend fun signIn(email: String, password: String) = error("not used")
         override suspend fun resetPassword(email: String) = error("not used")
-        override fun signOut() { account = null }
-        override suspend fun delete(password: String, before: suspend () -> kotlin.Unit) { before(); server.tokens -= "t-${account?.id}"; account = null }
+        override fun signOut() {
+            account = null
+        }
+        override suspend fun delete(password: String, before: suspend () -> kotlin.Unit) {
+            before()
+            server.tokens -= "t-${account?.id}"
+            account =
+                null
+        }
         override suspend fun token(fresh: Boolean): String {
             val token = "t-${account?.id ?: throw AuthException(AuthProblem.SIGNED_OUT)}"
-            if (fresh && token !in server.tokens) { account = null; throw AuthException(AuthProblem.SIGNED_OUT) }
+            if (fresh && token !in server.tokens) {
+                account = null
+                throw AuthException(AuthProblem.SIGNED_OUT)
+            }
             return token
         }
     }
@@ -53,12 +69,26 @@ class SyncTest : ScreenShots() {
         val store = Store(services)
         val auth = FakeAuth(account)
         var inLesson = false
-        val sync = Sync(store, services, auth, FirestoreSync(Firebase("lisio-test", "key", database = server.address), auth), scope) { inLesson }
+        val sync = Sync(store, services, auth, FirestoreSync(Firebase("lisio-test", "key", database = server.address), auth), scope) {
+            inLesson
+        }
         val st get() = store.state
 
-        fun sync(): SyncStatus { sync.request(); settle(); return sync.status }
-        fun lesson(xp: Int = 10) = apply { store.update { Streak.addXp(it, store.today(), xp).state.copy(onboarded = true, lessons = it.lessons + 1) } }
-        fun knows(key: String) = apply { store.update { it.copy(mem = it.mem + (key to Mem(b = 1, due = services.nowMillis() + Memory.DAY, last = services.nowMillis(), n = 1))) } }
+        fun sync(): SyncStatus {
+            sync.request()
+            settle()
+            return sync.status
+        }
+        fun lesson(xp: Int = 10) = apply {
+            store.update {
+                Streak.addXp(it, store.today(), xp).state.copy(onboarded = true, lessons = it.lessons + 1)
+            }
+        }
+        fun knows(key: String) = apply {
+            store.update {
+                it.copy(mem = it.mem + (key to Mem(b = 1, due = services.nowMillis() + Memory.DAY, last = services.nowMillis(), n = 1)))
+            }
+        }
     }
 
     private fun settle() = runBlocking { scope.coroutineContext.job.children.toList().joinAll() }
@@ -81,7 +111,10 @@ class SyncTest : ScreenShots() {
         phone.sync()
         val laptop = Device().also { it.sync() }
         val before = server.commits.size
-        repeat(3) { phone.sync(); laptop.sync() }
+        repeat(3) {
+            phone.sync()
+            laptop.sync()
+        }
         assertEquals(before, server.commits.size, "${server.commits.drop(before)}")
     }
 
@@ -105,7 +138,13 @@ class SyncTest : ScreenShots() {
         assertEquals(31, tablet.st.xp, "what the phone wrote in between is here")
         laptop.sync()
         listOf(phone, laptop, tablet).forEach { it.sync() }
-        assertEquals(listOf(36, 36, 36), listOf(phone, laptop, tablet).map { it.sync(); it.st.xp })
+        assertEquals(
+            listOf(36, 36, 36),
+            listOf(phone, laptop, tablet).map {
+                it.sync()
+                it.st.xp
+            },
+        )
     }
 
     /** In the middle of another commit, so on a scope of its own. */
@@ -129,7 +168,15 @@ class SyncTest : ScreenShots() {
 
     @Test fun strangeAnswersDoNotStopTheApp() {
         val phone = Device().lesson()
-        for (answer in listOf("[]", "{}", "[{}]", "null", "", "[{\"found\":{\"name\":7}}]", "[{\"missing\":\"x\",\"readTime\":\"yesterday\"}]")) {
+        for (answer in listOf(
+            "[]",
+            "{}",
+            "[{}]",
+            "null",
+            "",
+            "[{\"found\":{\"name\":7}}]",
+            "[{\"missing\":\"x\",\"readTime\":\"yesterday\"}]",
+        )) {
             server.broken = 200 to answer
             assertTrue(phone.sync() in setOf(SyncStatus.FAILED, SyncStatus.OFFLINE), answer)
         }
@@ -152,7 +199,9 @@ class SyncTest : ScreenShots() {
         Device().lesson().sync()
         val name = server.documents.keys.first { "/parts/" !in it }
         val old = server.documents.getValue(name)
-        val fields = old.fields + ("schema" to kotlinx.serialization.json.Json.parseToJsonElement("""{"integerValue":"${StateMigrations.CURRENT + 1}"}"""))
+        val fields = old.fields + (
+            "schema" to kotlinx.serialization.json.Json.parseToJsonElement("""{"integerValue":"${StateMigrations.CURRENT + 1}"}""")
+            )
         server.documents[name] = FakeFirestore.Document(kotlinx.serialization.json.JsonObject(fields), old.updated + "x")
         val before = server.commits.size
         val laptop = Device().lesson(7)

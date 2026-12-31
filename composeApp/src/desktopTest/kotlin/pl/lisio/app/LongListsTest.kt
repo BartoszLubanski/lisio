@@ -28,7 +28,9 @@ class LongListsTest : ScreenShots() {
         course.units.take(6).forEachIndexed { ui, u ->
             u.words.forEachIndexed { i, w ->
                 val days = if (ui == 1 || ui == 4) 0 else listOf(0, 3, 4, 9)[(ui + i) % 4]
-                a.store.update { st -> st.copy(mem = st.mem + (w.id to Mem(b = 2, due = a.now() + Memory.DAY, last = a.now() - days * Memory.DAY, n = 3))) }
+                a.store.update { st ->
+                    st.copy(mem = st.mem + (w.id to Mem(b = 2, due = a.now() + Memory.DAY, last = a.now() - days * Memory.DAY, n = 3)))
+                }
             }
         }
     }
@@ -37,22 +39,42 @@ class LongListsTest : ScreenShots() {
         private val scene = TestScene(420, 900) { LisTheme("light") { HomeScreen(a) } }
         private var time = 0L
 
-        init { settle() }
+        init {
+            settle()
+        }
 
-        fun settle() = repeat(12) { Thread.sleep(4); time += 40_000_000L; scene.render(time) }
+        fun settle() = repeat(12) {
+            Thread.sleep(4)
+            time += 40_000_000L
+            scene.render(time)
+        }
         private fun textOf(n: SemanticsNode) = n.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ")
         val texts: List<String> get() = scene.spoken().map(::textOf).filter { it.isNotEmpty() }
         fun shows(text: String) = texts.any { text in it }
         fun tap(text: String) {
-            val node = assertNotNull(scene.spoken().firstOrNull { textOf(it).startsWith(text) && SemanticsActions.OnClick in it.config }, "no button $text")
+            val node = assertNotNull(
+                scene.spoken().firstOrNull { textOf(it).startsWith(text) && SemanticsActions.OnClick in it.config },
+                "no button $text",
+            )
             onMainThread { node.config[SemanticsActions.OnClick].action!!() }
             settle()
         }
         fun type(text: String) {
-            onMainThread { scene.spoken().first { SemanticsActions.SetText in it.config }.config[SemanticsActions.SetText].action!!(AnnotatedString(text)) }
+            onMainThread {
+                scene.spoken().first { SemanticsActions.SetText in it.config }.config[SemanticsActions.SetText].action!!(
+                    AnnotatedString(text),
+                )
+            }
             settle()
         }
-        fun wheel(by: Float) { repeat(10) { scene.wheel(Offset(210f, 500f), by); time += 40_000_000L; scene.render(time) }; settle() }
+        fun wheel(by: Float) {
+            repeat(10) {
+                scene.wheel(Offset(210f, 500f), by)
+                time += 40_000_000L
+                scene.render(time)
+            }
+            settle()
+        }
         override fun close() = scene.close()
     }
 
@@ -60,12 +82,20 @@ class LongListsTest : ScreenShots() {
         val a = afterSomeUnits().also { it.tab = Tab.Words }
         // the first unit on the page: the whole list, the first with fading words, the first not learned yet
         val first = mapOf(all to 0, fading to 0, new to 6)
-        for (x in first.keys) for (y in first.keys) for (z in first.keys) Page(a).use { page ->
-            for (filter in listOf(x, y, z)) {
-                page.tap(filter)
-                val units = page.texts.mapNotNull { text -> course.units.indexOfFirst { text.startsWith(it.title + " ") }.takeIf { it >= 0 } }
-                assertEquals(first[filter], units.firstOrNull(), "$filter in $x, $y, $z")
-                assertEquals(filter == all, 1 in units, "nothing is new or fades in the second unit: $filter in $x, $y, $z")
+        for (x in first.keys) {
+            for (y in first.keys) {
+                for (z in first.keys) {
+                    Page(a).use { page ->
+                        for (filter in listOf(x, y, z)) {
+                            page.tap(filter)
+                            val units = page.texts.mapNotNull { text ->
+                                course.units.indexOfFirst { text.startsWith(it.title + " ") }.takeIf { it >= 0 }
+                            }
+                            assertEquals(first[filter], units.firstOrNull(), "$filter in $x, $y, $z")
+                            assertEquals(filter == all, 1 in units, "nothing is new or fades in the second unit: $filter in $x, $y, $z")
+                        }
+                    }
+                }
             }
         }
     }

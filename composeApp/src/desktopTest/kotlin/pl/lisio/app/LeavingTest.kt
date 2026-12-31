@@ -90,10 +90,19 @@ class LeavingTest : ScreenShots() {
         runBlocking { s.start() }
         goesHome(a) // nothing was said yet
         val said = conversation(a)
-        runBlocking { said.start(); said.answer("One coffee, please.") }
+        runBlocking {
+            said.start()
+            said.answer("One coffee, please.")
+        }
         asks(a, said)
         val done = conversation(a)
-        runBlocking { done.start(); done.situation.turns.forEach { done.answer(it.model); done.advance() } }
+        runBlocking {
+            done.start()
+            done.situation.turns.forEach {
+                done.answer(it.model)
+                done.advance()
+            }
+        }
         assertTrue(done.finished)
         goesHome(a)
     }
@@ -115,7 +124,10 @@ class LeavingTest : ScreenShots() {
         assertTrue(a.canGoBack)
         a.back()
         assertEquals(Tab.Learn, a.tab)
-        for (screen in listOf(Screen.Stats, Screen.Achievements, Screen.CourseMap)) { a.screen = screen; goesHome(a) }
+        for (screen in listOf(Screen.Stats, Screen.Achievements, Screen.CourseMap)) {
+            a.screen = screen
+            goesHome(a)
+        }
     }
 
     /** The sheet about a missing voice lies on top of everything, so back closes it first. */
@@ -143,15 +155,27 @@ class LeavingTest : ScreenShots() {
     @Test fun leaveSheets() {
         everywhere("leave-lesson") { a ->
             val lc = a.lesson ?: lesson(a).also { a.back() }
-            LessonScreen(a, lc); LeaveSheet(a)
+            LessonScreen(a, lc)
+            LeaveSheet(a)
         }
         everywhere("leave-exam") { a ->
-            val s = a.exam ?: exam(a).also { it.started = true; a.back() }
-            ExamScreen(a, s); LeaveSheet(a)
+            val s = a.exam ?: exam(a).also {
+                it.started = true
+                a.back()
+            }
+            ExamScreen(a, s)
+            LeaveSheet(a)
         }
         everywhere("leave-conversation") { a ->
-            val s = a.situation ?: conversation(a).also { runBlocking { it.start(); it.answer("One coffee, please.") }; a.back() }
-            SituationScreen(a, s); LeaveSheet(a)
+            val s = a.situation ?: conversation(a).also {
+                runBlocking {
+                    it.start()
+                    it.answer("One coffee, please.")
+                }
+                a.back()
+            }
+            SituationScreen(a, s)
+            LeaveSheet(a)
         }
     }
 }

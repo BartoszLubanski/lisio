@@ -7,10 +7,10 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -32,12 +32,16 @@ class FakeFirestore : AutoCloseable {
     val tokens = mutableMapOf<String, String>()
     val documents = sortedMapOf<String, Document>()
     val requests = mutableListOf<String>()
+
     /** Names of the documents changed by each commit. */
     val commits = mutableListOf<List<String>>()
+
     /** Clock of the server (ms); it goes on by itself with every write. */
     var now = 20_000L * 86_400_000L
+
     /** Runs once before the next commit is looked at: another device is faster. */
     var beforeCommit: (() -> kotlin.Unit)? = null
+
     /** Answers with this status and text instead of the real answer. */
     var broken: Pair<Int, String>? = null
 
@@ -50,7 +54,10 @@ class FakeFirestore : AutoCloseable {
         start()
     }
     val address = "http://127.0.0.1:${server.address.port}/v1"
-    override fun close() { server.stop(0); threads.shutdownNow() }
+    override fun close() {
+        server.stop(0)
+        threads.shutdownNow()
+    }
 
     private fun time() = Instant.ofEpochMilli(now).toString()
 
@@ -65,19 +72,36 @@ class FakeFirestore : AutoCloseable {
             "batchGet" -> body.getValue("documents").jsonArray.map { it.jsonPrimitive.content }
             else -> body.getValue("writes").jsonArray.map { nameOf(it.jsonObject) }
         }
-        if (names.any { "/documents/learners/$account" != it.substring(it.indexOf("/documents/")).split('/').take(4).joinToString("/") })
+        if (names.any { "/documents/learners/$account" != it.substring(it.indexOf("/documents/")).split('/').take(4).joinToString("/") }) {
             return x.reply(403, error(403, "PERMISSION_DENIED"))
-        if (action == "batchGet") return x.reply(200, get(names, body["mask"]?.jsonObject?.get("fieldPaths")?.jsonArray?.map { it.jsonPrimitive.content }).toString())
-        beforeCommit?.let { beforeCommit = null; it() }
+        }
+        if (action == "batchGet") {
+            return x.reply(
+                200,
+                get(names, body["mask"]?.jsonObject?.get("fieldPaths")?.jsonArray?.map { it.jsonPrimitive.content }).toString(),
+            )
+        }
+        beforeCommit?.let {
+            beforeCommit = null
+            it()
+        }
         val writes = body.getValue("writes").jsonArray.map { it.jsonObject }
-        writes.forEach { w -> problem(w)?.let { refused++; return x.reply(if (it == "ALREADY_EXISTS") 409 else 400, error(400, it)) } }
+        writes.forEach { w ->
+            problem(w)?.let {
+                refused++
+                return x.reply(if (it == "ALREADY_EXISTS") 409 else 400, error(400, it))
+            }
+        }
         now += 1000
         writes.forEach(::write)
         commits += names
-        x.reply(200, buildJsonObject {
-            putJsonArray("writeResults") { writes.forEach { addJsonObject { put("updateTime", time()) } } }
-            put("commitTime", time())
-        }.toString())
+        x.reply(
+            200,
+            buildJsonObject {
+                putJsonArray("writeResults") { writes.forEach { addJsonObject { put("updateTime", time()) } } }
+                put("commitTime", time())
+            }.toString(),
+        )
     }
 
     private fun nameOf(write: JsonObject) = (write["delete"] ?: write.getValue("update").jsonObject.getValue("name")).jsonPrimitive.content
@@ -86,10 +110,14 @@ class FakeFirestore : AutoCloseable {
         names.forEach { name ->
             val d = documents[name]
             addJsonObject {
-                if (d == null) put("missing", name) else putJsonObject("found") {
-                    put("name", name)
-                    put("fields", JsonObject(d.fields.filterKeys { only == null || it in only }))
-                    put("updateTime", d.updated)
+                if (d == null) {
+                    put("missing", name)
+                } else {
+                    putJsonObject("found") {
+                        put("name", name)
+                        put("fields", JsonObject(d.fields.filterKeys { only == null || it in only }))
+                        put("updateTime", d.updated)
+                    }
                 }
                 put("readTime", time())
             }
@@ -99,17 +127,30 @@ class FakeFirestore : AutoCloseable {
     private fun problem(write: JsonObject): String? {
         val condition = write["currentDocument"]?.jsonObject ?: return null
         val there = documents[nameOf(write)]
-        condition["exists"]?.let { if (it.jsonPrimitive.boolean != (there != null)) return if (there != null) "ALREADY_EXISTS" else "NOT_FOUND" }
-        condition["updateTime"]?.let { if (there?.updated != it.jsonPrimitive.content) return if (there == null) "NOT_FOUND" else "FAILED_PRECONDITION" }
+        condition["exists"]?.let {
+            if (it.jsonPrimitive.boolean != (there != null)) {
+                return if (there != null) "ALREADY_EXISTS" else "NOT_FOUND"
+            }
+        }
+        condition["updateTime"]?.let {
+            if (there?.updated != it.jsonPrimitive.content) {
+                return if (there == null) "NOT_FOUND" else "FAILED_PRECONDITION"
+            }
+        }
         return null
     }
 
     private fun write(write: JsonObject) {
         val name = nameOf(write)
-        if ("delete" in write) { documents.remove(name); return }
+        if ("delete" in write) {
+            documents.remove(name)
+            return
+        }
         val fields = write.getValue("update").jsonObject.getValue("fields").jsonObject.toMutableMap<String, JsonElement>()
         write["updateTransforms"]?.jsonArray?.forEach { t ->
-            fields[t.jsonObject.getValue("fieldPath").jsonPrimitive.content] = buildJsonObject { put("timestampValue", JsonPrimitive(time())) }
+            fields[t.jsonObject.getValue("fieldPath").jsonPrimitive.content] = buildJsonObject {
+                put("timestampValue", JsonPrimitive(time()))
+            }
         }
         documents[name] = Document(JsonObject(fields), time())
     }

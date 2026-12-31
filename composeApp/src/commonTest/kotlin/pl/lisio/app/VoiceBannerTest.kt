@@ -1,12 +1,12 @@
 package pl.lisio.app
 
+import pl.lisio.app.data.AppState
+import pl.lisio.app.logic.showVoiceBanner
+import pl.lisio.app.platform.VoiceStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import pl.lisio.app.data.AppState
-import pl.lisio.app.logic.showVoiceBanner
-import pl.lisio.app.platform.VoiceStatus
 
 /** When Home asks the learner to add a voice (#109). */
 class VoiceBannerTest {

@@ -2,11 +2,11 @@
 
 package pl.lisio.app.platform
 
-import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
+import kotlin.js.ExperimentalWasmJsInterop
 
 /**
  * Signing in with real fields (#214): a full-screen `<dialog>` made from the template in `index.html`. While it is open, the browser keeps
@@ -18,12 +18,14 @@ class WebSignIn(private val letters: () -> Float) : SignInPage {
     override fun show(form: SignInForm) {
         val first = this.form == null
         this.form = form
-        if (first) jsOpen(
-            onSubmit = { email, password, oldEnough -> this.form?.onSubmit?.invoke(email, password, oldEnough) },
-            onForgot = { this.form?.onForgot?.invoke(it) },
-            onChange = { this.form?.onChange?.invoke() },
-            onClose = { this.form?.onClose?.invoke() },
-        )
+        if (first) {
+            jsOpen(
+                onSubmit = { email, password, oldEnough -> this.form?.onSubmit?.invoke(email, password, oldEnough) },
+                onForgot = { this.form?.onForgot?.invoke(it) },
+                onChange = { this.form?.onChange?.invoke() },
+                onClose = { this.form?.onClose?.invoke() },
+            )
+        }
         jsUpdate(form.toJson())
     }
 
@@ -34,12 +36,24 @@ class WebSignIn(private val letters: () -> Float) : SignInPage {
 
     private fun SignInForm.toJson() = buildJsonObject {
         putJsonObject("texts") {
-            put("h1", title); put(".email", email); put(".password", password); put(".submit", submit); put(".forgot", forgot)
-            optional(".age span", age); optional(".note", note); optional(".change", change); optional(".problem", problem); optional(".notice", notice)
+            put("h1", title)
+            put(".email", email)
+            put(".password", password)
+            put(".submit", submit)
+            put(".forgot", forgot)
+            optional(".age span", age)
+            optional(".note", note)
+            optional(".change", change)
+            optional(".problem", problem)
+            optional(".notice", notice)
         }
         putJsonObject("colors") { colors.forEach { (name, value) -> put(name, value) } }
-        put("show", showPassword); put("hide", hidePassword); put("close", close)
-        put("create", create); put("busy", busy); put("dark", dark)
+        put("show", showPassword)
+        put("hide", hidePassword)
+        put("close", close)
+        put("create", create)
+        put("busy", busy)
+        put("dark", dark)
         put("letters", 16 * letters())
     }.toString()
 
@@ -48,9 +62,13 @@ class WebSignIn(private val letters: () -> Float) : SignInPage {
 
 /** Without a mouse the title gets the focus, otherwise the keyboard of a phone would cover half of the form at once. */
 private fun jsOpen(
-    onSubmit: (String, String, Boolean) -> kotlin.Unit, onForgot: (String) -> kotlin.Unit, onChange: () -> kotlin.Unit, onClose: () -> kotlin.Unit,
+    onSubmit: (String, String, Boolean) -> kotlin.Unit,
+    onForgot: (String) -> kotlin.Unit,
+    onChange: () -> kotlin.Unit,
+    onClose: () -> kotlin.Unit,
 ) {
-    js("""{
+    js(
+        """{
         const page = document.getElementById('sign-in-form').content.firstElementChild.cloneNode(true);
         const find = name => page.querySelector(name), form = find('form'), password = form.elements.password;
         find('.close').addEventListener('click', () => onClose());
@@ -67,11 +85,13 @@ private fun jsOpen(
         document.body.appendChild(page);
         page.showModal();
         (matchMedia('(hover: hover) and (pointer: fine)').matches ? form.elements.email : find('h1')).focus();
-    }""")
+    }""",
+    )
 }
 
 private fun jsUpdate(json: String) {
-    js("""{
+    js(
+        """{
         const page = document.getElementById('sign-in'), say = JSON.parse(json);
         if (!page) return;
         const form = page.querySelector('form'), password = form.elements.password;
@@ -89,7 +109,10 @@ private fun jsUpdate(json: String) {
         password.autocomplete = say.create ? 'new-password' : 'current-password';
         for (const button of form.querySelectorAll('button')) button.disabled = say.busy;
         form.setAttribute('aria-busy', say.busy);
-    }""")
+    }""",
+    )
 }
 
-private fun jsClose() { js("{ const page = document.getElementById('sign-in'); if (page) { page.close(); page.remove() } }") }
+private fun jsClose() {
+    js("{ const page = document.getElementById('sign-in'); if (page) { page.close(); page.remove() } }")
+}

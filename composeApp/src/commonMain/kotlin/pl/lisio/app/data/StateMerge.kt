@@ -32,7 +32,11 @@ object StateMerge {
         val a = notLater(if (mine.resets == generation) mine else startedAgain(mine), now, today)
         val b = notLater(if (theirs.resets == generation) theirs else startedAgain(theirs), now, today)
         // whoever has not finished the first start has only the default settings, whatever their date
-        val learning = if (a.onboarded != b.onboarded) { if (a.onboarded) a else b } else later(a, b, Changes.SETTINGS) { settingsOrder(it) }
+        val learning = if (a.onboarded != b.onboarded) {
+            if (a.onboarded) a else b
+        } else {
+            later(a, b, Changes.SETTINGS) { settingsOrder(it) }
+        }
         val mineIsNew = !mine.onboarded && b.onboarded
 
         val settingsChanged = learning.changed[Changes.SETTINGS]
@@ -57,9 +61,10 @@ object StateMerge {
             situations = a.situations + b.situations,
             achievements = joined(a.achievements, b.achievements, Long.MAX_VALUE, ::minOf),
             checks = joined(a.checks, b.checks, UnitCheck(), ::check),
-            writes = (a.writes.keys + b.writes.keys).mapNotNull { id ->
-                later(a, b, Changes.text(id)) { it.writes[id].orEmpty() }.writes[id]?.let { id to it }
-            }.toMap(),
+            writes = (a.writes.keys + b.writes.keys)
+                .mapNotNull { id ->
+                    later(a, b, Changes.text(id)) { it.writes[id].orEmpty() }.writes[id]?.let { id to it }
+                }.toMap(),
             postponed = (a.postponed + b.postponed).filterTo(mutableSetOf()) { entry ->
                 entry in later(a, b, Changes.postponed(entry)) { if (entry in it.postponed) "1" else "" }.postponed
             },
@@ -73,7 +78,11 @@ object StateMerge {
 
     /** What stays of [st] when the learner started again on another device. */
     private fun startedAgain(st: AppState) = AppState(
-        goal = st.goal, newPerDay = st.newPerDay, hearts = st.hearts, unlockAll = st.unlockAll, device = st.device,
+        goal = st.goal,
+        newPerDay = st.newPerDay,
+        hearts = st.hearts,
+        unlockAll = st.unlockAll,
+        device = st.device,
         changed = st.changed.filterKeys { it == Changes.SETTINGS },
     )
 
@@ -81,7 +90,13 @@ object StateMerge {
     private fun later(a: AppState, b: AppState, key: String, order: (AppState) -> String): AppState {
         val ta = a.changed[key] ?: 0
         val tb = b.changed[key] ?: 0
-        return if (ta != tb) { if (ta > tb) a else b } else if (order(a) >= order(b)) a else b
+        return if (ta != tb) {
+            if (ta > tb) a else b
+        } else if (order(a) >= order(b)) {
+            a
+        } else {
+            b
+        }
     }
 
     private fun settingsOrder(st: AppState) = "${st.goal.sortable()}${st.newPerDay.sortable()}${st.hearts}${st.unlockAll}"
@@ -90,13 +105,19 @@ object StateMerge {
 
     private fun course(a: CourseProgress, b: CourseProgress) = CourseProgress(
         placementDone = a.placementDone || b.placementDone,
-        exams = joined(a.exams, b.exams, ExamRecord()) { x, y -> ExamRecord(maxOf(x.best, y.best), x.passed || y.passed, maxOf(x.tries, y.tries)) },
+        exams = joined(a.exams, b.exams, ExamRecord()) { x, y ->
+            ExamRecord(maxOf(x.best, y.best), x.passed || y.passed, maxOf(x.tries, y.tries))
+        },
         speedBest = maxOf(a.speedBest, b.speedBest),
     )
 
     /** The server keeps the log without what the learner wrote, so the same answer may come once with it and once without. */
-    private fun answers(all: List<Ans>): List<Ans> = all.groupBy { it.copy(a = null) }.values.map { same -> same.maxBy { it.a.orEmpty() } }
-        .sortedWith(compareBy({ it.t }, { it.toString() })).takeLast(Journal.LOG_MAX)
+    private fun answers(all: List<Ans>): List<Ans> = all
+        .groupBy { it.copy(a = null) }
+        .values
+        .map { same -> same.maxBy { it.a.orEmpty() } }
+        .sortedWith(compareBy({ it.t }, { it.toString() }))
+        .takeLast(Journal.LOG_MAX)
 
     private fun check(a: UnitCheck, b: UnitCheck): UnitCheck {
         val last = maxOf(a, b, compareBy(UnitCheck::tries, UnitCheck::due))
@@ -106,7 +127,8 @@ object StateMerge {
     private fun memory(a: Mem, b: Mem): Mem {
         val last = maxOf(a, b, compareBy(Mem::last, Mem::b, Mem::due, { it.lastOk }))
         return last.copy(
-            n = maxOf(a.n, b.n), bad = maxOf(a.bad, b.bad),
+            n = maxOf(a.n, b.n),
+            bad = maxOf(a.bad, b.bad),
             f = if (a.f == 0L || b.f == 0L) maxOf(a.f, b.f) else minOf(a.f, b.f),
             s = joined(a.s, b.s, SkillMem()) { x, y -> maxOf(x, y, compareBy(SkillMem::last, SkillMem::b, SkillMem::ok)) },
         )
@@ -124,8 +146,11 @@ object StateMerge {
         return st.copy(
             lastDay = lastDay,
             // the days reach back only Journal.DAYS_MAX days, so a longer streak goes on from what its device counted
-            streak = if (lastDay < 0) 0
-                else maxOf(count(run), sides.filter { it.lastDay in run }.maxOfOrNull { it.streak + count(it.lastDay + 1..lastDay) } ?: 0),
+            streak = if (lastDay < 0) {
+                0
+            } else {
+                maxOf(count(run), sides.filter { it.lastDay in run }.maxOfOrNull { it.streak + count(it.lastDay + 1..lastDay) } ?: 0)
+            },
             freezes = sides.filter { it.lastDay == lastDay }.maxOfOrNull { it.freezes } ?: 0,
             dayIdx = today,
             dayXp = st.days[today]?.xp ?: 0,
@@ -138,7 +163,12 @@ object StateMerge {
         return st.copy(
             mem = st.mem.mapValues { (_, m) ->
                 val ahead = (m.last - now).coerceAtLeast(0)
-                m.copy(due = m.due - ahead, last = m.last - ahead, f = minOf(m.f, now), s = m.s.mapValues { (_, s) -> s.copy(last = minOf(s.last, now)) })
+                m.copy(
+                    due = m.due - ahead,
+                    last = m.last - ahead,
+                    f = minOf(m.f, now),
+                    s = m.s.mapValues { (_, s) -> s.copy(last = minOf(s.last, now)) },
+                )
             },
             log = st.log.map { if (it.t > now) it.copy(t = now) else it },
             achievements = st.achievements.mapValues { minOf(it.value, now) },

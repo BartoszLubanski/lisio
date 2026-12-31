@@ -1,7 +1,7 @@
 package pl.lisio.app
 
-import pl.lisio.app.data.Mem
 import pl.lisio.app.data.AppState
+import pl.lisio.app.data.Mem
 import pl.lisio.app.logic.*
 import pl.lisio.app.model.*
 import kotlin.random.Random
@@ -18,7 +18,10 @@ class EngineV2Test {
     @Test fun recognitionAloneStopsAtBox2() {
         var st = AppState()
         var t = 0L
-        repeat(8) { st = Memory.answer(st, w, Grade.GOOD, Effort.RECOGNITION, t).state; t += 40 * day }
+        repeat(8) {
+            st = Memory.answer(st, w, Grade.GOOD, Effort.RECOGNITION, t).state
+            t += 40 * day
+        }
         assertEquals(Memory.RECOGNITION_CAP, st.mem[w]!!.b)
         // recall goes higher
         st = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t).state
@@ -28,7 +31,10 @@ class EngineV2Test {
     @Test fun recognitionDoesNotDemoteHigherBox() {
         var st = AppState()
         var t = 0L
-        repeat(5) { st = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t).state; t += 40 * day }
+        repeat(5) {
+            st = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t).state
+            t += 40 * day
+        }
         val b = st.mem[w]!!.b
         assertTrue(b > Memory.RECOGNITION_CAP)
         st = Memory.answer(st, w, Grade.GOOD, Effort.RECOGNITION, t).state
@@ -39,7 +45,10 @@ class EngineV2Test {
         for ((effort, capped) in listOf(Effort.ONLY_CHOICE to false, Effort.RECOGNITION to true)) {
             var st = AppState()
             var t = 0L
-            repeat(6) { st = Memory.answer(st, g, Grade.GOOD, effort, t).state; t += 40 * day }
+            repeat(6) {
+                st = Memory.answer(st, g, Grade.GOOD, effort, t).state
+                t += 40 * day
+            }
             assertEquals(capped, st.mem[g]!!.b == Memory.RECOGNITION_CAP)
         }
     }
@@ -56,7 +65,10 @@ class EngineV2Test {
     @Test fun correctRightAfterErrorDoesNotRestoreBox() {
         var st = AppState()
         var t = 0L
-        repeat(4) { st = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t).state; t += 40 * day }
+        repeat(4) {
+            st = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, t).state
+            t += 40 * day
+        }
         assertEquals(4, st.mem[w]!!.b)
         st = Memory.answer(st, w, Grade.AGAIN, Effort.RECALL, t).state
         assertEquals(2, st.mem[w]!!.b)
@@ -69,9 +81,11 @@ class EngineV2Test {
     @Test fun outcomeFlagsNewAndReview() {
         val l = Learner()
         val first = l.change { Memory.answer(it, w, Grade.GOOD, Effort.RECALL, 0) }
-        assertTrue(first.wasNew); assertFalse(first.wasReview)
+        assertTrue(first.wasNew)
+        assertFalse(first.wasReview)
         val sameSession = l.change { Memory.answer(it, w, Grade.GOOD, Effort.RECALL, 1000) }
-        assertFalse(sameSession.wasNew); assertFalse(sameSession.wasReview)
+        assertFalse(sameSession.wasNew)
+        assertFalse(sameSession.wasReview)
         val later = l.change { Memory.answer(it, w, Grade.GOOD, Effort.RECALL, 3 * day) }
         assertTrue(later.wasReview)
     }
@@ -86,7 +100,10 @@ class EngineV2Test {
     // ---------- saved state ----------
 
     @Test fun stateWithJournalRoundTrips() {
-        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        val json = kotlinx.serialization.json.Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
         var st = AppState(freezes = 1, newPerDay = 15, hearts = false)
         val (next, o) = Memory.answer(st, w, Grade.GOOD, Effort.RECALL, 0)
         st = Journal.record(next, w, ExerciseKind.TYPE, Grade.GOOD, o, 0, day = 20_000)
@@ -123,10 +140,12 @@ class EngineV2Test {
         ans("w|A1|0|1", Grade.GOOD, 0)
         ans("w|A1|0|2", Grade.AGAIN, 0)
         assertEquals(2, Journal.newToday(st, today))
-        ans("w|A1|0|1", Grade.GOOD, 2 * day)     // due review, correct
-        ans("w|A1|0|2", Grade.AGAIN, 2 * day)    // due review, wrong
+        ans("w|A1|0|1", Grade.GOOD, 2 * day) // due review, correct
+        ans("w|A1|0|2", Grade.AGAIN, 2 * day) // due review, wrong
         val r = Journal.reviewAccuracy(st, today)
-        assertEquals(2, r.total); assertEquals(1, r.ok); assertEquals(50, r.percent)
+        assertEquals(2, r.total)
+        assertEquals(1, r.ok)
+        assertEquals(50, r.percent)
         assertEquals(4, st.log.size)
     }
 
@@ -153,7 +172,10 @@ class EngineV2Test {
     @Test fun freezeSavesStreakForMissedDay() {
         var st = AppState(streak = 10, lastDay = 50, freezes = 1)
         st = Streak.roll(st, 52) // day 51 missed
-        assertEquals(10, st.streak); assertEquals(0, st.freezes); assertEquals(1, st.freezeUsed); assertEquals(51, st.lastDay)
+        assertEquals(10, st.streak)
+        assertEquals(0, st.freezes)
+        assertEquals(1, st.freezeUsed)
+        assertEquals(51, st.lastDay)
         st = Streak.addXp(st, 52, 10).state
         assertEquals(11, st.streak)
     }
@@ -161,15 +183,19 @@ class EngineV2Test {
     @Test fun streakBreaksWhenNotEnoughFreezes() {
         var st = AppState(streak = 10, lastDay = 50, freezes = 1)
         st = Streak.roll(st, 53) // 2 days missed
-        assertEquals(0, st.streak); assertEquals(1, st.freezes)
+        assertEquals(0, st.streak)
+        assertEquals(1, st.freezes)
     }
 
     @Test fun addingXpNoticesTheMissedDayItself() {
         var st = AppState(streak = 30, lastDay = 50, freezes = 2)
         st = Streak.addXp(st, 52, 10).state // the app stayed in memory, nobody called roll (#163)
-        assertEquals(31, st.streak); assertEquals(1, st.freezes); assertEquals(1, st.freezeUsed)
+        assertEquals(31, st.streak)
+        assertEquals(1, st.freezes)
+        assertEquals(1, st.freezeUsed)
         st = Streak.addXp(st, 60, 10).state
-        assertEquals(1, st.streak); assertEquals(1, st.freezes)
+        assertEquals(1, st.streak)
+        assertEquals(1, st.freezes)
     }
 
     @Test fun flightWestKeepsTheStreak() {
@@ -177,17 +203,20 @@ class EngineV2Test {
         st = Streak.addXp(st, 50, 15).state
         for (day in listOf(49L, 50L)) { // back to yesterday, then the same day once more
             st = Streak.addXp(st, day, 10).state
-            assertEquals(101, st.streak); assertEquals(50, st.lastDay)
+            assertEquals(101, st.streak)
+            assertEquals(50, st.lastDay)
         }
         assertEquals(25, st.dayXp, "the day that came back goes on with its points")
         st = Streak.addXp(st, 51, 10).state
-        assertEquals(102, st.streak); assertEquals(10, st.dayXp)
+        assertEquals(102, st.streak)
+        assertEquals(10, st.dayXp)
     }
 
     @Test fun correctedClockKeepsTheStreakAndDoesNotFreezeIt() {
         var st = AppState(streak = 50, lastDay = 53) // the clock was three days ahead
         st = Streak.addXp(st, 50, 10).state
-        assertEquals(50, st.streak); assertEquals(50, st.lastDay)
+        assertEquals(50, st.streak)
+        assertEquals(50, st.lastDay)
         st = Streak.addXp(st, 51, 10).state
         assertEquals(51, st.streak)
     }
@@ -233,7 +262,10 @@ class EngineV2Test {
     private fun runPlacement(units: Int, knows: Int): Pair<Int, Int> {
         val t = PlacementTest(units)
         var asked = 0
-        while (!t.finished) { t.answer(t.currentUnit < knows); asked++ }
+        while (!t.finished) {
+            t.answer(t.currentUnit < knows)
+            asked++
+        }
         return t.result to asked
     }
 
@@ -263,7 +295,10 @@ class EngineV2Test {
             val st = AppState()
             val steps = ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(seed)).lesson(0, 1)
             assertTrue(steps.isNotEmpty())
-            val firstPerWord = steps.filter { it.key?.startsWith("w|") == true && it !is Ex.Match }.groupBy { it.key }.mapValues { it.value.first() }
+            val firstPerWord = steps.filter { it.key?.startsWith("w|") == true && it !is Ex.Match }.groupBy { it.key }.mapValues {
+                it.value
+                    .first()
+            }
             val matchIdx = steps.indexOfFirst { it is Ex.Match }
             firstPerWord.values.forEach { ex ->
                 if (steps.indexOf(ex) < matchIdx || matchIdx < 0) {
@@ -277,7 +312,8 @@ class EngineV2Test {
     @Test fun reviewLessonInterleavesEarlierGrammar() {
         val course = testCourse(3)
         fun earlier(st: AppState) = (0 until 30).any { seed ->
-            ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(seed)).lesson(2, 4)
+            ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(seed))
+                .lesson(2, 4)
                 .any { it is Ex.Gq && it.ui < 2 }
         }
         assertTrue(earlier(AppState(done = setOf(Memory.lessonKey(course, 0, 0)))))
@@ -287,7 +323,9 @@ class EngineV2Test {
     /** Tiles while a sentence is new, typing once it was answered correctly (#112). */
     @Test fun knownSentencesAreTyped() {
         val course = testCourse(1)
-        fun review(st: AppState) = (0 until 20).flatMap { ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(it)).lesson(0, 4) }
+        fun review(st: AppState) = (0 until 20).flatMap {
+            ExerciseFactory(course, st, audioOn = true, now = 0, rnd = Random(it)).lesson(0, 4)
+        }
         assertTrue(review(AppState()).none { it is Ex.Write })
         val st = AppState(mem = course.units[0].sent.associate { it.id to Mem(b = 1) })
         val typed = review(st).filterIsInstance<Ex.Write>()
@@ -310,14 +348,26 @@ class EngineV2Test {
             units = List(units) { ui ->
                 CourseUnit(
                     id = "en.u${nn(ui + 1)}.unit$ui",
-                    title = "Unit $ui", desc = "", cover = "greetings",
+                    title = "Unit $ui",
+                    desc = "",
+                    cover = "greetings",
                     words = List(10) { i -> Word("word$ui$i", "słowo$ui$i", id = "en.w.word$ui$i", img = "pic$i") },
-                    sent = List(10) { i -> Sentence("I see word$ui$i today.", "Widzę słowo$ui$i dziś.", "en.s.u${nn(ui + 1)}.${nn(i + 1)}") },
+                    sent = List(10) { i ->
+                        Sentence("I see word$ui$i today.", "Widzę słowo$ui$i dziś.", "en.s.u${nn(ui + 1)}.${nn(i + 1)}")
+                    },
                     gram = Grammar(
-                        topic = "Topic $ui", cards = listOf(GramCard("h", "body")), mist = Mistake("bad", "good", "why"), funFact = "fun",
+                        topic = "Topic $ui",
+                        cards = listOf(GramCard("h", "body")),
+                        mist = Mistake("bad", "good", "why"),
+                        funFact = "fun",
                         quiz = List(6) { i -> Quiz("Q$ui$i ___", listOf("a$i", "b$i", "c$i"), id = "en.g.u${nn(ui + 1)}.${nn(i + 1)}") },
                     ),
-                    story = Story("S", listOf(Speaker("A", "Tom", "boy")), listOf(StoryLine("A", "Hello there my friend.", "Cześć.")), emptyList()),
+                    story = Story(
+                        "S",
+                        listOf(Speaker("A", "Tom", "boy")),
+                        listOf(StoryLine("A", "Hello there my friend.", "Cześć.")),
+                        emptyList(),
+                    ),
                 )
             },
         )

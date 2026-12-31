@@ -15,22 +15,32 @@ class NoEmojiTest {
 
     @Test
     fun stringsHaveNoEmoji() {
-        val bad = listOf("values", "values-pl").flatMap { file("commonMain/composeResources/$it/strings.xml").readLines() }.filter { emoji.containsMatchIn(it) }
+        val bad = listOf("values", "values-pl").flatMap { file("commonMain/composeResources/$it/strings.xml").readLines() }.filter {
+            emoji
+                .containsMatchIn(it)
+        }
         assertTrue(bad.isEmpty(), "emoji in strings.xml:\n${bad.joinToString("\n")}")
     }
 
     @Test
     fun uiCodeHasNoEmoji() {
         val dirs = listOf("commonMain/kotlin/pl/lisio/app/ui", "commonMain/kotlin/pl/lisio/app/model")
-        val bad = dirs.flatMap { d -> file(d).walk().filter { it.extension == "kt" }.flatMap { f ->
-            f.readLines().mapIndexedNotNull { i, l -> if (emoji.containsMatchIn(l)) "${f.name}:${i + 1}: ${l.trim()}" else null }
-        }.toList() }
+        val bad = dirs.flatMap { d ->
+            file(d)
+                .walk()
+                .filter { it.extension == "kt" }
+                .flatMap { f ->
+                    f.readLines().mapIndexedNotNull { i, l -> if (emoji.containsMatchIn(l)) "${f.name}:${i + 1}: ${l.trim()}" else null }
+                }.toList()
+        }
         assertTrue(bad.isEmpty(), "emoji in UI code:\n${bad.joinToString("\n")}")
     }
 
     @Test
     fun courseContentHasNoEmoji() {
-        val bad = file("commonMain/composeResources/files").listFiles()!!.filter { it.extension == "json" }
+        val bad = file("commonMain/composeResources/files")
+            .listFiles()!!
+            .filter { it.extension == "json" }
             .flatMap { f -> emoji.findAll(f.readText().replace("✓", "")).map { "${f.name}: ${it.value}" } }
         assertTrue(bad.isEmpty(), "emoji in course content: $bad")
     }

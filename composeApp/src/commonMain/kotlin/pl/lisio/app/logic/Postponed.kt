@@ -9,9 +9,14 @@ import pl.lisio.app.model.Course
 enum class QuietSkill(val code: String) { LISTEN("listen"), SPEAK("speak") }
 
 /** Steps that cannot be done without hearing / without speaking. */
-fun Ex.needsListening(): Boolean = (this is Ex.Type && dictation) || (this is Ex.Build && listen) || this is Ex.PairEx || (this is Ex.Sq && byEar)
+fun Ex.needsListening(): Boolean =
+    (this is Ex.Type && dictation) || (this is Ex.Build && listen) || this is Ex.PairEx || (this is Ex.Sq && byEar)
 fun Ex.needsSpeaking(): Boolean = this is Ex.Speak
-val Ex.quietSkill: QuietSkill? get() = when { needsListening() -> QuietSkill.LISTEN; needsSpeaking() -> QuietSkill.SPEAK; else -> null }
+val Ex.quietSkill: QuietSkill? get() = when {
+    needsListening() -> QuietSkill.LISTEN;
+    needsSpeaking() -> QuietSkill.SPEAK;
+    else -> null
+}
 
 /** What a postponed step is stored under: the item, or the story question (which has no item memory). */
 val Ex.quietKey: String? get() = if (this is Ex.Sq) id.ifEmpty { null } else key

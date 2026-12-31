@@ -47,7 +47,14 @@ import pl.lisio.app.resources.*
 @Composable
 private fun TextToRead(app: AppController, r: Reading, marked: Int = 0) {
     val starts = r.lines.indices.filter { it == 0 || r.lines[it].p }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(18.dp)).padding(horizontal = 8.dp, vertical = 6.dp)) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(C.Surface)
+            .border(1.dp, C.Line, RoundedCornerShape(18.dp))
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+    ) {
         starts.forEachIndexed { i, from -> Paragraph(app, r, from until (starts.getOrNull(i + 1) ?: r.lines.size), marked - 1) }
     }
 }
@@ -64,35 +71,73 @@ private fun Paragraph(app: AppController, r: Reading, sentences: IntRange, marke
         var at = 0
         sentences.associateWith { i -> (at until at + r.lines[i].text.length).also { at = it.last + 2 } }
     }
-    val text = AnnotatedString.Builder(foreign(sentences.joinToString(" ") { r.lines[it].text })).apply {
-        ranges.forEach { (i, range) ->
-            if (i == marked) addStyle(SpanStyle(background = C.OkLight, color = C.OkDeep), range.first, range.last + 1)
-            else if (i in opened) addStyle(SpanStyle(background = C.PrimaryLight, color = C.PrimaryDeep), range.first, range.last + 1)
-            r.words.forEach { w ->
-                val at = r.lines[i].text.indexOf(w.text)
-                if (at >= 0) addStyle(SpanStyle(textDecoration = TextDecoration.Underline), range.first + at, range.first + at + w.text.length)
+    val text = AnnotatedString
+        .Builder(foreign(sentences.joinToString(" ") { r.lines[it].text }))
+        .apply {
+            ranges.forEach { (i, range) ->
+                if (i == marked) {
+                    addStyle(SpanStyle(background = C.OkLight, color = C.OkDeep), range.first, range.last + 1)
+                } else if (i in opened) {
+                    addStyle(SpanStyle(background = C.PrimaryLight, color = C.PrimaryDeep), range.first, range.last + 1)
+                }
+                r.words.forEach { w ->
+                    val at = r.lines[i].text.indexOf(w.text)
+                    if (at >= 0) {
+                        addStyle(SpanStyle(textDecoration = TextDecoration.Underline), range.first + at, range.first + at + w.text.length)
+                    }
+                }
             }
+        }.toAnnotatedString()
+    val all = {
+        if (opened.size == ranges.size) {
+            opened.clear()
+        } else {
+            opened.clear()
+            opened += sentences
         }
-    }.toAnnotatedString()
-    val all = { if (opened.size == ranges.size) opened.clear() else { opened.clear(); opened += sentences }; true }
+        true
+    }
     val label = stringResource(Res.string.cd_show_translation)
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).heightIn(min = 48.dp)
-            .onKeyEvent { e -> e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.Spacebar) && all() }.focusable()
-            .semantics(mergeDescendants = true) { role = Role.Button; onClick(label) { all() } }.padding(horizontal = 8.dp, vertical = 6.dp),
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .heightIn(min = 48.dp)
+            .onKeyEvent { e -> e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.Spacebar) && all() }
+            .focusable()
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                onClick(label) { all() }
+            }.padding(horizontal = 8.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text, fontSize = 17.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, onTextLayout = { layout = it },
+            text,
+            fontSize = 17.sp,
+            lineHeight = 26.sp,
+            fontWeight = FontWeight.Bold,
+            onTextLayout = { layout = it },
             modifier = Modifier.fillMaxWidth().pointerInput(r.id, sentences) {
                 detectTapGestures { point ->
                     val at = layout?.getOffsetForPosition(point) ?: return@detectTapGestures
                     val i = ranges.entries.firstOrNull { at <= it.value.last + 1 }?.key ?: sentences.last
-                    if (!opened.remove(i)) { opened += i; app.sayTapped(r.lines[i].text) }
+                    if (!opened.remove(i)) {
+                        opened += i
+                        app.sayTapped(r.lines[i].text)
+                    }
                 }
             },
         )
-        opened.sorted().forEach { Text(r.lines[it].translation, Modifier.padding(top = 4.dp), fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = C.Muted) }
+        opened.sorted().forEach {
+            Text(
+                r.lines[it].translation,
+                Modifier.padding(top = 4.dp),
+                fontSize = 14.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Bold,
+                color = C.Muted,
+            )
+        }
     }
 }
 
@@ -104,17 +149,35 @@ internal fun TextEx(app: AppController, ex: Ex.Text, footer: FooterState) {
     Title(r.title, spoken = foreign(r.title))
     Text(r.intro, Modifier.padding(bottom = 10.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp)
     TextToRead(app, r)
-    Text(stringResource(Res.string.reading_hint), Modifier.padding(top = 10.dp, bottom = 14.dp), color = C.Muted, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
-    if (r.words.isNotEmpty()) SectionCard {
-        Text(stringResource(Res.string.reading_new_words), Modifier.asHeading().padding(bottom = 4.dp), fontWeight = FontWeight.Black, fontSize = 15.sp)
-        r.words.forEach { w ->
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
-                    .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.cd_listen)) { app.sayTapped(w.text) },
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(foreign(w.text), Modifier.weight(1f), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                Text(w.translation, Modifier.weight(1f), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    Text(
+        stringResource(Res.string.reading_hint),
+        Modifier.padding(top = 10.dp, bottom = 14.dp),
+        color = C.Muted,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        fontWeight = FontWeight.Bold,
+    )
+    if (r.words.isNotEmpty()) {
+        SectionCard {
+            Text(
+                stringResource(Res.string.reading_new_words),
+                Modifier.asHeading().padding(bottom = 4.dp),
+                fontWeight = FontWeight.Black,
+                fontSize = 15.sp,
+            )
+            r.words.forEach { w ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.cd_listen)) { app.sayTapped(w.text) },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(foreign(w.text), Modifier.weight(1f), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Text(w.translation, Modifier.weight(1f), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                }
             }
         }
     }
@@ -147,11 +210,23 @@ internal fun TextQuestionEx(app: AppController, lc: LessonController, ex: Ex.Tex
             else -> WriteAnswer(app, lc, q, footer, locked)
         }
     }
-    LaunchedEffect(Unit) { withFrameNanos { }; view.bringIntoView() } // the text can be longer than the screen
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        view.bringIntoView()
+    } // the text can be longer than the screen
 }
 
 @Composable
-private fun PickAnswer(app: AppController, lc: LessonController, options: List<String>, right: String, q: ReadQuestion, footer: FooterState, locked: Boolean, foreign: Boolean) {
+private fun PickAnswer(
+    app: AppController,
+    lc: LessonController,
+    options: List<String>,
+    right: String,
+    q: ReadQuestion,
+    footer: FooterState,
+    locked: Boolean,
+    foreign: Boolean,
+) {
     var sel by remember { mutableStateOf(-1) }
     OptionList(options, sel, locked, app.showKeyHints, options.indexOf(right), foreign) { sel = it }
     footer.ready = sel >= 0
@@ -166,8 +241,17 @@ private fun FindSentence(lc: LessonController, r: Reading, q: ReadQuestion, foot
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         r.lines.forEachIndexed { i, line ->
             val state = optionState(locked, i + 1 == q.at, i + 1 == sel)
-            OptionCard(Modifier.fillMaxWidth().semantics { selected = i + 1 == sel }, selected = i + 1 == sel, state = state, radius = 12.dp, onClick = if (locked) null else ({ sel = i + 1 })) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            OptionCard(
+                Modifier.fillMaxWidth().semantics { selected = i + 1 == sel },
+                selected = i + 1 == sel,
+                state = state,
+                radius = 12.dp,
+                onClick = if (locked) null else ({ sel = i + 1 }),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(foreign(line.text), Modifier.weight(1f), fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
                     if (state == OptState.Right || state == OptState.Wrong) OptionMark(state)
                 }
@@ -192,7 +276,15 @@ private fun WriteAnswer(app: AppController, lc: LessonController, q: ReadQuestio
             Assessment.Unknown -> lc.submit(false, answer = model, yours = input.text.trim(), why = raw(q.why), soft = true)
         }
     }
-    AnswerField(app, input, { input = it }, locked, onDone = check, placeholder = stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.language)), singleLine = false)
+    AnswerField(
+        app,
+        input,
+        { input = it },
+        locked,
+        onDone = check,
+        placeholder = stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.language)),
+        singleLine = false,
+    )
     footer.ready = input.text.isNotBlank()
     footer.onCheck = check
 }
@@ -204,9 +296,24 @@ internal fun CultureEx(ex: Ex.Tip, footer: FooterState) {
     footer.cardLabel = Res.string.common_next
     Tag(stringResource(Res.string.tag_culture), C.GoldDeep)
     Title(c.title, spoken = foreign(c.title))
-    val kind = stringResource(when (c.kind) { "film" -> Res.string.culture_film; "series" -> Res.string.culture_series; "book" -> Res.string.culture_book; else -> Res.string.culture_song })
+    val kind = stringResource(
+        when (c.kind) {
+            "film" -> Res.string.culture_film;
+            "series" -> Res.string.culture_series;
+            "book" -> Res.string.culture_book;
+            else -> Res.string.culture_song
+        },
+    )
     Text("$kind · ${c.by} · ${c.year}", color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 21.sp)
-    if (c.local.isNotEmpty()) Text(stringResource(Res.string.culture_local_title, c.local), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp)
+    if (c.local.isNotEmpty()) {
+        Text(
+            stringResource(Res.string.culture_local_title, c.local),
+            color = C.Muted,
+            fontWeight = FontWeight.Bold,
+            fontSize = 15.sp,
+            lineHeight = 21.sp,
+        )
+    }
     Spacer(Modifier.height(14.dp))
     FunBox(c.body)
 }

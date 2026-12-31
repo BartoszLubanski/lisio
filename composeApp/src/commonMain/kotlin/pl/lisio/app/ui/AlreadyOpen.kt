@@ -14,13 +14,17 @@ import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.Res
 import pl.lisio.app.resources.already_open_title
 
-/** Everything a second Lisio shows, because two at once would overwrite each other's progress: a second window on desktop, a second tab in a browser. */
+/**
+ * Everything a second Lisio shows, because two at once would overwrite each other's progress: a second window on
+ * desktop, a second tab in a browser.
+ */
 @Composable
 fun AlreadyOpenScreen(text: String, button: String, onClick: () -> kotlin.Unit) = LisTheme {
     WindowFrame {
         Column(
             Modifier.fillMaxSize().padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
         ) {
             PageHeading(stringResource(Res.string.already_open_title), text)
             Btn3D(button, Modifier.widthIn(max = 400.dp).fillMaxWidth(), onClick = onClick)

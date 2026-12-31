@@ -13,10 +13,13 @@ import kotlin.math.pow
 enum class Grade {
     /** Wrong: the box is halved and the item is due immediately. */
     AGAIN,
+
     /** Correct but with effort (typo, second attempt after a hint): no promotion. */
     HARD,
+
     /** Correct: promotion if at least half of the interval has passed since the last answer. */
     GOOD,
+
     /** Rated as easy by the learner (flashcards only): like [GOOD], but promoted by two boxes. */
     EASY,
 }
@@ -25,16 +28,18 @@ enum class Grade {
 enum class Effort {
     /** Picking from given options (picture, choice, gap fill, matching, quiz). */
     RECOGNITION,
+
     /** Picking from options when the content has no version to produce: there is no stronger exercise to wait for. */
     ONLY_CHOICE,
+
     /** Producing the answer (type, dictation, build a sentence, speak). */
     RECALL,
 }
 
 /** What an answer changed in the item's memory. */
 data class AnswerOutcome(
-    val wasNew: Boolean,      // first encounter with the item
-    val wasReview: Boolean,   // the item came back after a break and was due (retention measure)
+    val wasNew: Boolean, // first encounter with the item
+    val wasReview: Boolean, // the item came back after a break and was due (retention measure)
     val boxBefore: Int,
     val boxAfter: Int,
 )
@@ -71,7 +76,11 @@ object Memory {
 
     /** Records an answer and updates the memory of the item and of the trained [skill]. */
     fun answer(
-        st: AppState, key: String, grade: Grade, effort: Effort, now: Long,
+        st: AppState,
+        key: String,
+        grade: Grade,
+        effort: Effort,
+        now: Long,
         skill: Skill = if (effort == Effort.RECALL) Skill.WRITE else Skill.RECOGNISE,
     ): Changed<AnswerOutcome> {
         val existing = st.mem[key]
@@ -79,12 +88,19 @@ object Memory {
         val right = grade != Grade.AGAIN
         val box = boxAfter(m, grade, effort, now)
         val answered = m.copy(
-            b = box, due = if (right) now + interval(box) else now, last = now,
-            n = m.n + 1, bad = if (right) m.bad else m.bad + 1, lastOk = right,
+            b = box,
+            due = if (right) now + interval(box) else now,
+            last = now,
+            n = m.n + 1,
+            bad = if (right) m.bad else m.bad + 1,
+            lastOk = right,
             s = skillsAfter(m.s, skill, grade, now),
         )
         val wasReview = existing != null && m.due <= now && now - m.last >= REVIEW_GAP
-        return Changed(st.with(key, answered), AnswerOutcome(wasNew = existing == null, wasReview = wasReview, boxBefore = m.b, boxAfter = box))
+        return Changed(
+            st.with(key, answered),
+            AnswerOutcome(wasNew = existing == null, wasReview = wasReview, boxBefore = m.b, boxAfter = box),
+        )
     }
 
     private fun AppState.with(key: String, m: Mem) = copy(mem = mem + (key to m))
@@ -168,13 +184,11 @@ object Memory {
     fun strength(st: AppState, key: String, skill: Skill, now: Long): Int =
         st.mem[key]?.s?.get(skill.code)?.let { strength(recall(it.b, it.last, it.ok, now)) } ?: 0
 
-    private fun strength(p: Double): Int {
-        return when {
-            p >= 0.75 -> 4
-            p >= 0.5 -> 3
-            p >= 0.3 -> 2
-            else -> 1
-        }
+    private fun strength(p: Double): Int = when {
+        p >= 0.75 -> 4
+        p >= 0.5 -> 3
+        p >= 0.3 -> 2
+        else -> 1
     }
 
     data class Ref(val type: Char, val unit: Int, val index: Int)
@@ -200,12 +214,9 @@ object Memory {
         return map
     }
 
-    fun levelKeys(st: AppState, course: Course): List<String> =
-        st.mem.keys.filter { parse(it, course) != null }
+    fun levelKeys(st: AppState, course: Course): List<String> = st.mem.keys.filter { parse(it, course) != null }
 
-    fun dueKeys(st: AppState, course: Course, now: Long): List<String> =
-        levelKeys(st, course).filter { st.mem.getValue(it).due <= now }
+    fun dueKeys(st: AppState, course: Course, now: Long): List<String> = levelKeys(st, course).filter { st.mem.getValue(it).due <= now }
 
-    fun mistakeKeys(st: AppState, course: Course): List<String> =
-        levelKeys(st, course).filter { st.mem.getValue(it).lastOk == false }
+    fun mistakeKeys(st: AppState, course: Course): List<String> = levelKeys(st, course).filter { st.mem.getValue(it).lastOk == false }
 }

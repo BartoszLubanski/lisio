@@ -4,23 +4,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import java.io.File
-import javax.imageio.ImageIO
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
 import pl.lisio.app.data.Mem
 import pl.lisio.app.data.Store
 import pl.lisio.app.logic.AnswerOutcome
 import pl.lisio.app.logic.Ex
 import pl.lisio.app.logic.Grade
 import pl.lisio.app.logic.Journal
+import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.MistakeType
 import pl.lisio.app.logic.SessionKind
-import pl.lisio.app.logic.Memory
 import pl.lisio.app.platform.*
 import pl.lisio.app.ui.*
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 
 /** The same screens at real window sizes, from a small phone to a desktop, in both themes and with a larger font (#144, #145). */
 class DeviceScreensTest : ScreenShots() {
@@ -54,7 +54,8 @@ class DeviceScreensTest : ScreenShots() {
         val b = busy(ThemeMode.DARK)
         for (tab in Tab.entries - Tab.Learn) {
             val name = "tab-${tab.name.lowercase()}"
-            a.tab = tab; b.tab = tab
+            a.tab = tab
+            b.tab = tab
             for (d in listOf(Device.SMALL, Device.S24, Device.BIG_TABLET)) device(name, d, ThemeMode.LIGHT) { HomeScreen(a) }
             device(name, Device.S24, ThemeMode.DARK) { HomeScreen(b) }
             device(name, Device.SMALL, ThemeMode.LIGHT, font = 1.5f) { HomeScreen(a) }
@@ -67,12 +68,14 @@ class DeviceScreensTest : ScreenShots() {
 
     /** Picture and text answers before and after the check (#145). */
     @Test fun lessonOnRealDevices() {
-        for ((name, wanted) in listOf<Pair<String, (Ex) -> Boolean>>("pick" to { it is Ex.Pick }, "mc" to { it is Ex.Mc })) everywhere("lesson-$name") { a ->
-            val lc = androidx.compose.runtime.remember {
-                a.startLesson(20, 1)
-                assertNotNull(a.lesson).also { lc -> while (!wanted(lc.current)) answer(lc, true) }
+        for ((name, wanted) in listOf<Pair<String, (Ex) -> Boolean>>("pick" to { it is Ex.Pick }, "mc" to { it is Ex.Mc })) {
+            everywhere("lesson-$name") { a ->
+                val lc = androidx.compose.runtime.remember {
+                    a.startLesson(20, 1)
+                    assertNotNull(a.lesson).also { lc -> while (!wanted(lc.current)) answer(lc, true) }
+                }
+                LessonScreen(a, lc)
             }
-            LessonScreen(a, lc)
         }
         everywhere("lesson-wrong") { a ->
             val lc = androidx.compose.runtime.remember {
@@ -89,18 +92,43 @@ class DeviceScreensTest : ScreenShots() {
 
     /** Results, moments and the other full-screen pages (#145). */
     @Test fun pagesOnRealDevices() {
-        val points = listOf("Potrafię się przywitać i pożegnać o każdej porze dnia", "Potrafię grzecznie podziękować, poprosić i przeprosić")
-        val done = LessonResult(raw("Bezbłędnie!"), raw("Seria: 23 dni"), 15, 100, 252, art = "greetings", words = course.units[0].words.take(6))
+        val points = listOf(
+            "Potrafię się przywitać i pożegnać o każdej porze dnia",
+            "Potrafię grzecznie podziękować, poprosić i przeprosić",
+        )
+        val done = LessonResult(
+            raw("Bezbłędnie!"),
+            raw("Seria: 23 dni"),
+            15,
+            100,
+            252,
+            art = "greetings",
+            words = course.units[0].words.take(6),
+        )
         everywhere("done") { DoneScreen(it, done) }
         everywhere("done-topic") { DoneScreen(it, done.copy(words = emptyList(), cando = points, candoConfirmed = true)) }
         everywhere("done-review") { DoneScreen(it, done.copy(kind = ResultKind.REVIEW, art = ScreenArt.REVIEW, tasks = 12, firstTry = 10)) }
         everywhere("goal") { GoalReachedScreen(it) {} }
         everywhere("badge") { AchievementUnlockedScreen(it, "streak_7") {} }
-        everywhere("exam-intro") { a -> ExamScreen(a, androidx.compose.runtime.remember { ExamSession(a, 0, List(20) { pl.lisio.app.logic.ExamQuestion(pl.lisio.app.logic.ExamSkill.GRAMMAR, "?", "!") }) }) }
+        everywhere("exam-intro") { a ->
+            ExamScreen(
+                a,
+                androidx.compose.runtime.remember {
+                    ExamSession(a, 0, List(20) { pl.lisio.app.logic.ExamQuestion(pl.lisio.app.logic.ExamSkill.GRAMMAR, "?", "!") })
+                },
+            )
+        }
         everywhere("welcome") { OnboardingScreen(it) }
         everywhere("courses") { CoursePickerScreen(it) }
         everywhere("stats") { StatsScreen(it) }
-        everywhere("achievements") { a -> a.store.update { st -> st.copy(achievements = st.achievements + ("first_lesson" to 1L)) }; a.store.update { st -> st.copy(achievements = st.achievements + ("words_25" to 2L)) }; AchievementsScreen(a) }
+        everywhere("achievements") { a ->
+            a.store.update { st -> st.copy(achievements = st.achievements + ("first_lesson" to 1L)) }
+            a.store
+                .update { st ->
+                    st.copy(achievements = st.achievements + ("words_25" to 2L))
+                }
+            AchievementsScreen(a)
+        }
         everywhere("word") { WordDetailScreen(it, 3, 0) }
     }
 
@@ -109,23 +137,44 @@ class DeviceScreensTest : ScreenShots() {
         fun open(a: AppController) = a.also { it.startSpeedRound() }.let { assertNotNull(it.speed) }
         everywhere("speed-intro") { a -> SpeedRoundScreen(a, androidx.compose.runtime.remember { open(a) }) }
         everywhere("speed-run") { a ->
-            SpeedRoundScreen(a, androidx.compose.runtime.remember { open(a).also { s -> s.started = true; repeat(3) { s.pick(s.question.right); s.tick(400) } } })
+            SpeedRoundScreen(
+                a,
+                androidx.compose.runtime.remember {
+                    open(a).also { s ->
+                        s.started = true
+                        repeat(3) {
+                            s.pick(s.question.right)
+                            s.tick(400)
+                        }
+                    }
+                },
+            )
         }
         val a = busy(ThemeMode.LIGHT)
         val s = open(a)
         s.started = true
         a.answerSpeedRound(s, s.question.right)
         s.tick(400)
-        shot("speed-wrong", width = Device.S24.w, height = Device.S24.h, midway = { a.answerSpeedRound(s, (s.question.right + 1) % 4) }) { SpeedRoundScreen(a, s) }
+        shot("speed-wrong", width = Device.S24.w, height = Device.S24.h, midway = { a.answerSpeedRound(s, (s.question.right + 1) % 4) }) {
+            SpeedRoundScreen(a, s)
+        }
         // the longest meanings of the course
-        val long = SpeedSession(course, listOf("best friend", "colleague").map { en -> course.units.flatMap { it.words }.first { it.text == en }.id }).also { it.started = true }
+        val long = SpeedSession(
+            course,
+            listOf("best friend", "colleague").map { en -> course.units.flatMap { it.words }.first { it.text == en }.id },
+        ).also { it.started = true }
         for (d in listOf(Device.SMALL, Device.S24)) device("speed-long", d, ThemeMode.LIGHT) { SpeedRoundScreen(a, long) }
         while (!s.finished) s.tick(1000)
         a.finishSpeedRound(s)
         val result = (a.screen as Screen.Done).result
         assertEquals(1, assertNotNull(result.speed).right)
         assertEquals(1, a.st.progress.speedBest)
-        everywhere("speed-done") { DoneScreen(it, result.copy(goalHit = false, achievements = emptyList(), speed = SpeedResult(17, 9, 14, course.units[2].words.take(3)))) }
+        everywhere("speed-done") {
+            DoneScreen(
+                it,
+                result.copy(goalHit = false, achievements = emptyList(), speed = SpeedResult(17, 9, 14, course.units[2].words.take(3))),
+            )
+        }
         val fresh = app()
         fresh.startSpeedRound()
         kotlin.test.assertNull(fresh.speed, "nothing to play with yet")
@@ -136,7 +185,12 @@ class DeviceScreensTest : ScreenShots() {
     private fun until(lc: LessonController, wanted: (Ex) -> Boolean) {
         repeat(30) {
             if (wanted(lc.current)) return
-            if (lc.current is Ex.Flash) { lc.turnCard(); lc.rate(Grade.GOOD) } else answer(lc, true)
+            if (lc.current is Ex.Flash) {
+                lc.turnCard()
+                lc.rate(Grade.GOOD)
+            } else {
+                answer(lc, true)
+            }
         }
         error("the task did not come up")
     }
@@ -145,7 +199,11 @@ class DeviceScreensTest : ScreenShots() {
     @Test fun flashcards() {
         fun review(a: AppController): LessonController {
             a.store.update { st -> st.copy(log = emptyList(), mem = st.mem.mapValues { it.value.copy(due = a.now() + 9 * Memory.DAY) }) }
-            course.units[2].words.forEach { a.store.update { st -> st.copy(mem = st.mem + (it.id to Mem(b = 3, due = 0, last = a.now() - 5 * Memory.DAY, lastOk = true))) } }
+            course.units[2].words.forEach {
+                a.store.update { st ->
+                    st.copy(mem = st.mem + (it.id to Mem(b = 3, due = 0, last = a.now() - 5 * Memory.DAY, lastOk = true)))
+                }
+            }
             a.startSession(SessionKind.REVIEW)
             return assertNotNull(a.lesson).also { lc -> until(lc) { it is Ex.Flash } }
         }
@@ -181,7 +239,15 @@ class DeviceScreensTest : ScreenShots() {
             val s = course.units[8].sent[0]
             a.store.update { st -> st.copy(mem = st.mem + (s.id to Mem(b = 1, last = a.now(), lastOk = false))) }
             val outcome = AnswerOutcome(wasNew = false, wasReview = false, boxBefore = 2, boxAfter = 1)
-            a.store.update { Journal.record(it, s.id, pl.lisio.app.logic.ExerciseKind.WRITE, Grade.AGAIN, outcome, a.now() - Memory.DAY, 0, MistakeType.ARTICLE_MISSING, s.text.replace(" the ", " ").replace(" a ", " ") + " yes") }
+            a.store.update {
+                Journal
+                    .record(
+                        it, s.id, pl.lisio.app.logic.ExerciseKind.WRITE, Grade.AGAIN, outcome, a.now() - Memory.DAY, 0, MistakeType.ARTICLE_MISSING,
+                        s.text
+                            .replace(" the ", " ")
+                            .replace(" a ", " ") + " yes",
+                    )
+            }
             a.startSession(SessionKind.MISTAKES)
             return assertNotNull(a.lesson)
         }
@@ -202,20 +268,30 @@ class DeviceScreensTest : ScreenShots() {
         val a = app()
         val b = app(ThemeMode.DARK)
         course.sections.forEachIndexed { i, units ->
-            for (x in listOf(a, b)) { x.pathFocus = units.first; device("section-${i + 1}", Device.S24, x.st.theme) { HomeScreen(x) } }
+            for (x in listOf(a, b)) {
+                x.pathFocus = units.first
+                device("section-${i + 1}", Device.S24, x.st.theme) { HomeScreen(x) }
+            }
         }
     }
 
     /** Messages about a missing voice: on Home, in the profile, in a lesson and in the exam (#109). */
     @Test fun missingVoiceOnRealDevices() {
-        fun silent(theme: String, guide: VoiceGuide = VoiceGuide.ANDROID) = app(theme, services = FakeServices(voice = VoiceStatus.MISSING_DATA, guide = guide))
+        fun silent(theme: String, guide: VoiceGuide = VoiceGuide.ANDROID) = app(
+            theme,
+            services = FakeServices(voice = VoiceStatus.MISSING_DATA, guide = guide),
+        )
         fun at(name: String, content: @androidx.compose.runtime.Composable (AppController) -> kotlin.Unit) {
             for (d in Device.entries) device(name, d, ThemeMode.LIGHT) { content(silent(ThemeMode.LIGHT)) }
             device(name, Device.S24, ThemeMode.DARK) { content(silent(ThemeMode.DARK)) }
             device(name, Device.SMALL, ThemeMode.LIGHT, font = 1.5f) { content(silent(ThemeMode.LIGHT)) }
         }
         at("voice-home") { HomeScreen(it) }
-        for (guide in VoiceGuide.entries) for (d in listOf(Device.SMALL, Device.S24)) device("voice-sheet-${guide.name.lowercase()}", d, ThemeMode.LIGHT) { VoiceSheet(silent(ThemeMode.LIGHT, guide)) }
+        for (guide in VoiceGuide.entries) {
+            for (d in listOf(Device.SMALL, Device.S24)) {
+                device("voice-sheet-${guide.name.lowercase()}", d, ThemeMode.LIGHT) { VoiceSheet(silent(ThemeMode.LIGHT, guide)) }
+            }
+        }
         device("voice-sheet-android", Device.S24, ThemeMode.DARK) { VoiceSheet(silent(ThemeMode.DARK)) }
         device("voice-sheet-android", Device.SMALL, ThemeMode.LIGHT, font = 1.5f) { VoiceSheet(silent(ThemeMode.LIGHT)) }
         shot("voice-profile", width = 360, height = 2400) { HomeScreen(silent(ThemeMode.LIGHT).also { it.tab = Tab.Profile }) }
@@ -224,7 +300,12 @@ class DeviceScreensTest : ScreenShots() {
         val lc = assertNotNull(a.lesson)
         while (lc.current !is Ex.Mc) answer(lc, true)
         device("voice-lesson", Device.S24, ThemeMode.LIGHT) { LessonScreen(a, lc) }
-        device("voice-exam", Device.S24, ThemeMode.LIGHT) { ExamScreen(a, ExamSession(a, null, List(20) { pl.lisio.app.logic.ExamQuestion(pl.lisio.app.logic.ExamSkill.GRAMMAR, "?", "!") })) }
+        device("voice-exam", Device.S24, ThemeMode.LIGHT) {
+            ExamScreen(
+                a,
+                ExamSession(a, null, List(20) { pl.lisio.app.logic.ExamQuestion(pl.lisio.app.logic.ExamSkill.GRAMMAR, "?", "!") }),
+            )
+        }
     }
 
     /** The message goes away as soon as the voice is there, without a restart (#109). */
@@ -232,17 +313,25 @@ class DeviceScreensTest : ScreenShots() {
         val services = FakeServices(voice = VoiceStatus.MISSING_DATA)
         val a = app(services = services)
         a.voiceHelp = true
-        shot("voice-installed", width = Device.S24.w, height = Device.S24.h, midway = { services.voice = VoiceStatus.READY }) { VoiceSheet(a) }
+        shot("voice-installed", width = Device.S24.w, height = Device.S24.h, midway = { services.voice = VoiceStatus.READY }) {
+            VoiceSheet(a)
+        }
         kotlin.test.assertFalse(a.voiceHelp)
     }
 
     /** The frame around the screens must not squeeze them into a column with empty bars at the sides, also on a big monitor (#207). */
     @Test fun appFillsAWideWindow() {
         val home = FakeServices().also { Store(it).update { st -> st.copy(onboarded = true, courseChosen = true) } }
-        for (d in listOf(Device.WIDE, Device.FULL_HD, Device.BIG_MONITOR)) for ((name, services) in listOf("welcome" to FakeServices(), "home" to home)) {
-            shot("app-$name-${d.name.lowercase()}", width = d.w, height = d.h) { App(services) }
-            val picture = ImageIO.read(File(out, "app-$name-${d.name.lowercase()}.png"))
-            assertNotEquals(picture.getRGB(d.w - 10, d.h / 2), picture.getRGB(10, d.h / 2), "$name on $d: only the ground at both edges")
+        for (d in listOf(Device.WIDE, Device.FULL_HD, Device.BIG_MONITOR)) {
+            for ((name, services) in listOf("welcome" to FakeServices(), "home" to home)) {
+                shot("app-$name-${d.name.lowercase()}", width = d.w, height = d.h) { App(services) }
+                val picture = ImageIO.read(File(out, "app-$name-${d.name.lowercase()}.png"))
+                assertNotEquals(
+                    picture.getRGB(d.w - 10, d.h / 2),
+                    picture.getRGB(10, d.h / 2),
+                    "$name on $d: only the ground at both edges",
+                )
+            }
         }
     }
 
@@ -264,6 +353,19 @@ class DeviceScreensTest : ScreenShots() {
         device("lesson-pick", d, ThemeMode.DARK) { LessonScreen(a, lc) }
         a.tab = Tab.Words
         device("tab-words", d, ThemeMode.DARK) { HomeScreen(a) }
-        device("done", d, ThemeMode.DARK) { DoneScreen(a, LessonResult(raw("Bezbłędnie!"), raw("Seria: 23 dni"), 15, 100, 252, art = "greetings", words = course.units[0].words.take(6))) }
+        device("done", d, ThemeMode.DARK) {
+            DoneScreen(
+                a,
+                LessonResult(
+                    raw("Bezbłędnie!"),
+                    raw("Seria: 23 dni"),
+                    15,
+                    100,
+                    252,
+                    art = "greetings",
+                    words = course.units[0].words.take(6),
+                ),
+            )
+        }
     }
 }

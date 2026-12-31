@@ -2,13 +2,13 @@ package pl.lisio.app
 
 import android.Manifest
 import android.app.AlarmManager
-import android.content.pm.ApplicationInfo
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -18,6 +18,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +28,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import pl.lisio.app.platform.*
 import pl.lisio.app.shared.R
-import android.view.accessibility.AccessibilityManager
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -37,8 +37,8 @@ import java.util.TimeZone
 typealias RequestPermission = (permission: String, onResult: (Boolean) -> kotlin.Unit) -> kotlin.Unit
 
 /**
- * Android implementation of the platform services. The [activity] asks for permissions, because that needs a launcher registered before it starts.
- * [forTesters] = the build type `beta` of :androidApp.
+ * Android implementation of the platform services. The [activity] asks for permissions, because that needs a launcher registered before it
+ * starts. [forTesters] = the build type `beta` of :androidApp.
  */
 class AndroidServices(activity: ComponentActivity, requestPermission: RequestPermission, forTesters: Boolean = false) : PlatformServices {
     private val ctx: Context = activity.applicationContext
@@ -47,6 +47,7 @@ class AndroidServices(activity: ComponentActivity, requestPermission: RequestPer
     override val tts: Tts = AndroidTts(activity)
     override val stt: SpeechInput = AndroidStt(activity, requestPermission)
     override val storage: KeyValueStore = PrefsStore(ctx, "lisio")
+
     /** Its file is left out of backups, see `res/xml` of :androidApp. */
     override val secrets: KeyValueStore = PrefsStore(ctx, "lisio-secrets")
     override val reminders: Reminders = AndroidReminders(activity, requestPermission)
@@ -54,13 +55,20 @@ class AndroidServices(activity: ComponentActivity, requestPermission: RequestPer
     override val accounts: Accounts = if (debugBuild || forTesters) Accounts.ALL else Accounts.NONE
 
     private val accessibility = ctx.getSystemService(AccessibilityManager::class.java)
+
     /** TalkBack and similar; other accessibility services do not talk. */
     override val screenReader: Boolean get() = accessibility?.isTouchExplorationEnabled == true
 
-    private val tones = try { ToneGenerator(AudioManager.STREAM_MUSIC, 40) } catch (_: Exception) { null }
+    private val tones = try {
+        ToneGenerator(AudioManager.STREAM_MUSIC, 40)
+    } catch (_: Exception) {
+        null
+    }
 
     override fun beep(ok: Boolean) {
-        try { tones?.startTone(if (ok) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK, 150) } catch (_: Exception) {}
+        try {
+            tones?.startTone(if (ok) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK, 150)
+        } catch (_: Exception) {}
     }
 
     override fun nowMillis(): Long = System.currentTimeMillis()
@@ -72,12 +80,19 @@ class AndroidServices(activity: ComponentActivity, requestPermission: RequestPer
  * Google's engine finds voices that are not downloaded too; they say nothing and are only marked in their [features].
  */
 internal fun voiceStatus(result: Int, features: Set<String>): VoiceStatus = when {
-    result >= TextToSpeech.LANG_AVAILABLE -> if (TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED in features) VoiceStatus.MISSING_DATA else VoiceStatus.READY
+    result >= TextToSpeech.LANG_AVAILABLE -> if (TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED in features) {
+        VoiceStatus.MISSING_DATA
+    } else {
+        VoiceStatus.READY
+    }
     result == TextToSpeech.LANG_MISSING_DATA -> VoiceStatus.MISSING_DATA
     else -> VoiceStatus.NOT_SUPPORTED
 }
 
-/** Sets the first voice that works: the course language, then British for English. Without any, one that can be downloaded counts more than none. */
+/**
+ * Sets the first voice that works: the course language, then British for English. Without any, one that can be
+ * downloaded counts more than none.
+ */
 internal fun chooseVoice(tag: String, check: (Locale) -> VoiceStatus): VoiceStatus {
     val statuses = mutableListOf<VoiceStatus>()
     for (locale in listOfNotNull(Locale.forLanguageTag(tag), Locale.UK.takeIf { tag.startsWith("en") })) {
@@ -90,8 +105,10 @@ internal fun chooseVoice(tag: String, check: (Locale) -> VoiceStatus): VoiceStat
 
 private class AndroidTts(private val activity: ComponentActivity) : Tts {
     @Volatile private var ready = false
+
     @Volatile private var tag = "en-US"
     private var engine: TextToSpeech? = null
+
     /** Number of the newest engine: a late answer of an older one is ignored. */
     private var starts = 0
 
@@ -99,7 +116,9 @@ private class AndroidTts(private val activity: ComponentActivity) : Tts {
         private set
     override val guide = VoiceGuide.ANDROID
 
-    init { start() }
+    init {
+        start()
+    }
 
     private fun start() {
         val start = ++starts
@@ -108,7 +127,10 @@ private class AndroidTts(private val activity: ComponentActivity) : Tts {
         engine = TextToSpeech(activity.applicationContext) { result ->
             when {
                 start != starts -> {}
-                result == TextToSpeech.SUCCESS -> { ready = true; applyLanguage() }
+                result == TextToSpeech.SUCCESS -> {
+                    ready = true
+                    applyLanguage()
+                }
                 else -> status = VoiceStatus.NOT_SUPPORTED
             }
         }
@@ -125,7 +147,9 @@ private class AndroidTts(private val activity: ComponentActivity) : Tts {
     }
 
     /** A new engine also picks up a changed default one (e.g. Google instead of Samsung). */
-    override fun refresh() { if (status.missing) start() }
+    override fun refresh() {
+        if (status.missing) start()
+    }
 
     override fun openVoiceSettings(): Boolean {
         val install = Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
@@ -146,14 +170,22 @@ private class AndroidTts(private val activity: ComponentActivity) : Tts {
 
     override val speaking: Boolean get() = ready && engine?.isSpeaking == true
 
-    override fun stop() { if (ready) try { engine?.stop() } catch (_: Exception) {} }
+    override fun stop() {
+        if (ready) {
+            try {
+                engine?.stop()
+            } catch (_: Exception) {}
+        }
+    }
 }
 
 private class AndroidStt(private val activity: ComponentActivity, private val requestPermission: RequestPermission) : SpeechInput {
     private var recognizer: SpeechRecognizer? = null
     private var tag = "en-US"
 
-    override fun setLanguage(tag: String) { this.tag = tag }
+    override fun setLanguage(tag: String) {
+        this.tag = tag
+    }
 
     override val available: Boolean get() = SpeechRecognizer.isRecognitionAvailable(activity)
 
@@ -172,10 +204,19 @@ private class AndroidStt(private val activity: ComponentActivity, private val re
             val r = SpeechRecognizer.createSpeechRecognizer(activity)
             recognizer = r
             var delivered = false
-            fun deliver(v: List<String>?) { if (!delivered) { delivered = true; onResult(v) } }
+            fun deliver(v: List<String>?) {
+                if (!delivered) {
+                    delivered = true
+                    onResult(v)
+                }
+            }
             r.setRecognitionListener(object : RecognitionListener {
-                override fun onResults(results: Bundle?) { deliver(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)) }
-                override fun onError(error: Int) { deliver(null) }
+                override fun onResults(results: Bundle?) {
+                    deliver(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION))
+                }
+                override fun onError(error: Int) {
+                    deliver(null)
+                }
                 override fun onReadyForSpeech(params: Bundle?) {}
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(rmsdB: Float) {}
@@ -194,16 +235,29 @@ private class AndroidStt(private val activity: ComponentActivity, private val re
     }
 
     override fun cancel() {
-        activity.runOnUiThread { try { recognizer?.cancel(); recognizer?.destroy() } catch (_: Exception) {}; recognizer = null }
+        activity.runOnUiThread {
+            try {
+                recognizer?.cancel()
+                recognizer?.destroy()
+            } catch (_: Exception) {}
+            recognizer = null
+        }
     }
 }
 
 private class PrefsStore(ctx: Context, name: String) : KeyValueStore {
     private val prefs = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)
     override fun getString(key: String): String? = prefs.getString(key, null)
+
     /** Written in the background without an answer; [flush] says whether it worked. */
-    override fun putString(key: String, value: String): Boolean { prefs.edit().putString(key, value).apply(); return true }
-    override fun remove(key: String) { prefs.edit().remove(key).apply() }
+    override fun putString(key: String, value: String): Boolean {
+        prefs.edit().putString(key, value).apply()
+        return true
+    }
+    override fun remove(key: String) {
+        prefs.edit().remove(key).apply()
+    }
+
     /** Also writes what an earlier `apply` could not. */
     override fun flush(): Boolean = prefs.edit().commit()
 }
@@ -234,7 +288,8 @@ internal fun nextReminder(now: Long, hour: Int, zone: ZoneId): Long {
 
 /**
  * One alarm for the next reminder; every alarm sets the following one, so the hour is local in every time zone and after a clock change.
- * What is needed for that is saved outside the app state, because Android starts [ReminderReceiver] and [ReminderRestoreReceiver] without the app.
+ * What is needed for that is saved outside the app state, because Android starts [ReminderReceiver] and [ReminderRestoreReceiver] without
+ * the app.
  */
 private object ReminderAlarm {
     private const val HOUR = "rem_hour"
@@ -257,25 +312,39 @@ private object ReminderAlarm {
     /** Does nothing when the reminder is off. */
     fun setNext(ctx: Context) {
         val hour = prefs(ctx).getInt(HOUR, -1).takeIf { it in 0..23 } ?: return
-        alarms(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextReminder(System.currentTimeMillis(), hour, ZoneId.systemDefault()), pending(ctx))
+        alarms(ctx).setAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            nextReminder(System.currentTimeMillis(), hour, ZoneId.systemDefault()),
+            pending(ctx),
+        )
     }
 
     fun title(ctx: Context): String = prefs(ctx).getString(TITLE, null) ?: "Lisio"
     fun body(ctx: Context): String = prefs(ctx).getString(BODY, null).orEmpty()
 
     private fun pending(ctx: Context) = PendingIntent.getBroadcast(
-        ctx, 1, Intent(ctx, ReminderReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        ctx,
+        1,
+        Intent(ctx, ReminderReceiver::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 }
 
-/** Android forgets alarms after a restart, and a fixed time is wrong after a change of the clock or the time zone: sets the reminder again. */
+/**
+ * Android forgets alarms after a restart, and a fixed time is wrong after a change of the clock or the time zone: sets the reminder again.
+ */
 class ReminderRestoreReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action in ACTIONS) ReminderAlarm.setNext(context)
     }
 
     private companion object {
-        val ACTIONS = setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)
+        val ACTIONS = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+        )
     }
 }
 
@@ -288,15 +357,20 @@ class ReminderReceiver : BroadcastReceiver() {
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
             PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
-        val n = NotificationCompat.Builder(context, CHANNEL)
+        val n = NotificationCompat
+            .Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(ReminderAlarm.title(context))
             .setContentText(ReminderAlarm.body(context))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
-        try { NotificationManagerCompat.from(context).notify(1, n) } catch (_: SecurityException) {}
+        try {
+            NotificationManagerCompat.from(context).notify(1, n)
+        } catch (_: SecurityException) {}
     }
 
-    companion object { const val CHANNEL = "reminders" }
+    companion object {
+        const val CHANNEL = "reminders"
+    }
 }

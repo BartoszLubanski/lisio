@@ -55,7 +55,13 @@ object Planner {
      * @param reviewedToday reviews already done today
      */
     fun recommend(
-        due: Int, newToday: Int, newPerDay: Int, next: Pair<Int, Int>?, examPending: Boolean = false, postponed: Int = 0, check: Int? = null,
+        due: Int,
+        newToday: Int,
+        newPerDay: Int,
+        next: Pair<Int, Int>?,
+        examPending: Boolean = false,
+        postponed: Int = 0,
+        check: Int? = null,
         reviewedToday: Int = 0,
     ): Plan = when {
         due >= REVIEW_FIRST && reviewedToday < REVIEWS_BEFORE_NEW -> Plan.Review(due)

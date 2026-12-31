@@ -28,8 +28,8 @@ import pl.lisio.app.model.WriteCheck
 import pl.lisio.app.resources.*
 
 /**
- * A text in the learner's own words (#290): first writing, then the model text and a list of things to check. The app cannot judge the whole
- * text, so it says only what it knows for sure and leaves the rest to the learner. The text is kept on the device ("writes").
+ * A text in the learner's own words (#290): first writing, then the model text and a list of things to check. The app cannot judge the
+ * whole text, so it says only what it knows for sure and leaves the rest to the learner. The text is kept on the device ("writes").
  */
 @Composable
 internal fun OwnWordsEx(app: AppController, lc: LessonController, ex: Ex.OwnWords, footer: FooterState) {
@@ -42,37 +42,76 @@ internal fun OwnWordsEx(app: AppController, lc: LessonController, ex: Ex.OwnWord
     footer.enterIsNewLine = !comparing
     footer.checkLabel = Res.string.own_compare
     footer.ready = words >= task.min
-    footer.onCheck = { app.store.update { it.copy(writes = it.writes + (unit to text.trim())) }; comparing = true }
-    footer.content = if (!comparing) null else ({
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GhostBtn(stringResource(Res.string.own_fix), Modifier.weight(1f)) { comparing = false }
-            Btn3D(stringResource(Res.string.own_ready), Modifier.weight(1f)) { lc.cardNext() }
-        }
-    })
+    footer.onCheck = {
+        app.store.update { it.copy(writes = it.writes + (unit to text.trim())) }
+        comparing = true
+    }
+    footer.content = if (!comparing) {
+        null
+    } else {
+        (
+            {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GhostBtn(stringResource(Res.string.own_fix), Modifier.weight(1f)) { comparing = false }
+                    Btn3D(stringResource(Res.string.own_ready), Modifier.weight(1f)) { lc.cardNext() }
+                }
+            }
+            )
+    }
 
     Tag(stringResource(Res.string.own_tag), C.OkText)
     Title(task.p)
     if (!comparing) {
         SectionCard {
-            Text(stringResource(Res.string.own_start), Modifier.padding(bottom = 4.dp), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-            task.ask.forEach { Text("• $it", Modifier.padding(vertical = 2.dp), fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp) }
+            Text(
+                stringResource(Res.string.own_start),
+                Modifier.padding(bottom = 4.dp),
+                color = C.Muted,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 14.sp,
+            )
+            task.ask.forEach {
+                Text("• $it", Modifier.padding(vertical = 2.dp), fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 21.sp)
+            }
         }
         OutlinedTextField(
             value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth(), minLines = 6,
-            label = { Text(stringResource(Res.string.own_label)) }, placeholder = { Text(stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.language))) },
+            label = { Text(stringResource(Res.string.own_label)) }, placeholder = {
+                Text(stringResource(Res.string.ex_type_placeholder, LanguageNames.adverb(app.courseInfo.language)))
+            },
             textStyle = TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold), shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.Primary, unfocusedBorderColor = C.Muted, focusedLabelColor = C.PrimaryText),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = C.Primary,
+                unfocusedBorderColor = C.Muted,
+                focusedLabelColor = C.PrimaryText,
+            ),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, autoCorrectEnabled = false),
         )
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.own_private), Modifier.weight(1f), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            Text(stringResource(Res.string.own_count, words, task.min), color = if (words >= task.min) C.OkText else C.Muted, fontWeight = FontWeight.Black, fontSize = 14.sp)
+            Text(
+                stringResource(Res.string.own_private),
+                Modifier.weight(1f),
+                color = C.Muted,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+            )
+            Text(
+                stringResource(Res.string.own_count, words, task.min),
+                color = if (words >= task.min) C.OkText else C.Muted,
+                fontWeight = FontWeight.Black,
+                fontSize = 14.sp,
+            )
         }
     } else {
         TextCard(stringResource(Res.string.own_yours), text.trim(), C.Text)
         TextCard(stringResource(Res.string.own_model), task.ex, C.OkText, stringResource(Res.string.own_model_hint))
         SectionCard {
-            Text(stringResource(Res.string.own_check), Modifier.asHeading().padding(bottom = 4.dp), fontWeight = FontWeight.Black, fontSize = 16.sp)
+            Text(
+                stringResource(Res.string.own_check),
+                Modifier.asHeading().padding(bottom = 4.dp),
+                fontWeight = FontWeight.Black,
+                fontSize = 16.sp,
+            )
             task.check.forEach { CheckRow(it, OwnText.check(text, it)) }
         }
     }
@@ -82,7 +121,9 @@ internal fun OwnWordsEx(app: AppController, lc: LessonController, ex: Ex.OwnWord
 private fun TextCard(heading: String, body: String, color: Color, hint: String? = null) = SectionCard {
     Text(heading, Modifier.asHeading(), color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
     Text(foreign(body), Modifier.padding(top = 6.dp), color = color, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 24.sp)
-    if (hint != null) Text(hint, Modifier.padding(top = 8.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp)
+    if (hint != null) {
+        Text(hint, Modifier.padding(top = 8.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp)
+    }
 }
 
 /** One thing to check: marked by the app where it can tell, otherwise ticked by the learner. */
@@ -98,13 +139,34 @@ private fun CheckRow(check: WriteCheck, result: OwnText.Result) {
             OwnText.Result.Found -> OptionMark(OptState.Right)
             is OwnText.Result.Mistake -> OptionMark(OptState.Wrong)
             OwnText.Result.Ask if ticked -> OptionMark(OptState.Right)
-            else -> Box(Modifier.size(26.dp).clip(if (result == OwnText.Result.Ask) RoundedCornerShape(8.dp) else CircleShape).background(C.Surface).border(2.dp, C.Muted, if (result == OwnText.Result.Ask) RoundedCornerShape(8.dp) else CircleShape))
+            else -> Box(
+                Modifier
+                    .size(26.dp)
+                    .clip(
+                        if (result == OwnText.Result.Ask) {
+                            RoundedCornerShape(8.dp)
+                        } else {
+                            CircleShape
+                        },
+                    ).background(C.Surface)
+                    .border(2.dp, C.Muted, if (result == OwnText.Result.Ask) RoundedCornerShape(8.dp) else CircleShape),
+            )
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(check.t, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp)
             when (result) {
-                is OwnText.Result.Mistake -> Text(stringResource(Res.string.own_mistake, result.phrase), color = C.BadText, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                OwnText.Result.Missing -> Text(stringResource(Res.string.own_missing), color = C.GoldDeep, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                is OwnText.Result.Mistake -> Text(
+                    stringResource(Res.string.own_mistake, result.phrase),
+                    color = C.BadText,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp,
+                )
+                OwnText.Result.Missing -> Text(
+                    stringResource(Res.string.own_missing),
+                    color = C.GoldDeep,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp,
+                )
                 else -> {}
             }
         }

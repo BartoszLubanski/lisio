@@ -37,7 +37,9 @@ class FlashcardTest {
         Mem(b = box, due = now, last = now - Memory.interval(box), lastOk = ok, s = mutableMapOf(Skill.RECOGNISE.code to SkillMem(box, 1)))
     private fun state(vararg items: Pair<String, Mem>) = AppState(mem = mapOf(*items))
     private fun state(keys: List<String>, m: Mem) = AppState(mem = keys.associateWith { m })
-    private fun review(st: AppState, seed: Int) = ExerciseFactory(course, st, audioOn = true, now = now, rnd = Random(seed)).session(SessionKind.REVIEW)
+    private fun review(st: AppState, seed: Int) = ExerciseFactory(course, st, audioOn = true, now = now, rnd = Random(seed)).session(
+        SessionKind.REVIEW,
+    )
 
     @Test fun atMostEveryFourthTaskIsACard() {
         val st = state(words.take(12), known())
@@ -86,7 +88,11 @@ class FlashcardTest {
 
     @Test fun onlyRatingsThatDiffer() {
         var st = state(words[0] to known(Memory.MAX_BOX))
-        assertEquals(listOf(Grade.AGAIN, Grade.GOOD), Flashcards.ratings(st, words[0], now).map { it.grade }, "nothing is longer than two months")
+        assertEquals(
+            listOf(Grade.AGAIN, Grade.GOOD),
+            Flashcards.ratings(st, words[0], now).map { it.grade },
+            "nothing is longer than two months",
+        )
         // the card comes back in the same session after "no": the box cannot rise yet
         st = state(words[0] to known(4))
         st = Memory.answer(st, words[0], Grade.AGAIN, Effort.RECALL, now, Skill.RECOGNISE).state
@@ -106,7 +112,9 @@ class FlashcardTest {
     private val outcome = AnswerOutcome(wasNew = false, wasReview = false, boxBefore = 2, boxAfter = 1)
     private fun wrong(key: String, kind: ExerciseKind, given: String?, type: MistakeType? = null) =
         Journal.record(state(key to Mem(b = 1, last = 1, lastOk = false)), key, kind, Grade.AGAIN, outcome, 1, 0, type, given)
-    private fun mistakes(st: AppState, seed: Int = 1) = ExerciseFactory(course, st, audioOn = true, now = now, rnd = Random(seed)).session(SessionKind.MISTAKES).single()
+    private fun mistakes(st: AppState, seed: Int = 1) = ExerciseFactory(course, st, audioOn = true, now = now, rnd = Random(seed))
+        .session(SessionKind.MISTAKES)
+        .single()
 
     @Test fun onlyWrongAnswersAreKept() {
         var st = AppState()
@@ -138,14 +146,21 @@ class FlashcardTest {
         val meaning = wrong(words[0], ExerciseKind.CHOOSE, "słowo01")
         assertNull(earlier(meaning, Ex.Type(0, course.units[0].words[0], false, words[0])), "a Polish meaning next to a word to write")
         assertNull(earlier(wrong(words[0], ExerciseKind.FLASHCARD, null)))
-        val corrected = wrong(words[0], ExerciseKind.TYPE, "wrod").let { it.copy(log = it.log + Ans(words[0], ExerciseKind.TYPE.code, 2, false, 1, 2)) }
+        val corrected = wrong(words[0], ExerciseKind.TYPE, "wrod").let {
+            it.copy(log = it.log + Ans(words[0], ExerciseKind.TYPE.code, 2, false, 1, 2))
+        }
         assertNull(earlier(corrected, Ex.Type(0, course.units[0].words[0], false, words[0])), "corrected since")
     }
 
     /** A sentence added to the course as another correct version is no longer a mistake. */
     @Test fun acceptedAnswerIsNotShownAsAMistake() {
-        assertNull(EarlierMistake.of(wrong(sent, ExerciseKind.WRITE, "I see word00 today"), mistakes(wrong(sent, ExerciseKind.WRITE, "x")), course))
-        assertNull(EarlierMistake.of(wrong(words[0], ExerciseKind.TYPE, "Word00"), Ex.Type(0, course.units[0].words[0], false, words[0]), course))
+        assertNull(
+            EarlierMistake
+                .of(wrong(sent, ExerciseKind.WRITE, "I see word00 today"), mistakes(wrong(sent, ExerciseKind.WRITE, "x")), course),
+        )
+        assertNull(
+            EarlierMistake.of(wrong(words[0], ExerciseKind.TYPE, "Word00"), Ex.Type(0, course.units[0].words[0], false, words[0]), course),
+        )
     }
 
     @Test fun answersSavedByAnOlderVersion() {

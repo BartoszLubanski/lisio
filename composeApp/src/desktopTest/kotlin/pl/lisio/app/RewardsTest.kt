@@ -29,7 +29,13 @@ class RewardsTest : ScreenShots() {
     private fun conversation(a: AppController): SituationSession {
         a.startSituation(1)
         val s = assertNotNull(a.situation)
-        runBlocking { s.start(); s.situation.turns.forEach { s.answer(it.model); s.advance() } }
+        runBlocking {
+            s.start()
+            s.situation.turns.forEach {
+                s.answer(it.model)
+                s.advance()
+            }
+        }
         assertTrue(s.finished)
         a.finishSituation(s)
         return s
@@ -37,7 +43,13 @@ class RewardsTest : ScreenShots() {
 
     @Test fun finalExamUnlocksTheLevelOnce() {
         val a = app()
-        course.units.indices.forEach { ui -> repeat(LESSONS_PER_UNIT) { a.store.update { st -> st.copy(done = st.done + Memory.lessonKey(course, ui, it)) } } }
+        course.units.indices.forEach { ui ->
+            repeat(LESSONS_PER_UNIT) {
+                a.store.update { st ->
+                    st.copy(done = st.done + Memory.lessonKey(course, ui, it))
+                }
+            }
+        }
         a.store.change { Achievements.check(it, a.now()) }
         val first = exam(a, null, right = true)
         assertTrue("level_done" in first.rewards!!.achievements)

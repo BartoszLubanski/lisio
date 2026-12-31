@@ -26,7 +26,13 @@ class ScreensTest : ScreenShots() {
     @Test fun pathShowsSectionTestsAndTheFinalExam() {
         val a = app()
         shot("path-start") { HomeScreen(a) }
-        course.units.indices.forEach { ui -> repeat(LESSONS_PER_UNIT) { a.store.update { st -> st.copy(done = st.done + Memory.lessonKey(course, ui, it)) } } }
+        course.units.indices.forEach { ui ->
+            repeat(LESSONS_PER_UNIT) {
+                a.store.update { st ->
+                    st.copy(done = st.done + Memory.lessonKey(course, ui, it))
+                }
+            }
+        }
         shot("path-exam-pending") { HomeScreen(a) }
         a.pathFocus = course.sections[0].last
         shot("path-section-test", height = 1500) { HomeScreen(a) }
@@ -42,13 +48,20 @@ class ScreensTest : ScreenShots() {
             val seen = mutableSetOf<String>()
             while (s.score == null) {
                 val q = s.questions[s.idx]
-                if (seen.add("${q.skill}-${q.typed}")) shot("exam-${q.skill}-${if (q.typed) "typed" else "choice"}-$theme".lowercase(), theme) { ExamScreen(a, s) }
+                if (seen.add("${q.skill}-${q.typed}")) {
+                    shot("exam-${q.skill}-${if (q.typed) "typed" else "choice"}-$theme".lowercase(), theme) { ExamScreen(a, s) }
+                }
                 s.answer(if (theme == ThemeMode.DARK && s.idx % 2 == 0) "" else q.answer)
             }
             assertEquals(theme == ThemeMode.LIGHT, s.score!!.passed)
             assertEquals(if (theme == ThemeMode.LIGHT) 1 else 0, a.st.levelsDone)
             shot("exam-done-$theme", theme) { ExamScreen(a, s) }
-            shot("exam-result-$theme", theme, height = 1300) { ExamScreen(a, ExamSession(a, 0, s.questions).also { r -> s.answers.forEach { r.answer(it.given) } }) }
+            shot("exam-result-$theme", theme, height = 1300) {
+                ExamScreen(
+                    a,
+                    ExamSession(a, 0, s.questions).also { r -> s.answers.forEach { r.answer(it.given) } },
+                )
+            }
         }
         assertTrue(File(out, "exam-result-light.png").length() > 0)
     }
@@ -92,18 +105,31 @@ class ScreensTest : ScreenShots() {
         for (l in 0 until LESSONS_PER_UNIT) {
             a.startLesson(3, l)
             val lc = assertNotNull(a.lesson)
-            while (a.screen == Screen.Lesson) if (lc.current.quietSkill != null) lc.skipSteps { it.quietSkill == lc.current.quietSkill } else answer(lc, true)
+            while (a.screen == Screen.Lesson) {
+                if (lc.current.quietSkill != null) {
+                    lc.skipSteps { it.quietSkill == lc.current.quietSkill }
+                } else {
+                    answer(lc, true)
+                }
+            }
             assertTrue(a.isDone(3, l), "a lesson with skipped tasks counts as done")
         }
         val left = a.postponedCount()
         assertTrue(a.postponed(QuietSkill.LISTEN) > 0 && a.postponed(QuietSkill.SPEAK) > 0)
-        course.units.indices.forEach { ui -> repeat(LESSONS_PER_UNIT) { a.store.update { st -> st.copy(done = st.done + Memory.lessonKey(course, ui, it)) } } }
+        course.units.indices.forEach { ui ->
+            repeat(LESSONS_PER_UNIT) {
+                a.store.update { st ->
+                    st.copy(done = st.done + Memory.lessonKey(course, ui, it))
+                }
+            }
+        }
         a.startExam(null)
         assertTrue(a.exam == null && a.finalExamLocked())
         b.store.update { st -> st.copy(done = st.done + a.st.done) }
         b.store.update { st -> st.copy(postponed = st.postponed + a.st.postponed) }
         for (x in listOf(a, b)) {
-            x.tab = Tab.Learn; x.pathFocus = course.units.lastIndex
+            x.tab = Tab.Learn
+            x.pathFocus = course.units.lastIndex
             shot("postponed-path-${x.st.theme}", x.st.theme, height = 1500) { HomeScreen(x) }
             x.tab = Tab.Train
             shot("postponed-practice-${x.st.theme}", x.st.theme) { HomeScreen(x) }
@@ -149,24 +175,29 @@ class ScreensTest : ScreenShots() {
     /** One picture of every kind of step on a small phone, before and after a wrong answer. */
     @Test fun lessonSteps() {
         val seen = mutableSetOf<String>()
-        for (ui in listOf(3, 35, 13)) for (l in 0 until LESSONS_PER_UNIT) {
-            val a = app(if (ui == 13) ThemeMode.DARK else ThemeMode.LIGHT)
-            course.units[ui].sent.forEach { a.store.update { st -> st.copy(mem = st.mem + (it.id to Mem(b = 1))) } } // known sentences are typed
-            a.startLesson(ui, l)
-            val lc = assertNotNull(a.lesson)
-            while (a.screen == Screen.Lesson) {
-                val ex = lc.current
-                val name = "step-$ui-${ex.kind.code}"
-                val fresh = seen.add(name)
-                if (fresh) shot(name, a.st.theme, 360, 720) { LessonScreen(a, lc) }
-                val word = (ex as? Ex.Pick)?.w ?: (ex as? Ex.Mc)?.w ?: (ex as? Ex.Type)?.w
-                if (fresh && ex is Ex.Write) shot("$name-dark", ThemeMode.DARK, 360, 720) { LessonScreen(a, lc) }
-                if (fresh && word != null) {
-                    lc.submit(false, answer = "${word.text} – ${word.translation}", mnemonicWord = word)
-                    shot("$name-wrong", a.st.theme, 360, 720) { LessonScreen(a, lc) }
-                    lc.next()
-                } else answer(lc, true)
-                if (lc.outOfHearts) lc.continueWithoutHearts()
+        for (ui in listOf(3, 35, 13)) {
+            for (l in 0 until LESSONS_PER_UNIT) {
+                val a = app(if (ui == 13) ThemeMode.DARK else ThemeMode.LIGHT)
+                // known sentences are typed
+                course.units[ui].sent.forEach { a.store.update { st -> st.copy(mem = st.mem + (it.id to Mem(b = 1))) } }
+                a.startLesson(ui, l)
+                val lc = assertNotNull(a.lesson)
+                while (a.screen == Screen.Lesson) {
+                    val ex = lc.current
+                    val name = "step-$ui-${ex.kind.code}"
+                    val fresh = seen.add(name)
+                    if (fresh) shot(name, a.st.theme, 360, 720) { LessonScreen(a, lc) }
+                    val word = (ex as? Ex.Pick)?.w ?: (ex as? Ex.Mc)?.w ?: (ex as? Ex.Type)?.w
+                    if (fresh && ex is Ex.Write) shot("$name-dark", ThemeMode.DARK, 360, 720) { LessonScreen(a, lc) }
+                    if (fresh && word != null) {
+                        lc.submit(false, answer = "${word.text} – ${word.translation}", mnemonicWord = word)
+                        shot("$name-wrong", a.st.theme, 360, 720) { LessonScreen(a, lc) }
+                        lc.next()
+                    } else {
+                        answer(lc, true)
+                    }
+                    if (lc.outOfHearts) lc.continueWithoutHearts()
+                }
             }
         }
     }
@@ -186,12 +217,19 @@ class ScreensTest : ScreenShots() {
                     lc.submit(false, answer = ex.g.full, yours = "x", why = raw(ex.why), soft = true)
                     shot("grammar-${ex.g.kind}-wrong", a.st.theme, 360, 720) { LessonScreen(a, lc) }
                     lc.next()
-                } else answer(lc, true)
+                } else {
+                    answer(lc, true)
+                }
             }
         }
         assertEquals(setOf("gap", "fix", "ask", "neg"), seen)
         val a = app()
-        val q = pl.lisio.app.logic.ExamQuestion(pl.lisio.app.logic.ExamSkill.GRAMMAR, "I must to clean my room.", "I must clean my room.", grammar = course.units[24].gram.quiz[0].typed)
+        val q = pl.lisio.app.logic.ExamQuestion(
+            pl.lisio.app.logic.ExamSkill.GRAMMAR,
+            "I must to clean my room.",
+            "I must clean my room.",
+            grammar = course.units[24].gram.quiz[0].typed,
+        )
         shot("exam-grammar-written", width = 360, height = 720) { ExamScreen(a, ExamSession(a, 0, listOf(q)).also { it.started = true }) }
     }
 
@@ -235,12 +273,23 @@ class ScreensTest : ScreenShots() {
     @Test fun recognisedSentenceIsNotAskedForAgain() {
         val sentence = course.units[0].sent.first()
         val a = app(heard = sentence.text)
-        val lc = pl.lisio.app.ui.LessonController(a, listOf(Ex.Speak(0, sentence, key = sentence.id), Ex.Speak(0, sentence, key = sentence.id)), pl.lisio.app.ui.LessonMode.Lesson(0, 3, replay = false))
+        val lc = pl.lisio.app.ui.LessonController(
+            a,
+            listOf(Ex.Speak(0, sentence, key = sentence.id), Ex.Speak(0, sentence, key = sentence.id)),
+            pl.lisio.app.ui.LessonMode.Lesson(0, 3, replay = false),
+        )
         TestScene(Device.S24.w, Device.S24.h) { LessonScreen(a, lc) }.use { scene ->
-            fun settle() = repeat(8) { scene.render(it * 100_000_000L); Thread.sleep(20) }
+            fun settle() = repeat(8) {
+                scene.render(it * 100_000_000L)
+                Thread.sleep(20)
+            }
             fun texts() = scene.spoken().mapNotNull { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } }
             settle()
-            val mic = scene.spoken().first { n -> n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { "ikrofon" in it || "Mów" in it } == true }
+            val mic = scene.spoken().first { n ->
+                n.config.getOrNull(SemanticsProperties.ContentDescription)?.any {
+                    "ikrofon" in it || "Mów" in it
+                } == true
+            }
             scene.click(mic.boundsInRoot.center)
             settle()
             assertNotNull(lc.feedback)
@@ -252,14 +301,24 @@ class ScreensTest : ScreenShots() {
         val a = app()
         a.startSituation(1)
         val s = assertNotNull(a.situation)
-        val go = { answer: String -> kotlinx.coroutines.runBlocking { s.start(); s.answer(answer) } }
+        val go = { answer: String ->
+            kotlinx.coroutines.runBlocking {
+                s.start()
+                s.answer(answer)
+            }
+        }
         kotlinx.coroutines.runBlocking { s.start() }
         s.hintShown = true
         shot("situation-turn", width = 360, height = 720) { pl.lisio.app.ui.SituationScreen(a, s) }
         go("One big coffee and a small cake")
         shot("situation-understood", width = 360, height = 720) { pl.lisio.app.ui.SituationScreen(a, s) }
         s.retry()
-        course.tasks[1].turns.forEach { go(it.model); assertEquals(pl.lisio.app.logic.Assessment.Good, s.result); kotlinx.coroutines.runBlocking { s.advance() } }
+        course.tasks[1].turns.forEach {
+            go(it.model)
+            assertEquals(pl.lisio.app.logic.Assessment.Good, s.result)
+            kotlinx.coroutines
+                .runBlocking { s.advance() }
+        }
         assertTrue(s.finished)
         shot("situation-done", width = 360, height = 720) { pl.lisio.app.ui.SituationScreen(a, s) }
         a.finishSituation(s)
@@ -275,7 +334,21 @@ class ScreensTest : ScreenShots() {
         val key = course.units[14].words.first { it.text == "dress" }.id
         a.store.update { st -> st.copy(done = st.done + Memory.lessonKey(course, 14, 0)) }
         val now = a.now()
-        a.store.update { st -> st.copy(mem = st.mem + (key to Mem(b = 3, last = now - 9 * 86_400_000L, s = mutableMapOf("r" to pl.lisio.app.data.SkillMem(4, 1), "h" to pl.lisio.app.data.SkillMem(4, 1), "w" to pl.lisio.app.data.SkillMem(2, 1))))) }
+        a.store.update { st ->
+            st.copy(
+                mem = st.mem + (
+                    key to Mem(
+                        b = 3,
+                        last = now - 9 * 86_400_000L,
+                        s = mutableMapOf(
+                            "r" to pl.lisio.app.data.SkillMem(4, 1),
+                            "h" to pl.lisio.app.data.SkillMem(4, 1),
+                            "w" to pl.lisio.app.data.SkillMem(2, 1),
+                        ),
+                    )
+                    ),
+            )
+        }
         a.startSession(pl.lisio.app.logic.SessionKind.REVIEW)
         val lc = assertNotNull(a.lesson)
         val id = assertNotNull(lc.current.extraSentence)
@@ -295,7 +368,10 @@ class ScreensTest : ScreenShots() {
             a.startUnitCheck(0)
             val lc = assertNotNull(a.lesson)
             assertFalse(lc.heartsOn)
-            repeat(8) { i -> lc.submit(pass || i > 3); lc.next() }
+            repeat(8) { i ->
+                lc.submit(pass || i > 3)
+                lc.next()
+            }
             assertEquals(pass, pl.lisio.app.logic.Mastery.passed(a.st, unit.id))
             if (!pass) assertEquals(4, a.mistakeCount())
             val result = (a.screen as pl.lisio.app.ui.Screen.Done).result
@@ -307,8 +383,29 @@ class ScreensTest : ScreenShots() {
         val a = app()
         shot("word-detail") { WordDetailScreen(a, 3, 0) }
         val key = course.units[3].words[0].id
-        repeat(3) { a.store.update { st -> pl.lisio.app.logic.Memory.answer(st, key, pl.lisio.app.logic.Grade.GOOD, pl.lisio.app.logic.Effort.RECALL, a.now() - (3 - it) * 86_400_000L * 3).state } }
-        a.store.update { st -> pl.lisio.app.logic.Memory.answer(st, key, pl.lisio.app.logic.Grade.AGAIN, pl.lisio.app.logic.Effort.RECALL, a.now(), pl.lisio.app.logic.Skill.HEAR).state }
+        repeat(3) {
+            a.store.update { st ->
+                pl.lisio.app.logic.Memory
+                    .answer(
+                        st,
+                        key,
+                        pl.lisio.app.logic.Grade.GOOD,
+                        pl.lisio.app.logic.Effort.RECALL,
+                        a.now() - (3 - it) * 86_400_000L * 3,
+                    ).state
+            }
+        }
+        a.store.update { st ->
+            pl.lisio.app.logic.Memory
+                .answer(
+                    st,
+                    key,
+                    pl.lisio.app.logic.Grade.AGAIN,
+                    pl.lisio.app.logic.Effort.RECALL,
+                    a.now(),
+                    pl.lisio.app.logic.Skill.HEAR,
+                ).state
+        }
         shot("word-detail-skills") { WordDetailScreen(a, 3, 0) }
         shot("word-detail-example") { WordDetailScreen(a, course.units.indexOfFirst { u -> u.words.any { it.text == "because" } }, 2) }
         a.tab = Tab.Words

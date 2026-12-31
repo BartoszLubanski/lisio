@@ -3,7 +3,6 @@
 package pl.lisio.app
 
 import androidx.compose.ui.unit.dp
-import kotlin.js.ExperimentalWasmJsInterop
 import pl.lisio.app.platform.Accounts
 import pl.lisio.app.platform.KeyValueStore
 import pl.lisio.app.platform.PlatformServices
@@ -12,6 +11,7 @@ import pl.lisio.app.platform.SpeechInput
 import pl.lisio.app.platform.Tts
 import pl.lisio.app.platform.WebSignIn
 import pl.lisio.app.ui.windowScale
+import kotlin.js.ExperimentalWasmJsInterop
 
 /**
  * Browser implementation of the platform services. Progress is saved in the `localStorage` of the browser.
@@ -28,6 +28,7 @@ class WebServices : PlatformServices {
         override fun schedule(hour: Int, title: String, body: String, onResult: (allowed: Boolean) -> kotlin.Unit) {}
         override fun cancel() {}
     }
+
     /** The address decides, so a published page is always a release. */
     override val debugBuild: Boolean = isLocalDebug()
 
@@ -47,14 +48,19 @@ class WebServices : PlatformServices {
     override fun tzOffsetMillis(): Long = jsTimeZoneOffsetMinutes() * -60_000L
 }
 
-/** `localStorage` with a [prefix], because every page of the same address shares it. Only the tab that owns the progress changes it ([OneTab]). */
+/**
+ * `localStorage` with a [prefix], because every page of the same address shares it. Only the tab that owns the
+ * progress changes it ([OneTab]).
+ */
 class LocalStorage(private val prefix: String) : KeyValueStore {
     override fun getString(key: String): String? = jsGetItem(prefix + key)
 
     /** False when the storage is full or the browser forbids it (some private windows). */
     override fun putString(key: String, value: String): Boolean = !OneTab.maySave() || jsSetItem(prefix + key, value)
 
-    override fun remove(key: String) { if (OneTab.maySave()) jsRemoveItem(prefix + key) }
+    override fun remove(key: String) {
+        if (OneTab.maySave()) jsRemoveItem(prefix + key)
+    }
 }
 
 private fun jsWindowWidth(): Int = js("window.innerWidth")
@@ -65,9 +71,13 @@ private fun jsReducedMotion(): Boolean = js("matchMedia('(prefers-reduced-motion
 
 private fun jsHasMouse(): Boolean = js("matchMedia('(hover: hover) and (pointer: fine)').matches")
 
-/** The same tones as on desktop: a rising one for a correct answer, a low one for a mistake. Browsers allow sound only after a click, and an answer is one. */
+/**
+ * The same tones as on desktop: a rising one for a correct answer, a low one for a mistake. Browsers allow sound only after
+ * a click, and an answer is one.
+ */
 private fun jsBeep(ok: Boolean) {
-    js("""{
+    js(
+        """{
         try {
             const audio = window.lisioAudio || (window.lisioAudio = new AudioContext());
             audio.resume();
@@ -83,7 +93,8 @@ private fun jsBeep(ok: Boolean) {
                 tone.stop(end);
             });
         } catch (e) { }
-    }""")
+    }""",
+    )
 }
 
 private fun jsNow(): Double = js("Date.now()")
@@ -100,4 +111,6 @@ private fun jsGetItem(key: String): String? = js("{ try { return localStorage.ge
 private fun jsSetItem(key: String, value: String): Boolean =
     js("{ try { localStorage.setItem(key, value); return true } catch (e) { return false } }")
 
-private fun jsRemoveItem(key: String) { js("{ try { localStorage.removeItem(key) } catch (e) { } }") }
+private fun jsRemoveItem(key: String) {
+    js("{ try { localStorage.removeItem(key) } catch (e) { } }")
+}

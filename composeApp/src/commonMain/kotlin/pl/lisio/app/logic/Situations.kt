@@ -9,10 +9,13 @@ import pl.lisio.app.model.Turn
 sealed interface Assessment {
     /** One of the accepted answers. */
     data object Good : Assessment
+
     /** Accepted with a detail to look at. */
     data class Almost(val detail: SentenceResult.Detail) : Assessment
+
     /** The important words are there, the rest could not be checked: show the model answer to compare. */
     data object Understood : Assessment
+
     /** Not recognised: show the model answer, the learner may try again or go on. */
     data object Unknown : Assessment
 }

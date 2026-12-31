@@ -109,7 +109,10 @@ class LessonStateTest {
 
     @Test
     fun skippingLaterKeepsWhatIsDone() {
-        val s = LessonState(listOf(tasks[0], Ex.Type(0, words[1], dictation = true, key = "d"), tasks[2])).right().next().skip { it.needsListening() }
+        val s = LessonState(listOf(tasks[0], Ex.Type(0, words[1], dictation = true, key = "d"), tasks[2])).right().next().skip {
+            it
+                .needsListening()
+        }
         assertEquals(2, s.total)
         val last = s.next()
         assertEquals(tasks[2], last.current)

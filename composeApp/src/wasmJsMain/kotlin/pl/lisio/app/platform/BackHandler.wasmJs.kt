@@ -13,7 +13,11 @@ internal object WebBack {
     /** After a reload the page stands on the same entry as before. */
     val history = PageHistory(jsDepth(), push = ::jsPush, go = ::jsGo)
 
-    fun start() = jsListenToBack(onMoved = { history.onMoved(jsDepth()) }, onTouch = { history.onTouch() }, onEscape = { history.dispatch() })
+    fun start() = jsListenToBack(
+        onMoved = { history.onMoved(jsDepth()) },
+        onTouch = { history.onTouch() },
+        onEscape = { history.dispatch() },
+    )
 }
 
 @Composable
@@ -29,17 +33,23 @@ actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> kotlin.Unit) {
 
 private fun jsDepth(): Int = js("(history.state && history.state.lisio) || 0")
 
-private fun jsPush(depth: Int) { js("history.pushState({ lisio: depth }, '')") }
+private fun jsPush(depth: Int) {
+    js("history.pushState({ lisio: depth }, '')")
+}
 
-private fun jsGo(steps: Int) { js("history.go(steps)") }
+private fun jsGo(steps: Int) {
+    js("history.go(steps)")
+}
 
 /** Esc is not a "touch" for browsers, all other keys are. */
 private fun jsListenToBack(onMoved: () -> kotlin.Unit, onTouch: () -> kotlin.Unit, onEscape: () -> kotlin.Unit) {
-    js("""{
+    js(
+        """{
         window.addEventListener('popstate', () => onMoved());
         window.addEventListener('pointerup', () => onTouch(), true);
         window.addEventListener('keydown', e => {
             if (e.key !== 'Escape') onTouch(); else if (!e.isComposing) onEscape();
         }, true);
-    }""")
+    }""",
+    )
 }

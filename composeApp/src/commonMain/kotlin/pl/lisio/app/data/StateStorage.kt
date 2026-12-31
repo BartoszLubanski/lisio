@@ -23,7 +23,13 @@ object StateMigrations {
     const val FIELD = "schemaVersion"
 
     /** Step n migrates version n to n + 1. Never change a released step; add a new one. */
-    val steps: Map<Int, Migration> = mapOf(1 to MigrationV2::migrate, 2 to MigrationV3::migrate, 3 to MigrationV4::migrate, 4 to MigrationV5::migrate, 5 to MigrationV6::migrate)
+    val steps: Map<Int, Migration> = mapOf(
+        1 to MigrationV2::migrate,
+        2 to MigrationV3::migrate,
+        3 to MigrationV4::migrate,
+        4 to MigrationV5::migrate,
+        5 to MigrationV6::migrate,
+    )
 
     /** A missing field means version 1 (state saved before versioning). */
     fun versionOf(obj: JsonObject): Int = obj[FIELD]?.jsonPrimitive?.intOrNull ?: 1
@@ -53,12 +59,16 @@ class LoadedState(val state: AppState, val problem: LoadProblem? = null, val sec
 object StateStorage {
     const val KEY = "lisio-state-v1"
     const val KEY_UNREADABLE = "lisio-state-unreadable"
+
     /** Places for copies of corrupted progress; an older copy is not overwritten while there is a free place. */
     val unreadableKeys = listOf(KEY_UNREADABLE, "$KEY_UNREADABLE-2", "$KEY_UNREADABLE-3")
     private const val SECRET = "apiKey"
     fun backupKey(fromVersion: Int) = "lisio-state-backup-v$fromVersion"
 
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
 
     fun encode(state: AppState): String = json.encodeToString(AppState.serializer(), state)
 
@@ -67,7 +77,9 @@ object StateStorage {
     fun parse(text: String): JsonElement = json.parseToJsonElement(text)
 
     /** Reads a state of this or an earlier version and corrects values out of range. */
-    fun fromJson(obj: JsonObject): AppState = StateCheck.repaired(json.decodeFromJsonElement(AppState.serializer(), StateMigrations.migrate(obj)))
+    fun fromJson(obj: JsonObject): AppState = StateCheck.repaired(
+        json.decodeFromJsonElement(AppState.serializer(), StateMigrations.migrate(obj)),
+    )
 
     /**
      * Loads the state. Before a migration the raw JSON is copied to [backupKey]. If the state cannot be read,
@@ -88,7 +100,10 @@ object StateStorage {
             val from = StateMigrations.versionOf(obj)
             if (from > target) return LoadedState(fresh(), LoadProblem.NEWER_VERSION)
             val secret = (obj[SECRET] as? JsonPrimitive)?.contentOrNull
-            if (secret != null) { obj = JsonObject(obj - SECRET); raw = obj.toString() }
+            if (secret != null) {
+                obj = JsonObject(obj - SECRET)
+                raw = obj.toString()
+            }
             if (from < target) keepBackup(storage, from, target, raw)
             val migrated = StateMigrations.migrate(obj, steps, target)
             val read = json.decodeFromJsonElement(AppState.serializer(), migrated)

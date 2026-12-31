@@ -39,7 +39,11 @@ object ContentValidator {
      */
     fun warnings(course: Course): List<String> = course.units.mapIndexedNotNull { ui, u ->
         val pictured = u.words.count { it.pictured }
-        if (pictured < MIN_PICTURED_WORDS) "unit ${ui + 1} (${u.title}): $pictured words with a picture, picture exercise needs $MIN_PICTURED_WORDS" else null
+        if (pictured < MIN_PICTURED_WORDS) {
+            "unit ${ui + 1} (${u.title}): $pictured words with a picture, picture exercise needs $MIN_PICTURED_WORDS"
+        } else {
+            null
+        }
     }
 
     private fun conventions(course: Course): List<String> {
@@ -54,7 +58,11 @@ object ContentValidator {
             if ((u.sec == null) != (u.scene == null)) p += "$at: a section needs both a name and a scene"
             if (u.secId != null && u.sec == null) p += "$at: secId outside the first unit of a section"
             if (u.scene != null && u.scene !in ArtKeys.SCENES) p += "$at: unknown scene '${u.scene}' (see ArtKeys)"
-            u.story.who.forEach { s -> if (s.avatar !in ArtKeys.AVATARS) p += "$at: speaker ${s.name} has unknown avatar '${s.avatar}' (see ArtKeys)" }
+            u.story.who.forEach { s ->
+                if (s.avatar !in ArtKeys.AVATARS) {
+                    p += "$at: speaker ${s.name} has unknown avatar '${s.avatar}' (see ArtKeys)"
+                }
+            }
             if (u.words.size !in WORDS_PER_UNIT) p += "$at: ${u.words.size} words, expected $WORDS_PER_UNIT"
             if (u.sent.size < MIN_SENTENCES) p += "$at: ${u.sent.size} sentences, expected at least $MIN_SENTENCES"
 
@@ -62,7 +70,10 @@ object ContentValidator {
                 val what = "$at, word '${w.text}'"
                 text(p, what, "text", w.text)
                 text(p, what, "translation", w.translation)
-                w.ex?.let { text(p, what, "ex.text", it.text); text(p, what, "ex.translation", it.translation) }
+                w.ex?.let {
+                    text(p, what, "ex.text", it.text)
+                    text(p, what, "ex.translation", it.translation)
+                }
                 if (WORD_PUNCTUATION.containsMatchIn(w.text)) p += "$what: punctuation in text"
                 w.forms.forEach { text(p, what, "forms", it) }
             }
@@ -70,16 +81,32 @@ object ContentValidator {
                 val what = "$at, sentence '${s.text}'"
                 text(p, what, "text", s.text)
                 text(p, what, "translation", s.translation)
-                if (s.text.trimStart(*lang.openingMarks.toCharArray()).firstOrNull()?.isUpperCase() != true) p += "$what: does not start with a capital letter"
+                if (s.text.trimStart(*lang.openingMarks.toCharArray()).firstOrNull()?.isUpperCase() != true) {
+                    p += "$what: does not start with a capital letter"
+                }
                 pairedMarks(p, what, s.text, lang)
                 if (SENTENCE_FORBIDDEN.containsMatchIn(s.text)) p += "$what: punctuation other than . , ! ?"
-                s.alts.forEach { a -> if (a.split(ANY_ORDER).size > MAX_PARTS || '/' in a.replace(ANY_ORDER, "")) p += "$what: at most $MAX_PARTS parts in any order, written 'a / b', in '$a'" }
-                s.alts.forEach { a -> if (a.count { it == '(' } != a.count { it == ')' } || '|' in expandChoices(a).first()) p += "$what: broken choices in '$a'" }
+                s.alts.forEach { a ->
+                    if (a.split(ANY_ORDER).size > MAX_PARTS || '/' in a.replace(ANY_ORDER, "")) {
+                        p += "$what: at most $MAX_PARTS parts in any order, written 'a / b', in '$a'"
+                    }
+                }
+                s.alts.forEach { a ->
+                    if (a.count { it == '(' } != a.count { it == ')' } || '|' in expandChoices(a).first()) {
+                        p += "$what: broken choices in '$a'"
+                    }
+                }
                 if (s.text.split(' ').count { it.any(Char::isLetterOrDigit) } < 2) p += "$what: fewer than 2 words"
             }
 
-            u.gram.quiz.forEach { q -> options(p, "$at, grammar question '${q.q}'", q.o); gap(p, "$at, grammar question '${q.q}'", q.q) }
-            u.gram.quiz.groupBy { it.q to it.o.firstOrNull() }.filterValues { it.size > 1 }.keys.forEach { (q, _) -> p += "$at, grammar question '$q': asked twice" }
+            u.gram.quiz.forEach { q ->
+                options(p, "$at, grammar question '${q.q}'", q.o)
+                gap(p, "$at, grammar question '${q.q}'", q.q)
+            }
+            u.gram.quiz.groupBy { it.q to it.o.firstOrNull() }.filterValues { it.size > 1 }.keys.forEach { (q, _) ->
+                p +=
+                    "$at, grammar question '$q': asked twice"
+            }
             u.gram.quiz.forEach { q -> q.typed?.let { typed(p, "$at, typed grammar '${it.q}'", it, checker) } }
             u.gram.cards.forEachIndexed { i, c -> html(p, "$at, grammar card ${i + 1}", c.body) }
             html(p, "$at, common mistake", u.gram.mist.why)
@@ -108,11 +135,22 @@ object ContentValidator {
                 t.q.forEach { options(p, "$at, topic test, question '${it.q}'", it.o) }
             }
             // steps of a unit in its complete form come together (#290)
-            val parts = listOf(u.read != null, u.write?.check?.isNotEmpty() == true, u.culture != null, u.test != null, UnitSteps.hasPractice(u.gram))
-            if (parts.toSet().size > 1) p += "$at: complete units need a text, a writing task with a list, a culture corner, a test and questions for the grammar practice"
+            val parts = listOf(
+                u.read != null,
+                u.write?.check?.isNotEmpty() == true,
+                u.culture != null,
+                u.test != null,
+                UnitSteps.hasPractice(u.gram),
+            )
+            if (parts.toSet().size > 1) {
+                p +=
+                    "$at: complete units need a text, a writing task with a list, a culture corner, a test and questions for the grammar practice"
+            }
         }
         course.pairs.forEach { g -> html(p, "pronunciation group '${g.sound}'", g.tip) }
-        if (course.sectionIds.toSet().size != course.sectionIds.size) p += "two sections with the same number in saved results: ${course.sectionIds}"
+        if (course.sectionIds.toSet().size != course.sectionIds.size) {
+            p += "two sections with the same number in saved results: ${course.sectionIds}"
+        }
         if (course.tasks.size > course.sections.size) p += "more situations than sections"
         course.tasks.forEach { t ->
             val at = "situation ${t.id}"
@@ -122,9 +160,15 @@ object ContentValidator {
             text(p, at, "end", t.end)
             t.turns.forEachIndexed { i, turn ->
                 val what = "$at, turn ${i + 1}"
-                listOf("line" to turn.line, "goal" to turn.goal, "model" to turn.model, "hint" to turn.hint).forEach { (f, v) -> text(p, what, f, v) }
+                listOf("line" to turn.line, "goal" to turn.goal, "model" to turn.model, "hint" to turn.hint).forEach { (f, v) ->
+                    text(p, what, f, v)
+                }
                 if (judge.assess(turn, turn.model) != Assessment.Good) p += "$what: the model answer is not accepted"
-                turn.ok.forEach { o -> if (o.count { it == '(' } != o.count { it == ')' } || '|' in expandChoices(o).first()) p += "$what: broken choices in '$o'" }
+                turn.ok.forEach { o ->
+                    if (o.count { it == '(' } != o.count { it == ')' } || '|' in expandChoices(o).first()) {
+                        p += "$what: broken choices in '$o'"
+                    }
+                }
                 if (turn.key.isEmpty() || turn.key.any { it.isEmpty() }) p += "$what: no key words"
                 if (!judge.isUnderstood(turn, turn.model)) p += "$what: the model answer misses its key words"
             }
@@ -137,7 +181,10 @@ object ContentValidator {
                 if (t.skill !in setOf("listen", "read")) p += "$at: unknown skill '${t.skill}'"
                 t.who.forEach { if (it.avatar !in ArtKeys.AVATARS) p += "$at: unknown avatar '${it.avatar}'" }
                 val speakers = t.who.map { it.id }.toSet()
-                t.lines.forEach { if (t.skill == "listen" && it.who !in speakers) p += "$at: unknown speaker '${it.who}'"; text(p, at, "text", it.text) }
+                t.lines.forEach {
+                    if (t.skill == "listen" && it.who !in speakers) p += "$at: unknown speaker '${it.who}'"
+                    text(p, at, "text", it.text)
+                }
                 t.q.forEach { options(p, "$at, question '${it.q}'", it.o) }
             }
         }
@@ -179,7 +226,10 @@ object ContentValidator {
 
     /** The model text has to pass the list the learner checks their own text against. */
     private fun ownText(p: MutableList<String>, at: String, w: WriteTask) {
-        if (w.min <= 0 || OwnText.wordCount(w.ex) < w.min) p += "$at: the model text has ${OwnText.wordCount(w.ex)} words, the learner has to write ${w.min}"
+        if (w.min <= 0 || OwnText.wordCount(w.ex) < w.min) {
+            p +=
+                "$at: the model text has ${OwnText.wordCount(w.ex)} words, the learner has to write ${w.min}"
+        }
         if (w.ask.isEmpty()) p += "$at: no questions that help to start"
         w.check.forEach { c ->
             text(p, at, "check", c.t)
@@ -233,7 +283,10 @@ object ContentValidator {
         if (g.a.isBlank() || (g.kind == "fix" && g.translation.isBlank())) p += "$what: empty answer or meaning"
         (listOf(g.a) + g.alts).forEach { if (checker.check(it, g) !is SentenceResult.Correct) p += "$what: '$it' is not accepted" }
         val prompt = Sentence(g.a, g.translation, alts = g.alts)
-        if (g.kind != TypedGrammar.GAP && checker.check(g.q, prompt).let { it is SentenceResult.Correct || it is SentenceResult.Almost }) p += "$what: the prompt itself passes as the answer"
+        if (g.kind != TypedGrammar.GAP && checker.check(g.q, prompt).let { it is SentenceResult.Correct || it is SentenceResult.Almost }) {
+            p +=
+                "$what: the prompt itself passes as the answer"
+        }
     }
 
     /** Rich text: only tags supported by parseRich, with <b> and <s> closed. */

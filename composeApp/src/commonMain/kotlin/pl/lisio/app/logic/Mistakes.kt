@@ -4,14 +4,38 @@ import pl.lisio.app.data.AppState
 
 /** Typical mistakes of the learners of each course (#115, #231). [code] goes to the answer log, so it must not change. */
 enum class MistakeType(val code: String) {
-    ARTICLE_MISSING("art-"), ARTICLE_EXTRA("art+"), ORDER("order"), PREPOSITION("prep"),
+    ARTICLE_MISSING("art-"),
+    ARTICLE_EXTRA("art+"),
+    ORDER("order"),
+    PREPOSITION("prep"),
+
     // English
-    THIRD_PERSON("3rd"), BARE_VERB("bare"), TO_MISSING("to-"), DO_MISSING("do-"), BE_FORM("be"), AGE("age"),
-    SUBJECT_MISSING("subj-"), PLURAL("plural"), OBJECT_PRONOUN("objpron"),
+    THIRD_PERSON("3rd"),
+    BARE_VERB("bare"),
+    TO_MISSING("to-"),
+    DO_MISSING("do-"),
+    BE_FORM("be"),
+    AGE("age"),
+    SUBJECT_MISSING("subj-"),
+    PLURAL("plural"),
+    OBJECT_PRONOUN("objpron"),
+
     // Spanish
-    SER_ESTAR("serestar"), HAY_ESTAR("hay"), TENER("tener"), CONTRACTION("aldel"), REFLEXIVE("refl"), GENDER("gender"), VERB_NUMBER("gustan"),
+    SER_ESTAR("serestar"),
+    HAY_ESTAR("hay"),
+    TENER("tener"),
+    CONTRACTION("aldel"),
+    REFLEXIVE("refl"),
+    GENDER("gender"),
+    VERB_NUMBER("gustan"),
+
     // Polish
-    SIE("sie"), ACCUSATIVE("acc"), GENITIVE("gen"), INSTRUMENTAL("instr"), PERSON("person"), AGREEMENT("agree"),
+    SIE("sie"),
+    ACCUSATIVE("acc"),
+    GENITIVE("gen"),
+    INSTRUMENTAL("instr"),
+    PERSON("person"),
+    AGREEMENT("agree"),
     ;
 
     companion object {
@@ -30,9 +54,15 @@ internal object Mistakes {
     const val WINDOW = 150
 
     /** The most frequent repeating type in the current course. */
-    fun frequent(st: AppState): MistakeType? = st.log.takeLast(WINDOW).filter { it.k.startsWith("${st.course}.") }
-        .mapNotNull { MistakeType.of(it.m) }.groupingBy { it }.eachCount()
-        .filter { it.value >= REPEATS }.maxByOrNull { it.value }?.key
+    fun frequent(st: AppState): MistakeType? = st.log
+        .takeLast(WINDOW)
+        .filter { it.k.startsWith("${st.course}.") }
+        .mapNotNull { MistakeType.of(it.m) }
+        .groupingBy { it }
+        .eachCount()
+        .filter { it.value >= REPEATS }
+        .maxByOrNull { it.value }
+        ?.key
 
     /** One correct sentence next to the answer: the same up to [at], then [mine] (null = left out) instead of [good] (null = added). */
     private class Diff(val sentence: List<String>, val at: Int, val mine: String?, val good: String?) {
@@ -57,7 +87,11 @@ internal object Mistakes {
      * The mistakes depend on both languages: a Pole forgets "a" in English, an English speaker forgets the cases in Polish.
      * [whole] compares complete sentences, [one] a single difference, [order] = false where another order may be right as well.
      */
-    private class Register(val whole: (List<String>, List<String>) -> MistakeType? = { _, _ -> null }, val order: Boolean = true, val one: (Diff, Set<String>) -> MistakeType?)
+    private class Register(
+        val whole: (List<String>, List<String>) -> MistakeType? = { _, _ -> null },
+        val order: Boolean = true,
+        val one: (Diff, Set<String>) -> MistakeType?,
+    )
 
     /** By the code of the course. */
     private val REGISTERS = mapOf(
@@ -85,14 +119,28 @@ internal object Mistakes {
     private val FREQUENCY = setOf("always", "usually", "often", "sometimes", "never", "also", "only")
     private val AUX = setOf("do", "does", "did", "can", "must", "should", "will")
     private val DO = setOf("do", "does", "did")
-    private val MANY = setOf("two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "twenty", "thirty", "forty", "fifty", "many", "these", "those")
+    private val MANY =
+        setOf(
+            "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+            "twenty", "thirty", "forty", "fifty", "many", "these", "those",
+        )
     private val NUMBERS = MANY - setOf("many", "these", "those") + setOf("one", "sixty", "seventy", "eighty", "ninety")
     private val OBJECT = mapOf("i" to "me", "he" to "him", "she" to "her", "we" to "us", "they" to "them")
     private val PAST = mapOf(
-        "went" to "go", "had" to "have", "saw" to "see", "ate" to "eat", "drank" to "drink", "bought" to "buy", "came" to "come", "took" to "take",
-        "made" to "make", "met" to "meet", "gave" to "give", "found" to "find", "has" to "have", "goes" to "go", "does" to "do", "did" to "do",
+        "went" to "go", "had" to "have", "saw" to "see", "ate" to "eat", "drank" to "drink", "bought" to "buy", "came" to "come",
+        "took" to "take",
+        "made" to "make", "met" to "meet", "gave" to "give", "found" to "find", "has" to "have", "goes" to "go", "does" to "do",
+        "did" to "do",
     )
-    private val IRREGULAR_PLURAL = mapOf("child" to "children", "mouse" to "mice", "tooth" to "teeth", "foot" to "feet", "man" to "men", "woman" to "women", "person" to "people")
+    private val IRREGULAR_PLURAL = mapOf(
+        "child" to "children",
+        "mouse" to "mice",
+        "tooth" to "teeth",
+        "foot" to "feet",
+        "man" to "men",
+        "woman" to "women",
+        "person" to "people",
+    )
 
     private fun withS(w: String) = setOf(w + "s", w + "es", w.removeSuffix("y") + "ies")
     private fun withEd(w: String) = setOf(w + "ed", w + "d", w.removeSuffix("y") + "ied", w + w.last() + "ed")
@@ -109,6 +157,7 @@ internal object Mistakes {
         val g = d.sentence
         val mine = d.mine
         val good = d.good
+
         /** A verb that needs the plain form right after it (with at most the person and "not" in between). */
         val afterAux = (1..3).any { n -> d.before(n) in AUX && (1 until n).all { d.before(it) in SUBJECTS || d.before(it) == "not" } }
         return when {
@@ -124,13 +173,18 @@ internal object Mistakes {
                 mine == "to" && (afterAux || d.before() == "us" && d.before(2) == "let") -> MistakeType.BARE_VERB
                 else -> null
             }
-            mine in setOf("am", "is", "are") && good in setOf("am", "is", "are") || mine in setOf("was", "were") && good in setOf("was", "were") -> MistakeType.BE_FORM
+            mine in setOf("am", "is", "are") && good in setOf("am", "is", "are") || mine in setOf("was", "were") && good in setOf(
+                "was",
+                "were",
+            ) -> MistakeType.BE_FORM
             good == "does" && mine == "do" || good == "has" && mine == "have" -> MistakeType.THIRD_PERSON
             afterAux && (mine in withS(good) || mine in withEd(good) || PAST[mine] == good) -> MistakeType.BARE_VERB
             good in withS(mine) && (d.before() in THIRD || d.before() in FREQUENCY && d.before(2) in THIRD) -> MistakeType.THIRD_PERSON
             (good in withS(mine) || IRREGULAR_PLURAL[mine] == good) && d.before() in MANY -> MistakeType.PLURAL
             // "with she husband" needs "her" as an owner, which is another rule
-            OBJECT[mine] == good && d.at > 0 && (good != "her" || d.next == null || d.next in PREPOSITIONS || d.next in setOf("every", "now")) -> MistakeType.OBJECT_PRONOUN
+            OBJECT[mine] == good && d.at > 0 && (
+                good != "her" || d.next == null || d.next in PREPOSITIONS || d.next in setOf("every", "now")
+                ) -> MistakeType.OBJECT_PRONOUN
             mine in PREPOSITIONS && good in PREPOSITIONS -> MistakeType.PREPOSITION
             else -> null
         }
@@ -144,16 +198,32 @@ internal object Mistakes {
     private val TENER = listOf("tengo", "tienes", "tiene", "tenemos", "tenéis", "tienen")
     private val STATES = setOf("hambre", "sed", "miedo", "frío", "calor", "sueño")
     private val REFLEXIVE_VERB = Regex("^(levant|lav|despiert|despert|llam|duch|pong).*")
-    private val GENDER_PAIRS = setOf("el" to "la", "los" to "las", "un" to "una", "unos" to "unas", "este" to "esta", "ese" to "esa", "nuestro" to "nuestra")
+    private val GENDER_PAIRS = setOf(
+        "el" to "la",
+        "los" to "las",
+        "un" to "una",
+        "unos" to "unas",
+        "este" to "esta",
+        "ese" to "esa",
+        "nuestro" to "nuestra",
+    )
     private val ADJECTIVES = setOf(
-        "rojo", "amarillo", "negro", "blanco", "morado", "contento", "enfadado", "cansado", "aburrido", "nervioso", "enfermo", "barato", "caro",
+        "rojo", "amarillo", "negro", "blanco", "morado", "contento", "enfadado", "cansado", "aburrido", "nervioso", "enfermo", "barato",
+        "caro",
         "bueno", "nuevo", "pequeño", "largo", "simpático", "favorito", "rico", "frío", "médico",
     )
     private val PLURAL_VERBS = mapOf("gusta" to "gustan", "duele" to "duelen", "cuesta" to "cuestan")
 
     private fun otherGender(a: String, b: String): Boolean {
-        fun masculine(w: String) = if (w.endsWith("as")) w.dropLast(2) + "os" else if (w.endsWith("a")) w.dropLast(1) + "o" else w
-        return (a to b) in GENDER_PAIRS || (b to a) in GENDER_PAIRS || (masculine(a) == masculine(b) && masculine(a).removeSuffix("s") in ADJECTIVES)
+        fun masculine(w: String) = if (w.endsWith("as")) {
+            w.dropLast(2) + "os"
+        } else if (w.endsWith("a")) {
+            w.dropLast(1) + "o"
+        } else {
+            w
+        }
+        return (a to b) in GENDER_PAIRS || (b to a) in GENDER_PAIRS ||
+            (masculine(a) == masculine(b) && masculine(a).removeSuffix("s") in ADJECTIVES)
     }
 
     private fun contraction(answer: List<String>, g: List<String>): MistakeType? {
@@ -174,7 +244,9 @@ internal object Mistakes {
                 else -> null
             }
             good == null -> if (mine in ES_ARTICLES) MistakeType.ARTICLE_EXTRA else null
-            SER.indexOf(mine).let { it >= 0 && it == ESTAR.indexOf(good) } || ESTAR.indexOf(mine).let { it >= 0 && it == SER.indexOf(good) } -> MistakeType.SER_ESTAR
+            SER.indexOf(mine).let {
+                it >= 0 && it == ESTAR.indexOf(good)
+            } || ESTAR.indexOf(mine).let { it >= 0 && it == SER.indexOf(good) } -> MistakeType.SER_ESTAR
             mine == "hay" && good in setOf("está", "están") || good == "hay" && mine in setOf("está", "están") -> MistakeType.HAY_ESTAR
             good in TENER && (mine in SER || mine in ESTAR) && d.next in STATES -> MistakeType.TENER
             PLURAL_VERBS[mine] == good || PLURAL_VERBS[good] == mine -> MistakeType.VERB_NUMBER
@@ -184,21 +256,39 @@ internal object Mistakes {
             else -> null
         }
     }
+
     // ---------- Polish for English speakers ----------
     private val PL_BE = setOf("jestem", "jesteś", "jest", "jesteśmy", "jesteście", "są")
-    private val PL_BE_ANY = PL_BE + setOf("byłem", "byłam", "byłeś", "byłaś", "był", "była", "było", "byli", "były", "będę", "będziesz", "będzie", "będą")
+    private val PL_BE_ANY =
+        PL_BE + setOf("byłem", "byłam", "byłeś", "byłaś", "był", "była", "było", "byli", "były", "będę", "będziesz", "będzie", "będą")
     private val PL_ADJECTIVES = setOf(
-        "dobry", "zły", "nowy", "stary", "duży", "mały", "ładny", "młody", "wysoki", "niski", "polski", "angielski", "czerwony", "czarny", "biały", "zielony",
-        "niebieski", "żółty", "gorący", "zimny", "tani", "drogi", "smaczny", "świeży", "zmęczony", "głodny", "chory", "wesoły", "smutny", "wolny", "zajęty",
+        "dobry", "zły", "nowy", "stary", "duży", "mały", "ładny", "młody", "wysoki", "niski", "polski", "angielski", "czerwony", "czarny",
+        "biały", "zielony",
+        "niebieski", "żółty", "gorący", "zimny", "tani", "drogi", "smaczny", "świeży", "zmęczony", "głodny", "chory", "wesoły", "smutny",
+        "wolny", "zajęty",
     )
     private val PL_GENDERS = listOf(
-        listOf("mój", "moja", "moje"), listOf("twój", "twoja", "twoje"), listOf("nasz", "nasza", "nasze"), listOf("wasz", "wasza", "wasze"),
-        listOf("ten", "ta", "to"), listOf("jaki", "jaka", "jakie"), listOf("jeden", "jedna", "jedno"), listOf("dwa", "dwie"),
+        listOf("mój", "moja", "moje"),
+        listOf("twój", "twoja", "twoje"),
+        listOf("nasz", "nasza", "nasze"),
+        listOf("wasz", "wasza", "wasze"),
+        listOf("ten", "ta", "to"),
+        listOf("jaki", "jaka", "jakie"),
+        listOf("jeden", "jedna", "jedno"),
+        listOf("dwa", "dwie"),
     ) + PL_ADJECTIVES.map { listOf(it, PolishSentenceRules.feminine(it), if (it.endsWith('i')) it + "e" else it.dropLast(1) + "e") }
-    /** Endings of ja, ty, on, my, wy, oni. */
-    private val PL_PERSONS = listOf(listOf("ę", "esz", "e", "emy", "ecie", "ą"), listOf("ę", "isz", "i", "imy", "icie", "ą"), listOf("ę", "ysz", "y", "ymy", "ycie", "ą"), listOf("m", "sz", "", "my", "cie", "ją"))
 
-    /** Another person of the same verb. At least one form must be clearly a verb (-sz, -cie, -am), because "dom" / "domy" ends the same way. */
+    /** Endings of ja, ty, on, my, wy, oni. */
+    private val PL_PERSONS = listOf(
+        listOf("ę", "esz", "e", "emy", "ecie", "ą"),
+        listOf("ę", "isz", "i", "imy", "icie", "ą"),
+        listOf("ę", "ysz", "y", "ymy", "ycie", "ą"),
+        listOf("m", "sz", "", "my", "cie", "ją"),
+    )
+
+    /**
+     * Another person of the same verb. At least one form must be clearly a verb (-sz, -cie, -am), because "dom" / "domy" ends the same way.
+     */
     private fun otherPerson(a: String, b: String): Boolean {
         if (a in PL_BE && b in PL_BE) return true
         if (listOf(a, b).none { it.endsWith("sz") || it.endsWith("cie") || it.endsWith("am") }) return false
@@ -214,13 +304,17 @@ internal object Mistakes {
         val stem = mine.dropLast(1)
         return when {
             // "w" / "we" and "z" / "ze" differ only in sound
-            mine in PolishSentenceRules.PREPOSITIONS && good in PolishSentenceRules.PREPOSITIONS -> MistakeType.PREPOSITION.takeIf { mine.removeSuffix("e") != good.removeSuffix("e") }
+            mine in PolishSentenceRules.PREPOSITIONS && good in PolishSentenceRules.PREPOSITIONS -> MistakeType.PREPOSITION.takeIf {
+                mine.removeSuffix("e") != good.removeSuffix("e")
+            }
             PL_GENDERS.any { mine in it && good in it } -> MistakeType.AGREEMENT
             otherPerson(mine, good) -> MistakeType.PERSON
             // a preposition asks for a case of its own, and there is no single rule to show
             mine !in known || before.isEmpty() || before.last() in PolishSentenceRules.PREPOSITIONS -> null
-            before.takeLast(2).any { it in PL_BE } && "to" !in before && (good == mine + "em" || good == mine + "iem" || mine.endsWith('a') && good == stem + "ą") -> MistakeType.INSTRUMENTAL
-            "nie" in before && before.none { it in PL_BE_ANY } && (mine.endsWith('a') || mine.endsWith('ę')) && (good == stem + "y" || good == stem + "i") -> MistakeType.GENITIVE
+            before.takeLast(2).any { it in PL_BE } && "to" !in before &&
+                (good == mine + "em" || good == mine + "iem" || mine.endsWith('a') && good == stem + "ą") -> MistakeType.INSTRUMENTAL
+            "nie" in before && before.none { it in PL_BE_ANY } && (mine.endsWith('a') || mine.endsWith('ę')) &&
+                (good == stem + "y" || good == stem + "i") -> MistakeType.GENITIVE
             mine.endsWith('a') && good == stem + "ę" -> MistakeType.ACCUSATIVE
             else -> null
         }

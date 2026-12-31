@@ -26,16 +26,16 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.account.FirebaseAuth
 import pl.lisio.app.account.LISIO_FIREBASE
+import pl.lisio.app.data.Store
 import pl.lisio.app.logic.LanguageProfiles
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
-import pl.lisio.app.data.Store
 import pl.lisio.app.platform.Accounts
 import pl.lisio.app.platform.PlatformBackHandler
 import pl.lisio.app.platform.PlatformServices
-import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.resources.*
 import pl.lisio.app.sync.FirestoreSync
 import pl.lisio.app.sync.Sync
@@ -47,7 +47,13 @@ private val courseJson = Json { ignoreUnknownKeys = true }
 fun App(platform: PlatformServices) {
     val store = remember { Store(platform) }
     val scope = rememberCoroutineScope()
-    val auth = remember { if (platform.accounts != Accounts.NONE) FirebaseAuth(LISIO_FIREBASE, platform.secrets, language = { store.state.appLanguage }) else null }
+    val auth = remember {
+        if (platform.accounts != Accounts.NONE) {
+            FirebaseAuth(LISIO_FIREBASE, platform.secrets, language = { store.state.appLanguage })
+        } else {
+            null
+        }
+    }
     val sync = remember { auth?.let { Sync(store, platform, it, FirestoreSync(LISIO_FIREBASE, it), scope) } }
     if (store.needsUpdate) {
         LisTheme { WindowFrame { UpdateAppScreen() } }
@@ -63,6 +69,7 @@ private fun SelectedCourse(platform: PlatformServices, store: Store, auth: Fireb
     val info = CourseCatalog.find(store.state.course) ?: CourseCatalog.default
     val levels = info.ready(hidden = platform.debugBuild)
     val level = levels.firstOrNull { it.level == store.state.level } ?: levels.first()
+
     /** The course up to the chosen level: the last one is the level itself, the ones before it feed the reviews. */
     var courses by remember { mutableStateOf<List<Course>>(emptyList()) }
     var loadError by remember { mutableStateOf<String?>(null) }
@@ -83,38 +90,43 @@ private fun SelectedCourse(platform: PlatformServices, store: Store, auth: Fireb
         onPauseOrDispose { store.flush() }
     }
     LisTheme(store.state.theme) {
-        CompositionLocalProvider(LocalCourseLanguage provides LanguageProfiles.of(info.language).speechLocale, LocalCalm provides platform.reducedMotion) {
-        // Screens fill the window, because their pictures do (#144, #145), and keep their own content readable;
-        // from WIDE_BREAKPOINT Home and the lesson use two columns (#87)
-        WindowFrame {
-        val c = courses.lastOrNull()?.takeIf { it.id == info.id && it.level == level.level }
-        val app = c?.let { remember(it) { AppController(platform, store, info, it, auth, sync, earlier = courses.dropLast(1)) } }
-        Box(Modifier.fillMaxHeight().widthIn(max = if (app == null || app.screen.isText) MAX_CONTENT_WIDTH else Dp.Infinity)) {
-        if (c == null) {
-            Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {
-                if (loadError != null) Text(loadError ?: "", fontSize = 16.sp, textAlign = TextAlign.Center) else HomeSkeleton()
+        CompositionLocalProvider(
+            LocalCourseLanguage provides LanguageProfiles.of(info.language).speechLocale,
+            LocalCalm provides platform.reducedMotion,
+        ) {
+            // Screens fill the window, because their pictures do (#144, #145), and keep their own content readable;
+            // from WIDE_BREAKPOINT Home and the lesson use two columns (#87)
+            WindowFrame {
+                val c = courses.lastOrNull()?.takeIf { it.id == info.id && it.level == level.level }
+                val app = c?.let { remember(it) { AppController(platform, store, info, it, auth, sync, earlier = courses.dropLast(1)) } }
+                Box(Modifier.fillMaxHeight().widthIn(max = if (app == null || app.screen.isText) MAX_CONTENT_WIDTH else Dp.Infinity)) {
+                    if (c == null) {
+                        Box(Modifier.fillMaxSize().background(C.Ground), contentAlignment = Alignment.Center) {
+                            if (loadError != null) Text(loadError ?: "", fontSize = 16.sp, textAlign = TextAlign.Center) else HomeSkeleton()
+                        }
+                    } else if (app != null) {
+                        LaunchedEffect(app) { sync?.request() } // a browser window that is open but not active is not resumed
+                        LifecycleResumeEffect(app) {
+                            app.onResume()
+                            onPauseOrDispose { app.onPause() }
+                        }
+                        // the system may have lost the alarm, and the permission may be gone: the switch must tell the truth (#173)
+                        val reminderTitle = stringResource(Res.string.reminder_title)
+                        val reminderBody = stringResource(Res.string.reminder_body)
+                        LaunchedEffect(reminderTitle, reminderBody) {
+                            if (app.st.reminder && reminderTitle.isNotEmpty() && reminderBody.isNotEmpty()) {
+                                app.applyReminder(reminderTitle, reminderBody)
+                            }
+                        }
+                        when {
+                            !app.st.onboarded -> OnboardingScreen(app)
+                            app.needsCoursePick -> CoursePickerScreen(app)
+                            app.streakSaved -> StreakSavedScreen(app)
+                            else -> Root(app)
+                        }
+                    }
+                }
             }
-        } else if (app != null) {
-            LaunchedEffect(app) { sync?.request() } // a browser window that is open but not active is not resumed
-            LifecycleResumeEffect(app) {
-                app.onResume()
-                onPauseOrDispose { app.onPause() }
-            }
-            // the system may have lost the alarm, and the permission may be gone: the switch must tell the truth (#173)
-            val reminderTitle = stringResource(Res.string.reminder_title)
-            val reminderBody = stringResource(Res.string.reminder_body)
-            LaunchedEffect(reminderTitle, reminderBody) {
-                if (app.st.reminder && reminderTitle.isNotEmpty() && reminderBody.isNotEmpty()) app.applyReminder(reminderTitle, reminderBody)
-            }
-            when {
-                !app.st.onboarded -> OnboardingScreen(app)
-                app.needsCoursePick -> CoursePickerScreen(app)
-                app.streakSaved -> StreakSavedScreen(app)
-                else -> Root(app)
-            }
-        }
-        }
-        }
         }
     }
 }
@@ -141,7 +153,8 @@ private const val READING_MS = 60L
 private val MAX_CONTENT_WIDTH = 640.dp
 
 /** Long texts and lists that keep a phone-like width in the middle of the window. */
-private val Screen.isText get() = this is Screen.Reader || this is Screen.Chat || this is Screen.Write || this == Screen.CourseMap || this is Screen.SignIn
+private val Screen.isText get() = this is Screen.Reader || this is Screen.Chat || this is Screen.Write || this == Screen.CourseMap ||
+    this is Screen.SignIn
 
 @Composable
 internal fun Root(app: AppController) {
@@ -178,11 +191,21 @@ internal fun Root(app: AppController) {
             delay(reader?.calculateRecommendedTimeoutMillis(time, containsText = true) ?: time) // Android has a setting for more time
             app.toast = null
         }
-        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 130.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+        Box(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 130.dp).semantics(mergeDescendants = true) {
+                liveRegion =
+                    LiveRegionMode.Polite
+            },
+        ) {
             AnimatedVisibility(visible = msg != null, enter = fadeIn(), exit = fadeOut()) {
                 Text(
-                    words, color = Color.White, fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF33334A)).padding(horizontal = 16.dp, vertical = 10.dp),
+                    words,
+                    color = Color.White,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF33334A)).padding(
+                        horizontal = 16.dp,
+                        vertical = 10.dp,
+                    ),
                 )
             }
         }

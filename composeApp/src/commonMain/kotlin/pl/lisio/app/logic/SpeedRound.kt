@@ -15,12 +15,14 @@ data class SpeedQuestion(val word: Word, val options: List<String>) {
 /** Speed round (#90): as many meanings of known words as possible in a minute. It trains fluency, not new material. */
 object SpeedRound {
     const val SECONDS = 60
+
     /** With fewer known words the same ones would come back within a round. */
     const val MIN_WORDS = 12
     const val MAX_XP = 10
 
     /** Words of the course that were answered correctly before and not wrong the last time. */
-    fun known(st: AppState, course: Course): List<String> = Memory.levelKeys(st, course)
+    fun known(st: AppState, course: Course): List<String> = Memory
+        .levelKeys(st, course)
         .filter { Memory.kindOf(it) == 'w' && st.mem.getValue(it).let { m -> m.b >= 1 && m.lastOk != false } }
 
     fun question(course: Course, key: String, rnd: Random): SpeedQuestion {

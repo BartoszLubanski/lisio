@@ -32,6 +32,9 @@ interface AuthRepository {
      */
     suspend fun delete(password: String, before: suspend () -> kotlin.Unit = {})
 
-    /** Proof for the server that the request comes from [account]. [fresh] = a new one, which the server gives only to an account that still exists. */
+    /**
+     * Proof for the server that the request comes from [account]. [fresh] = a new one, which the server gives only
+     * to an account that still exists.
+     */
     suspend fun token(fresh: Boolean = false): String
 }

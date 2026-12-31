@@ -1,6 +1,5 @@
 package pl.lisio.app.ui
 
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -21,6 +20,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -46,9 +46,11 @@ class SpeedSession(private val course: Course, private val known: List<String>, 
     var started by mutableStateOf(false)
     var question by mutableStateOf(draw())
         private set
+
     /** The chosen option while its result is shown; null = waiting for an answer. */
     var chosen by mutableStateOf<Int?>(null)
         private set
+
     /** Time left in tenths of a second; the screen does not need to be drawn more often. */
     var tenths by mutableIntStateOf(SpeedRound.SECONDS * 10)
         private set
@@ -75,7 +77,14 @@ class SpeedSession(private val course: Course, private val known: List<String>, 
         val ok = option == question.right
         chosen = option
         answered++
-        if (ok) { right++; streak++; bestStreak = maxOf(bestStreak, streak) } else { streak = 0; missed += question.word }
+        if (ok) {
+            right++
+            streak++
+            bestStreak = maxOf(bestStreak, streak)
+        } else {
+            streak = 0
+            missed += question.word
+        }
         showing = if (ok) SHOW_RIGHT_MS else SHOW_WRONG_MS
         return ok
     }
@@ -85,7 +94,10 @@ class SpeedSession(private val course: Course, private val known: List<String>, 
         if (!started || finished) return
         if (chosen != null) {
             showing -= ms
-            if (showing <= 0) { question = draw(question.word.id); chosen = null }
+            if (showing <= 0) {
+                question = draw(question.word.id)
+                chosen = null
+            }
             return
         }
         left = maxOf(0, left - ms)
@@ -103,7 +115,10 @@ private const val MAX_STEP_MS = 200L
 
 @Composable
 fun SpeedRoundScreen(app: AppController, s: SpeedSession) {
-    if (!s.started) { SpeedRoundIntro(app, s); return }
+    if (!s.started) {
+        SpeedRoundIntro(app, s)
+        return
+    }
     val running = app.leaveQuestion == null
     LaunchedEffect(s, running) {
         if (!running) return@LaunchedEffect
@@ -119,41 +134,92 @@ fun SpeedRoundScreen(app: AppController, s: SpeedSession) {
     val byKeyboard = LocalKeyboardUse.current
     LaunchedEffect(s.question) { start.focus.requestFocus() } // also when the tapped option goes away with its focus
     CompositionLocalProvider(LocalTaskStart provides start) {
-    Column(
-        Modifier.fillMaxSize().background(C.Ground).belowSystemBar()
-            .onPreviewKeyEvent { e -> running && e.type == KeyEventType.KeyDown && optionOf(e.key)?.let { app.answerSpeedRound(s, it) } != null },
-    ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { app.back() }
-            Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                Text(stringResource(Res.string.speed_right, s.right), fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Black)
-                Text(stringResource(Res.string.speed_streak, s.streak), color = C.Muted, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(C.Ground)
+                .belowSystemBar()
+                .onPreviewKeyEvent { e ->
+                    running && e.type == KeyEventType.KeyDown && optionOf(e.key)?.let { app.answerSpeedRound(s, it) } != null
+                },
+        ) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconAction(LisIcons.Close, stringResource(Res.string.cd_close)) { app.back() }
+                Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                    Text(
+                        stringResource(Res.string.speed_right, s.right),
+                        fontSize = 17.sp,
+                        lineHeight = 21.sp,
+                        fontWeight = FontWeight.Black,
+                    )
+                    Text(
+                        stringResource(Res.string.speed_streak, s.streak),
+                        color = C.Muted,
+                        fontSize = 14.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                }
+                Row(
+                    Modifier.clip(CircleShape).background(C.GoldLight).padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    LisIcon(LisIcons.Timer, C.GoldDeep, 20.dp)
+                    Text(
+                        stringResource(Res.string.speed_time, (s.tenths + 9) / 10),
+                        Modifier.padding(start = 6.dp),
+                        color = C.GoldDeep,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 17.sp,
+                    )
+                }
             }
-            Row(Modifier.clip(CircleShape).background(C.GoldLight).padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                LisIcon(LisIcons.Timer, C.GoldDeep, 20.dp)
-                Text(stringResource(Res.string.speed_time, (s.tenths + 9) / 10), Modifier.padding(start = 6.dp), color = C.GoldDeep, fontWeight = FontWeight.Black, fontSize = 17.sp)
+            ProgressBar(
+                s.tenths / (SpeedRound.SECONDS * 10f),
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                color = C.GoldDeep,
+                height = 10.dp,
+            )
+            // nobody has time to scroll: with a large font only the question and the options stay
+            val roomy = LocalDensity.current.fontScale <= 1.3f
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val tall = maxHeight > 480.dp
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).pageWidth().padding(
+                        horizontal = 18.dp,
+                        vertical = 10.dp,
+                    ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        foreign(s.question.word.text),
+                        Modifier.taskStart().asHeading().padding(bottom = if (tall) 28.dp else 12.dp),
+                        autoSize = WholeWords(34.sp),
+                        fontSize = 34.sp,
+                        lineHeight = 40.sp,
+                        fontWeight = FontWeight.Black,
+                        textAlign = TextAlign.Center,
+                    )
+                    SpeedOptions(app, s, if (tall) 116.dp else 92.dp)
+                    if (roomy) StreakFlames(s.streak)
+                }
+            }
+            if (roomy) {
+                Text(
+                    if (app.st.progress.speedBest > 0) {
+                        stringResource(Res.string.speed_best, app.st.progress.speedBest)
+                    } else {
+                        stringResource(Res.string.speed_rules)
+                    },
+                    Modifier.fillMaxWidth().background(C.Surface).aboveSystemBar().padding(horizontal = 18.dp, vertical = 14.dp),
+                    color = C.Muted,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
-        ProgressBar(s.tenths / (SpeedRound.SECONDS * 10f), Modifier.fillMaxWidth().padding(horizontal = 20.dp), color = C.GoldDeep, height = 10.dp)
-        // nobody has time to scroll: with a large font only the question and the options stay
-        val roomy = LocalDensity.current.fontScale <= 1.3f
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val tall = maxHeight > 480.dp
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).pageWidth().padding(horizontal = 18.dp, vertical = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-            ) {
-                Text(foreign(s.question.word.text), Modifier.taskStart().asHeading().padding(bottom = if (tall) 28.dp else 12.dp), autoSize = WholeWords(34.sp), fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
-                SpeedOptions(app, s, if (tall) 116.dp else 92.dp)
-                if (roomy) StreakFlames(s.streak)
-            }
-        }
-        if (roomy) Text(
-            if (app.st.progress.speedBest > 0) stringResource(Res.string.speed_best, app.st.progress.speedBest) else stringResource(Res.string.speed_rules),
-            Modifier.fillMaxWidth().background(C.Surface).aboveSystemBar().padding(horizontal = 18.dp, vertical = 14.dp),
-            color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center,
-        )
-    }
     }
 }
 
@@ -163,18 +229,45 @@ private fun SpeedOptions(app: AppController, s: SpeedSession, height: Dp) {
     val q = s.question
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = if (maxWidth / LocalDensity.current.fontScale < 270.dp) 1 else 2
-        val longWord = maxWidth < 400.dp && q.options.any { o -> o.split(' ').any { it.length > 11 } } // all the options get smaller then, not only "najlepsza przyjaciółka"
+        val longWord = maxWidth < 400.dp && q.options.any { o ->
+            o.split(' ').any {
+                it.length > 11
+            }
+        } // all the options get smaller then, not only "najlepsza przyjaciółka"
         val size = if (longWord && columns == 2) 15.sp else 18.sp
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             q.options.indices.chunked(columns).forEach { row ->
                 Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { i ->
                         val state = optionState(locked = s.chosen != null, right = i == q.right, selected = i == s.chosen)
-                        OptionCard(Modifier.weight(1f).fillMaxHeight(), state = state, radius = 20.dp, onClick = if (s.chosen != null) null else ({ app.answerSpeedRound(s, i) })) {
+                        OptionCard(
+                            Modifier.weight(1f).fillMaxHeight(),
+                            state = state,
+                            radius = 20.dp,
+                            onClick = if (s.chosen != null) null else ({ app.answerSpeedRound(s, i) }),
+                        ) {
                             Text(
-                                q.options[i], Modifier.align(Alignment.Center).heightIn(min = if (columns == 1) 0.dp else height).wrapContentHeight().padding(horizontal = if (columns == 1) 34.dp else 8.dp, vertical = if (columns == 1) 11.dp else 26.dp),
-                                color = when (state) { OptState.Right -> C.OkDeep; OptState.Wrong -> C.BadDeep; else -> C.Text },
-                                autoSize = WholeWords(size), fontSize = size, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                                q.options[i],
+                                Modifier
+                                    .align(Alignment.Center)
+                                    .heightIn(
+                                        min = if (columns == 1) {
+                                            0.dp
+                                        } else {
+                                            height
+                                        },
+                                    ).wrapContentHeight()
+                                    .padding(horizontal = if (columns == 1) 34.dp else 8.dp, vertical = if (columns == 1) 11.dp else 26.dp),
+                                color = when (state) {
+                                    OptState.Right -> C.OkDeep;
+                                    OptState.Wrong -> C.BadDeep;
+                                    else -> C.Text
+                                },
+                                autoSize = WholeWords(size),
+                                fontSize = size,
+                                lineHeight = 22.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = TextAlign.Center,
                             )
                             if (state != OptState.Normal) OptionMark(state, Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp))
                             if (app.showKeyHints) KeyHint(i, false, Modifier.align(Alignment.TopStart).padding(8.dp))
@@ -200,7 +293,8 @@ private fun StreakFlames(streak: Int) {
 private fun SpeedRoundIntro(app: AppController, s: SpeedSession) {
     val best = app.st.progress.speedBest
     PicturePage(
-        ScreenArt.SPEED, onClose = { app.goHome() },
+        ScreenArt.SPEED,
+        onClose = { app.goHome() },
         buttons = { Btn3D(stringResource(Res.string.exam_start), Modifier.fillMaxWidth()) { s.started = true } },
     ) {
         PageHeading(stringResource(Res.string.session_speed), stringResource(Res.string.speed_intro, SpeedRound.SECONDS))
@@ -222,22 +316,48 @@ fun SpeedRoundDone(app: AppController, r: LessonResult, speed: SpeedResult) {
         mark = if (speed.right > speed.before) ({ PageMark(LisIcons.Star, C.Gold) }) else null,
         buttons = {
             Btn3D(stringResource(Res.string.speed_again), Modifier.fillMaxWidth()) { app.startSpeedRound() }
-            GhostBtn(stringResource(Res.string.review_done_button), Modifier.fillMaxWidth()) { app.goHome(); app.tab = Tab.Train }
+            GhostBtn(stringResource(Res.string.review_done_button), Modifier.fillMaxWidth()) {
+                app.goHome()
+                app.tab = Tab.Train
+            }
         },
     ) {
         PageHeading(counted(Res.array.speed_done_title, speed.right, speed.right), record)
-        StatGrid(listOf(
-            Stat("+${r.xp}", stringResource(Res.string.done_stat_xp), C.PrimaryText),
-            Stat("${r.accuracy}%", stringResource(Res.string.done_stat_accuracy), C.OkText),
-            Stat("${speed.streak}", stringResource(Res.string.speed_stat_streak), C.BlueText),
-        ))
-        if (speed.missed.isNotEmpty()) SectionCard {
-            Text(stringResource(Res.string.speed_missed), fontWeight = FontWeight.Black, fontSize = 17.sp, modifier = Modifier.asHeading().padding(bottom = 6.dp))
-            speed.missed.forEach { w ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.platform.tts.speak(w.text) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LisIcon(LisIcons.Speaker, C.BlueText, 20.dp)
-                    Text(foreign(w.text), Modifier.weight(1f).padding(start = 10.dp), fontWeight = FontWeight.Black, fontSize = 16.sp)
-                    Text(w.translation, Modifier.weight(1f), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.End)
+        StatGrid(
+            listOf(
+                Stat("+${r.xp}", stringResource(Res.string.done_stat_xp), C.PrimaryText),
+                Stat("${r.accuracy}%", stringResource(Res.string.done_stat_accuracy), C.OkText),
+                Stat("${speed.streak}", stringResource(Res.string.speed_stat_streak), C.BlueText),
+            ),
+        )
+        if (speed.missed.isNotEmpty()) {
+            SectionCard {
+                Text(
+                    stringResource(Res.string.speed_missed),
+                    fontWeight = FontWeight.Black,
+                    fontSize = 17.sp,
+                    modifier = Modifier.asHeading().padding(bottom = 6.dp),
+                )
+                speed.missed.forEach { w ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(role = Role.Button) { app.platform.tts.speak(w.text) }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LisIcon(LisIcons.Speaker, C.BlueText, 20.dp)
+                        Text(foreign(w.text), Modifier.weight(1f).padding(start = 10.dp), fontWeight = FontWeight.Black, fontSize = 16.sp)
+                        Text(
+                            w.translation,
+                            Modifier.weight(1f),
+                            color = C.Muted,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            textAlign = TextAlign.End,
+                        )
+                    }
                 }
             }
         }

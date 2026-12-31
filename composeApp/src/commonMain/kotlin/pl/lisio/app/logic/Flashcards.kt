@@ -14,10 +14,13 @@ object Flashcards {
     /** Which of the [review] items are shown as cards. */
     fun choose(st: AppState, review: List<String>, now: Long, rnd: Random): Set<String> {
         val last = st.log.associate { it.k to it.x }
-        return review.filter { k ->
-            val m = st.mem.getValue(k)
-            Memory.kindOf(k) == 'w' && m.due <= now && m.b >= MIN_BOX && m.lastOk != false && last[k] != ExerciseKind.FLASHCARD.code
-        }.shuffled(rnd).take(review.size / 4).toSet()
+        return review
+            .filter { k ->
+                val m = st.mem.getValue(k)
+                Memory.kindOf(k) == 'w' && m.due <= now && m.b >= MIN_BOX && m.lastOk != false && last[k] != ExerciseKind.FLASHCARD.code
+            }.shuffled(rnd)
+            .take(review.size / 4)
+            .toSet()
     }
 
     /** A possible rating and for how long it puts the word off (0 = it comes back in this session). */

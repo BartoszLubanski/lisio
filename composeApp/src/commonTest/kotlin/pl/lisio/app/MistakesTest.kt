@@ -85,6 +85,9 @@ class MistakesTest {
         assertNull(Mistakes.frequent(st), "old mistakes are forgotten")
     }
 
-    @Test fun oldLogEntriesHaveNoType() =
-        assertNull(kotlinx.serialization.json.Json.decodeFromString(Ans.serializer(), """{"k":"en.w.cat","x":"mc","g":2,"r":false,"b":0,"t":1}""").m)
+    @Test fun oldLogEntriesHaveNoType() = assertNull(
+        kotlinx.serialization.json.Json
+            .decodeFromString(Ans.serializer(), """{"k":"en.w.cat","x":"mc","g":2,"r":false,"b":0,"t":1}""")
+            .m,
+    )
 }

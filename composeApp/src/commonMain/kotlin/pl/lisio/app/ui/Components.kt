@@ -16,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -34,20 +36,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
-import pl.lisio.app.resources.Res
-import pl.lisio.app.resources.cd_listen
-import pl.lisio.app.resources.cd_strength
-import pl.lisio.app.resources.cd_listen_slow
-import pl.lisio.app.resources.listen_slow
 import pl.lisio.app.logic.RichBlock
 import pl.lisio.app.logic.Span
 import pl.lisio.app.logic.parseRich
+import pl.lisio.app.resources.Res
+import pl.lisio.app.resources.cd_listen
+import pl.lisio.app.resources.cd_listen_slow
+import pl.lisio.app.resources.cd_strength
+import pl.lisio.app.resources.listen_slow
 
 /** Text size for places that cannot grow (a ring, the bottom navigation): follows the system font size only up to [max]. */
 @Composable
@@ -75,10 +75,19 @@ fun Btn3D(
     Box(modifier.padding(top = 4.dp - drop)) {
         Box(Modifier.matchParentSize().padding(top = drop).clip(RoundedCornerShape(16.dp)).background(sh))
         Box(
-            Modifier.fillMaxWidth().padding(bottom = drop).clip(RoundedCornerShape(16.dp)).background(bg)
+            Modifier
+                .fillMaxWidth()
+                .padding(bottom = drop)
+                .clip(RoundedCornerShape(16.dp))
+                .background(bg)
                 .then(if (outline != null) Modifier.border(1.dp, outline, RoundedCornerShape(16.dp)) else Modifier)
-                .clickable(interactionSource = src, indication = remember { TapIndication(null) }, enabled = enabled, role = Role.Button, onClick = onClick)
-                .padding(vertical = if (compact) 10.dp else 14.dp, horizontal = if (compact) 18.dp else 12.dp),
+                .clickable(
+                    interactionSource = src,
+                    indication = remember { TapIndication(null) },
+                    enabled = enabled,
+                    role = Role.Button,
+                    onClick = onClick,
+                ).padding(vertical = if (compact) 10.dp else 14.dp, horizontal = if (compact) 18.dp else 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(text, color = tc, fontWeight = FontWeight.Black, fontSize = if (compact) 16.sp else 17.sp, textAlign = TextAlign.Center)
@@ -92,7 +101,8 @@ fun GhostBtn(text: String, modifier: Modifier = Modifier, onClick: () -> kotlin.
 
 /**
  * Bordered card button (answer options, tiles). For screen readers (#187) [selected] is null for a card that is not one of the
- * options to choose from, and [action] says what a tap does. "Right" and "wrong" come from [OptionMark]: as a state of the card both would be read out before the result.
+ * options to choose from, and [action] says what a tap does. "Right" and "wrong" come from [OptionMark]: as a state of the card both would
+ * be read out before the result.
  */
 @Composable
 fun OptionCard(
@@ -113,8 +123,17 @@ fun OptionCard(
         else -> C.Line to C.Surface
     }
     val shape = RoundedCornerShape(radius)
-    val spoken = if (state == OptState.Gone) Modifier.clearAndSetSemantics {} else Modifier.semantics(mergeDescendants = true) {
-        if (selected != null) { role = Role.RadioButton; this.selected = selected } else if (onClick != null) role = Role.Button
+    val spoken = if (state == OptState.Gone) {
+        Modifier.clearAndSetSemantics {}
+    } else {
+        Modifier.semantics(mergeDescendants = true) {
+            if (selected != null) {
+                role = Role.RadioButton
+                this.selected = selected
+            } else if (onClick != null) {
+                role = Role.Button
+            }
+        }
     }
     Box(
         modifier
@@ -123,7 +142,13 @@ fun OptionCard(
             .clip(shape)
             .background(bg)
             .border(line, border, shape)
-            .then(if (onClick != null && state != OptState.Gone) Modifier.clickable(onClickLabel = action, onClick = onClick) else Modifier),
+            .then(
+                if (onClick != null && state != OptState.Gone) {
+                    Modifier.clickable(onClickLabel = action, onClick = onClick)
+                } else {
+                    Modifier
+                },
+            ),
         content = content,
     )
 }
@@ -134,14 +159,30 @@ enum class OptState { Normal, Right, Wrong, Gone }
 @Composable
 fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, color: Color = C.OkText, height: Dp = 16.dp, name: String? = null) {
     val done = fraction.coerceIn(0f, 1f)
-    val spoken = if (name == null) Modifier else Modifier.semantics { contentDescription = name; progressBarRangeInfo = ProgressBarRangeInfo(done, 0f..1f) }
+    val spoken = if (name == null) {
+        Modifier
+    } else {
+        Modifier.semantics {
+            contentDescription = name
+            progressBarRangeInfo = ProgressBarRangeInfo(done, 0f..1f)
+        }
+    }
     Box(modifier.height(height).then(spoken).clip(RoundedCornerShape(99.dp)).background(C.Line)) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(done).clip(RoundedCornerShape(99.dp)).background(color))
     }
 }
 
-/** How well something is remembered: 1 = has to be repeated, 2 = fading, 3 = good, 4 = strong. At least 3:1 against a card, tested in ThemeContrastTest. */
-fun strengthColor(level: Int, colors: LisColors): Color = when (level) { 1 -> colors.primaryText; 2 -> colors.goldDeep; 3 -> colors.blueText; 4 -> colors.okText; else -> colors.line }
+/**
+ * How well something is remembered: 1 = has to be repeated, 2 = fading, 3 = good, 4 = strong. At least 3:1 against a
+ * card, tested in ThemeContrastTest.
+ */
+fun strengthColor(level: Int, colors: LisColors): Color = when (level) {
+    1 -> colors.primaryText;
+    2 -> colors.goldDeep;
+    3 -> colors.blueText;
+    4 -> colors.okText;
+    else -> colors.line
+}
 
 @Composable
 fun strengthColor(level: Int): Color = strengthColor(level, LocalLisColors.current)
@@ -149,7 +190,11 @@ fun strengthColor(level: Int): Color = strengthColor(level, LocalLisColors.curre
 @Composable
 fun StrengthBars(level: Int) {
     val description = stringResource(Res.string.cd_strength, level)
-    Row(Modifier.semantics { contentDescription = description }, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Row(
+        Modifier.semantics { contentDescription = description },
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
         listOf(5, 8, 12, 16).forEachIndexed { i, h ->
             Box(Modifier.width(5.dp).height(h.dp).clip(RoundedCornerShape(2.dp)).background(strengthColor(if (i < level) level else 0)))
         }
@@ -165,8 +210,23 @@ fun Tag(text: String, color: Color = C.PrimaryText, modifier: Modifier = Modifie
 /** Heading of a screen or a task. [spoken] = what a screen reader says instead; [start] = the task begins here, see [taskStart]. */
 @Composable
 fun Title(text: String, modifier: Modifier = Modifier, spoken: AnnotatedString? = null, start: Boolean = true) {
-    val words = if (spoken == null) Modifier.asHeading() else Modifier.clearAndSetSemantics { heading(); this.text = spoken }
-    Text(text, modifier = modifier.then(if (start) Modifier.taskStart() else Modifier).then(words).padding(top = 4.dp, bottom = 16.dp), autoSize = WholeWords(26.sp), fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Text, lineHeight = 31.sp)
+    val words = if (spoken == null) {
+        Modifier.asHeading()
+    } else {
+        Modifier.clearAndSetSemantics {
+            heading()
+            this.text = spoken
+        }
+    }
+    Text(
+        text,
+        modifier = modifier.then(if (start) Modifier.taskStart() else Modifier).then(words).padding(top = 4.dp, bottom = 16.dp),
+        autoSize = WholeWords(26.sp),
+        fontSize = 26.sp,
+        fontWeight = FontWeight.Black,
+        color = C.Text,
+        lineHeight = 31.sp,
+    )
 }
 
 fun spansToAnnotated(spans: List<Span>, boldColor: Color): AnnotatedString = buildAnnotatedString {
@@ -186,12 +246,33 @@ fun RichText(html: String, fontSize: Int = 16, boldColor: Color = C.PrimaryDeep)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         parseRich(html).forEach { b ->
             when (b) {
-                is RichBlock.Text -> Text(spansToAnnotated(b.spans, boldColor), autoSize = WholeWords(fontSize.sp), fontSize = fontSize.sp, lineHeight = (fontSize * 1.55).sp, color = C.Text, fontWeight = FontWeight.SemiBold)
-                is RichBlock.Table -> Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(2.dp, C.Line, RoundedCornerShape(12.dp))) {
+                is RichBlock.Text -> Text(
+                    spansToAnnotated(b.spans, boldColor),
+                    autoSize = WholeWords(fontSize.sp),
+                    fontSize = fontSize.sp,
+                    lineHeight = (fontSize * 1.55).sp,
+                    color = C.Text,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                is RichBlock.Table -> Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(2.dp, C.Line, RoundedCornerShape(12.dp)),
+                ) {
                     b.rows.forEachIndexed { ri, row ->
-                        Row(Modifier.fillMaxWidth().background(if (ri % 2 == 0) C.Soft else C.Surface).padding(horizontal = 8.dp, vertical = 7.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth().background(if (ri % 2 == 0) C.Soft else C.Surface).padding(
+                                horizontal = 8.dp,
+                                vertical = 7.dp,
+                            ),
+                        ) {
                             row.forEach { cell ->
-                                Text(spansToAnnotated(cell, boldColor), Modifier.weight(1f), autoSize = WholeWords((fontSize - 1).sp), fontSize = (fontSize - 1).sp, color = C.Text, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    spansToAnnotated(cell, boldColor),
+                                    Modifier.weight(1f),
+                                    autoSize = WholeWords((fontSize - 1).sp),
+                                    fontSize = (fontSize - 1).sp,
+                                    color = C.Text,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
                             }
                         }
                     }
@@ -202,7 +283,12 @@ fun RichText(html: String, fontSize: Int = 16, boldColor: Color = C.PrimaryDeep)
 }
 
 @Composable
-fun SpeakerButton(size: Dp = 52.dp, icon: ImageVector = LisIcons.Speaker, description: String = stringResource(Res.string.cd_listen), onClick: () -> kotlin.Unit) {
+fun SpeakerButton(
+    size: Dp = 52.dp,
+    icon: ImageVector = LisIcons.Speaker,
+    description: String = stringResource(Res.string.cd_listen),
+    onClick: () -> kotlin.Unit,
+) {
     Box(
         Modifier.size(size).clip(CircleShape).background(C.Ok).clickable(onClickLabel = description, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -214,16 +300,28 @@ fun SpeakerButton(size: Dp = 52.dp, icon: ImageVector = LisIcons.Speaker, descri
 fun SlowButton(onClick: () -> kotlin.Unit) {
     val description = stringResource(Res.string.cd_listen_slow)
     Box(
-        Modifier.size(62.dp).clip(CircleShape).background(C.OkLight).clickable(onClickLabel = description, role = Role.Button, onClick = onClick).semantics { contentDescription = description },
+        Modifier
+            .size(62.dp)
+            .clip(CircleShape)
+            .background(C.OkLight)
+            .clickable(onClickLabel = description, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
-    ) { Text(stringResource(Res.string.listen_slow), color = C.OkDeep, fontWeight = FontWeight.Black, fontSize = fixedSp(17f), maxLines = 1) }
+    ) {
+        Text(stringResource(Res.string.listen_slow), color = C.OkDeep, fontWeight = FontWeight.Black, fontSize = fixedSp(17f), maxLines = 1)
+    }
 }
 
 /** Icon-only button with an accessible label (close, previous / next). */
 @Composable
 fun IconAction(icon: ImageVector, description: String, tint: Color = C.Muted, enabled: Boolean = true, onClick: () -> kotlin.Unit) {
     Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, onClickLabel = description, role = Role.Button, onClick = onClick),
+        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).clickable(
+            enabled = enabled,
+            onClickLabel = description,
+            role = Role.Button,
+            onClick = onClick,
+        ),
         contentAlignment = Alignment.Center,
     ) { LisIcon(icon, if (enabled) tint else C.Line, 24.dp, description) }
 }
@@ -235,7 +333,12 @@ fun FoxBubble(text: String) {
             Fox(52.dp)
             Spacer(Modifier.width(8.dp))
         }
-        Box(Modifier.clip(RoundedCornerShape(18.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
+        Box(
+            Modifier.clip(RoundedCornerShape(18.dp)).background(C.Surface).border(1.dp, C.Line, RoundedCornerShape(18.dp)).padding(
+                horizontal = 14.dp,
+                vertical = 12.dp,
+            ),
+        ) {
             Text(text, fontWeight = FontWeight.ExtraBold, autoSize = WholeWords(18.sp), fontSize = 18.sp, color = C.Text)
         }
     }
@@ -245,7 +348,14 @@ fun FoxBubble(text: String) {
 @Composable
 fun Pill(text: String, bg: Color, fg: Color = Color.White, small: Boolean = false) {
     Box(Modifier.clip(CircleShape).background(bg).padding(horizontal = if (small) 6.dp else 9.dp, vertical = if (small) 1.dp else 3.dp)) {
-        Text(text, color = fg, fontSize = if (small) fixedSp(11f, max = 1f) else 13.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
+        Text(
+            text,
+            color = fg,
+            fontSize = if (small) fixedSp(11f, max = 1f) else 13.sp,
+            fontWeight = FontWeight.Black,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
 
@@ -253,7 +363,12 @@ fun Pill(text: String, bg: Color, fg: Color = Color.White, small: Boolean = fals
 fun SectionCard(modifier: Modifier = Modifier, onClick: (() -> kotlin.Unit)? = null, content: @Composable ColumnScope.() -> kotlin.Unit) {
     val shape = RoundedCornerShape(24.dp)
     Column(
-        modifier.fillMaxWidth().padding(bottom = 12.dp).clip(shape).background(C.Surface).border(1.dp, C.Line, shape)
+        modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp)
+            .clip(shape)
+            .background(C.Surface)
+            .border(1.dp, C.Line, shape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(16.dp),
         content = content,

@@ -16,9 +16,14 @@ import kotlin.test.assertTrue
 
 /** Word pictures (#102): every word has one, no file is left over, and the whole set stays small enough to ship in the app. */
 class PicturesTest {
-    private fun file(path: String) = listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first { it.exists() }
+    private fun file(path: String) = listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path")
+        .map(::File)
+        .first { it.exists() }
     private val json = Json { ignoreUnknownKeys = true }
-    private val courses = CourseCatalog.all.flatMap { it.levels }.map { json.decodeFromString(Course.serializer(), file(it.file).readText()) }
+    private val courses = CourseCatalog.all.flatMap { it.levels }.map {
+        json
+            .decodeFromString(Course.serializer(), file(it.file).readText())
+    }
     private val used = courses.flatMap { c -> c.units.flatMap { u -> u.words.map { it.img } } }.toSet()
     private val files = file("files/pics").listFiles()!!.toList()
 
@@ -31,7 +36,10 @@ class PicturesTest {
     @Test fun aPictureOfASentenceNeedsTheSentenceInEveryCourse() {
         val words = courses.flatMap { c -> c.units.flatMap { it.words }.map { c.language to it } }
         val ofSentences = words.filter { (_, w) -> w.ex != null }.map { (_, w) -> w.img }.toSet()
-        assertEquals(emptyList(), words.filter { (_, w) -> w.ex == null && w.img in ofSentences }.map { (language, w) -> "$language ${w.text} (${w.img})" })
+        assertEquals(
+            emptyList(),
+            words.filter { (_, w) -> w.ex == null && w.img in ofSentences }.map { (language, w) -> "$language ${w.text} (${w.img})" },
+        )
     }
 
     @Test fun noUnusedPictures() = assertEquals(emptySet(), files.map { it.nameWithoutExtension }.toSet() - used)
@@ -55,7 +63,9 @@ class PicturesTest {
                 repeat(5) {
                     (1..2).flatMap { factory.lesson(ui, it) }.filterIsInstance<Ex.Pick>().forEach { pick ->
                         seen++
-                        pick.opts.filter { it != pick.w }.forEach { assertFalse(SimilarPictures.similar(it.img, pick.w.img), "${pick.w.text} / ${it.text}") }
+                        pick.opts.filter { it != pick.w }.forEach {
+                            assertFalse(SimilarPictures.similar(it.img, pick.w.img), "${pick.w.text} / ${it.text}")
+                        }
                     }
                 }
             }

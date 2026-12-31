@@ -27,7 +27,9 @@ class SpeedRoundTest {
     private fun session() = SpeedSession(course, words.map { it.id }, Random(1)).also { it.started = true }
 
     /** Lets the shown answer pass. */
-    private fun SpeedSession.waitForNext() { repeat(20) { if (chosen != null) tick(100) } }
+    private fun SpeedSession.waitForNext() {
+        repeat(20) { if (chosen != null) tick(100) }
+    }
 
     @Test fun onlyKnownWords() {
         var st = AppState()
@@ -42,7 +44,10 @@ class SpeedRoundTest {
 
     @Test fun rightAnswersCountAndAMistakeEndsTheStreak() {
         val s = session()
-        repeat(3) { assertEquals(true, s.pick(s.question.right)); s.waitForNext() }
+        repeat(3) {
+            assertEquals(true, s.pick(s.question.right))
+            s.waitForNext()
+        }
         assertEquals(3 to 3, s.right to s.streak)
         val word = s.question.word
         assertEquals(false, s.pick((s.question.right + 1) % s.question.options.size))
@@ -83,7 +88,12 @@ class SpeedRoundTest {
 
     @Test fun everyWordOnceBeforeAnyRepeats() {
         val s = session()
-        val asked = List(words.size * 3) { s.question.word.id.also { s.pick(s.question.right); s.waitForNext() } }
+        val asked = List(words.size * 3) {
+            s.question.word.id.also {
+                s.pick(s.question.right)
+                s.waitForNext()
+            }
+        }
         asked.chunked(words.size).forEach { assertEquals(words.size, it.toSet().size) }
         asked.zipWithNext().forEach { (a, b) -> assertNotEquals(a, b, "the same word twice in a row") }
     }
@@ -123,7 +133,11 @@ class SpeedRoundTest {
         st = st.withProgress { copy(speedBest = 17) }
         val loaded = Json.decodeFromString(AppState.serializer(), StateStorage.encode(st))
         assertEquals(17, loaded.progress.speedBest)
-        assertEquals(0, Json.decodeFromString(CourseProgress.serializer(), """{"level":"A1"}""").speedBest, "progress saved by an older version")
+        assertEquals(
+            0,
+            Json.decodeFromString(CourseProgress.serializer(), """{"level":"A1"}""").speedBest,
+            "progress saved by an older version",
+        )
         val spanish = loaded.copy(course = "es")
         assertEquals(0, spanish.progress.speedBest)
     }

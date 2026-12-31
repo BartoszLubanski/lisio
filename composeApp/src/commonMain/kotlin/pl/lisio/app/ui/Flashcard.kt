@@ -1,6 +1,5 @@
 package pl.lisio.app.ui
 
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -32,24 +32,65 @@ import pl.lisio.app.resources.*
 internal fun FlashEx(app: AppController, lc: LessonController, ex: Ex.Flash, footer: FooterState) {
     val turned = lc.turned
     val example = remember(ex) { WordInfo.examples(app.known, ex.ui, ex.w.text, max = 1).firstOrNull() }
-    Title(stringResource(if (turned) Res.string.flash_rate_title else Res.string.flash_title, LanguageNames.adverb(app.courseInfo.language)))
+    Title(
+        stringResource(if (turned) Res.string.flash_rate_title else Res.string.flash_title, LanguageNames.adverb(app.courseInfo.language)),
+    )
     OptionCard(Modifier.fillMaxWidth(), radius = 24.dp, onClick = if (turned) null else lc::turnCard) {
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             // the answer matters more than the picture when they do not fit together above the ratings
             val cramped = turned && LocalExerciseHeight.current / LocalDensity.current.fontScale < 380.dp
-            if (ex.w.img.isNotEmpty() && !cramped) WordPicture(ex.w.img, Modifier.size(if (turned) 120.dp else 180.dp), corner = 18.dp, debug = app.platform.debugBuild)
-            Text(ex.w.translation, Modifier.padding(top = if (cramped) 0.dp else 12.dp), color = if (turned) C.Muted else C.Text, fontSize = if (turned) 18.sp else 26.sp, lineHeight = if (turned) 23.sp else 32.sp,
-                fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+            if (ex.w.img.isNotEmpty() && !cramped) {
+                WordPicture(ex.w.img, Modifier.size(if (turned) 120.dp else 180.dp), corner = 18.dp, debug = app.platform.debugBuild)
+            }
+            Text(
+                ex.w.translation,
+                Modifier.padding(top = if (cramped) 0.dp else 12.dp),
+                color = if (turned) C.Muted else C.Text,
+                fontSize = if (turned) 18.sp else 26.sp,
+                lineHeight = if (turned) 23.sp else 32.sp,
+                fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Center,
+            )
             if (turned) {
                 Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     SayButton(app, ex.w.text)
-                    Text(foreign(ex.w.text), Modifier.padding(start = 12.dp), autoSize = WholeWords(28.sp), fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Black)
+                    Text(
+                        foreign(ex.w.text),
+                        Modifier.padding(start = 12.dp),
+                        autoSize = WholeWords(28.sp),
+                        fontSize = 28.sp,
+                        lineHeight = 34.sp,
+                        fontWeight = FontWeight.Black,
+                    )
                 }
-                if (ex.w.alts.isNotEmpty()) Text(stringResource(Res.string.flash_also, ex.w.alts.joinToString(", ")), Modifier.padding(top = 4.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center)
+                if (ex.w.alts.isNotEmpty()) {
+                    Text(
+                        stringResource(Res.string.flash_also, ex.w.alts.joinToString(", ")),
+                        Modifier.padding(top = 4.dp),
+                        color = C.Muted,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 if (example != null) {
                     Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(1.dp).background(C.Line))
-                    Text(foreign(example.text), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
-                    Text(example.translation, Modifier.padding(top = 2.dp), color = C.Muted, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
+                    Text(
+                        foreign(example.text),
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 17.sp,
+                        lineHeight = 22.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        example.translation,
+                        Modifier.padding(top = 2.dp),
+                        color = C.Muted,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        lineHeight = 20.sp,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }
@@ -95,7 +136,9 @@ private fun Ratings(ratings: List<Flashcards.Rating>, onRate: (Grade) -> kotlin.
                             Grade.GOOD -> C.OkLight to C.OkDeep
                             Grade.EASY -> C.BlueLight to C.BlueDeep
                         }
-                        RatingButton(stringResource(r.grade.label), comesBack(r.delay), bg, fg, Modifier.weight(1f).fillMaxHeight()) { onRate(r.grade) }
+                        RatingButton(stringResource(r.grade.label), comesBack(r.delay), bg, fg, Modifier.weight(1f).fillMaxHeight()) {
+                            onRate(r.grade)
+                        }
                     }
                 }
             }
@@ -106,9 +149,15 @@ private fun Ratings(ratings: List<Flashcards.Rating>, onRate: (Grade) -> kotlin.
 @Composable
 private fun RatingButton(label: String, sub: String, bg: Color, fg: Color, modifier: Modifier, onClick: () -> kotlin.Unit) {
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(bg).border(1.dp, fg.copy(alpha = 0.35f), RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 56.dp).padding(horizontal = 4.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+        modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(bg)
+            .border(1.dp, fg.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(label, color = fg, fontWeight = FontWeight.Black, fontSize = 16.sp, textAlign = TextAlign.Center)
         Text(sub, color = fg, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 15.sp, textAlign = TextAlign.Center)
@@ -118,7 +167,12 @@ private fun RatingButton(label: String, sub: String, bg: Color, fg: Color, modif
 /** What the learner answered the last time; neutral, because the app may not know every correct sentence. */
 @Composable
 internal fun EarlierMistakeNote(app: AppController, m: EarlierMistake) {
-    Column(Modifier.padding(bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.Soft).padding(horizontal = 14.dp, vertical = 10.dp)) {
+    Column(
+        Modifier.padding(bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.Soft).padding(
+            horizontal = 14.dp,
+            vertical = 10.dp,
+        ),
+    ) {
         m.answer?.let {
             val label = when (val days = app.store.daysAgo(m.time)) {
                 0 -> stringResource(Res.string.earlier_today)
@@ -128,6 +182,14 @@ internal fun EarlierMistakeNote(app: AppController, m: EarlierMistake) {
             Text(label, color = C.Muted, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
             Text(it, fontWeight = FontWeight.Black, fontSize = 16.sp, lineHeight = 21.sp)
         }
-        m.type?.let { Text(stringResource(Res.string.earlier_type, stringResource(it.title)), color = C.BadText, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 19.sp) }
+        m.type?.let {
+            Text(
+                stringResource(Res.string.earlier_type, stringResource(it.title)),
+                color = C.BadText,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 14.sp,
+                lineHeight = 19.sp,
+            )
+        }
     }
 }

@@ -31,14 +31,28 @@ class PolishScreensTest : ScreenShots() {
     private fun polishApp(): AppController {
         val services = FakeServices()
         val store = Store(services).apply { update { it.copy(onboarded = true, course = "pl-en") } }
-        return AppController(services, store, CourseInfo("pl", listOf(LevelFile("A1", "files/pl-en-a1.json")), from = "en"), course.copy(language = "pl", from = "en"))
+        return AppController(
+            services,
+            store,
+            CourseInfo("pl", listOf(LevelFile("A1", "files/pl-en-a1.json")), from = "en"),
+            course.copy(language = "pl", from = "en"),
+        )
     }
 
     private val SemanticsNode.words: String
-        get() = (config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }).joinToString(" ")
+        get() = (
+            config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() +
+                config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+            ).joinToString(
+            " ",
+        )
 
     private var frame = 0L
-    private fun TestScene.settle() = (1..25).map { Thread.sleep(5); render(++frame * 60_000_000L) }.last()
+    private fun TestScene.settle() = (1..25)
+        .map {
+            Thread.sleep(5)
+            render(++frame * 60_000_000L)
+        }.last()
     private fun TestScene.tap(words: String) {
         val node = spoken().first { it.words == words && it.config.contains(SemanticsActions.OnClick) }
         assertTrue(assertNotNull(node.config[SemanticsActions.OnClick].action)())
@@ -57,9 +71,13 @@ class PolishScreensTest : ScreenShots() {
                 assertEquals(PolishProfile.typingExtras, keys.joinToString("") { it.words }, "$width dp")
                 keys.forEach { k ->
                     val b = k.boundsInRoot
-                    assertTrue(b.left >= 0 && b.right <= width && b.width >= 24 && b.height >= 40, "${k.words} on $width dp, font $font: $b")
+                    assertTrue(
+                        b.left >= 0 && b.right <= width && b.width >= 24 && b.height >= 40,
+                        "${k.words} on $width dp, font $font: $b",
+                    )
                 }
-                scene.tap("ś"); scene.tap("ż")
+                scene.tap("ś")
+                scene.tap("ż")
                 assertEquals("śż", scene.typed())
                 File(out, "polish-letters-$width-$font.png").writeBytes(assertNotNull(scene.settle().encodeToData()).bytes)
             }
@@ -69,7 +87,11 @@ class PolishScreensTest : ScreenShots() {
     private fun build(vararg words: String, check: (TestScene, LessonController) -> kotlin.Unit) {
         val a = polishApp()
         val toks = tokens(home.text, PolishProfile)
-        val lc = LessonController(a, listOf(Ex.Build(0, home, toks, toks + "kot", listen = false, key = home.id, tag = null)), LessonMode.Lesson(0, 1, replay = false))
+        val lc = LessonController(
+            a,
+            listOf(Ex.Build(0, home, toks, toks + "kot", listen = false, key = home.id, tag = null)),
+            LessonMode.Lesson(0, 1, replay = false),
+        )
         TestScene(360, 780) { LisTheme { WindowFrame { LessonScreen(a, lc) } } }.use { scene ->
             scene.settle()
             words.forEach { scene.tap(it) }

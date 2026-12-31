@@ -18,11 +18,16 @@ class CourseCatalogTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun resource(path: String): File =
-        listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first { it.exists() }
+        listOf("src/commonMain/composeResources/$path", "composeApp/src/commonMain/composeResources/$path").map(::File).first {
+            it.exists()
+        }
 
     @Test fun everyCourseHasLanguageNamesAndAProfile() {
         CourseCatalog.all.forEach { info ->
-            assertTrue(info.language in pl.lisio.app.ui.LanguageNames.codes, "${info.id}: add lang_${info.language}_* strings to LanguageNames")
+            assertTrue(
+                info.language in pl.lisio.app.ui.LanguageNames.codes,
+                "${info.id}: add lang_${info.language}_* strings to LanguageNames",
+            )
             assertTrue(info.from in pl.lisio.app.ui.LanguageNames.codes, "${info.id}: add lang_${info.from}_* strings to LanguageNames")
             assertTrue(setOf(info.language, info.from).all { it in Flags.codes }, "${info.id}: draw the flags of both languages in Flags")
             assertEquals(info.language, pl.lisio.app.logic.LanguageProfiles.of(info.language).code, "${info.id}: add a LanguageProfile")

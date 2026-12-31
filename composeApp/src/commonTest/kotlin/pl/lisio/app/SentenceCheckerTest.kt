@@ -12,7 +12,9 @@ import kotlin.test.assertTrue
 class SentenceCheckerTest {
     private val base = EngineV2Test.testCourse(1)
     private val extra = listOf("She works in a bank.", "I work here.", "I went home, then I want tea.", "Where were you?")
-    private val english = SentenceChecker(base.copy(units = base.units.map { u -> u.copy(sent = u.sent + extra.map { Sentence(it, "x") }) }))
+    private val english = SentenceChecker(
+        base.copy(units = base.units.map { u -> u.copy(sent = u.sent + extra.map { Sentence(it, "x") }) }),
+    )
     private val spanish = SentenceChecker(base.copy(language = "es"))
     private fun en(model: String, answer: String, vararg alts: String) = english.check(answer, Sentence(model, "x", alts = alts.toList()))
     private fun es(model: String, answer: String, vararg alts: String) = spanish.check(answer, Sentence(model, "x", alts = alts.toList()))

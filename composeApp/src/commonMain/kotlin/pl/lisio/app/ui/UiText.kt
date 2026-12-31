@@ -17,6 +17,7 @@ import pl.lisio.app.resources.app_language
 sealed interface UiText {
     data class Res(val res: StringResource, val args: List<Any> = emptyList()) : UiText
     data class Plural(val res: StringArrayResource, val quantity: Int, val args: List<Any> = listOf(quantity)) : UiText
+
     /** Content that is not a UI string (course content, AI replies, error messages). */
     data class Raw(val text: String) : UiText
 }
@@ -44,6 +45,7 @@ private val ARGUMENT = Regex("""%(\d+)\$[ds]""")
  */
 @Composable
 fun counted(forms: StringArrayResource, quantity: Int, vararg args: Any): String {
-    val text = stringArrayResource(forms).getOrNull(pluralIndex(stringResource(Res.string.app_language), quantity)) ?: return "" // still loading
+    // still loading
+    val text = stringArrayResource(forms).getOrNull(pluralIndex(stringResource(Res.string.app_language), quantity)) ?: return ""
     return ARGUMENT.replace(text) { args[it.groupValues[1].toInt() - 1].toString() }
 }

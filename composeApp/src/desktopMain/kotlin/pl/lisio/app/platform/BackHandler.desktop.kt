@@ -9,11 +9,18 @@ import androidx.compose.runtime.rememberUpdatedState
 internal object DesktopBack {
     private val handlers = mutableListOf<() -> Unit>()
 
-    fun register(handler: () -> Unit) { handlers += handler }
-    fun unregister(handler: () -> Unit) { handlers -= handler }
+    fun register(handler: () -> Unit) {
+        handlers += handler
+    }
+    fun unregister(handler: () -> Unit) {
+        handlers -= handler
+    }
 
     /** Returns true when a handler consumed the key. */
-    fun dispatch(): Boolean = handlers.lastOrNull()?.let { it(); true } ?: false
+    fun dispatch(): Boolean = handlers.lastOrNull()?.let {
+        it()
+        true
+    } ?: false
 }
 
 /** Desktop: Esc acts as the back button (see `main.kt`). */

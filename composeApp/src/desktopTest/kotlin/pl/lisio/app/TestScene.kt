@@ -41,7 +41,9 @@ class TestScene(width: Int, height: Int, density: Density = Density(1f), content
     private val language = Locale.getDefault()
     private val tasks = ConcurrentLinkedQueue<Runnable>()
     private val nextFrame = object : CoroutineDispatcher() {
-        override fun dispatch(context: CoroutineContext, block: Runnable) { tasks += block }
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            tasks += block
+        }
     }
     private val scene = onMainThread { ImageComposeScene(width, height, density, coroutineContext = nextFrame, content = content) }
 

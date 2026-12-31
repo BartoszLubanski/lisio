@@ -11,7 +11,9 @@ import java.nio.file.StandardOpenOption
  * The system takes the lock back when the process ends, also after a crash; the empty file stays.
  */
 class InstanceLock private constructor(private val channel: FileChannel?) : AutoCloseable {
-    override fun close() { channel?.close() }
+    override fun close() {
+        channel?.close()
+    }
 
     companion object {
         /** Null when another Lisio uses [dir]. Where files cannot be locked at all, the app starts without the protection. */

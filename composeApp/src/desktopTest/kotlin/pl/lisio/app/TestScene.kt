@@ -47,9 +47,17 @@ class TestScene(width: Int, height: Int, density: Density = Density(1f), content
     }
     private val scene = onMainThread { ImageComposeScene(width, height, density, coroutineContext = nextFrame, content = content) }
 
+    /**
+     * The newest frame. Its pixels lie outside the memory of Java, up to 13 MB each, so garbage collection does not see them in time:
+     * before they were freed here, one test process grew to almost 6 GB, and GitHub shut the machine down (#138).
+     */
+    private var frame: Image? = null
+
+    /** The picture is good until the next call. */
     fun render(nanoTime: Long = 0): Image = onMainThread {
         while (true) (tasks.poll() ?: break).run()
-        scene.render(nanoTime)
+        frame?.close()
+        scene.render(nanoTime).also { frame = it }
     }
 
     fun click(at: Offset) = onMainThread {
@@ -72,7 +80,10 @@ class TestScene(width: Int, height: Int, density: Density = Density(1f), content
     }
 
     override fun close() {
-        onMainThread { scene.close() }
+        onMainThread {
+            frame?.close()
+            scene.close()
+        }
         Locale.setDefault(language)
     }
 }

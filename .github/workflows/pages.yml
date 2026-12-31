@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 jobs:
-  # On a machine of its own: right after the production build the tests were cut off, because GitHub shut the machine down.
+  # On a machine of its own: the tests and the production build both need much memory.
   coverage:
     name: Test coverage of the domain
     runs-on: ubuntu-latest
@@ -38,6 +38,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
+
+      - name: Compile
+        run: ./gradlew :composeApp:desktopTestClasses --stacktrace
+
+      # The compilers keep several GB for the next build. The tests need them: a machine without memory is shut down by GitHub.
+      - name: Free the memory of the compilers
+        run: ./gradlew --stop && (pkill -f KotlinCompileDaemon || true)
 
       - name: Report and badge
         run: |

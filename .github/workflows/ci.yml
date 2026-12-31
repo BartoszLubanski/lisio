@@ -94,6 +94,13 @@ jobs:
         with:
           cache-provider: basic
 
+      - name: Compile
+        run: ./gradlew :composeApp:desktopTestClasses --stacktrace
+
+      # The compilers keep several GB for the next build. The tests need them: a machine without memory is shut down by GitHub.
+      - name: Free the memory of the compilers
+        run: ./gradlew --stop && (pkill -f KotlinCompileDaemon || true)
+
       # The tests, the report and the lower limit for the domain (composeApp/build.gradle.kts). --continue: the report comes also below the limit.
       - name: Desktop tests with coverage
         run: ./gradlew :composeApp:koverVerifyDomain :composeApp:koverXmlReportDesktop :composeApp:koverHtmlReportDesktop --continue --stacktrace

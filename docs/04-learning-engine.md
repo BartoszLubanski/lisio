@@ -74,14 +74,14 @@ first time introduces its words also when the learner has met them in a later le
 
 - The numbers are saved with the progress, so they never change and do not give the order: the path is 0–3, 6, 4, 5, 7, 8, 9.
 - **Nothing waits for steps 6–9.** The next unit, the mastery check and the end of the level need only the six lessons. A learner who has gone further is not called back
-  to units that got their new steps later (`AppController.firstOpen`), but can open them at any time.
+  to units that got their new steps later (`CoursePath.next`), but can open them at any time.
 - In the text a tapped sentence is read aloud and translated. After an answer the sentence with the answer is marked. Mistakes cost no hearts.
 - A written answer is judged like in situations (`FreeAnswer`), and the model answer always stands next to it. The app does not grade the learner's own text: it says what it
   found, what is missing and which phrases are surely wrong, and leaves the rest to the learner. The text stays on the device.
 
-Unlocking: lessons unlock in order (`AppController.available`), unless **test mode** is on (`unlockAll`, a switch in the profile). It is on from the start only in debug builds (#236).
+Unlocking: lessons unlock in order (`CoursePath.available`), unless **test mode** is on (`unlockAll`, a switch in the profile). It is on from the start only in debug builds (#236).
 A state saved without the field means "on", so nobody who learned before loses access to a lesson.
-In test mode the next step goes on from the lesson chosen last (`AppController.firstOpen`), and the planner leads only through lessons: reviews do not come in between,
+In test mode the next step goes on from the lesson chosen last (`CoursePath.next`), and the planner leads only through lessons: reviews do not come in between,
 they wait in the side panel of wide windows and in Practice (#293).
 
 ## 3. Step types (`Ex`)

@@ -9,8 +9,11 @@ import pl.lisio.app.data.AppState
 import pl.lisio.app.data.DayStat
 import pl.lisio.app.data.Mem
 import pl.lisio.app.logic.Achievements
+import pl.lisio.app.logic.Memory
 import pl.lisio.app.logic.Skill
+import pl.lisio.app.logic.UnitSteps
 import pl.lisio.app.ui.AchievementsViewModel
+import pl.lisio.app.ui.CourseMapViewModel
 import pl.lisio.app.ui.Navigator
 import pl.lisio.app.ui.Screen
 import pl.lisio.app.ui.StatsViewModel
@@ -89,6 +92,20 @@ class ViewModelsTest : ScreenShots() {
         assertEquals(Triple(2, 4, 5), memory?.let { Triple(it.days, it.right, it.answers) })
         assertEquals(Skill.entries.toSet(), memory?.skills?.keys)
         assertTrue(state.strength > 0)
+    }
+
+    @Test fun theCourseMapFollowsThePath() {
+        val course = wordCourse(3)
+        progress.value = AppState(unlockAll = false)
+        val model = CourseMapViewModel(progress, course, chosen = { null })
+        val new = model.state.value
+        assertEquals(listOf(1, null, null), new.units.map { it.now })
+        assertEquals(listOf(false, true, true), new.units.map { it.locked })
+
+        val lessons = (0 until UnitSteps.LESSONS).map { Memory.lessonKey(course, 0, it) }.toSet()
+        val state = model.state.after({ progress.value = AppState(unlockAll = false, done = lessons) }) { it.unitsDone == 1 }
+        assertEquals(listOf(null, 1, null), state.units.map { it.now })
+        assertEquals(listOf(false, false, true), state.units.map { it.locked })
     }
 
     /** A ViewModel lives as long as its screen is on the stack. */

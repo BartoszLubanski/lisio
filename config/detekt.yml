@@ -1,15 +1,31 @@
 # Rules for the Kotlin code (#138), on top of the defaults of detekt: https://detekt.dev/docs/rules/style
-# Every rule switched off here has a reason; findings older than the check are in detekt-baseline.xml.
+# Every rule that is off or loosened has its reason here. What is older than the check and still waits is in detekt-baseline.xml.
 
 complexity:
-  # A screen is one tree of elements, so its length and branches say little.
+  # A screen is one tree of elements, so its length and branches say little. Tests tell a story or walk through a whole course.
   CyclomaticComplexMethod:
+    excludes: ["**/*Test/**"]
     ignoreAnnotated: ["Composable"]
     ignoreSimpleWhenEntries: true
   LongMethod:
+    excludes: ["**/*Test/**"]
     ignoreAnnotated: ["Composable"]
-  # Screens and the rules of the course are many small functions side by side; the size of files is watched in reviews.
+  ComplexCondition:
+    allowedConditions: 5
+  NestedBlockDepth:
+    excludes: ["**/*Test/**"]
+  # The engine and the screens are many small functions side by side; the size of files is watched in reviews.
   TooManyFunctions:
+    active: false
+
+empty-blocks:
+  # A platform without a feature does nothing there.
+  EmptyFunctionBlock:
+    ignoreOverridden: true
+
+exceptions:
+  # The network fails with another class on every platform. SwallowedException still asks to keep the cause.
+  TooGenericExceptionCaught:
     active: false
 
 naming:
@@ -31,8 +47,15 @@ style:
   # Android Studio joins more than five imports of one package, and Compose needs dozens.
   WildcardImport:
     active: false
-  # Early returns keep the rules flat.
+  # Early exits keep the rules flat.
   ReturnCount:
+    active: false
+  ThrowsCount:
+    active: false
+  LoopWithTooManyJumpStatements:
+    maxJumpCount: 3
+  # Short patterns next to replacements like "$1".
+  StringShouldBeRawString:
     active: false
 
 ktlint:

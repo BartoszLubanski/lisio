@@ -21,6 +21,7 @@ detekt {
         },
     )
     config.setFrom("config/detekt.yml")
+    baseline = file("config/detekt-baseline.xml")
     buildUponDefaultConfig = true
     parallel = true
 }

@@ -217,7 +217,7 @@ private fun BottomBar(app: AppController) {
                     Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(16.dp))
-                        .clickable(role = Role.Tab) { app.tab = t }
+                        .clickable(role = Role.Tab) { app.nav.home(t) }
                         .semantics { selected = on }
                         .padding(top = 6.dp, bottom = 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -369,7 +369,7 @@ private fun GrammarTab(app: AppController, status: Dp) {
         shown.forEach { (ui, u) ->
             row(u.id) {
                 if (q.isEmpty()) u.sec?.let { SectionDivider(it) }
-                GrammarTopic(ui, u, app.isDone(ui, 0)) { app.screen = Screen.Reader(ui) }
+                GrammarTopic(ui, u, app.isDone(ui, 0)) { app.nav.open(Screen.Reader(ui)) }
             }
         }
     }
@@ -530,7 +530,7 @@ private fun UnitWords(
         }
         if (expanded) {
             Spacer(Modifier.height(6.dp))
-            shown.forEach { wi -> key(wi) { WordRow(app, u.words[wi], strengths[wi]) { app.screen = Screen.WordDetail(ui, wi) } } }
+            shown.forEach { wi -> key(wi) { WordRow(app, u.words[wi], strengths[wi]) { app.nav.open(Screen.WordDetail(ui, wi)) } } }
         }
     }
 }

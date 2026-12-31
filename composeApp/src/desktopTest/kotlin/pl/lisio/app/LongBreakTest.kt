@@ -67,7 +67,7 @@ class LongBreakTest : ScreenShots() {
             shot("break-home-$theme", theme, width = Device.S24.w, height = Device.S24.h) { HomeScreen(a) }
             shot("break-home-small-$theme", theme, width = Device.SMALL.w, height = Device.SMALL.h) { HomeScreen(a) }
             device("break-home", Device.WIDE, theme) { HomeScreen(a) }
-            a.tab = Tab.Train
+            a.nav.home(Tab.Train)
             shot("break-train-$theme", theme, width = Device.S24.w, height = Device.S24.h) { HomeScreen(a) }
             a.review()
             val done = assertIs<Screen.Done>(a.screen)

@@ -100,8 +100,8 @@ class AccountScreensTest : ScreenShots() {
 
     private fun open(auth: FakeAuth, create: Boolean, test: Screen.() -> kotlin.Unit) {
         val a = app(auth = auth)
-        a.tab = Tab.Profile
-        a.screen = pl.lisio.app.ui.Screen.SignIn(create)
+        a.nav.home(Tab.Profile)
+        a.nav.start(pl.lisio.app.ui.Screen.SignIn(create))
         Screen(a).use(test)
     }
 
@@ -186,8 +186,8 @@ class AccountScreensTest : ScreenShots() {
         val auth = FakeAuth()
         val a = app(auth = auth)
         (a.platform as FakeServices).signInPage = page
-        a.tab = Tab.Profile
-        a.screen = pl.lisio.app.ui.Screen.SignIn(create = true)
+        a.nav.home(Tab.Profile)
+        a.nav.start(pl.lisio.app.ui.Screen.SignIn(create = true))
         Screen(a).use { s ->
             fun form() = page.form!!
             assertEquals("Załóż konto", form().title)
@@ -217,7 +217,7 @@ class AccountScreensTest : ScreenShots() {
             assertEquals(listOf("reset jan@example.com", "signIn jan@example.com haslo"), auth.calls)
             assertNull(page.form, "the form is gone with the screen")
 
-            a.screen = pl.lisio.app.ui.Screen.SignIn(create = false)
+            a.nav.start(pl.lisio.app.ui.Screen.SignIn(create = false))
             s.settle()
             form().onClose()
             s.settle()
@@ -231,7 +231,7 @@ class AccountScreensTest : ScreenShots() {
         val auth = FakeAuth()
         val a = app(auth = auth)
         (a.platform as FakeServices).accounts = Accounts.SIGN_IN
-        a.tab = Tab.Profile
+        a.nav.home(Tab.Profile)
         Screen(a).use { s ->
             assertTrue("Masz konto z aplikacji na telefonie?" in s)
             assertFalse("Załóż konto" in s)
@@ -264,7 +264,7 @@ class AccountScreensTest : ScreenShots() {
     @Test fun deletingAsksForThePassword() {
         val auth = FakeAuth(signedIn = true)
         val a = app(auth = auth)
-        a.tab = Tab.Profile
+        a.nav.home(Tab.Profile)
         Screen(a).use { s ->
             s.click("Usuń konto")
             s.click("Usuń konto")
@@ -320,13 +320,13 @@ class AccountScreensTest : ScreenShots() {
             services = services,
             auth = auth,
             sync = { Sync(it, services, auth, copy, CoroutineScope(Dispatchers.Unconfined)) },
-        ).also { it.tab = Tab.Profile }
+        ).also { it.nav.home(Tab.Profile) }
     }
 
     @Test fun signingInSavesTheProgress() {
         val copy = FakeCopy()
         val a = appWith(FakeAuth(), copy)
-        a.screen = pl.lisio.app.ui.Screen.SignIn(create = false)
+        a.nav.start(pl.lisio.app.ui.Screen.SignIn(create = false))
         Screen(a).use { s ->
             s.type("Adres e-mail", "ewa@example.com")
             s.type("Hasło", "haslo")
@@ -404,14 +404,14 @@ class AccountScreensTest : ScreenShots() {
 
     @Test fun withoutAProjectThereIsNoAccount() {
         val a = app()
-        a.tab = Tab.Profile
+        a.nav.home(Tab.Profile)
         Screen(a).use { assertFalse("Konto jest dobrowolne" in it) }
     }
 
     @Test fun accountOnRealDevices() {
         for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) {
-            val out = app(theme, auth = FakeAuth()).also { it.tab = Tab.Profile }
-            val inside = app(theme, auth = FakeAuth(signedIn = true)).also { it.tab = Tab.Profile }
+            val out = app(theme, auth = FakeAuth()).also { it.nav.home(Tab.Profile) }
+            val inside = app(theme, auth = FakeAuth(signedIn = true)).also { it.nav.home(Tab.Profile) }
             for (d in if (theme == ThemeMode.LIGHT) {
                 listOf(Device.SMALL, Device.S24, Device.BIG_TABLET, Device.WIDE, Device.BIG_MONITOR)
             } else {

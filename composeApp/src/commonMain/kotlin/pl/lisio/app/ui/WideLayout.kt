@@ -74,7 +74,7 @@ fun NavRail(app: AppController) {
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .background(if (on) C.PrimaryLight else C.Surface)
-                    .selectable(on, role = Role.Tab) { app.tab = t }
+                    .selectable(on, role = Role.Tab) { app.nav.home(t) }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -159,7 +159,7 @@ fun LearnSidePanel(app: AppController) {
         app.course?.let { c ->
             val total = c.units.indices.sumOf { app.steps(it).size }
             val done = c.units.indices.sumOf { app.stepsDone(it) }
-            SectionCard(onClick = { app.screen = Screen.CourseMap }) {
+            SectionCard(onClick = { app.nav.open(Screen.CourseMap) }) {
                 Row {
                     Text(
                         stringResource(Res.string.path_progress, app.st.level),

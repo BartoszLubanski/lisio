@@ -470,15 +470,14 @@ class LessonController(
         val subtitle = sub ?: plural(Res.array.done_streak, st.streak)
         val acc = if (isCheck) state.firstTry * 100 / maxOf(1, total) else state.accuracy
         if (st.sound) app.platform.beep(true)
-        app.screen = Screen.Done(
-            LessonResult(
-                title, subtitle, rewards.xp, acc, secs, cando, candoConfirmed, placement, kind,
-                tasks = total, firstTry = state.firstTry, goalHit = rewards.goalHit, courseDone = courseDone,
-                achievements = rewards.achievements,
-                memory = (memoryBefore to app.wordStrengths()).takeIf { (a, b) -> kind != ResultKind.LESSON && a != b },
-                art = ScreenArt.of(app, mode), words = queue.mapNotNull { newWord(it) }.distinct(),
-            ),
+        val result = LessonResult(
+            title, subtitle, rewards.xp, acc, secs, cando, candoConfirmed, placement, kind,
+            tasks = total, firstTry = state.firstTry, goalHit = rewards.goalHit, courseDone = courseDone,
+            achievements = rewards.achievements,
+            memory = (memoryBefore to app.wordStrengths()).takeIf { (a, b) -> kind != ResultKind.LESSON && a != b },
+            art = ScreenArt.of(app, mode), words = queue.mapNotNull { newWord(it) }.distinct(),
         )
+        app.nav.start(Screen.Done(result))
     }
 }
 

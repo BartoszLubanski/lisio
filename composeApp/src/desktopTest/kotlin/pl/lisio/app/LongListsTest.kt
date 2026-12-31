@@ -79,7 +79,7 @@ class LongListsTest : ScreenShots() {
     }
 
     @Test fun filtersOfWordsInAnyOrder() {
-        val a = afterSomeUnits().also { it.tab = Tab.Words }
+        val a = afterSomeUnits().also { it.nav.home(Tab.Words) }
         // the first unit on the page: the whole list, the first with fading words, the first not learned yet
         val first = mapOf(all to 0, fading to 0, new to 6)
         for (x in first.keys) {
@@ -101,7 +101,7 @@ class LongListsTest : ScreenShots() {
     }
 
     @Test fun searchOfGrammarTopics() {
-        val a = afterSomeUnits().also { it.tab = Tab.Grammar }
+        val a = afterSomeUnits().also { it.nav.home(Tab.Grammar) }
         Page(a).use { page ->
             val topic = course.units[7].gram.topic
             for (query in listOf("a", "zz", "", topic, "e", topic, "")) page.type(query)
@@ -113,7 +113,7 @@ class LongListsTest : ScreenShots() {
 
     /** Every picture takes 1 MB, so a list may hold only those near the screen. */
     @Test fun onlyWordsNearTheScreenAreBuilt() {
-        val a = app().also { it.tab = Tab.Words }
+        val a = app().also { it.nav.home(Tab.Words) }
         Page(a).use { page ->
             page.tap(new)
             val words = course.units.flatMap { it.words }.map { it.text }.toSet()
@@ -123,7 +123,7 @@ class LongListsTest : ScreenShots() {
     }
 
     @Test fun openUnitStaysOpenAfterScrolling() {
-        val a = afterSomeUnits().also { it.tab = Tab.Words }
+        val a = afterSomeUnits().also { it.nav.home(Tab.Words) }
         Page(a).use { page ->
             val unit = course.units[0]
             page.tap(unit.title)

@@ -62,8 +62,7 @@ internal fun ColumnScope.TopicCard(app: AppController, ui: Int, chosen: Int?, on
     val grammar = @Composable { m: Modifier ->
         GhostBtn(stringResource(Res.string.sheet_grammar), m) {
             onClose()
-            app.screen =
-                Screen.Reader(ui)
+            app.nav.open(Screen.Reader(ui))
         }
     }
     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
@@ -117,7 +116,7 @@ internal fun ColumnScope.TopicCard(app: AppController, ui: Int, chosen: Int?, on
         if (app.aiEnabled && u.role != null) {
             GhostBtn(stringResource(Res.string.path_chat_chip), Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 onClose()
-                app.screen = Screen.Chat(ui)
+                app.nav.open(Screen.Chat(ui))
             }
         }
     }

@@ -62,6 +62,9 @@ sealed class Screen {
 
     /** Create an account or sign in. */
     data class SignIn(val create: Boolean) : Screen()
+
+    /** A lesson, a test, a conversation or the result of one: leaving it ends it. The others are pages, and one leads to another. */
+    val isTask: Boolean get() = this is Lesson || this is Exam || this is RealLife || this is Speed || this is Done
 }
 
 enum class Tab(val icon: ImageVector, val label: StringResource) {
@@ -137,8 +140,9 @@ class AppController(
 ) {
     val ai = ClaudeClient { store.apiKey }
 
-    var screen by mutableStateOf<Screen>(Screen.Home)
-    var tab by mutableStateOf(Tab.Learn)
+    val nav = Navigator()
+    val screen: Screen get() = nav.screen
+    val tab: Tab get() = nav.tab
     var lesson by mutableStateOf<LessonController?>(null)
     var exam by mutableStateOf<ExamSession?>(null)
     var toast by mutableStateOf<UiText?>(null)
@@ -420,14 +424,14 @@ class AppController(
         val replaced = f.replaced.toList() // before the warm-up adds its own
         if (warmUp) steps = f.warmUp(ui) + steps
         lesson = LessonController(this, steps, LessonMode.Lesson(ui, l, replay = isDone(ui, l)), replaced)
-        screen = Screen.Lesson
+        nav.start(Screen.Lesson)
     }
 
     /** Mastery check of a finished unit (#119); [ui] = index in [known]. */
     fun startUnitCheck(ui: Int) {
         store.update { Mastery.open(it, known.units[ui].id, now()) }
         lesson = LessonController(this, factory().unitCheck(ui), LessonMode.Check(ui))
-        screen = Screen.Lesson
+        nav.start(Screen.Lesson)
     }
 
     /** Opens a section test ([section] = index) or the final exam of the level (null). */
@@ -439,14 +443,14 @@ class AppController(
         }
         val questions = if (section == null) Exam.final(c, rnd) else Exam.section(c, section, audioOn, rnd)
         exam = ExamSession(this, section, questions)
-        screen = Screen.Exam
+        nav.start(Screen.Exam)
     }
 
     /** The test after a topic (#290). It counts as done whatever the result is: nothing waits for it. */
     private fun startTopicTest(ui: Int) {
         val c = course ?: return
         exam = ExamSession(this, null, Exam.topic(c, ui, audioOn, rnd), topic = ui)
-        screen = Screen.Exam
+        nav.start(Screen.Exam)
     }
 
     var situation: SituationSession? = null
@@ -455,7 +459,7 @@ class AppController(
     fun startSituation(index: Int) {
         val c = course ?: return
         situation = SituationSession(c.tasks[index], ScriptedPartner(c, c.tasks[index]))
-        screen = Screen.RealLife
+        nav.start(Screen.RealLife)
     }
 
     /** The conversation reached its end; repeating it later gives less. A double tap is rewarded once. */
@@ -501,7 +505,7 @@ class AppController(
             val test = PlacementTest(c.units.size)
             val first = f.placementQuestion(test.currentUnit, test.step)
             lesson = LessonController(this, listOf(first), LessonMode.Placement(test))
-            screen = Screen.Lesson
+            nav.start(Screen.Lesson)
             return
         }
         val steps = f.session(kind)
@@ -510,7 +514,7 @@ class AppController(
             return
         }
         lesson = LessonController(this, steps, LessonMode.Session(kind))
-        screen = Screen.Lesson
+        nav.start(Screen.Lesson)
     }
 
     var speed by mutableStateOf<SpeedSession?>(null)
@@ -524,7 +528,7 @@ class AppController(
             return
         }
         speed = SpeedSession(known, SpeedRound.known(st, known), rnd)
-        screen = Screen.Speed
+        nav.start(Screen.Speed)
     }
 
     fun answerSpeedRound(s: SpeedSession, option: Int) {
@@ -549,13 +553,12 @@ class AppController(
                 .copy(sessions = it.sessions + 1)
         }
         speed = null
-        screen = Screen.Done(
-            LessonResult(
-                text(Res.string.session_speed), text(Res.string.session_speed), rewards.xp, s.right * 100 / s.answered, SpeedRound.SECONDS,
-                goalHit = rewards.goalHit, achievements = rewards.achievements, art = ScreenArt.SPEED,
-                speed = SpeedResult(s.right, s.bestStreak, before, s.missed.toList()),
-            ),
+        val result = LessonResult(
+            text(Res.string.session_speed), text(Res.string.session_speed), rewards.xp, s.right * 100 / s.answered, SpeedRound.SECONDS,
+            goalHit = rewards.goalHit, achievements = rewards.achievements, art = ScreenArt.SPEED,
+            speed = SpeedResult(s.right, s.bestStreak, before, s.missed.toList()),
         )
+        nav.start(Screen.Done(result))
     }
 
     /** The lesson, test or conversation on the screen whose answers would be lost by leaving it now. */
@@ -573,7 +576,7 @@ class AppController(
     /** The unfinished task the learner wants to leave: [LeaveSheet] asks whether to go on or to lose it. */
     val leaveQuestion: Any? get() = leaving?.takeIf { it === unfinished }
 
-    val canGoBack: Boolean get() = voiceHelp || screen != Screen.Home || tab != Tab.Learn
+    val canGoBack: Boolean get() = voiceHelp || !nav.atStart
 
     /**
      * The system back button, Esc and the close button of a task: closes the sheet on top, asks before
@@ -585,8 +588,8 @@ class AppController(
             leaveQuestion != null -> stay()
             unfinished != null -> leaving = unfinished
             screen == Screen.RealLife -> leaveSituation()
-            screen != Screen.Home -> goHome()
-            else -> tab = Tab.Learn
+            screen.isTask -> goHome()
+            else -> leavePage()
         }
     }
 
@@ -595,13 +598,25 @@ class AppController(
         leaving = null
     }
 
-    fun goHome() {
+    /** Closes a page, like a word or the statistics; on the tabs goes to the path. */
+    fun leavePage() {
+        quiet()
+        nav.back()
+        noticeSavedStreak()
+    }
+
+    private fun quiet() {
         platform.tts.stop()
         platform.stt.cancel()
+    }
+
+    /** Ends the task on the screen and shows [tab]. */
+    fun goHome(tab: Tab = this.tab) {
+        quiet()
         leaving = null
         lesson = null
         exam = null
-        screen = Screen.Home
+        nav.home(tab)
         noticeSavedStreak()
         if (sync?.status == SyncStatus.WAITING) sync.request() // a lesson that was left had held it up
     }

@@ -60,7 +60,7 @@ fun StatsScreen(app: AppController) {
     val rates = Stats.accuracyByCategory(st, since)
     val acc = pl.lisio.app.logic.Journal.accuracy(st, today, days).percent
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
-        Header(stringResource(Res.string.stats_screen_title), onBack = { app.screen = Screen.Home })
+        Header(stringResource(Res.string.stats_screen_title), onBack = { app.leavePage() })
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 20.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -355,7 +355,7 @@ fun AchievementsScreen(app: AppController) {
         Header(
             stringResource(Res.string.ach_title),
             stringResource(Res.string.ach_count, got, Achievements.all.size),
-            onBack = { app.screen = Screen.Home },
+            onBack = { app.leavePage() },
         )
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 20.dp, vertical = 8.dp),
@@ -461,7 +461,7 @@ fun AchievementUnlockedScreen(app: AppController, id: String, onContinue: () -> 
 fun ProfileLinks(app: AppController) {
     val st = app.st
     val got = Achievements.all.filter { it.id in st.achievements }
-    SectionCard(onClick = { app.screen = Screen.Achievements }) {
+    SectionCard(onClick = { app.nav.open(Screen.Achievements) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(Res.string.ach_title), fontWeight = FontWeight.Black, fontSize = 17.sp)
@@ -481,7 +481,7 @@ fun ProfileLinks(app: AppController) {
             LisIcon(LisIcons.ChevronRight, C.Muted)
         }
     }
-    SectionCard(onClick = { app.screen = Screen.Stats }) {
+    SectionCard(onClick = { app.nav.open(Screen.Stats) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(Res.string.stats_screen_title), fontWeight = FontWeight.Black, fontSize = 17.sp)

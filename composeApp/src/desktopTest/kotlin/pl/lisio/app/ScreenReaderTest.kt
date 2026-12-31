@@ -114,7 +114,7 @@ class ScreenReaderTest : ScreenShots() {
     @Test fun everythingToTapHasANameAndAKind() {
         val a = busy(ThemeMode.LIGHT)
         for (tab in Tab.entries) {
-            a.tab = tab
+            a.nav.home(tab)
             read({ Root(a) }) { scene ->
                 val tappable = scene.spoken().filter { it.clickable }
                 assertTrue(tappable.size >= 5, "$tab: ${tappable.size}")
@@ -279,7 +279,7 @@ class ScreenReaderTest : ScreenShots() {
         read({ Root(a) }) { scene ->
             fun name() = scene.spoken().mapNotNull { it[SemanticsProperties.PaneTitle] }.first()
             assertEquals("Nauka", name())
-            a.tab = Tab.Words
+            a.nav.home(Tab.Words)
             settle(scene)
             assertEquals("Słówka", name())
             a.startLesson(0, 1)

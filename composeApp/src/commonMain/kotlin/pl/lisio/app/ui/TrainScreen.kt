@@ -342,12 +342,12 @@ private fun AiCards(app: AppController, course: Course) {
         LisIcons.Chat,
         stringResource(Res.string.train_chat_title),
         stringResource(Res.string.train_chat_sub, course.units[unit].role?.title ?: course.units[unit].title),
-    ) { app.screen = Screen.Chat(unit) }
+    ) { app.nav.open(Screen.Chat(unit)) }
     AiCard(
         LisIcons.Pencil,
         stringResource(Res.string.train_write_title),
         course.units[unit].write?.p ?: stringResource(Res.string.train_write_default),
-    ) { app.screen = Screen.Write(unit) }
+    ) { app.nav.open(Screen.Write(unit)) }
     if (!app.ai.configured) {
         Text(
             stringResource(Res.string.train_ai_key_needed),

@@ -192,7 +192,7 @@ class LearningLanguageTest : ScreenShots() {
         for (d in listOf(Device.SMALL, Device.S24, Device.WIDE)) {
             device("beta-end", d, ThemeMode.LIGHT) {
                 WithLanguage("en") {
-                    a.screen = Screen.Home
+                    a.nav.home()
                     a.pathFocus = polishCourse.units.lastIndex
                     HomeScreen(a)
                 }

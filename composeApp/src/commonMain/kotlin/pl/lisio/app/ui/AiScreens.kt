@@ -48,8 +48,7 @@ fun ReaderScreen(app: AppController, ui: Int) {
     val g = u.gram
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         ScreenHeader(g.topic) {
-            app.platform.tts.stop()
-            app.screen = Screen.Home
+            app.leavePage()
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
             Tag(stringResource(Res.string.common_unit_tag, ui + 1, u.title))
@@ -201,9 +200,7 @@ fun ChatScreen(app: AppController, ui: Int) {
 
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().imePadding()) {
         ScreenHeader(u.role?.title ?: u.title) {
-            app.platform.tts.stop()
-            app.platform.stt.cancel()
-            app.screen = Screen.Home
+            app.leavePage()
         }
         if (!app.ai.configured) {
             Column(Modifier.padding(24.dp)) {
@@ -216,9 +213,7 @@ fun ChatScreen(app: AppController, ui: Int) {
                     modifier = Modifier.padding(vertical = 10.dp),
                 )
                 Btn3D(stringResource(Res.string.chat_go_to_profile), Modifier.fillMaxWidth()) {
-                    app.tab = Tab.Profile
-                    app.screen =
-                        Screen.Home
+                    app.goHome(Tab.Profile)
                 }
             }
             return@Column
@@ -311,7 +306,7 @@ fun ChatScreen(app: AppController, ui: Int) {
             }
         } else {
             Box(Modifier.padding(12.dp)) {
-                Btn3D(stringResource(Res.string.chat_done), Modifier.fillMaxWidth()) { app.screen = Screen.Home }
+                Btn3D(stringResource(Res.string.chat_done), Modifier.fillMaxWidth()) { app.leavePage() }
             }
         }
     }
@@ -368,7 +363,7 @@ fun WriteScreen(app: AppController, ui: Int) {
     var busy by remember(unitIdx) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding().imePadding()) {
-        ScreenHeader(stringResource(Res.string.write_title)) { app.screen = Screen.Home }
+        ScreenHeader(stringResource(Res.string.write_title)) { app.leavePage() }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconAction(LisIcons.ChevronLeft, stringResource(Res.string.cd_previous), C.Primary, enabled = unitIdx > 0) { unitIdx-- }

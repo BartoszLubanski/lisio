@@ -26,7 +26,7 @@ Six months later it explains **why** something is done the way it is.
 | [0004](0004-stable-content-ids.md) | Stable content item identifiers | Accepted |
 | [0005](0005-spaced-repetition-box-system.md) | Spaced repetition: a box system with a replaceable algorithm | Accepted |
 | [0006](0006-ai-proxy-server.md) | Proxy server for AI | Postponed |
-| [0007](0007-state-and-presentation.md) | State and presentation: ViewModel + StateFlow + UDF, manual DI | Proposed |
+| [0007](0007-state-and-presentation.md) | State and presentation: ViewModel + StateFlow + UDF, manual DI | Accepted |
 | [0008](0008-data-persistence.md) | Data persistence: SQLDelight + answer log | Proposed |
 | [0009](0009-learning-engine-v2.md) | Learning engine v2: answer grades, recognition cap, daily planner | Accepted |
 | [0010](0010-target-platforms.md) | Target platforms: Android, iOS, desktop and web | Accepted |

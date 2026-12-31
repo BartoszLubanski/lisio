@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Achievements
@@ -48,19 +49,21 @@ private fun Header(title: String, sub: String? = null, onBack: () -> kotlin.Unit
 
 @Composable
 fun StatsScreen(app: AppController) {
-    val st = app.st
-    val today = app.store.today()
-    var month by remember { mutableStateOf(false) }
-    val days = if (month) 30 else 7
-    val series = Stats.xpSeries(st, today, days)
-    val (xp, prevXp) = Stats.xpTotals(st, today, days)
-    val change = Stats.change(xp, prevXp)
-    val secs = Stats.seconds(st, today, days)
-    val since = app.now() - days * 86_400_000L
-    val rates = Stats.accuracyByCategory(st, since)
-    val acc = pl.lisio.app.logic.Journal.accuracy(st, today, days).percent
+    val model = app.nav.model { app.graph.stats() }
+    val state by model.state.collectAsStateWithLifecycle()
+    StatsScreen(state, onBack = app::leavePage, onMonth = model::showMonth, onPractise = app::startSession)
+}
+
+@Composable
+fun StatsScreen(
+    state: StatsUiState,
+    onBack: () -> kotlin.Unit,
+    onMonth: (Boolean) -> kotlin.Unit,
+    onPractise: (SessionKind) -> kotlin.Unit,
+) {
+    val month = state.month
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
-        Header(stringResource(Res.string.stats_screen_title), onBack = { app.leavePage() })
+        Header(stringResource(Res.string.stats_screen_title), onBack = onBack)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 20.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -74,7 +77,7 @@ fun StatsScreen(app: AppController) {
                             .weight(1f)
                             .clip(CircleShape)
                             .background(if (on) C.Surface else Color.Transparent)
-                            .selectable(on, role = Role.Tab) { month = m }
+                            .selectable(on, role = Role.Tab) { onMonth(m) }
                             .padding(vertical = 10.dp),
                         textAlign = TextAlign.Center,
                         fontWeight = FontWeight.Black,
@@ -91,7 +94,7 @@ fun StatsScreen(app: AppController) {
                         fontSize = 15.sp,
                         modifier = Modifier.weight(1f).asHeading(),
                     )
-                    if (change != null) {
+                    state.change?.let { change ->
                         Text(
                             stringResource(Res.string.stats_vs_previous, (if (change > 0) "+" else "") + change + "%"),
                             color = if (change >= 0) C.OkDeep else C.BadDeep,
@@ -101,23 +104,22 @@ fun StatsScreen(app: AppController) {
                     }
                 }
                 Text(
-                    "$xp XP",
+                    "${state.xp} XP",
                     color = C.PrimaryText,
                     fontWeight = FontWeight.Black,
                     fontSize = 28.sp,
                     modifier = Modifier.padding(bottom = 10.dp),
                 )
-                XpChart(series, st.goal, today, showLabels = !month)
+                XpChart(state.xpByDay, state.goal, state.today, showLabels = !month)
             }
-            val words = st.mem.keys.count { pl.lisio.app.logic.Memory.kindOf(it) == 'w' }
             StatGrid(
                 listOf(
-                    Stat(formatTime(secs), stringResource(Res.string.stats_time), C.BlueText),
-                    Stat("$words", counted(Res.array.moment_stat_words, words), C.OkText),
-                    Stat(acc?.let { "$it%" } ?: "–", stringResource(Res.string.done_stat_accuracy), C.PrimaryText),
+                    Stat(formatTime(state.seconds), stringResource(Res.string.stats_time), C.BlueText),
+                    Stat("${state.words}", counted(Res.array.moment_stat_words, state.words), C.OkText),
+                    Stat(state.accuracy?.let { "$it%" } ?: "–", stringResource(Res.string.done_stat_accuracy), C.PrimaryText),
                 ),
             )
-            if (rates.isNotEmpty()) {
+            if (state.rates.isNotEmpty()) {
                 SectionCard {
                     Text(
                         stringResource(Res.string.stats_by_exercise),
@@ -125,7 +127,7 @@ fun StatsScreen(app: AppController) {
                         fontSize = 15.sp,
                         modifier = Modifier.asHeading().padding(bottom = 8.dp),
                     )
-                    rates.forEach { (cat, rate) ->
+                    state.rates.forEach { (cat, rate) ->
                         val pct = rate.percent ?: 0
                         val color = when {
                             pct >= 85 -> C.OkText
@@ -151,7 +153,7 @@ fun StatsScreen(app: AppController) {
                     }
                 }
             }
-            Stats.weakest(rates)?.let { weak ->
+            state.weakest?.let { weak ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.GoldLight).padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -172,7 +174,7 @@ fun StatsScreen(app: AppController) {
                     }
                     Text(
                         stringResource(Res.string.stats_practice),
-                        Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { app.startSession(kind) }.padding(8.dp),
+                        Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { onPractise(kind) }.padding(8.dp),
                         color = C.PrimaryDeep,
                         fontWeight = FontWeight.Black,
                         fontSize = 13.sp,
@@ -187,13 +189,13 @@ fun StatsScreen(app: AppController) {
                     modifier = Modifier.asHeading().padding(bottom = 4.dp),
                 )
                 Text(
-                    counted(Res.array.moment_streak_days, st.streak, st.streak),
+                    counted(Res.array.moment_streak_days, state.streak, state.streak),
                     color = C.PrimaryText,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(bottom = 10.dp),
                 )
-                StreakCalendar(Stats.activeDays(st, today, 35), today)
+                StreakCalendar(state.activeDays, state.today)
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -348,20 +350,23 @@ fun BadgeIcon(look: BadgeLook, unlocked: Boolean, size: androidx.compose.ui.unit
 
 @Composable
 fun AchievementsScreen(app: AppController) {
-    val st = app.st
-    val got = Achievements.all.count { it.id in st.achievements }
-    val newest = st.achievements.maxByOrNull { it.value }?.key
+    val state by app.nav.model { app.graph.achievements() }.state.collectAsStateWithLifecycle()
+    AchievementsScreen(state, onBack = app::leavePage)
+}
+
+@Composable
+fun AchievementsScreen(state: AchievementsUiState, onBack: () -> kotlin.Unit) {
     Column(Modifier.fillMaxSize().background(C.Ground).safeDrawingPadding()) {
         Header(
             stringResource(Res.string.ach_title),
-            stringResource(Res.string.ach_count, got, Achievements.all.size),
-            onBack = { app.leavePage() },
+            stringResource(Res.string.ach_count, state.unlocked, state.badges.size),
+            onBack = onBack,
         )
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            newest?.let { id ->
+            state.newest?.let { id ->
                 BADGES[id]?.let { look ->
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(C.GoldLight).padding(16.dp),
@@ -380,8 +385,8 @@ fun AchievementsScreen(app: AppController) {
             BoxWithConstraints {
                 val columns = (maxWidth / LocalDensity.current.fontScale / 104.dp).toInt().coerceIn(2, 5)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Achievements.all.chunked(columns).forEach { row ->
-                        BadgeRow(app, row, columns)
+                    state.badges.chunked(columns).forEach { row ->
+                        BadgeRow(row, columns)
                     }
                 }
             }
@@ -390,11 +395,11 @@ fun AchievementsScreen(app: AppController) {
 }
 
 @Composable
-private fun BadgeRow(app: AppController, row: List<Achievements.Def>, columns: Int) {
+private fun BadgeRow(row: List<AchievementsUiState.Badge>, columns: Int) {
     Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         row.forEach { d ->
             val look = BADGES.getValue(d.id)
-            val unlocked = d.id in app.st.achievements
+            val unlocked = d.unlocked
             val shape = RoundedCornerShape(22.dp)
             Column(
                 Modifier
@@ -426,7 +431,7 @@ private fun BadgeRow(app: AppController, row: List<Achievements.Def>, columns: I
                 )
                 if (!unlocked) {
                     Spacer(Modifier.weight(1f))
-                    ProgressBar(Achievements.progress(app.st, d), Modifier.fillMaxWidth(0.8f), height = 6.dp)
+                    ProgressBar(d.progress, Modifier.fillMaxWidth(0.8f), height = 6.dp)
                 }
             }
         }

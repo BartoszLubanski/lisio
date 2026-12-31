@@ -118,7 +118,7 @@ private fun NewWords(app: AppController, words: List<Word>) {
             fontSize = 17.sp,
             modifier = Modifier.padding(bottom = 10.dp),
         )
-        WordStrip(app, words) { app.platform.tts.speak(it.text) }
+        WordStrip(words, app.platform.debugBuild) { app.platform.tts.speak(words[it].text) }
     }
 }
 

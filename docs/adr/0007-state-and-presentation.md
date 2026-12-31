@@ -1,7 +1,7 @@
 # 0007. State and presentation: ViewModel + StateFlow + UDF, manual DI
 
-- **Status:** Proposed
-- **Date:** 2026-11-21
+- **Status:** Accepted (proposed 2026-11-21)
+- **Date:** 2026-12-31
 
 ## Context
 
@@ -11,8 +11,10 @@ change grows too; `@Preview` is not possible and flows cannot be tested without 
 
 ## Decision
 
-1. **Unidirectional data flow**: a screen is `XxxScreen(state: XxxUiState, onEvent: (XxxEvent) -> Unit)`, with no access to controllers or repositories.
-2. **A ViewModel per screen** (`org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose`, the KMP version) that exposes `StateFlow<UiState>` and accepts events.
+1. **Unidirectional data flow**: a screen is `XxxScreen(state: XxxUiState, …)` with a function for each thing the learner can do, and no access to controllers or repositories.
+   With many of them (the lesson) one `onEvent: (XxxEvent) -> Unit` is clearer.
+2. **A ViewModel per screen** (`org.jetbrains.androidx.lifecycle:lifecycle-viewmodel`, the KMP version) that exposes `StateFlow<UiState>` and accepts events.
+   Our `Navigator` owns it: it lives as long as its screen is on the stack. So the `-compose` addition of the library, made for other owners, is not needed.
 3. **Immutable state** (`data class` + `copy`); the source of truth is a `Flow` from repositories.
 4. **Learning rules in the domain** (`LessonEngine`, `Gamification`), not in the ViewModel.
 5. **Navigation**: our own `Navigator` with a stack of `Route`s; Navigation Compose (KMP) only once deep links are needed.

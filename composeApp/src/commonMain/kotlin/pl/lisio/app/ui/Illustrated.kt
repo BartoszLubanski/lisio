@@ -268,14 +268,14 @@ fun PageHeading(title: String, text: String?, color: Color = C.Text) {
 
 /** Words with their pictures in one row that scrolls sideways. */
 @Composable
-fun WordStrip(app: AppController, words: List<Word>, onClick: (Word) -> kotlin.Unit) {
+fun WordStrip(words: List<Word>, debug: Boolean, onClick: (Int) -> kotlin.Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        words.forEach { w ->
+        words.forEachIndexed { i, w ->
             Column(
-                Modifier.width(84.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { onClick(w) },
+                Modifier.width(84.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { onClick(i) },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                WordPicture(w.img, Modifier.size(84.dp), corner = 16.dp, debug = app.platform.debugBuild)
+                WordPicture(w.img, Modifier.size(84.dp), corner = 16.dp, debug = debug)
                 Text(
                     foreign(w.text),
                     Modifier.padding(top = 5.dp, bottom = 4.dp),

@@ -1087,13 +1087,13 @@ wide	5
 narrow	1
 deep	1
 high	1
-low	6
+low	6	22,34,56
 adult	1
 teenager	1
 parent	1
 nephew	1
 niece	1
-grandson	6
+grandson	6	37,24,58
 granddaughter	1
 couple	1
 divorced	1
@@ -1123,7 +1123,7 @@ possible	1
 impossible	1
 suggest	1
 prefer	5
-president	7
+president	7	20,48,52
 parliament	1
 judge	1
 vote	1

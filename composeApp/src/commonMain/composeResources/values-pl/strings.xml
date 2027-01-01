@@ -412,9 +412,9 @@
     <string name="sheet_xp_replay">Powtórka: +5 XP</string>
     <string name="sheet_xp_new">+10 XP (+5 za brak błędów)</string>
     <string-array name="sheet_new_limit">
-        <item>Dziś poznałeś już %1$d nowy element (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
-        <item>Dziś poznałeś już %1$d nowe elementy (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
-        <item>Dziś poznałeś już %1$d nowych elementów (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+        <item>Masz dziś za sobą już %1$d nowy element (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+        <item>Masz dziś za sobą już %1$d nowe elementy (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
+        <item>Masz dziś za sobą już %1$d nowych elementów (limit %2$d). Możesz kontynuować, ale nowe słowa lepiej utrwalają się, gdy najpierw powtórzysz poprzednie.</item>
     </string-array>
     <string name="sheet_repeat">Powtórz</string>
 <string name="sheet_grammar">Gramatyka</string>
@@ -443,9 +443,9 @@
     </string-array>
     <string name="plan_rest_title">Na dziś wystarczy nowego materiału</string>
     <string-array name="plan_rest_text">
-        <item>Poznałeś dziś %1$d nowy element. Mózg utrwala go w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
-        <item>Poznałeś dziś %1$d nowe elementy. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
-        <item>Poznałeś dziś %1$d nowych elementów. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
+        <item>Masz dziś za sobą %1$d nowy element. Mózg utrwala go w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
+        <item>Masz dziś za sobą %1$d nowe elementy. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
+        <item>Masz dziś za sobą %1$d nowych elementów. Mózg utrwala je w czasie odpoczynku – wróć jutro albo poćwicz słuchanie.</item>
     </string-array>
     <string name="path_beta_end_title">Kolejne części w przygotowaniu</string>
     <string name="path_beta_end_text">Ten kurs jeszcze powstaje. Na razie powtarzaj to, co już umiesz.</string>
@@ -912,7 +912,7 @@
     <string name="word_skill_write">Pisanie</string>
     <string name="word_skill_hear">Rozumienie ze słuchu</string>
     <string name="word_skill_none">jeszcze bez ćwiczeń</string>
-    <string name="word_memory_new">Tego słowa jeszcze nie ćwiczyłeś. Poznasz je w lekcji tej części.</string>
+    <string name="word_memory_new">To słowo jeszcze przed tobą. Poznasz je w lekcji tej części.</string>
     <string name="word_memory_line">Następna powtórka %1$s · dobrze %2$d z %3$d</string>
     <string name="word_next_today">dziś</string>
     <string name="word_next_tomorrow">jutro</string>

@@ -1135,3 +1135,96 @@ war	5
 peace	1
 religion	1
 society	1
+coast	1
+sail	1
+grass	1
+butterfly	1
+guidebook	5	12,26,70
+wildlife	3
+activity	2
+area	3	8,30,70
+explore	3	32,42,52
+outdoors	1	28,32,62
+indoors	1	5,15,85
+fun	1
+form	1
+surname	1	20,24,70
+information	1	2,30,70
+fill-in	1	18,26,66
+member	1	8,14,84
+club	1	6,26,70
+receive	1
+contact	1	26,20,50
+diary	1
+id-card	1	22,26,58
+microphone	1
+camera	1
+conversation	1
+article	1
+fact	1
+describe	1	36,40,58
+discuss	1	2,16,84
+notice	1
+find-out	1
+seem	1
+handbag	1
+purse	1	22,20,62
+necklace	1
+earring	1
+jewellery	1
+missing	1
+wooden	1
+glad	1	32,36,62
+upset	1
+similar	2
+unfortunately	1
+hobby	1	24,22,76
+collect	1	26,22,70
+fishing	1
+cycling	1	20,16,66
+camping	1	4,20,80
+photography	1
+competition	1
+prize	1
+winner	1
+take-part	1
+equipment	1
+success	1
+quick	1	18,26,66
+push	5
+pull	1	36,40,56
+deliver	1	32,38,60
+scooter	1
+instructions	1
+badly	1
+clearly	6	24,42,46
+staff	1
+electric	1	22,38,62
+begin	1
+enter	7
+kitten	1
+kiss	1
+perfume	1
+pet	1	18,22,68
+wash-up	1	30,28,62
+partner	1	40,32,56
+magazine	8
+belong	2
+comfortable	1	12,18,76
+congratulations	1	28,36,58
+special	1	8,24,76
+attractive	1
+several	1	18,32,68
+look-after	1	24,38,62
+stadium	1
+circus	1
+clown	1	14,28,72
+musician	1	16,14,78
+poster	1	24,0,60
+fire	1
+crowded	1
+perform	1
+visitor	1
+final	1	4,16,84
+international	1	6,14,86
+during	1

@@ -3,7 +3,7 @@
 Sizes: **S** up to half a day, **M** 1–3 days, **L** more than 3 days. Status: ⬜ to do · 🟨 in progress · ✅ done.
 Tasks are tracked as GitHub issues; this page is the overview. State of 2026-12-27.
 
-**What comes next**, in this order: what is left of English in depth: common words still missing and a check against public requirements (#288); the privacy policy (#221), which opens the account to more people; usage statistics with consent (#295);
+**What comes next**, in this order: what is left of English in depth: a check against public requirements (#288); the privacy policy (#221), which opens the account to more people; usage statistics with consent (#295);
 ViewModels and the local database (stage 3); Google Play (stage 6).
 
 **Direction (2026-11-21):** Lisio is a portfolio project built to commercial standards ([01](01-vision-and-goals.md#project-goal)).
@@ -238,7 +238,7 @@ Decisions: [ADR-0015](adr/0015-interface-languages.md), [ADR-0016](adr/0016-lang
 | Spanish A1, units 41–48: the world and stories (#278) | M (content) | ✅ |
 | Spanish A1: final exam, situations and minimal pairs (#281, [03](03-course-content.md#spanish-a1)) | M (content) | ✅ |
 | Spanish A1 offered as beta: nobody who knows Spanish has checked the texts yet (#289) | S | ✅ |
-| English A1 and A2 in depth: reading, own writing, more grammar, a test after every topic (#288) | L (content) | 🟨 the maintainer accepted the pilot on 2026-12-27; all 96 units are complete, the texts get longer and harder with the level, and words of earlier units come back in later ones (#315). Left: common words still missing, a check against public requirements |
+| English A1 and A2 in depth: reading, own writing, more grammar, a test after every topic (#288) | L (content) | 🟨 the maintainer accepted the pilot on 2026-12-27; all 104 units are complete, the texts get longer and harder with the level, words of earlier units come back in later ones (#315), and a seventh section of A2 teaches the common words that were missing (#337). Left: a check against public requirements |
 | Pilot: three English units in their complete form (#290, [03](03-course-content.md#units-in-their-complete-form)) | M | ✅ |
 | Spanish A2, new languages, English B1 | L (content) | ⬜ after English A1 and A2 in depth |
 

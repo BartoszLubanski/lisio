@@ -39,6 +39,24 @@ class SentenceCheckerTest {
         right(en("It is late, so I must go.", "It's late, so I have to go"))
     }
 
+    /** "Have to" equals "must" only in its right form: the wrong ones were once taken for "must" too (#337). */
+    @Test fun haveToEqualsMustOnlyWhenItIsRight() {
+        right(en("She has to work.", "She must work"))
+        right(en("My brother must wait.", "My brother has to wait"))
+        right(en("You don't have to pay.", "You do not have to pay"))
+        right(en("Did she have to wait?", "did she have to wait"))
+        listOf(
+            "She has to work." to "She have to work",
+            "We have to go." to "We has to go",
+            "What did he have to do?" to "What did he has to do",
+            "What did he have to do?" to "What did he must do",
+            "Did you have to wait?" to "Did you must wait",
+            "Does your sister have to work?" to "Does your sister has to work",
+            "You will have to wait." to "You will must wait",
+        ).forEach { (model, answer) -> assertTrue(en(model, answer) !is Correct, answer) }
+        assertEquals(Close(Problem.MISSING), en("Do you have to go?", "Do you have go"))
+    }
+
     @Test fun timePlacePleaseAndNumbers() {
         right(en("I was at home yesterday.", "Yesterday I was at home."))
         right(en("There is a table in the kitchen.", "In the kitchen there is a table"))

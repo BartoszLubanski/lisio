@@ -1,0 +1,62 @@
+{"sections": [
+  {"title": "A1.1 · Pierwsze kroki", "units": [
+    {"title": "Powitania", "topic": "Bonjour, salut, au revoir: tu czy vous?", "cover": "greetings"},
+    {"title": "O mnie", "topic": "je suis, je m'appelle: pierwsze czasowniki", "cover": "about-me"},
+    {"title": "Liczby", "topic": "Liczby 0–20 i wiek: j'ai vingt ans", "cover": "numbers"},
+    {"title": "Na lekcji", "topic": "Zdania ratunkowe i jak czytać po francusku", "cover": "in-class"},
+    {"title": "Kraje i języki", "topic": "français, française: formy męskie i żeńskie", "cover": "countries"},
+    {"title": "Rodzina", "topic": "le, la, les: rodzajniki", "cover": "family"},
+    {"title": "Moi bliscy", "topic": "mon, ma, mes: mój, moja, moi", "cover": "relatives"},
+    {"title": "Kolory", "topic": "une voiture rouge: kolor stoi po rzeczowniku", "cover": "colours"}
+  ]},
+  {"title": "A1.2 · Mój świat", "units": [
+    {"title": "Dom", "topic": "il y a: co gdzie jest", "cover": "home"},
+    {"title": "W mieszkaniu", "topic": "un, une, des i pas de", "cover": "flat"},
+    {"title": "Zwierzęta", "topic": "Liczba mnoga, której nie słychać", "cover": "animals"},
+    {"title": "Jedzenie", "topic": "du, de la, des: trochę czegoś", "cover": "food"},
+    {"title": "W kawiarni", "topic": "je voudrais: grzeczne prośby", "cover": "cafe"},
+    {"title": "Ubrania", "topic": "ce, cette, ces: ten, ta, te", "cover": "clothes"},
+    {"title": "Ciało", "topic": "J'ai mal à la tête: co mnie boli", "cover": "body"},
+    {"title": "Liczby do tysiąca", "topic": "soixante-dix, quatre-vingts: jak liczyć od 70", "cover": "big-numbers"}
+  ]},
+  {"title": "A1.3 · Codzienność", "units": [
+    {"title": "Czas", "topic": "Quelle heure est-il ? Która godzina?", "cover": "time"},
+    {"title": "Mój dzień", "topic": "je me lève: czasowniki zwrotne", "cover": "my-day"},
+    {"title": "Ważne czasowniki", "topic": "aller, faire, prendre, venir", "cover": "verbs"},
+    {"title": "Dni i miesiące", "topic": "le lundi, en mai, à huit heures", "cover": "days"},
+    {"title": "Mój tydzień", "topic": "toujours, souvent, ne… jamais", "cover": "my-week"},
+    {"title": "Dom i obowiązki", "topic": "je dois, il faut: muszę, trzeba", "cover": "chores"},
+    {"title": "Hobby i sport", "topic": "jouer au football, faire du vélo", "cover": "hobbies"},
+    {"title": "Pogoda", "topic": "il fait beau, il pleut", "cover": "weather"}
+  ]},
+  {"title": "A1.4 · Wśród ludzi", "units": [
+    {"title": "Znajomi", "topic": "le, la, les: go, ją, ich", "cover": "friends"},
+    {"title": "Umawianie się", "topic": "pouvoir i vouloir: mogę, chcę", "cover": "plans"},
+    {"title": "Telefon i internet", "topic": "Trzy sposoby zadawania pytań", "cover": "phone-internet"},
+    {"title": "Łączymy zdania", "topic": "et, mais, parce que, donc", "cover": "joining"},
+    {"title": "Zakupy", "topic": "C'est combien ? Ceny i płacenie", "cover": "shopping"},
+    {"title": "W sklepie spożywczym", "topic": "un kilo de, une bouteille de, beaucoup de", "cover": "grocery"},
+    {"title": "W restauracji", "topic": "je vais prendre…: zamawianie", "cover": "restaurant"},
+    {"title": "Urodziny", "topic": "son, sa, ses: jego i jej", "cover": "birthday"}
+  ]},
+  {"title": "A1.5 · W świecie", "units": [
+    {"title": "Droga przez miasto", "topic": "Tournez à gauche: tryb rozkazujący", "cover": "directions"},
+    {"title": "Miasto", "topic": "au, à la, du, de la: przyimek z rodzajnikiem", "cover": "city"},
+    {"title": "Podróże", "topic": "en France, au Portugal, à Paris", "cover": "travel"},
+    {"title": "Wakacje", "topic": "je vais partir: najbliższa przyszłość", "cover": "holiday-plans"},
+    {"title": "W hotelu", "topic": "Rezerwacja, pytania i problemy", "cover": "hotel"},
+    {"title": "Zawody", "topic": "Je suis professeur: zawód bez rodzajnika", "cover": "jobs"},
+    {"title": "W pracy", "topic": "savoir czy connaître? Wiem, umiem, znam", "cover": "at-work"},
+    {"title": "U lekarza", "topic": "depuis: od kiedy i jak długo", "cover": "at-the-doctor"}
+  ]},
+  {"title": "A1.6 · Opowieści", "units": [
+    {"title": "Uczucia", "topic": "avoir faim, avoir peur: uczucia z „mieć”", "cover": "feelings"},
+    {"title": "Przyroda", "topic": "plus grand que, aussi grand que: porównania", "cover": "nature"},
+    {"title": "Wczoraj", "topic": "j'ai mangé: przeszłość z avoir", "cover": "yesterday"},
+    {"title": "Co się wydarzyło?", "topic": "je suis allé, je suis allée: przeszłość z être", "cover": "what-you-did"},
+    {"title": "Wspomnienia", "topic": "vu, fait, pris: nieregularne formy", "cover": "memories"},
+    {"title": "Dzieciństwo", "topic": "c'était, il y avait: jak było dawniej", "cover": "childhood"},
+    {"title": "Moja historia", "topic": "d'abord, puis, enfin: po kolei", "cover": "my-story"},
+    {"title": "Marzenia i plany", "topic": "j'aimerais, j'espère: marzenia i nadzieje", "cover": "future"}
+  ]}
+]}

@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.model.CourseInfo
+import pl.lisio.app.model.PlannedLevel
 import pl.lisio.app.model.explainedIn
 import pl.lisio.app.resources.*
 
@@ -27,10 +28,13 @@ import pl.lisio.app.resources.*
  */
 @Composable
 fun CoursePickerScreen(app: AppController) {
+    var plan by remember { mutableStateOf<PlannedLevel?>(null) }
+    plan?.let { return CoursePlanScreen(it, onBack = { plan = null }) }
     PicturePage("countries", buttons = {}) {
         PageHeading(stringResource(Res.string.course_pick_title), stringResource(Res.string.course_pick_sub))
         SpokenLanguageChoice(app) { app.learnIn(it) }
         CourseChoices(app)
+        PlannedCourses { plan = it }
     }
 }
 
@@ -86,7 +90,7 @@ fun CourseChoices(app: AppController) {
 fun CourseCard(app: AppController, info: CourseInfo, selected: Boolean, onClick: () -> kotlin.Unit) {
     OptionCard(Modifier.fillMaxWidth(), selected = selected, onClick = onClick) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            CourseFlag(info, 54.dp, if (selected) C.PrimaryLight else C.Surface)
+            CourseFlag(info.language, info.from, 54.dp, if (selected) C.PrimaryLight else C.Surface)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {

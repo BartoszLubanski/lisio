@@ -188,6 +188,7 @@ The app is in the language of the learner ([ADR-0016](adr/0016-language-to-learn
 (`AppState.appLanguage`). The learner picks "Mówię po polsku" or "I speak English" (`SpokenLanguageChoice`, `AppController.learnIn`) right above the courses: at the first start,
 in the picker and in Profile; only courses explained in it are offered. Never ask for a "language to learn in": it is read as the language to learn (#286).
 Every course is marked with `CourseFlag`: the language it teaches in front, the one it is taught in behind it, and `CourseCard` says it in words too.
+Below the courses stands the list of planned ones (`PlannedCourses`); each opens `CoursePlanScreen`, a path without lessons that says first of all that it is only a plan ([ADR-0018](adr/0018-planned-courses.md)).
 Flags are drawn in `Flags` (Windows has no flag emoji) and only decorate, so screen readers skip them. A new language needs its flag there. Before a course is chosen, the app uses the pick of the first start or the language
 of the system: Polish on a Polish device, English everywhere else. `WithLanguage` wraps the app and changes the texts at once, without a restart;
 Compose has no common API for it (CMP-4197), so `PlatformLanguage` changes the language that Compose asks the platform for.

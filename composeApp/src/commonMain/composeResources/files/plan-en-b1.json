@@ -1,0 +1,62 @@
+{"sections": [
+  {"title": "B1.1 · Ludzie i relacje", "units": [
+    {"title": "Nowe znajomości", "topic": "Who called? Who did you call? Dwa rodzaje pytań", "cover": "small-talk"},
+    {"title": "Charakter i temperament", "topic": "-ful, -less, -able: przymiotniki z końcówkami", "cover": "character"},
+    {"title": "Przyjaźń", "topic": "I've been learning: od dawna i nadal", "cover": "friends"},
+    {"title": "Rodzinne historie", "topic": "used to i would: dawne zwyczaje", "cover": "family-history"},
+    {"title": "Spory i zgoda", "topic": "so i such: aż tak bardzo", "cover": "neighbours"},
+    {"title": "Emocje", "topic": "get angry, get used to: co robi „get”", "cover": "feelings"},
+    {"title": "Pierwsze wrażenie", "topic": "look like, seem, sound: wygląda na to, że…", "cover": "looks"},
+    {"title": "Ważne chwile", "topic": "I had already left: co było wcześniej", "cover": "birthday"}
+  ]},
+  {"title": "B1.2 · Dom, jedzenie, pieniądze", "units": [
+    {"title": "Mieszkanie na wynajem", "topic": "which, where, whose: zdania z „który”", "cover": "dream-home"},
+    {"title": "Remont", "topic": "put it up, take it off: czasownik i małe słówko", "cover": "moving"},
+    {"title": "Gotowanie bez przepisu", "topic": "plenty of, hardly any, enough: ile czego", "cover": "cooking"},
+    {"title": "Recenzja restauracji", "topic": "it's worth trying, I'd recommend: polecamy", "cover": "dining-out"},
+    {"title": "Reklamacja", "topic": "I'm afraid…, I'd like to return…: uprzejma skarga", "cover": "shopping"},
+    {"title": "Oszczędzanie", "topic": "If I had more money…: co by było, gdyby", "cover": "money"},
+    {"title": "Reklama i wybór", "topic": "the more, the better: im więcej, tym lepiej", "cover": "online-shopping"},
+    {"title": "Fachowiec w domu", "topic": "have it repaired: ktoś zrobi to za nas", "cover": "flat"}
+  ]},
+  {"title": "B1.3 · Praca i nauka", "units": [
+    {"title": "Egzaminy i stres", "topic": "be able to, manage to: dać radę", "cover": "exams"},
+    {"title": "Jak się uczyć", "topic": "stop doing czy stop to do?", "cover": "language-learning"},
+    {"title": "Rozmowa o pracę", "topic": "I've worked czy I worked? Doświadczenie", "cover": "job-hunting"},
+    {"title": "Współpraca", "topic": "be supposed to: obowiązki i ustalenia", "cover": "office"},
+    {"title": "E-maile w pracy", "topic": "Styl oficjalny i swobodny", "cover": "at-work"},
+    {"title": "Praca marzeń", "topic": "I'd rather, I'd prefer: co wolę", "cover": "professions"},
+    {"title": "Gdy sprzęt zawodzi", "topic": "must, might, can't: domysły", "cover": "devices"},
+    {"title": "Życie w sieci", "topic": "She said that…: co ktoś powiedział", "cover": "internet"}
+  ]},
+  {"title": "B1.4 · Podróże i świat", "units": [
+    {"title": "Odwołany lot", "topic": "has been cancelled: komunikaty", "cover": "airport"},
+    {"title": "Zwiedzanie", "topic": "…, which was built in…: zdania wtrącone", "cover": "sightseeing"},
+    {"title": "Podróż w pojedynkę", "topic": "in case: na wszelki wypadek", "cover": "hostel"},
+    {"title": "W trasie", "topic": "as soon as, by the time: gdy tylko, zanim", "cover": "driving"},
+    {"title": "Inne zwyczaje", "topic": "be used to: do czego się przywykło", "cover": "cultures"},
+    {"title": "Z dala od miasta", "topic": "a, the czy nic? Trudniejsze przypadki", "cover": "countryside"},
+    {"title": "Żywioły", "topic": "be likely to: co prawdopodobnie nastąpi", "cover": "storm"},
+    {"title": "Ochrona środowiska", "topic": "unless, as long as: pod jakim warunkiem", "cover": "environment"}
+  ]},
+  {"title": "B1.5 · Zdrowie i społeczeństwo", "units": [
+    {"title": "Wizyta u specjalisty", "topic": "He asked me if…: o co ktoś zapytał", "cover": "at-the-doctor"},
+    {"title": "Zdrowe nawyki", "topic": "you'd better, you ought to: mocne rady", "cover": "healthy-habits"},
+    {"title": "Sport i rywalizacja", "topic": "far better, by far the best: porównania", "cover": "sport"},
+    {"title": "Wypadki i pomoc", "topic": "If I had known…: gdyby stało się inaczej", "cover": "accident"},
+    {"title": "Radzenie sobie", "topic": "make, let, help: ktoś każe, pozwala, pomaga", "cover": "problems"},
+    {"title": "Moja okolica", "topic": "There used to be…: co się zmieniło", "cover": "town-places"},
+    {"title": "Wolontariat", "topic": "so that, in order to: po co to robimy", "cover": "jobs"},
+    {"title": "Festiwale i święta", "topic": "is celebrated, are held: strona bierna", "cover": "arts"}
+  ]},
+  {"title": "B1.6 · Kultura i opowieści", "units": [
+    {"title": "Recenzja filmu", "topic": "although, despite: mimo że, mimo", "cover": "film-tv"},
+    {"title": "Kryminał", "topic": "was doing, had done: opowieść w kilku czasach", "cover": "mystery"},
+    {"title": "Wynalazki", "topic": "could be used, can be found: strona bierna z „can”", "cover": "discoveries"},
+    {"title": "Nauka na co dzień", "topic": "due to, as a result: przyczyny i skutki", "cover": "how-its-made"},
+    {"title": "Szkolne wspomnienia", "topic": "remember doing czy remember to do?", "cover": "memories"},
+    {"title": "Wiadomości", "topic": "Nagłówki i język mediów", "cover": "phone-internet"},
+    {"title": "Za dziesięć lat", "topic": "I wish, I hope: życzenia i nadzieje", "cover": "future"},
+    {"title": "Własny artykuł", "topic": "Akapity i spójniki: dłuższy tekst", "cover": "my-story"}
+  ]}
+]}

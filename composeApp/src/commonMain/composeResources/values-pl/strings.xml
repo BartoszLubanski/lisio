@@ -18,6 +18,12 @@
     <string name="lang_es_name">Hiszpański</string>
     <string name="lang_es_adverb">po hiszpańsku</string>
     <string name="lang_es_genitive">hiszpańskiego</string>
+    <string name="lang_de_name">Niemiecki</string>
+    <string name="lang_de_adverb">po niemiecku</string>
+    <string name="lang_de_genitive">niemieckiego</string>
+    <string name="lang_fr_name">Francuski</string>
+    <string name="lang_fr_adverb">po francusku</string>
+    <string name="lang_fr_genitive">francuskiego</string>
     <string name="lang_pl_name">Polski</string>
     <string name="lang_pl_adverb">po polsku</string>
     <string name="lang_pl_genitive">polskiego</string>
@@ -65,6 +71,18 @@
     <string name="course_beta">beta</string>
     <string name="course_beta_why">Tekstów nie sprawdził jeszcze nikt, kto dobrze zna ten język.</string>
     <string name="course_levels">Poziomy: %1$s</string>
+    <string name="plan_list_title">Kursy w planach</string>
+    <string name="plan_list_sub">Lekcji jeszcze nie ma, ale możesz zobaczyć, czego będą uczyć.</string>
+    <string-array name="plan_units">
+        <item>%1$d część</item>
+        <item>%1$d części</item>
+        <item>%1$d części</item>
+    </string-array>
+    <string name="plan_units_ready">, gotowe: %1$d</string>
+    <string name="plan_note">To plan kursu, który dopiero powstanie. Lekcji jeszcze nie ma, a tematy mogą się zmienić.</string>
+    <string name="plan_note_started">Gotowe części: %1$d. Reszta to plan, a tematy mogą się zmienić.</string>
+    <string name="plan_open">Zobacz plan %1$s</string>
+    <string name="plan_unit_ready">gotowe</string>
 
     <!-- accessibility labels of icon-only buttons -->
     <string name="voice_missing">Brak %1$s głosu</string>

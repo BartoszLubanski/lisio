@@ -23,6 +23,7 @@ Course content is app content, so it stays in the language the course is explain
 - Names of the fields say nothing about the language (#230): `text` is in the target language, `translation` in the explanation language
 - Loading: `App.kt` reads the chosen level and the levels below it (`CourseInfo.ready`) → `Json { ignoreUnknownKeys = true }` → `Course`
 - Models: [`model/Course.kt`](../core/domain/src/commonMain/kotlin/pl/lisio/app/model/Course.kt)
+- Planned levels: `CourseCatalog.planned` and `files/plan-<course>-<level>.json`, only titles, topics and covers of the 48 units ([ADR-0018](adr/0018-planned-courses.md)). Now: English B1, German A1 and French A1 for Polish speakers; Spanish A1, German A1, French A1 and the whole Polish A1 for English speakers. Delete the plan when the level is written
 - Levels: `CourseInfo.levels`. A level with `visible = false` is still being written and opens only in debug builds. How to add one: [11](11-guides.md#new-level-eg-a2)
 
 `ignoreUnknownKeys = true` means **new JSON fields do not break older app versions**. Content backward compatibility relies on this.

@@ -1,0 +1,62 @@
+{"sections": [
+  {"title": "A1.1 · First steps", "units": [
+    {"title": "Greetings", "topic": "Hallo, guten Tag, tschüss, and du or Sie", "cover": "greetings"},
+    {"title": "About me", "topic": "ich bin, ich heiße: the first verbs", "cover": "about-me"},
+    {"title": "Numbers", "topic": "0 to 20, and how old you are", "cover": "numbers"},
+    {"title": "Countries and languages", "topic": "Ich komme aus…, ich spreche…", "cover": "countries"},
+    {"title": "In class", "topic": "Rescue phrases and questions: wie, was, wo", "cover": "in-class"},
+    {"title": "Family", "topic": "der, die, das: every noun has a gender", "cover": "family"},
+    {"title": "My relatives", "topic": "mein and meine, dein and deine", "cover": "relatives"},
+    {"title": "Colours", "topic": "Das Auto ist rot: adjectives after “sein”", "cover": "colours"}
+  ]},
+  {"title": "A1.2 · My world", "units": [
+    {"title": "At home", "topic": "ein and eine, kein and keine", "cover": "home"},
+    {"title": "Animals", "topic": "Plurals, learned together with the word", "cover": "animals"},
+    {"title": "Food and drink", "topic": "essen, trinken and mögen", "cover": "food"},
+    {"title": "In a café", "topic": "Ich möchte…: ordering politely", "cover": "cafe"},
+    {"title": "In the flat", "topic": "What is a case? Ich habe einen Tisch", "cover": "flat"},
+    {"title": "Clothes", "topic": "den, einen, keinen: the accusative in practice", "cover": "clothes"},
+    {"title": "The body", "topic": "Mein Kopf tut weh: what hurts", "cover": "body"},
+    {"title": "Numbers up to a thousand", "topic": "einundzwanzig: ones before tens", "cover": "big-numbers"}
+  ]},
+  {"title": "A1.3 · Every day", "units": [
+    {"title": "Telling the time", "topic": "halb drei is half past two", "cover": "time"},
+    {"title": "My day", "topic": "The present tense: ich mache, du machst", "cover": "my-day"},
+    {"title": "Important verbs", "topic": "fahren, lesen, sehen: the vowel changes", "cover": "verbs"},
+    {"title": "Chores", "topic": "aufstehen, einkaufen: verbs that split", "cover": "chores"},
+    {"title": "Days and months", "topic": "am Montag, im Mai, um acht Uhr", "cover": "days"},
+    {"title": "My week", "topic": "Heute lerne ich: the verb comes second", "cover": "my-week"},
+    {"title": "Hobbies and sport", "topic": "gern: what you like doing", "cover": "hobbies"},
+    {"title": "The weather", "topic": "es regnet, es ist kalt", "cover": "weather"}
+  ]},
+  {"title": "A1.4 · Among people", "units": [
+    {"title": "Friends", "topic": "mich, dich, ihn: me, you, him", "cover": "friends"},
+    {"title": "Making plans", "topic": "können and wollen: the second verb goes last", "cover": "plans"},
+    {"title": "Phone and internet", "topic": "Kannst du…? Können Sie…?: polite requests", "cover": "phone-internet"},
+    {"title": "Joining sentences", "topic": "und, aber, denn, oder", "cover": "joining"},
+    {"title": "Shopping", "topic": "Was kostet das? Prices and amounts", "cover": "shopping"},
+    {"title": "In the fitting room", "topic": "Welcher? Dieser hier: choosing one", "cover": "fitting-room"},
+    {"title": "In a restaurant", "topic": "Zusammen oder getrennt? Ordering and paying", "cover": "restaurant"},
+    {"title": "Birthdays", "topic": "am ersten Mai: dates", "cover": "birthday"}
+  ]},
+  {"title": "A1.5 · Out and about", "units": [
+    {"title": "Finding the way", "topic": "Gehen Sie geradeaus: telling somebody what to do", "cover": "directions"},
+    {"title": "In the city", "topic": "in, an, auf and the dative: where things are", "cover": "city"},
+    {"title": "Places in town", "topic": "in die Schule, zum Arzt: where to?", "cover": "town-places"},
+    {"title": "Travel", "topic": "mit dem Zug: prepositions with the dative", "cover": "travel"},
+    {"title": "In a hotel", "topic": "Können Sie mir helfen? mir, dir, Ihnen", "cover": "hotel"},
+    {"title": "Jobs", "topic": "Ich bin Lehrer: no article before a job", "cover": "jobs"},
+    {"title": "At work", "topic": "müssen and dürfen: must and may", "cover": "at-work"},
+    {"title": "At the doctor's", "topic": "sollen: what the doctor tells you to do", "cover": "at-the-doctor"}
+  ]},
+  {"title": "A1.6 · Stories", "units": [
+    {"title": "Feelings", "topic": "Ich freue mich: reflexive verbs", "cover": "feelings"},
+    {"title": "Nature", "topic": "größer als, so groß wie: comparing", "cover": "nature"},
+    {"title": "Yesterday", "topic": "war and hatte: how it was", "cover": "yesterday"},
+    {"title": "What did you do?", "topic": "Ich habe gemacht: the past with haben", "cover": "what-you-did"},
+    {"title": "Holidays", "topic": "Ich bin gefahren: the past with sein", "cover": "holiday-plans"},
+    {"title": "Memories", "topic": "gesehen, gegessen, getrunken: irregular forms", "cover": "memories"},
+    {"title": "My story", "topic": "weil: the verb goes to the end", "cover": "my-story"},
+    {"title": "Plans for the future", "topic": "Nächstes Jahr fahre ich…: the future without a new tense", "cover": "future"}
+  ]}
+]}

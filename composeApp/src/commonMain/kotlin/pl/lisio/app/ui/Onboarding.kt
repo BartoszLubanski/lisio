@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.model.CourseInfo
+import pl.lisio.app.model.PlannedLevel
 import pl.lisio.app.resources.*
 
 /**
@@ -34,6 +35,7 @@ import pl.lisio.app.resources.*
 fun OnboardingScreen(app: AppController) {
     var index by remember { mutableStateOf(-1) } // -1 = the welcome screen
     var picked by remember { mutableStateOf(app.courseInfo.id) }
+    var plan by remember { mutableStateOf<PlannedLevel?>(null) } // opened to look at, over the choice of a course
     var goal by remember { mutableStateOf(20) }
     var hour by remember { mutableStateOf(18) }
     val reminderTitle = stringResource(Res.string.reminder_title)
@@ -60,6 +62,7 @@ fun OnboardingScreen(app: AppController) {
         if (index < steps.lastIndex) index++ else finish(false)
     }
 
+    plan?.let { return CoursePlanScreen(it, onBack = { plan = null }) }
     val step = steps.getOrNull(index)
     if (step == null) {
         Welcome(courses) { index = 0 }
@@ -92,6 +95,7 @@ fun OnboardingScreen(app: AppController) {
             ) {
                 SpokenLanguageChoice(app) { language -> app.store.update { it.copy(language = language) } }
                 courses.forEach { info -> CourseCard(app, info, selected = info == course) { picked = info.id } }
+                PlannedCourses { plan = it }
             }
             Step.GOAL -> StepPage(
                 stringResource(Res.string.onb_goal_title),

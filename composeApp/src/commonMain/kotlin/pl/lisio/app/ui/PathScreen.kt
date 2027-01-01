@@ -133,7 +133,7 @@ fun PathTab(app: AppController, listState: LazyListState = rememberLazyListState
                                 LisIcons.Star,
                                 stringResource(Res.string.path_beta_end_title),
                                 stringResource(Res.string.path_beta_end_text),
-                            ) {}
+                            ) { PlanButton(app, course.level) }
                         } else {
                             SoonBox(
                                 LisIcons.Star,
@@ -151,6 +151,8 @@ fun PathTab(app: AppController, listState: LazyListState = rememberLazyListState
                                                 .withLevel(next)
                                         }
                                     }
+                                } else {
+                                    PlanButton(app, LEVELS.getOrNull(LEVELS.indexOfFirst { it.id == course.level } + 1)?.id)
                                 }
                             }
                         }

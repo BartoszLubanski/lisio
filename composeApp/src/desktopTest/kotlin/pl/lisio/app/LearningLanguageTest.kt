@@ -1,5 +1,6 @@
 package pl.lisio.app
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -48,6 +49,9 @@ class LearningLanguageTest : ScreenShots() {
         val texts: List<String> get() = scene.spoken().map { it.words }.filter { it.isNotEmpty() }
         fun sees(text: String) = texts.any { text in it }
 
+        /** Can the course of [language] be chosen? The planned ones only have a plan to look at. */
+        fun offers(language: String) = texts.any { it.startsWith(language) && ("Course taught" in it || "Kurs po" in it) }
+
         /** Courses are read in the background, so this waits for [text]. */
         fun waitFor(text: String) {
             repeat(200) {
@@ -66,6 +70,18 @@ class LearningLanguageTest : ScreenShots() {
             val node = scene.spoken().first { text in it.words && it.config.contains(SemanticsActions.OnClick) }
             assertTrue(assertNotNull(node.config[SemanticsActions.OnClick].action)(), text)
             settle()
+        }
+
+        fun top(text: String) = scene.spoken().first { text in it.words }.boundsInRoot.top
+
+        /** Down the page until [text] is in the middle of the window. */
+        fun scrollTo(text: String) {
+            repeat(60) {
+                if (top(text) in 200f..500f) return
+                scene.wheel(Offset(180f, 400f), 2f)
+                settle()
+            }
+            error("\"$text\" is not on this page")
         }
 
         /** Is [text] above [other]? */
@@ -89,7 +105,7 @@ class LearningLanguageTest : ScreenShots() {
 
         tap("I speak English") // the courses below change at once
         waitFor("What do you want to learn?")
-        assertTrue(sees("Polish") && sees("Course taught in English") && sees("A1, 3 units so far") && !sees("Spanish"), "$texts")
+        assertTrue(offers("Polish") && sees("Course taught in English") && sees("A1, 3 units so far") && !offers("Spanish"), "$texts")
         assertTrue(sees("Mówię po polsku"), "$texts")
         picture("first-en")
         tap("Next")
@@ -107,8 +123,35 @@ class LearningLanguageTest : ScreenShots() {
             tap("Zacznij")
             waitFor("Kurs po polsku")
             picture("first-${d.name.lowercase()}")
-            assertTrue(above("I speak English", "Angielski") && above("Hiszpański", "Dalej"), d.name)
+            assertTrue(above("I speak English", "Angielski Kurs") && above("Hiszpański", "Dalej"), d.name)
         }
+    }
+
+    /** The topics of a course that does not exist yet can be read before the first lesson, and nothing is chosen by that (ADR-0018). */
+    @Test fun aPlannedCourseShowsItsTopicsAndIsNotChosen() = phone {
+        tap("Zacznij")
+        tap("Hiszpański")
+        assertFalse(offers("Niemiecki"), "$texts")
+        tap("Niemiecki A1")
+        waitFor("1 · Powitania")
+        assertTrue(sees("Lekcji jeszcze nie ma") && sees("48 · Plany na przyszłość"), "$texts")
+        picture("plan-first")
+        tap("Wróć")
+        tap("Dalej") // the course picked before is still picked
+        tap("Dalej")
+        waitFor("Profil")
+        assertEquals("es", state.course)
+
+        tap("Profil")
+        scrollTo("Angielski B1")
+        val place = top("Angielski B1")
+        tap("Angielski B1")
+        waitFor("48 · Własny artykuł")
+        picture("plan-profile")
+        tap("Wróć")
+        waitFor("Kurs i język")
+        assertEquals(place, top("Angielski B1"), "the profile stays where it was")
+        assertEquals("es", state.course)
     }
 
     @Test fun profileChangesTheLanguageAndTheCourses() = phone {
@@ -125,7 +168,7 @@ class LearningLanguageTest : ScreenShots() {
         tap("Profile")
         waitFor("Course and language")
         picture("profile-en")
-        assertFalse(sees("Spanish"), "$texts")
+        assertFalse(offers("Spanish"), "$texts")
 
         tap("Mówię po polsku") // nothing learned there yet, so the learner chooses
         waitFor("Czego chcesz się uczyć?")

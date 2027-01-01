@@ -26,6 +26,8 @@ import pl.lisio.app.logic.QuietSkill
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.model.CourseInfo
+import pl.lisio.app.model.CoursePlan
+import pl.lisio.app.model.PlannedLevel
 import pl.lisio.app.platform.*
 import pl.lisio.app.sync.Sync
 import pl.lisio.app.ui.*
@@ -135,6 +137,15 @@ abstract class ScreenShots(private val info: CourseInfo = CourseCatalog.default)
         }
         Json { ignoreUnknownKeys = true }.decodeFromString(Course.serializer(), f.readText())
     }
+
+    /** The plan of [level] in the course [id]. */
+    protected fun planned(id: String = "de", level: String = "A1") = CourseCatalog.planned.first { it.course == id && it.level == level }
+
+    protected fun plan(level: PlannedLevel): CoursePlan =
+        listOf("src/commonMain/composeResources/${level.file}", "composeApp/src/commonMain/composeResources/${level.file}")
+            .map(::File)
+            .first { it.exists() }
+            .let { Json.decodeFromString(CoursePlan.serializer(), it.readText()) }
 
     protected val out = File(if (File("composeApp").isDirectory) "composeApp/build/screens" else "build/screens").apply { mkdirs() }
 

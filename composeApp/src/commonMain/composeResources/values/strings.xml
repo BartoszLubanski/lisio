@@ -18,6 +18,12 @@
     <string name="lang_es_name">Spanish</string>
     <string name="lang_es_adverb">in Spanish</string>
     <string name="lang_es_genitive">Spanish</string>
+    <string name="lang_de_name">German</string>
+    <string name="lang_de_adverb">in German</string>
+    <string name="lang_de_genitive">German</string>
+    <string name="lang_fr_name">French</string>
+    <string name="lang_fr_adverb">in French</string>
+    <string name="lang_fr_genitive">French</string>
     <string name="lang_pl_name">Polish</string>
     <string name="lang_pl_adverb">in Polish</string>
     <string name="lang_pl_genitive">Polish</string>
@@ -64,6 +70,17 @@
     <string name="course_beta">beta</string>
     <string name="course_beta_why">Nobody who knows this language well has checked the texts yet.</string>
     <string name="course_levels">Levels: %1$s</string>
+    <string name="plan_list_title">Planned courses</string>
+    <string name="plan_list_sub">There are no lessons yet, but you can see what they will teach.</string>
+    <string-array name="plan_units">
+        <item>%1$d unit</item>
+        <item>%1$d units</item>
+    </string-array>
+    <string name="plan_units_ready">, %1$d ready</string>
+    <string name="plan_note">This is the plan of a course that is still to be written. There are no lessons yet, and the topics may change.</string>
+    <string name="plan_note_started">The first %1$d units are already in the course. The rest is a plan, and the topics may change.</string>
+    <string name="plan_open">See the plan of %1$s</string>
+    <string name="plan_unit_ready">ready</string>
 
     <!-- accessibility labels of icon-only buttons -->
     <string name="voice_missing">No %1$s voice</string>

@@ -1,0 +1,62 @@
+{"sections": [
+  {"title": "A1.1 · Pierwsze kroki", "units": [
+    {"title": "Powitania", "topic": "Guten Tag, hallo, tschüss: du czy Sie?", "cover": "greetings"},
+    {"title": "O mnie", "topic": "ich bin, ich heiße: pierwsze czasowniki", "cover": "about-me"},
+    {"title": "Liczby", "topic": "Liczby 0–20 i wiek", "cover": "numbers"},
+    {"title": "Kraje i języki", "topic": "Ich komme aus…, ich spreche…", "cover": "countries"},
+    {"title": "Na lekcji", "topic": "Zdania ratunkowe i pytania: wie, was, wo", "cover": "in-class"},
+    {"title": "Rodzina", "topic": "der, die, das: rodzaj rzeczownika", "cover": "family"},
+    {"title": "Moi bliscy", "topic": "mein, dein, sein, ihr", "cover": "relatives"},
+    {"title": "Kolory", "topic": "Das Auto ist rot: przymiotnik po „sein”", "cover": "colours"}
+  ]},
+  {"title": "A1.2 · Mój świat", "units": [
+    {"title": "Dom", "topic": "ein i eine, kein i keine", "cover": "home"},
+    {"title": "W mieszkaniu", "topic": "Ich habe einen Tisch: biernik", "cover": "flat"},
+    {"title": "Jedzenie", "topic": "essen, trinken i mögen", "cover": "food"},
+    {"title": "W kawiarni", "topic": "Ich möchte…: grzeczne zamawianie", "cover": "cafe"},
+    {"title": "Zwierzęta", "topic": "Liczba mnoga rzeczowników", "cover": "animals"},
+    {"title": "Ubrania", "topic": "den, einen, keinen: biernik w praktyce", "cover": "clothes"},
+    {"title": "Ciało", "topic": "Mein Kopf tut weh: co mnie boli", "cover": "body"},
+    {"title": "Liczby do tysiąca", "topic": "einundzwanzig: jedności przed dziesiątkami", "cover": "big-numbers"}
+  ]},
+  {"title": "A1.3 · Codzienność", "units": [
+    {"title": "Czas", "topic": "halb drei: która godzina?", "cover": "time"},
+    {"title": "Mój dzień", "topic": "Czas teraźniejszy: ich mache, du machst", "cover": "my-day"},
+    {"title": "Ważne czasowniki", "topic": "fahren, lesen, sehen: zmiana samogłoski", "cover": "verbs"},
+    {"title": "Dom i obowiązki", "topic": "aufstehen, einkaufen: czasowniki rozdzielne", "cover": "chores"},
+    {"title": "Dni i miesiące", "topic": "am Montag, im Mai, um acht Uhr", "cover": "days"},
+    {"title": "Mój tydzień", "topic": "Heute lerne ich: czasownik na drugim miejscu", "cover": "my-week"},
+    {"title": "Hobby i sport", "topic": "gern: co lubię robić", "cover": "hobbies"},
+    {"title": "Pogoda", "topic": "es regnet, es ist kalt", "cover": "weather"}
+  ]},
+  {"title": "A1.4 · Wśród ludzi", "units": [
+    {"title": "Znajomi", "topic": "mich, dich, ihn: mnie, ciebie, jego", "cover": "friends"},
+    {"title": "Umawianie się", "topic": "können i wollen: drugi czasownik na końcu", "cover": "plans"},
+    {"title": "Telefon i internet", "topic": "Kannst du…? Können Sie…?: uprzejme prośby", "cover": "phone-internet"},
+    {"title": "Łączymy zdania", "topic": "und, aber, denn, oder", "cover": "joining"},
+    {"title": "Zakupy", "topic": "Was kostet das? Ceny i ilości", "cover": "shopping"},
+    {"title": "W przymierzalni", "topic": "Welcher? Dieser hier: który wybrać", "cover": "fitting-room"},
+    {"title": "W restauracji", "topic": "Zusammen oder getrennt? Zamawianie i płacenie", "cover": "restaurant"},
+    {"title": "Urodziny", "topic": "am ersten Mai: daty", "cover": "birthday"}
+  ]},
+  {"title": "A1.5 · W świecie", "units": [
+    {"title": "Droga przez miasto", "topic": "Gehen Sie geradeaus: tryb rozkazujący", "cover": "directions"},
+    {"title": "Miasto", "topic": "in, an, auf i celownik: gdzie coś jest", "cover": "city"},
+    {"title": "Miejsca w mieście", "topic": "in die Schule, zum Arzt: dokąd?", "cover": "town-places"},
+    {"title": "Podróże", "topic": "mit dem Zug: przyimki z celownikiem", "cover": "travel"},
+    {"title": "W hotelu", "topic": "Können Sie mir helfen? mir, dir, Ihnen", "cover": "hotel"},
+    {"title": "Zawody", "topic": "Ich bin Lehrer: zawód bez rodzajnika", "cover": "jobs"},
+    {"title": "W pracy", "topic": "müssen i dürfen: muszę, wolno mi", "cover": "at-work"},
+    {"title": "U lekarza", "topic": "sollen: zalecenia lekarza", "cover": "at-the-doctor"}
+  ]},
+  {"title": "A1.6 · Opowieści", "units": [
+    {"title": "Uczucia", "topic": "Ich freue mich: czasowniki zwrotne", "cover": "feelings"},
+    {"title": "Przyroda", "topic": "größer als, so groß wie: porównania", "cover": "nature"},
+    {"title": "Wczoraj", "topic": "war i hatte: jak było", "cover": "yesterday"},
+    {"title": "Co się wydarzyło?", "topic": "Ich habe gemacht: przeszłość z haben", "cover": "what-you-did"},
+    {"title": "Wakacje", "topic": "Ich bin gefahren: przeszłość z sein", "cover": "holiday-plans"},
+    {"title": "Wspomnienia", "topic": "gesehen, gegessen, getrunken: nieregularne formy", "cover": "memories"},
+    {"title": "Moja historia", "topic": "weil: czasownik na końcu zdania", "cover": "my-story"},
+    {"title": "Plany na przyszłość", "topic": "Nächstes Jahr fahre ich…: przyszłość bez nowego czasu", "cover": "future"}
+  ]}
+]}

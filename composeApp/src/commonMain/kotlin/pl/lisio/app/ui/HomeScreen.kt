@@ -1,6 +1,7 @@
 package pl.lisio.app.ui
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.ViewModel
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import pl.lisio.app.logic.Journal
@@ -131,17 +133,22 @@ private fun TabWithTopBar(app: AppController, path: LazyListState, modifier: Mod
             Tab.Train -> ScrollTab(status) { TrainTab(app) }
             Tab.Grammar -> GrammarTab(app, status)
             Tab.Words -> WordsTab(app, status)
-            Tab.Profile -> ScrollTab(status) { ProfileTab(app) }
+            Tab.Profile -> ScrollTab(status, app.nav.model { ProfilePlace() }.scroll) { ProfileTab(app) }
         }
     }
 }
 
 private val TOP_BAR = 60.dp
 
+/** How far the learner scrolled the profile: it is long, and its pages lead back to the row they were opened from. */
+private class ProfilePlace : ViewModel() {
+    val scroll = ScrollState(0)
+}
+
 @Composable
-private fun ScrollTab(status: Dp, content: @Composable ColumnScope.() -> kotlin.Unit) {
+private fun ScrollTab(status: Dp, scroll: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> kotlin.Unit) {
     Box(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = status + TOP_BAR),
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(top = status + TOP_BAR),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -181,7 +188,7 @@ private fun TopBar(app: AppController, onLevels: () -> kotlin.Unit) {
         ) {
             Box(Modifier.weight(1f)) {
                 Chip(Modifier.clickable(onClickLabel = change, role = Role.Button, onClick = onLevels)) {
-                    CourseFlag(app.courseInfo, 34.dp, C.Surface)
+                    CourseFlag(app.courseInfo.language, app.courseInfo.from, 34.dp, C.Surface)
                     Text(
                         "$name${st.level}",
                         Modifier.weight(1f, fill = false).says("$full ${st.level}"),
@@ -614,6 +621,7 @@ private fun ProfileTab(app: AppController) {
         SpokenLanguageChoice(app) { app.learnIn(it) }
         Spacer(Modifier.height(10.dp))
         CourseChoices(app)
+        PlannedCourses { app.nav.open(Screen.Plan(it)) }
     }
     SectionCard {
         ChoiceRow(stringResource(Res.string.profile_goal), null, listOf(10, 20, 30, 50), st.goal) { g ->

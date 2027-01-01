@@ -1,0 +1,62 @@
+{"sections": [
+  {"title": "A1.1 · First steps", "units": [
+    {"title": "Greetings", "topic": "pan and pani: polite from the first word", "cover": "greetings"},
+    {"title": "Who are you?", "topic": "jestem: the verb “to be”", "cover": "about-me"},
+    {"title": "What is this?", "topic": "to jest: three genders", "cover": "home"},
+    {"title": "My family", "topic": "mój and moja, ten and ta", "cover": "family"},
+    {"title": "Numbers and age", "topic": "mam 20 lat: how old you are", "cover": "numbers"},
+    {"title": "Colours", "topic": "czerwony, czerwona, czerwone: adjectives", "cover": "colours"},
+    {"title": "Languages", "topic": "mówię po polsku", "cover": "countries"},
+    {"title": "What I have", "topic": "mam and the accusative", "cover": "describing"}
+  ]},
+  {"title": "A1.2 · Food and home", "units": [
+    {"title": "I like", "topic": "lubię and verbs like it", "cover": "food"},
+    {"title": "In a café", "topic": "poproszę: ordering politely", "cover": "cafe"},
+    {"title": "Meals", "topic": "jem and piję", "cover": "cooking"},
+    {"title": "I don't have", "topic": "nie mam mleka: the genitive", "cover": "grocery"},
+    {"title": "At the market", "topic": "kilo jabłek: amounts", "cover": "street-market"},
+    {"title": "My flat", "topic": "gdzie? Rooms and places", "cover": "flat"},
+    {"title": "Furniture", "topic": "w, na and the locative", "cover": "dream-home"},
+    {"title": "Prices", "topic": "2 złote, 5 złotych", "cover": "shopping"}
+  ]},
+  {"title": "A1.3 · Every day", "units": [
+    {"title": "What time is it?", "topic": "która godzina? Hours and parts of the day", "cover": "time"},
+    {"title": "Days of the week", "topic": "w poniedziałek, we wtorek", "cover": "days"},
+    {"title": "My day", "topic": "myję się, ubieram się: verbs with się", "cover": "my-day"},
+    {"title": "Work and school", "topic": "jestem lekarką: the instrumental", "cover": "jobs"},
+    {"title": "Hobbies", "topic": "lubię czytać: a verb after a verb", "cover": "hobbies"},
+    {"title": "By bus or on foot", "topic": "iść or jechać?", "cover": "public-transport"},
+    {"title": "With whom?", "topic": "z bratem: z and the instrumental", "cover": "friends"},
+    {"title": "Weather and seasons", "topic": "pada, jest zimno", "cover": "weather"}
+  ]},
+  {"title": "A1.4 · Among people", "units": [
+    {"title": "Meeting up", "topic": "chcę, mogę, muszę", "cover": "plans"},
+    {"title": "On the phone", "topic": "Phrases for a call", "cover": "phone-internet"},
+    {"title": "Invitations", "topic": "do kina, do Anny: do and the genitive", "cover": "house-party"},
+    {"title": "Clothes", "topic": "te buty, te spodnie: plurals", "cover": "clothes"},
+    {"title": "Shopping for clothes", "topic": "podoba mi się: saying you like it", "cover": "fitting-room"},
+    {"title": "What people look like", "topic": "widzę brata: people in the accusative", "cover": "looks"},
+    {"title": "Birthdays and dates", "topic": "pierwszego maja: dates", "cover": "birthday"},
+    {"title": "In a restaurant", "topic": "Ordering, paying, saying what is wrong", "cover": "restaurant"}
+  ]},
+  {"title": "A1.5 · Out and about", "units": [
+    {"title": "Directions", "topic": "idź prosto, proszę skręcić: telling the way", "cover": "directions"},
+    {"title": "In town", "topic": "obok, naprzeciwko, za: where things are", "cover": "city"},
+    {"title": "At the station", "topic": "Tickets, trains and times", "cover": "travel"},
+    {"title": "In a hotel", "topic": "Booking, keys and breakfast", "cover": "hotel"},
+    {"title": "Countries and trips", "topic": "do Włoch, na Węgry: do or na?", "cover": "holiday-plans"},
+    {"title": "At the doctor's", "topic": "boli mnie głowa: what hurts", "cover": "at-the-doctor"},
+    {"title": "Body and health", "topic": "oczy, uszy, ręce: unusual plurals", "cover": "body"},
+    {"title": "Feelings", "topic": "jestem zmęczona, jest mi zimno", "cover": "feelings"}
+  ]},
+  {"title": "A1.6 · Stories", "units": [
+    {"title": "Yesterday", "topic": "byłem, byłam: the past of “to be”", "cover": "yesterday"},
+    {"title": "What did you do?", "topic": "robiłem, robiłam: the past tense", "cover": "what-you-did"},
+    {"title": "They did it", "topic": "oni robili, one robiły", "cover": "memories"},
+    {"title": "Childhood", "topic": "kiedy byłam mała, kiedy byłem mały", "cover": "childhood"},
+    {"title": "Done!", "topic": "robić and zrobić: two verbs for one action", "cover": "chores"},
+    {"title": "Tomorrow", "topic": "będę: the future", "cover": "future"},
+    {"title": "Plans", "topic": "zrobię, pojadę: what you will get done", "cover": "free-time"},
+    {"title": "My story", "topic": "bo, więc, ale: joining sentences", "cover": "my-story"}
+  ]}
+]}

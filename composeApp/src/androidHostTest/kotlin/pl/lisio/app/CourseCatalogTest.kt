@@ -1,9 +1,12 @@
 package pl.lisio.app
 
 import kotlinx.serialization.json.Json
+import pl.lisio.app.model.ArtKeys
 import pl.lisio.app.model.Course
 import pl.lisio.app.model.CourseCatalog
 import pl.lisio.app.model.CourseInfo
+import pl.lisio.app.model.CoursePlan
+import pl.lisio.app.model.PlannedLevel
 import pl.lisio.app.model.explainedIn
 import pl.lisio.app.ui.AppLanguage
 import pl.lisio.app.ui.Flags
@@ -55,6 +58,41 @@ class CourseCatalogTest {
     @Test fun uncheckedCoursesAreOfferedAsBeta() {
         assertEquals(listOf("es", "pl-en"), CourseCatalog.visible.filter { it.beta }.map { it.id })
         assertFalse(CourseCatalog.default.beta)
+    }
+
+    /** ADR-0018: a plan has the size of a finished level, topics of its own, and nothing that already exists. */
+    @Test fun plannedLevelsHaveTheirTopics() {
+        assertEquals(CourseCatalog.planned.size, CourseCatalog.planned.map { it.file }.toSet().size, "planned twice")
+        assertEquals(
+            CourseCatalog.planned.map { it.file.removePrefix("files/") }.toSet(),
+            resource("files").list().orEmpty().filter { it.startsWith("plan-") }.toSet(),
+            "files of the plans",
+        )
+        CourseCatalog.planned.forEach { level ->
+            val plan = json.decodeFromString(CoursePlan.serializer(), resource(level.file).readText())
+            val units = plan.sections.flatMap { it.units }
+            assertTrue(setOf(level.language, level.from).all { it in Flags.codes && it in pl.lisio.app.ui.LanguageNames.codes }, level.file)
+            assertEquals(PlannedLevel.UNITS, units.size, level.file)
+            assertEquals(units.size, units.map { it.title }.toSet().size, "${level.file}: a title twice")
+            assertEquals(units.size, units.map { it.cover }.toSet().size, "${level.file}: a cover twice")
+            assertEquals(emptyList(), units.map { it.cover }.filter { it !in ArtKeys.COVERS }, "${level.file}: unknown covers")
+            assertTrue(units.all { it.title.isNotBlank() && it.topic.isNotBlank() && it.topic.length <= 60 }, level.file)
+            plan.sections.forEachIndexed { i, s ->
+                assertTrue(s.title.startsWith("${level.level}.${i + 1} · "), "${level.file}: ${s.title}")
+            }
+
+            val course = CourseCatalog.find(level.course)
+            val started = course?.takeIf { it.file(level.level) != null }
+            assertEquals(level.ready, if (started == null) 0 else started.unitsSoFar, level.file)
+            if (started != null) {
+                val written = json.decodeFromString(Course.serializer(), resource(started.file(level.level)!!).readText())
+                assertEquals(
+                    written.units.map { it.title },
+                    units.take(level.ready).map { it.title },
+                    "${level.file}: units already written",
+                )
+            }
+        }
     }
 
     @Test fun catalogFilesExistAndMatch() {

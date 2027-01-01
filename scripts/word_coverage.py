@@ -222,6 +222,8 @@ if __name__ == "__main__":
     failed = 0
     below = {}  # course: units of the levels already read, the files come in the order of the levels
     for path in sorted(FILES.glob("*-??.json")):
+        if path.stem.startswith("plan-"):  # topics of a planned course, no lessons yet
+            continue
         course = json.loads(path.read_text(encoding="utf-8"))
         code = path.stem.rsplit("-", 1)[0]  # "en", or "pl-en" for Polish explained in English
         lang = code[:2]

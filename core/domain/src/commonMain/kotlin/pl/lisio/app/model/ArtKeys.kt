@@ -20,12 +20,13 @@ object ArtKeys {
         "at-the-doctor", "accident", "sport", "healthy-habits", "wild-animals", "storm", "environment", "countryside",
         "film-tv", "arts", "how-its-made", "discoveries", "mystery", "money", "future", "my-story", "exact-places",
         "self-care", "senses", "measures", "generations", "small-things", "opinions", "society",
+        "outdoors", "club", "news", "lost-and-found", "contests", "new-job", "acquaintances", "festival",
     )
 
     /** Section scenes at the top of a stretch of the path: `files/art/scene-<key>.webp`. */
     val SCENES = setOf(
         "town", "home", "street", "park", "station", "lake", "suburb", "market", "harbour", "campus", "valley", "city-night",
-        "lighthouse",
+        "lighthouse", "bay",
     )
 
     /** Pictures of people who speak in stories, conversations and exam tasks: `files/art/avatar-<key>.webp`. */

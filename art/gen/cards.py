@@ -200,9 +200,41 @@ def calendar(kind):
     return im
 
 
+def wall_calendar():
+    """A calendar on the wall: a landscape on top, the days of one month below."""
+    im, d = canvas(GROUNDS[3])
+    d.line([S / 2, 150, 560, 330], fill=NAVY, width=18)
+    d.line([S / 2, 150, S - 560, 330], fill=NAVY, width=18)
+    d.ellipse([S / 2 - 40, 110, S / 2 + 40, 190], fill=ORANGE)
+    d.rounded_rectangle([330, 310, S - 330, S - 130], 60, fill=WHITE)
+    d.rectangle([400, 380, S - 400, 1060], fill="#F5D9A8")
+    d.ellipse([1180, 470, 1400, 690], fill=ORANGE)
+    d.polygon([(400, 940), (760, 560), (1130, 940)], fill=NAVY)
+    d.polygon([(820, 1000), (1230, 690), (S - 400, 1000)], fill="#4B73A8")
+    d.rectangle([400, 930, S - 400, 1060], fill=TEAL)
+    for r in range(5):
+        for c in range(7):
+            if (r == 0 and c < 2) or (r == 4 and c > 4):
+                continue
+            x, y = 412 + c * 178, 1130 + r * 146
+            d.rounded_rectangle([x, y, x + 150, y + 118], 30, fill=ORANGE if (r, c) == (2, 3) else "#E4E1DA")
+    return im
+
+
+def date():
+    """A letter with the date at the top."""
+    im, d = canvas(GROUNDS[2])
+    d.rounded_rectangle([330, 190, S - 330, S - 130], 60, fill=WHITE)
+    d.rounded_rectangle([800, 300, S - 410, 580], 140, outline=ORANGE, width=34)
+    center(d, (1219, 440), "12.05.2027", 122, NAVY)
+    for i, end in enumerate((900, 1638, 1560, 1638, 1480, 1600, 1100)):
+        d.rounded_rectangle([430, 760 + i * 150, end, 804 + i * 150], 22, fill="#D9D5CC")
+    return im
+
+
 # ---------- time ----------
 def clock(kind):
-    im, d = canvas(GROUNDS[{"clock": 1, "hour": 2, "minute": 3}[kind]])
+    im, d = canvas(GROUNDS[{"clock": 1, "hour": 2, "minute": 3, "exactly": 0}[kind]])
     cx, cy, r = S / 2, S / 2, 780
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=NAVY)
     d.ellipse([cx - r + 80, cy - r + 80, cx + r - 80, cy + r - 80], fill=CREAM)
@@ -218,12 +250,14 @@ def clock(kind):
             d.ellipse([px - width / 2, py - width / 2, px + width / 2, py + width / 2], fill=color)
     for h in range(12):
         a = math.radians(h * 30 - 90)
-        if kind == "clock":
+        if kind in ("clock", "exactly"):
             center(d, (cx + math.cos(a) * 560, cy + math.sin(a) * 560), str(h or 12), 170, NAVY)
         else:
             d.line([cx + math.cos(a) * 590, cy + math.sin(a) * 590, cx + math.cos(a) * 660, cy + math.sin(a) * 660], fill=NAVY, width=34)
     if kind == "clock":
         hand(300 + 5, 330, 70, NAVY); hand(60, 470, 46, ORANGE)  # ten past ten
+    elif kind == "exactly":
+        hand(300, 360, 70, NAVY); hand(0, 440, 46, ORANGE)  # ten o'clock
     else:
         label = "1 h" if kind == "hour" else "1 min"
         center(d, (cx, cy + 210), label, 330, NAVY)
@@ -310,8 +344,8 @@ CARDS |= {k: (lambda c=c: language(c)) for k, c in {"polish": "pl", "english": "
 CARDS |= {k: (lambda i=i: weekday(i)) for i, k in enumerate("monday tuesday wednesday thursday friday saturday sunday".split())}
 CARDS |= {k: (lambda i=i: month_no(i + 1)) for i, k in enumerate("january february march april may june july august september october november december".split())}
 CARDS |= {k: (lambda k=k: calendar(k)) for k in ("week", "month", "weekend")}
-CARDS |= {k: (lambda k=k: clock(k)) for k in ("clock", "hour", "minute")}
-CARDS |= {"word": word, "country": countries}
+CARDS |= {k: (lambda k=k: clock(k)) for k in ("clock", "hour", "minute", "exactly")}
+CARDS |= {"word": word, "country": countries, "calendar": wall_calendar, "date": date}
 CARDS |= {k: (lambda a=a: compass(a)) for k, a in {"north": 0, "east": 90, "south": 180, "west": 270}.items()}
 CARDS |= {"centimetre": centimetre, "metre": metre, "kilometre": kilometre, "circle": lambda: shape("circle"), "triangle": lambda: shape("triangle")}
 

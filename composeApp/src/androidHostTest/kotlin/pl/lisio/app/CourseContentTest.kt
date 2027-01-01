@@ -311,7 +311,7 @@ class CourseContentTest {
     @Test fun textsGrowWithTheLevel() {
         val words = mapOf(
             "A1" to listOf(30..60, 40..70, 55..85, 65..95, 75..105, 85..115),
-            "A2" to listOf(90..125, 105..140, 120..155, 135..170, 150..190, 170..220, 180..230),
+            "A2" to listOf(90..125, 105..140, 120..155, 135..170, 150..190, 170..220, 180..230, 210..260),
         )
         val longestSentence = mapOf("A1" to 15, "A2" to 22)
         courses.filter { it.language == "en" }.forEach { course ->

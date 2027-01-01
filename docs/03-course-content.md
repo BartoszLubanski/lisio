@@ -218,7 +218,7 @@ Common A1 word lists hold roughly 500 words, so the size matches the level the a
 | A1.3 · Codzienność | Dni i miesiące, Miesiące i daty, Czas, Mój dzień, Mój tydzień, Ważne czasowniki, Dom i obowiązki, Hobby i sport, Wolny czas, Pogoda |
 | A1.4 · Wśród ludzi | Znajomi, Umawianie się, Telefon i internet, Łączymy zdania, Zakupy, W sklepie spożywczym, W restauracji, Urodziny |
 | A1.5 · W świecie | Miasto, Miejsca w mieście, Zawody, W pracy, Podróże, W hotelu, Uczucia, Zdrowie |
-| A1.6 · Opowieści | Przyroda, Gdzie byłeś wczoraj?, Co robiłeś?, Wspomnienia |
+| A1.6 · Opowieści | Przyroda, Jak było wczoraj?, Co się działo?, Wspomnienia |
 
 The first 22 units (IDs `u01`–`u22`) have 10 words each. The 26 units added in #110 (`u23`–`u48`) have 12 words, 3 grammar cards, 6 questions and a story of 8 lines with 3 questions.
 Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing task.
@@ -260,7 +260,7 @@ Spanish A1 has the same plan of 48 units in 6 sections, with grammar chosen for 
 | Rest of the first two sections (#271) | Kraje i języki, Moi bliscy, W mieszkaniu, Na lekcji, Jaki jest?, Liczby do tysiąca (`u23`–`u28`) | ✅ |
 | Everyday life (#273) | Miesiące i daty, Mój tydzień, Ważne czasowniki, Dom i obowiązki, Wolny czas (`u29`–`u33`) | ✅ |
 | Among people, a new section (#276) | Znajomi, Umawianie się, Telefon i internet, Łączymy zdania, W sklepie spożywczym, W restauracji, Urodziny (`u34`–`u40`); Zakupy (`u19`) moved here | ✅ |
-| The world and stories (#278) | Miejsca w mieście, W pracy, W hotelu, Zdrowie, Przyroda, Co dziś zrobiłeś?, Gdzie byłeś wczoraj?, Wspomnienia (`u41`–`u48`) | ✅ |
+| The world and stories (#278) | Miejsca w mieście, W pracy, W hotelu, Zdrowie, Przyroda, Co się dziś działo?, Jak było wczoraj?, Wspomnienia (`u41`–`u48`) | ✅ |
 | Final exam, situations, minimal pairs (#281) | | ✅ |
 
 Minimal pairs must sound different in every Spanish voice. `casa` / `caza` is left out: a device may have only a voice from Latin America, where both sound the same.

@@ -3,7 +3,7 @@
 Sizes: **S** up to half a day, **M** 1–3 days, **L** more than 3 days. Status: ⬜ to do · 🟨 in progress · ✅ done.
 Tasks are tracked as GitHub issues; this page is the overview. State of 2026-12-27.
 
-**What comes next**, in this order: what is left of English in depth: a check against public requirements (#288); the privacy policy (#221), which opens the account to more people; usage statistics with consent (#295);
+**What comes next**, in this order: what is left of English in depth: the grammar and words that the comparison with the A2 Key exam of Cambridge English found missing ([list in #288](https://github.com/BartoszLubanski/lisio/issues/288#issuecomment-8270289863)); the privacy policy (#221), which opens the account to more people; usage statistics with consent (#295);
 ViewModels and the local database (stage 3); Google Play (stage 6).
 
 **Direction (2026-11-21):** Lisio is a portfolio project built to commercial standards ([01](01-vision-and-goals.md#project-goal)).

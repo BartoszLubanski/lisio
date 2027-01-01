@@ -65,7 +65,7 @@ Consequences:
 - AI (role-play conversations, "Write about yourself" feedback, mnemonics): **the code exists, but the features are postponed** and hidden in releases.
 
 ### Planned
-- English A1 and A2 in depth, what is left: common words still missing, a check against public requirements (#288).
+- English A1 and A2 in depth, what is left: eight points of grammar and some common words that the comparison with public A2 requirements found missing (#288).
 - The account for everybody, after the privacy policy (#221); usage statistics with consent (#295, proposed).
 - The release on Google Play, the Xcode project for iOS ([12](12-roadmap-and-tech-debt.md)).
 - Eight courses: English up to B1 for Polish speakers; Spanish, German and French at A1 for Polish and for English speakers; Polish A1 for English speakers. The app already shows the topics of those not written yet ([ADR-0018](adr/0018-planned-courses.md)).

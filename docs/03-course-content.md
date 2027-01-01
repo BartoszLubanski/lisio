@@ -4,19 +4,19 @@ Content is the project's most valuable asset. The code generates exercises from 
 
 | Course | Units | Words | Sentences, extra ones for reviews | Grammar cards, questions | Stories, conversations, exam texts |
 |---|---|---|---|---|---|
-| English A1 | 48 | 532 | 480 + 374 | 145, 300 | 48, 6, 12 |
-| English A2 | 48 | 576 | 480 + 945 | 152, 301 | 48, 6, 12 |
+| English A1 | 48 | 532 | 480 + 513 | 145, 577 | 48, 6, 12 |
+| English A2 | 56 | 672 | 560 + 2701 | 184, 672 | 56, 7, 14 |
 | Spanish A1 (beta) | 48 | 532 | 480 + 836 | 144, 288 | 48, 6, 12 |
 | Polish A1 for English speakers (beta) | 3 so far | 36 | 30 + 52 | 12, 19 | 3, –, – |
 
-Counted on 2026-12-27.
+Counted on 2027-01-01.
 
 Course content is app content, so it stays in the language the course is explained in: Polish, and English for the Polish course. This document describes it in English.
 
 ## 1. Where it lives and how it gets into the app
 
 - One file per level in [`composeApp/src/commonMain/composeResources/files/`](../composeApp/src/commonMain/composeResources/files/), e.g. [`en-a1.json`](../composeApp/src/commonMain/composeResources/files/en-a1.json)
-- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 48 units and a final exam), Spanish A1 (`es-a1.json`, 48 units and a final exam, Spain Spanish; AI-written and self-reviewed, no human review yet, so it is offered as beta, #289) and, also in beta, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
+- Courses: English A1 (`en-a1.json`, 48 units and a final exam), English A2 (`en-a2.json`, 56 units and a final exam), Spanish A1 (`es-a1.json`, 48 units and a final exam, Spain Spanish; AI-written and self-reviewed, no human review yet, so it is offered as beta, #289) and, also in beta, a pilot of Polish A1 for English speakers (`pl-en-a1.json`, 3 units)
 - Catalog: `model/CourseCatalog.kt` lists courses (target languages, [ADR-0012](adr/0012-multiple-target-languages.md)) and their level files `files/<course>-<level>.json`; the file has `"language": "en"`
 - Explanation language: `CourseInfo.from` (`pl`, and `en` for the Polish pilot) is the language of translations, grammar cards and story questions ([ADR-0015](adr/0015-interface-languages.md)). The whole app is shown in it while the course is chosen, and the course is offered only to people who learn in it ([ADR-0016](adr/0016-language-to-learn-in.md)). The file repeats it as `"from"` when it is not `pl`
 - Code of a course: the target language (`en`, `es`), and for a course not explained in Polish also the explanation language (`pl-en`), see `courseId()`. Content IDs, file names and keys of the progress start with it
@@ -194,8 +194,8 @@ Errors fail the test; warnings are printed. It checks:
 
 - `Word.img` is a picture key; the file is `composeResources/files/pics/<key>.webp` (512 px, about 7 KB each). Everything ships with the app, so lessons work offline.
 - Keys are shared: English `cat` and Spanish `el gato` both use `cat`. A new course reuses the pictures it needs.
-- `art/pictures.tsv` is the catalog of generated pictures: key, kind, English description, surroundings. `art/picked.tsv` holds the accepted variant.
-- Numbers, flags, languages, calendars and clocks must be exact, so `art/gen/cards.py` draws them. Flags stand for countries, flags in a speech bubble for languages.
+- `art/pictures.tsv` is the catalog of generated pictures: key, kind, English description, surroundings. `art/picked.tsv` holds the accepted variant and, where the subject was too small, the square to cut out.
+- Numbers, flags, languages, calendars, clocks, compasses, lengths and shapes must be exact, so `art/gen/cards.py` draws them. Flags stand for countries, flags in a speech bubble for languages.
 - A word with an example (`ex`) has a picture **of that sentence**, e.g. "I'm at home because I'm ill". It appears in feedback and in the word details, but never as an option in the picture exercise. Another course that uses this picture needs its own example of the same scene; `PicturesTest` checks it.
 - Pictures that could be taken for each other ("birthday" and "party") are listed in `logic/SimilarPictures.kt` and are never options of the same exercise. Add a new picture there when it resembles another one of its unit.
 - A missing file shows a dashed placeholder, in debug builds with the key. `PicturesTest` fails when a used picture is missing or a file is unused.
@@ -218,7 +218,7 @@ Common A1 word lists hold roughly 500 words, so the size matches the level the a
 | A1.3 · Codzienność | Dni i miesiące, Miesiące i daty, Czas, Mój dzień, Mój tydzień, Ważne czasowniki, Dom i obowiązki, Hobby i sport, Wolny czas, Pogoda |
 | A1.4 · Wśród ludzi | Znajomi, Umawianie się, Telefon i internet, Łączymy zdania, Zakupy, W sklepie spożywczym, W restauracji, Urodziny |
 | A1.5 · W świecie | Miasto, Miejsca w mieście, Zawody, W pracy, Podróże, W hotelu, Uczucia, Zdrowie |
-| A1.6 · Opowieści | Przyroda, Gdzie byłeś wczoraj?, Co robiłeś?, Wspomnienia |
+| A1.6 · Opowieści | Przyroda, Jak było wczoraj?, Co się działo?, Wspomnienia |
 
 The first 22 units (IDs `u01`–`u22`) have 10 words each. The 26 units added in #110 (`u23`–`u48`) have 12 words, 3 grammar cards, 6 questions and a story of 8 lines with 3 questions.
 Every unit also has 10 sentences, 2 can-do statements, a role-play and a writing task.
@@ -232,18 +232,18 @@ The pilot (#290) had three units; the maintainer accepted the form on 2026-12-27
 | Level | Units in their complete form |
 |---|---|
 | A1 | all 48 units (#299, #301, #303) |
-| A2 | all 48 units (#305, #307, #313) |
+| A2 | all 56 units (#305, #307, #313, #337) |
 
 **The texts grow with the level**, from a short message to whole articles at B2. The scale is our own, the numbers are words in one text; `CourseContentTest.textsGrowWithTheLevel` guards it:
 
-| Section | 1 | 2 | 3 | 4 | 5 | 6 | Longest sentence | Questions |
-|---|---|---|---|---|---|---|---|---|
-| A1 | 30–60 | 40–70 | 55–85 | 65–95 | 75–105 | 85–115 | 15 words | in Polish, the last one in English |
-| A2 | 90–125 | 105–140 | 120–155 | 135–170 | 150–190 | 170–220 | 22 words | in English |
+| Section | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Longest sentence | Questions |
+|---|---|---|---|---|---|---|---|---|---|
+| A1 | 30–60 | 40–70 | 55–85 | 65–95 | 75–105 | 85–115 | – | 15 words | in Polish, the last one in English |
+| A2 | 90–125 | 105–140 | 120–155 | 135–170 | 150–190 | 170–220 | 180–230 | 22 words | in English |
 
 B1 (300 words and more) and B2 (articles of 600 and more) are plans; no such texts exist yet. The learner's own text grows too: from 12 words in the first unit to 25 and more at the end of A1 and 40 at A2.
 
-**Words come back** (#315). A word met in one topic only is soon forgotten, so every word of A1 and of A2 units 1–40 appears in at least three later units, and a word of A2 units 41–47 in at least one:
+**Words come back** (#315). A word met in one topic only is soon forgotten, so every word of A1 and of A2 units 1–48 appears in at least three later units, and a word of A2 units 49–55 in at least one:
 in extra sentences, texts, stories or topic tests. Most of it is done by the extra sentences of A2, about 48 in a unit, which mix the new words with those of earlier topics. `CourseContentTest.wordsComeBackInLaterUnits` guards it.
 Before #315 more than half of the words of A2 never came back.
 
@@ -260,15 +260,15 @@ Spanish A1 has the same plan of 48 units in 6 sections, with grammar chosen for 
 | Rest of the first two sections (#271) | Kraje i języki, Moi bliscy, W mieszkaniu, Na lekcji, Jaki jest?, Liczby do tysiąca (`u23`–`u28`) | ✅ |
 | Everyday life (#273) | Miesiące i daty, Mój tydzień, Ważne czasowniki, Dom i obowiązki, Wolny czas (`u29`–`u33`) | ✅ |
 | Among people, a new section (#276) | Znajomi, Umawianie się, Telefon i internet, Łączymy zdania, W sklepie spożywczym, W restauracji, Urodziny (`u34`–`u40`); Zakupy (`u19`) moved here | ✅ |
-| The world and stories (#278) | Miejsca w mieście, W pracy, W hotelu, Zdrowie, Przyroda, Co dziś zrobiłeś?, Gdzie byłeś wczoraj?, Wspomnienia (`u41`–`u48`) | ✅ |
+| The world and stories (#278) | Miejsca w mieście, W pracy, W hotelu, Zdrowie, Przyroda, Co się dziś działo?, Jak było wczoraj?, Wspomnienia (`u41`–`u48`) | ✅ |
 | Final exam, situations, minimal pairs (#281) | | ✅ |
 
 Minimal pairs must sound different in every Spanish voice. `casa` / `caza` is left out: a device may have only a voice from Latin America, where both sound the same.
 
 ### English A2
 
-A2 follows the plan of A1: 48 units in 6 sections. Every unit has 12 words with pictures, 10 sentences, extra sentences for reviews, grammar with 6 questions
-(5 of them have a typed version), a story of 8 lines, 2 can-do statements, a role-play and a writing task. Unit numbers start at `u101`. Every word appears in at least 3 sentences.
+A2 follows the plan of A1, with one section more: 56 units in 7 sections. Every unit has 12 words with pictures, 10 sentences, extra sentences for reviews, grammar with 12 questions
+(most of them have a typed version), a story of 8 lines, 2 can-do statements, a role-play and a writing task. Unit numbers start at `u101`. Every word appears in at least 3 sentences.
 
 | Section | Units |
 |---|---|
@@ -278,8 +278,12 @@ A2 follows the plan of A1: 48 units in 6 sections. Every unit has 12 words with 
 | A2.4 · Nauka, praca, technologia | Szkoła i egzaminy, Nauka języka, Szukam pracy, W biurze, Zawody, Komputer i telefon, Internet, Radzimy sobie |
 | A2.5 · Zdrowie, natura, sport | U lekarza, Wypadek, Sport, Forma i nawyki, Zwierzęta świata, Pogoda, Środowisko, Na wsi i w górach |
 | A2.6 · Świat wokół nas | Film i telewizja, Muzyka i książki, Jak to się robi?, Odkrycia, Kryminał, Pieniądze, Marzenia i przyszłość, Łączymy historię |
+| A2.7 · Mówimy dokładniej | Gdzie dokładnie?, Dbam o siebie, Zmysły, Miary i kształty, Rodzina i pokolenia, Łazienka i drobiazgi, Co o tym myślisz?, Kraj i społeczeństwo |
 
-The final exam draws its listening and reading tasks from 12, and every section ends with a real-life situation, like in A1.
+The seventh section (#337) was written from a list: the most common English words of A1 and A2 that no unit taught yet. Most of them are small words of every day
+(*above*, *soft*, *shelf*, *neck*) that no single topic asks for.
+
+The final exam draws its listening and reading tasks from 14, and every section ends with a real-life situation, like in A1.
 
 ### Polish A1 for English speakers
 

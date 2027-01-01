@@ -296,7 +296,10 @@ object EnglishSentenceRules : SentenceRules() {
         "^((?:where|what|how many [a-z]+) )?have (\\w+(?: \\w+)?) got\\b" to "$1do $2 have",
         "^((?:where|what) )?has (\\w+(?: \\w+)?) got\\b" to "$1does $2 have",
         "\\b(have|has) (only |also )?got\\b" to "$1 $2", " {2,}" to " ",
-        "\\b(?<!not )(?<!do you )(have|has) to\\b" to "must",
+        // "I have to" = "I must", but only where the form is right: "she have to" and "did you must" stay mistakes
+        "\\b(do|does|did) ((?:(?:the|my|your|his|her|our|their) )?\\w+) have to\\b" to "$1 $2 have_to",
+        "(?<!not )(?<!he )(?<!it )(?<!will )(?<!would )(?<!may )(?<!might )(?<!to )\\bhave to\\b" to "must",
+        "(?<!not )(?<!\\bi )(?<!you )(?<!we )(?<!they )\\bhas to\\b" to "must", "have_to" to "have to",
         "\\b(having) (breakfast|lunch|dinner)\\b" to "eating $2", "\\bhave (breakfast|lunch|dinner)\\b" to "eat $1",
         "\\bhas (breakfast|lunch|dinner)\\b" to "eats $1",
         "\\bthis evening\\b" to "tonight", "\\bright now\\b" to "now", "\\blots of\\b" to "a lot of", "\\bclose to\\b" to "near",

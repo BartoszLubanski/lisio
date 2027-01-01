@@ -91,7 +91,8 @@ def assign(course: dict) -> dict:
 
 
 def main() -> None:
-    paths = sys.argv[1:] or sorted(glob.glob(os.path.join(CONTENT_DIR, "*-*.json")))
+    courses = (p for p in glob.glob(os.path.join(CONTENT_DIR, "*-*.json")) if not os.path.basename(p).startswith("plan-"))
+    paths = sys.argv[1:] or sorted(courses)
     for path in paths:
         with open(path, encoding="utf-8") as f:
             course = json.load(f)

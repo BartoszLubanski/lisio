@@ -33,18 +33,18 @@ Wherever they differ, we name the roadmap stage that closes the gap.
 
 All logic and all UI live in common code: the learning rules in `core/domain`, the screens in `composeApp/src/commonMain`. Platforms only provide
 text-to-speech, speech recognition, storage and notifications through the `PlatformServices` interface.
-The course content is one JSON file per level in the app resources. English A1 and A2 have 48 units each with 6 lessons, section tests and a final exam; three units so far also have a text to read, a text to write and a test.
+The course content is one JSON file per level in the app resources. English A1 has 48 units and A2 has 56, each with 6 lessons, a text to read, a text to write and a test; every level has section tests and a final exam.
 Spanish A1 (beta) has 48 units, section tests and a final exam, and the Polish course for English speakers (beta) has its first 3 units.
 Learner progress is stored locally on the device. Reviews use a box system (Leitner) with answer grades,
 a cap for recognition-only practice and a daily planner that sends the learner to reviews first (learning engine v2, [ADR-0009](adr/0009-learning-engine-v2.md)).
 AI features (role-plays, writing feedback, mnemonics) call the Claude API. They are **postponed** and hidden in releases. The app works fully offline.
 An optional account keeps the progress the same on every device; for now it is for testers ([ADR-0011](adr/0011-backend-accounts-and-sync.md)).
 
-## Project status (2026-12-27)
+## Project status (2027-01-01)
 
 - ✅ Android and desktop: build and run, covered by unit and screen tests.
-- ✅ English A1 and A2: 96 units, section tests, final exams ([03](03-course-content.md)). No language teacher has reviewed the texts yet.
-- ✅ English in depth: reading, own writing and topic tests in all 96 units ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)).
+- ✅ English A1 and A2: 104 units, section tests, final exams ([03](03-course-content.md)). No language teacher has reviewed the texts yet.
+- ✅ English in depth: reading, own writing and topic tests in all 104 units ([12](12-roadmap-and-tech-debt.md#stage-8-better-learning-and-content)).
 - ⏸️ Beta courses, paused until English is deep enough: Spanish A1 (48 units) and Polish A1 for English speakers (3 units).
 - ✅ Learning engine v2 ([04](04-learning-engine.md)).
 - ✅ Git repository with an agreed workflow ([CONTRIBUTING.md](../CONTRIBUTING.md)) and agent guidance ([CLAUDE.md](../CLAUDE.md)).

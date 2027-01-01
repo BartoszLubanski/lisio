@@ -311,7 +311,7 @@ class CourseContentTest {
     @Test fun textsGrowWithTheLevel() {
         val words = mapOf(
             "A1" to listOf(30..60, 40..70, 55..85, 65..95, 75..105, 85..115),
-            "A2" to listOf(90..125, 105..140, 120..155, 135..170, 150..190, 170..220),
+            "A2" to listOf(90..125, 105..140, 120..155, 135..170, 150..190, 170..220, 180..230),
         )
         val longestSentence = mapOf("A1" to 15, "A2" to 22)
         courses.filter { it.language == "en" }.forEach { course ->
@@ -432,7 +432,8 @@ class CourseContentTest {
         }
         for (course in courses.filter { it.exam != null }) {
             val pool = course.exam!!.tasks
-            assertTrue(pool.count { it.skill == Exam.LISTEN } == 6 && pool.count { it.skill == Exam.READ } == 6, course.name)
+            assertEquals(course.sections.size, pool.count { it.skill == Exam.LISTEN }, "${course.name}: one text to hear for each section")
+            assertEquals(course.sections.size, pool.count { it.skill == Exam.READ }, "${course.name}: one text to read for each section")
             assertEquals(course.sections.size, course.tasks.size, "${course.name}: one situation for each section")
         }
         assertTrue(courses.first { it.language == "es" }.exam != null)

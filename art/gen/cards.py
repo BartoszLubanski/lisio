@@ -1,4 +1,4 @@
-"""Exact pictures that an image model gets wrong: numbers, flags, languages, calendars and clocks.
+"""Exact pictures that an image model gets wrong: numbers, flags, languages, calendars, clocks, compasses, lengths and shapes.
 
     <ComfyUI python> art/gen/cards.py [out dir]      default: composeResources/files/pics
 
@@ -231,6 +231,77 @@ def clock(kind):
     return im
 
 
+# ---------- directions, lengths and shapes ----------
+def compass(angle):
+    """A compass rose seen like a map, north at the top, with one direction marked. No letters: they would give the word away."""
+    im, d = canvas(GROUNDS[1])
+    cx, cy, r = S / 2, S / 2, 800
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=NAVY)
+    d.ellipse([cx - r + 80, cy - r + 80, cx + r - 80, cy + r - 80], fill=CREAM)
+
+    def at(a, length):
+        a = math.radians(a - 90)
+        return cx + math.cos(a) * length, cy + math.sin(a) * length
+
+    for a in range(45, 360, 90):
+        d.polygon([at(a, 400), at(a + 45, 130), at(a - 45, 130)], fill="#C9CCD6")
+    for a in (0, 90, 180, 270, angle):  # the marked one again, so that it lies on top
+        left, right = (ORANGE, "#B34F1F") if a == angle else ("#A9B2C6", "#8D97AE")
+        d.polygon([at(a, 660), at(a - 45, 170), (cx, cy)], fill=left)
+        d.polygon([at(a, 660), at(a + 45, 170), (cx, cy)], fill=right)
+    d.ellipse([cx - 60, cy - 60, cx + 60, cy + 60], fill=NAVY)
+    return im
+
+
+def centimetre():
+    im, d = canvas(GROUNDS[2])
+    center(d, (S / 2, 520), "1 cm", 420, NAVY)
+    x0, step, top = 164, 430, 1010
+    d.rounded_rectangle([0, top, S, top + 620], 0, fill=GOLD)
+    d.rectangle([x0 + step, top, x0 + 2 * step, top + 620], fill=ORANGE)
+    for i in range(56):
+        x = x0 - step + i * step / 10
+        d.rectangle([x - 7, top, x + 7, top + (300 if i % 10 == 0 else 210 if i % 5 == 0 else 130)], fill=NAVY)
+    for i in range(5):
+        center(d, (x0 + i * step, top + 440), str(i), 200, NAVY)
+    return im
+
+
+def metre():
+    """A table with its length above it."""
+    im, d = canvas(GROUNDS[4])
+    center(d, (S / 2, 440), "1 m", 420, NAVY)
+    left, right, y = 300, S - 300, 800
+    d.line([left + 60, y, right - 60, y], fill=ORANGE, width=36)
+    for x, tip in ((left, 130), (right, -130)):
+        d.polygon([(x, y), (x + tip, y - 90), (x + tip, y + 90)], fill=ORANGE)
+        d.rectangle([x - 14, y - 130, x + 14, y + 130], fill=ORANGE)
+    d.rounded_rectangle([left, 1040, right, 1180], 50, fill="#B07B4F")
+    for x in (left + 110, right - 230):
+        d.rounded_rectangle([x, 1150, x + 120, 1800], 40, fill="#8A5E3A")
+    return im
+
+
+def kilometre():
+    """A signpost to the beach."""
+    im, d = canvas("#DCE9F2")
+    d.rectangle([0, 1330, S, 1560], fill="#7FB3C8")
+    d.rectangle([0, 1540, S, S], fill="#F0DDB4")
+    d.rounded_rectangle([560, 300, 680, 1860], 50, fill="#8A6A4C")
+    d.polygon([(300, 430), (1500, 430), (1830, 760), (1500, 1090), (300, 1090)], fill=TEAL)
+    center(d, (980, 765), "2 km", 480, WHITE)
+    return im
+
+
+def shape(kind):
+    im, d = canvas(GROUNDS[{"circle": 0, "triangle": 3}[kind]])
+    if kind == "circle":
+        d.ellipse([400, 400, S - 400, S - 400], fill=TEAL)
+    else:
+        d.polygon([(S / 2, 380), (S - 330, 1620), (330, 1620)], fill=ORANGE)
+    return im
+
+
 NUMBERS = dict(zip("one two three four five six seven eight nine ten eleven twelve thirteen fifteen twenty thirty forty fifty sixty eighty hundred thousand".split(),
                    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 20, 30, 40, 50, 60, 80, 100, 1000]))
 CARDS = {k: (lambda n=n: number(n)) for k, n in NUMBERS.items()}
@@ -241,6 +312,8 @@ CARDS |= {k: (lambda i=i: month_no(i + 1)) for i, k in enumerate("january februa
 CARDS |= {k: (lambda k=k: calendar(k)) for k in ("week", "month", "weekend")}
 CARDS |= {k: (lambda k=k: clock(k)) for k in ("clock", "hour", "minute")}
 CARDS |= {"word": word, "country": countries}
+CARDS |= {k: (lambda a=a: compass(a)) for k, a in {"north": 0, "east": 90, "south": 180, "west": 270}.items()}
+CARDS |= {"centimetre": centimetre, "metre": metre, "kilometre": kilometre, "circle": lambda: shape("circle"), "triangle": lambda: shape("triangle")}
 
 
 def main():

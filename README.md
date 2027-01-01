@@ -20,7 +20,7 @@ Nothing to install and no account needed. It is a trial version, so far tested o
 
 | | |
 |---|---|
-| **Courses** | English A1 and A2: 104 units, 1204 words, 1040 sentences, 1249 grammar questions, section tests and final exams. In beta: Spanish A1 (48 units) and the first 3 units of Polish for English speakers. The app also shows the topics of the planned ones: English B1, German, French and more |
+| **Courses** | English A1 and A2: 112 units, 1300 words, 1120 sentences, 1345 grammar questions, section tests and final exams. In beta: Spanish A1 (48 units) and the first 3 units of Polish for English speakers. The app also shows the topics of the planned ones: English B1, German, French and more |
 | **Platforms** | Android 12+, Windows and modern browsers. macOS and Linux share the desktop version, but nobody has tried it there yet. The iOS code compiles, the app has not run on an iPhone yet |
 | **Shared code** | about 14,600 lines of Kotlin for all platforms, about 1,500 for the differences between them |
 | **Tests** | 527, from the rules of memory to real screens that are drawn, clicked and typed into |
@@ -60,7 +60,7 @@ Choosing an answer lifts a word only to a low level of memory. To go higher, the
 
 ### Reading, writing and a test of the topic
 
-This is the complete form of a unit. All 104 English units have it.
+This is the complete form of a unit. All 112 English units have it.
 
 <table>
   <tr>
@@ -101,7 +101,7 @@ Wide windows get their own layout and keyboard shortcuts. Tests draw the screens
 - **Fair grading.** Many correct translations are accepted, a typo is not treated like a missing word, and an almost right answer gets a hint and a second try.
 - **Mistakes typical for Polish speakers** are recognised, explained and practised again later.
 - **Twelve real-life conversations** and **24 texts for the exams**, separate from everything seen in lessons.
-- **More than 1,200 word pictures in one style**, included in the app.
+- **More than 1,300 word pictures in one style**, included in the app.
 - **A placement test**, a daily goal, a streak that survives a day off, and a mode without hearts.
 - **Listening and speaking can wait** when there is no sound or microphone, but have to be done before the end of a level.
 - **Accessibility:** screen readers, keyboard, large font, contrast checked by tests ([details](docs/08-ui-and-design-system.md#7-accessibility)).
